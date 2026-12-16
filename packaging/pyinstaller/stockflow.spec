@@ -12,7 +12,7 @@ a = Analysis(
     pathex=[str(SRC)],
     datas=[(str(SRC / "stockflow" / "infrastructure" / "db" / "migrations"), "stockflow/infrastructure/db/migrations")],
     hiddenimports=["keyring.backends.Windows", "keyring.backends.SecretService"],
-    excludes=["tkinter", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore",
+    excludes=["tkinter", "mypy", "pytest", "ruff", "pytestqt", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore",
               "PySide6.QtQuick", "PySide6.QtQml", "PySide6.QtMultimedia"],
     noarchive=False,
 )
