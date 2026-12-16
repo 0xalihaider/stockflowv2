@@ -1,0 +1,57 @@
+[project]
+name = "stockflow"
+version = "0.1.0"
+description = "StockFlow: offline-first desktop ERP for a power-loom weaving factory (PySide6 + SQLite + Supabase)"
+readme = "README.md"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "PySide6>=6.12.1,<6.13",       # Qt Widgets UI (LGPL-3.0; keep dynamic linking, see ADR-0001)
+    "supabase>=2.34,<3",           # Auth, PostgREST RPC, Storage (publishable key only)
+    "httpx>=0.28",                 # connectivity probe and timeouts
+    "keyring>=25.7",               # session tokens in Windows Credential Manager / Secret Service
+    "platformdirs>=4.15",          # per-user data, config, log folders
+    "pillow>=12",                  # images -> WebP before storage and upload
+]
+
+[project.gui-scripts]
+stockflow = "stockflow.__main__:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2",
+    "pytest-qt>=4.5",
+    "ruff>=0.17",
+    "mypy>=2.5",
+]
+build = [
+    "pyinstaller>=6.22",
+]
+
+[build-system]
+requires = ["uv_build>=0.11.32,<0.12.0"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+qt_api = "pyside6"
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 120
+target-version = "py314"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM"]
+ignore = ["S101"]   # asserts are fine in tests
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S"]
+
+[tool.mypy]
+python_version = "3.14"
+files = ["src"]
+mypy_path = "src"
+ignore_missing_imports = true

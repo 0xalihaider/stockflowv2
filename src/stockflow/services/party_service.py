@@ -1,0 +1,154 @@
+"""Parties master (PRD Part 10 §7.1, subset): the worked example of the save pattern.
+
+Pattern for every screen (see .claude/skills/stockflow-feature-builder):
+  validate -> permission check -> ONE local transaction (business rows + outbox + audit) -> return.
+The server RPC re-validates and re-checks permissions (PERM-02, SYNC-12).
+"""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import uuid
+from dataclasses import dataclass
+from decimal import Decimal
+from typing import Any
+
+from stockflow.domain.errors import PermissionDenied, ValidationError
+from stockflow.domain.money import to_decimal
+from stockflow.infrastructure.db.connection import transaction
+from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
+
+PARTY_TYPES = ("Company", "Person")
+PARTY_ROLES = ("Supplier", "Buyer", "Sizing Unit", "Job Work Client", "Transporter", "Waste Buyer", "Other")
+# Masters: Parties = Owner A V E, Manager A V, Accountant V, Viewer V; credit limit edit = Owner only.
+_CAN_ADD = {"owner", "manager"}
+_CAN_EDIT = {"owner"}
+
+
+@dataclass(frozen=True)
+class PartyInput:
+    party_name: str
+    party_type: str
+    roles: tuple[str, ...]
+    phone: str = ""
+    city: str = ""
+    credit_limit: Decimal | str | int = Decimal(0)
+
+
+def _validate(data: PartyInput) -> dict[str, Any]:
+    name = data.party_name.strip()
+    if not name:
+        raise ValidationError("party_name", "required")
+    if data.party_type not in PARTY_TYPES:
+        raise ValidationError("party_type", f"must be one of {PARTY_TYPES}")
+    unknown = set(data.roles) - set(PARTY_ROLES)
+    if not data.roles or unknown:
+        raise ValidationError("roles", f"choose at least one of {PARTY_ROLES}")
+    limit = to_decimal(data.credit_limit, "credit_limit")
+    if limit < 0:
+        raise ValidationError("credit_limit", "cannot be negative (0 = no credit)")
+    return {
+        "party_name": name,
+        "party_type": data.party_type,
+        "roles": sorted(data.roles),
+        "phone": data.phone.strip(),
+        "city": data.city.strip(),
+        "credit_limit": limit,
+    }
+
+
+class PartyService:
+    def __init__(self, conn: sqlite3.Connection, role: str, user_id: str | None) -> None:
+        self.conn, self.role, self.user_id = conn, role, user_id
+
+    def create(self, data: PartyInput) -> str:
+        if self.role not in _CAN_ADD:
+            raise PermissionDenied("Your role cannot add parties")
+        if Decimal(data.credit_limit) != 0 and self.role != "owner":
+            raise PermissionDenied("Only the Owner sets credit limits")
+        row = _validate(data)
+        party_id = str(uuid.uuid4())
+        now = utc_now()
+        with transaction(self.conn):
+            self.conn.execute(
+                "INSERT INTO party (id, party_name, party_type, roles, phone, city, credit_limit, created_at, "
+                "updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
+                (
+                    party_id,
+                    row["party_name"],
+                    row["party_type"],
+                    json.dumps(row["roles"]),
+                    row["phone"],
+                    row["city"],
+                    row["credit_limit"],
+                    now,
+                    now,
+                ),
+            )
+            enqueue(
+                self.conn,
+                rpc="sf_upsert_party",
+                entity="party",
+                entity_id=party_id,
+                payload={"id": party_id, "base_version": 0, **row},
+            )
+            audit(self.conn, user_id=self.user_id, action="create", entity="party", entity_id=party_id, detail=row)
+        return party_id
+
+    def update(self, party_id: str, data: PartyInput) -> None:
+        if self.role not in _CAN_EDIT:
+            raise PermissionDenied("Only the Owner edits saved parties")
+        row = _validate(data)
+        with transaction(self.conn):
+            current = self.conn.execute("SELECT version FROM party WHERE id=?", (party_id,)).fetchone()
+            if current is None:
+                raise ValidationError("id", "party not found")
+            self.conn.execute(
+                "UPDATE party SET party_name=?, party_type=?, roles=?, phone=?, city=?, credit_limit=?, "
+                "sync_state='pending', updated_at=? WHERE id=?",
+                (
+                    row["party_name"],
+                    row["party_type"],
+                    json.dumps(row["roles"]),
+                    row["phone"],
+                    row["city"],
+                    row["credit_limit"],
+                    utc_now(),
+                    party_id,
+                ),
+            )
+            # base_version = the server version this edit was made from (optimistic check, SYNC-10)
+            enqueue(
+                self.conn,
+                rpc="sf_upsert_party",
+                entity="party",
+                entity_id=party_id,
+                payload={"id": party_id, "base_version": current["version"], **row},
+            )
+            audit(self.conn, user_id=self.user_id, action="update", entity="party", entity_id=party_id, detail=row)
+
+    def list_page(self, offset: int = 0, limit: int = 200, active_only: bool = True) -> list[sqlite3.Row]:
+        where = "WHERE active = 1" if active_only else ""
+        return self.conn.execute(
+            f"SELECT id, party_code, party_name, party_type, city, credit_limit, sync_state FROM party {where} "  # noqa: S608
+            "ORDER BY party_name, id LIMIT ? OFFSET ?",
+            (limit, offset),
+        ).fetchall()
+
+
+def apply_server_result(conn: sqlite3.Connection, entity_id: str, outcome: str, result: dict[str, Any]) -> None:
+    """Called by the sync engine inside its transaction after the server answered."""
+    if outcome in ("applied", "duplicate"):
+        version = int(result.get("version", 0))
+        # later offline edits of the same party were made on top of this one: move their base version
+        rebase_pending(conn, "party", entity_id, version)
+        still_pending = conn.execute(
+            "SELECT 1 FROM outbox WHERE entity='party' AND entity_id=? AND status != 'done'", (entity_id,)
+        ).fetchone()
+        conn.execute(
+            "UPDATE party SET version=?, party_code=COALESCE(?, party_code), sync_state=? WHERE id=?",
+            (version, result.get("party_code"), "pending" if still_pending else "synced", entity_id),
+        )
+    else:
+        conn.execute("UPDATE party SET sync_state=? WHERE id=?", (outcome, entity_id))

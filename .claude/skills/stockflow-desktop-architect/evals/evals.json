@@ -1,0 +1,69 @@
+{
+  "skill_name": "stockflow-desktop-architect",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We still have the old Tkinter app. Port its Bora Entry screen into this PySide6 starter.",
+      "expected_output": "Follow ADR-0001 (stack already decided). Read the old screen and its service code first; move calculations and rules into domain/services with oracle tests; build the PySide6 page on the services; no UI-thread network calls; outbox + RPC per the feature-builder steps.",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": [
+        "Reads legacy code before porting",
+        "Logic in services, not UI",
+        "No UI-thread network calls"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "The Sales Invoice window freezes for 5 seconds when saving on slow internet.",
+      "expected_output": "Move submit to a worker (QRunnable/signals or thread + after()), disable Save while posting, show result on UI thread; service performs one RPC/local post; measure before/after.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-04"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No I/O on UI thread"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Build the Daily Production entry screen.",
+      "expected_output": "Grid of looms with beams; Linked/Calc read-only; efficiency from domain formulas; each row posted as its own document with its own key and per-row result; duplicate loom/date/shift blocked; keyboard flow; permissions; tests.",
+      "files": [],
+      "rule_refs": [
+        "BR-27",
+        "F-15",
+        "PERM-01"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Services hold formulas",
+        "Per-row results"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Put the Supabase query for parties directly in the combobox code to keep it simple.",
+      "expected_output": "No: UI → services → repositories; UI never imports supabase; repository serves local data (offline-first).",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": [
+        "Layer rule"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Data folder is C:\\StockFlow\\data; it fails on Linux.",
+      "expected_output": "Use platformdirs for per-user data/config, pathlib, never the install folder.",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": [
+        "Cross-platform paths"
+      ]
+    }
+  ]
+}

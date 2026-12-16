@@ -1,0 +1,95 @@
+{
+  "skill_name": "stockflow-offline-sync",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Make Bora Entry work when the internet is down, and make sure entries survive an app restart.",
+      "expected_output": "Local SQLite transaction writes the document and outbox row together (WAL, synchronous=FULL); client_doc_id generated at form open; test kills the process and verifies document+outbox both or neither; after restart pending rows upload via idempotent RPC.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-01",
+        "SYNC-02",
+        "SYNC-03",
+        "SYNC-04"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Same transaction for document and outbox",
+        "Real kill test"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Supabase returned 500 for half the queue. Can we clear the failed rows so new ones go through?",
+      "expected_output": "No. 5xx are retried with backoff; rows are never discarded; only business rejections go to the conflict inbox; unrelated rows continue, dependants wait.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-07",
+        "SYNC-08",
+        "SYNC-05"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Failed sync never loses local data"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Two offline PCs both sold than TH-0505. What happens at sync?",
+      "expected_output": "Server re-checks than In stock; second upload rejected with BLOCK reason into Sync Conflicts; Owner resolves by audited cancel/edit; no auto-merge. Whether two PCs may write offline is EQ-03.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-09",
+        "SYNC-12",
+        "EQ-03",
+        "BR-50"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No silent last-write-wins"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Attach a bill photo while offline.",
+      "expected_output": "Pillow on a worker: EXIF transpose, max side 1600, JPEG 80; saved locally; image_queue row; uploaded after the document syncs to the private bucket at a deterministic path; DB path set; local file deleted only after both confirmed.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-14",
+        "SYNC-15"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Document does not wait for image"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Number invoices offline as SA-0034, SA-0035 on each PC.",
+      "expected_output": "Do not choose a scheme: offline numbering is EQ-02 because printed numbers can never change. Until decided, single writer device or online numbering.",
+      "files": [],
+      "rule_refs": [
+        "EQ-02",
+        "SYNC-13"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Keeps EQ-02 open"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Power was cut right after the server saved a payment but before the PC marked it done.",
+      "expected_output": "On restart the row in sending goes back to pending and is resent with the same key; server returns existing result; marked done; no duplicate.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-06",
+        "SYNC-03"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Explains idempotent resend"
+      ]
+    }
+  ]
+}

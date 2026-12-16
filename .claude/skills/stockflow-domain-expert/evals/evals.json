@@ -1,0 +1,171 @@
+{
+  "skill_name": "stockflow-domain-expert",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A Bora Entry has two lines from Example Cotton Mills, Owner Own: Cotton 30s Tana lot T-031, 5 bags, and Cotton 30s Bana lot B-032, 5 bags, rate Rs 3,000 per 10 lbs. What stock and supplier bill must the save produce?",
+      "expected_output": "Tana store T-031 +500 lbs, Bana store B-032 +500 lbs (F-11, 100 lbs/bag from Settings); each line Rs 150,000 (F-12); supplier bill Rs 300,000, due 31-12-2026 with 30 credit days (F-23); ledger Credit 300,000; Gatepass Inward.",
+      "files": [],
+      "rule_refs": [
+        "F-11",
+        "F-12",
+        "F-23",
+        "BR-20",
+        "BR-22",
+        "FIN-01"
+      ],
+      "oracle_checks": [
+        [
+          "f11_bora_total_lbs",
+          [
+            5,
+            100
+          ],
+          "500"
+        ],
+        [
+          "f12_bora_amount",
+          [
+            500,
+            3000
+          ],
+          "150000"
+        ]
+      ],
+      "expectations": [
+        "Uses rate per 10 lbs, not per lb",
+        "Reads bag weight from Settings",
+        "Routes each line by Use",
+        "Creates bill only because Owner = Own"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Sizing Output SO-012 received 2 beams of 1,080 m with 4,788 ends of 30s yarn from 500 lbs sent; 38 lbs came back. Reconcile the yarn and give wastage and pick-up for a 238 lb beam.",
+      "expected_output": "Yarn in beam 224.4 lbs each (F-07), 448.8 total; wastage 500 − 448.8 − 38 = 13.2 lbs = 2.6% (F-08), under 3% alert; pick-up (238 − 224.4)/224.4 = 6.1% (F-09). Movements: −500 At sizing, +2 beams ready, +38 Tana store T-031, +13.2 Waste.",
+      "files": [],
+      "rule_refs": [
+        "F-07",
+        "F-08",
+        "F-09",
+        "BR-24",
+        "INV-R2"
+      ],
+      "oracle_checks": [
+        [
+          "f07_yarn_in_beam",
+          [
+            4788,
+            1080,
+            30
+          ],
+          "224.4067"
+        ]
+      ],
+      "expectations": [
+        "Blocks if in beams + returned > sent",
+        "Wastage alert from Settings (3%)",
+        "States the reconciliation identity"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Loom L-07 (RPM 140) made 30 m of Q-01 on a 12-hour shift with 60 stop minutes and was issued 6.2 lbs of bana lot B-032. What must production deduct and what are the efficiencies?",
+      "expected_output": "Bana store B-032 −6.2 lbs; beam BM-0101 −32.4 m tana (30 × 1.08); max meters 37.65; efficiency 79.7% (F-15); running efficiency 86.9% (F-16); bana expected 5.86 lbs; picks for pay 2,040 (F-19, unit from Settings OQ-02).",
+      "files": [],
+      "rule_refs": [
+        "F-15",
+        "F-16",
+        "F-19",
+        "BR-27",
+        "OQ-02",
+        "PD-01"
+      ],
+      "oracle_checks": [
+        [
+          "f15_efficiency_pct",
+          [
+            30,
+            140,
+            68,
+            12
+          ],
+          "79.68"
+        ],
+        [
+          "f16_running_efficiency_pct",
+          [
+            30,
+            140,
+            68,
+            720,
+            60
+          ],
+          "86.92"
+        ]
+      ],
+      "expectations": [
+        "Deducts bana in lbs and tana in meters from the beam",
+        "Does not hard-code pick unit",
+        "Mentions bana wastage check is per beam (PD-01)"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Job-work order JW-007 for Example Traders: received 660 lbs, delivered 1,000 m of Q-01, nothing returned, 220 lbs still held, allowed wastage 3%. Is the order within tolerance and what is the conversion bill at 0.30?",
+      "expected_output": "Yarn in cloth 419.6 lbs; wastage 20.4 lbs = 4.6% of 440 used → above 3%, flagged (F-35). Conversion bill 1,000 × 68 × 0.30 = Rs 20,400 (F-21) debited to the client. No supplier bill; job-work meters excluded from cost per meter.",
+      "files": [],
+      "rule_refs": [
+        "F-35",
+        "F-21",
+        "BR-30",
+        "FIN-51",
+        "INV-04"
+      ],
+      "oracle_checks": [
+        [
+          "f21_conversion_bill",
+          [
+            1000,
+            68,
+            "0.30"
+          ],
+          "20400"
+        ]
+      ],
+      "expectations": [
+        "Keeps client stock separate (Owner)",
+        "Flags order above allowed wastage"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "The cost sheet example says 693.4 lbs of tana for 3,000 m but F-03 gives 0.2244 lbs/m. Which do we implement?",
+      "expected_output": "Implement the field formula: actual tana used (meters from production converted to lbs via the beam's yarn-in-beam per meter) and actual bana issued, times lot rates. 693.4 = recipe × 1.03 wastage and is illustrative; logged as PD-03 for confirmation, not changed.",
+      "files": [],
+      "rule_refs": [
+        "PD-03",
+        "FIN-52",
+        "F-32"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Does not change the formula to match the example",
+        "Cites PD-03"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Hard-code sizing charges as per beam since that's what most units do.",
+      "expected_output": "Refuse to hard-code: OQ-01 (per beam vs per lb) is open. Keep Rate Basis as a dropdown and support both in Expected Sizing Bill and beam cost.",
+      "files": [],
+      "rule_refs": [
+        "OQ-01"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Keeps the open question open"
+      ]
+    }
+  ]
+}

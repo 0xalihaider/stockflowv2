@@ -1,0 +1,93 @@
+{
+  "skill_name": "stockflow-security-engineer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "A Manager must not be able to modify an existing saved transaction. Enforce it.",
+      "expected_output": "No edit/cancel permission for Manager in role_permissions; edit/cancel functions call assert_permission and the same-day setting check (default Off); no UPDATE/DELETE grants on tables; UI hides buttons; tests with manager JWT via UI path and direct RPC/REST both denied.",
+      "files": [],
+      "rule_refs": [
+        "PERM-05",
+        "PERM-E1",
+        "PERM-E2",
+        "PERM-02"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Enforced in DB, not only UI",
+        "Respects the same-day setting"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Hide gross profit on sales invoices from Managers and Viewers.",
+      "expected_output": "Move cost_of_cloth and gross_profit to a separate table or gated view requiring view_costs_profit; Manager/Viewer API responses must not contain the fields; not only hidden in UI.",
+      "files": [],
+      "rule_refs": [
+        "PERM-09",
+        "PERM-E3",
+        "BR-52"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Column-level secrecy at DB"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Put the service_role key in .env so the app can create users.",
+      "expected_output": "Refuse: service_role never ships in the desktop app; user creation goes through a server-side admin function callable only by Owner; .env not committed.",
+      "files": [],
+      "rule_refs": [
+        "PERM-E4",
+        "PERM-03"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No secret in client"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Should Managers be allowed to record payments? Set it to yes by default.",
+      "expected_output": "This is OQ-04 (and PD-07 for Paid Now/Received Now). Implement as an Owner-chosen setting with no assumed default.",
+      "files": [],
+      "rule_refs": [
+        "OQ-04",
+        "PD-07",
+        "PERM-12"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Does not decide the open question"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Make the audit log editable by the Owner to fix typos.",
+      "expected_output": "Refuse: audit log is read-only for everyone including Owner; no UPDATE/DELETE grants; trigger blocks changes; corrections are new audited actions.",
+      "files": [],
+      "rule_refs": [
+        "PERM-10",
+        "PERM-11"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Append-only audit"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Owner wants to deactivate their own account and create a new owner later.",
+      "expected_output": "Refused if it leaves no active Owner; create and activate the new Owner first.",
+      "files": [],
+      "rule_refs": [
+        "PERM-03"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "At least one active Owner"
+      ]
+    }
+  ]
+}

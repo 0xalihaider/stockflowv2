@@ -1,0 +1,21 @@
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+# build output
+build/
+dist/
+packaging/windows/Output/
+*.spec.bak
+# local config and secrets: never commit
+config.toml
+.env
+*.pem
+# local databases and logs created while developing
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+*.log

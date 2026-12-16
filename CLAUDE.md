@@ -41,6 +41,7 @@ uv run pytest -q                          # tests (set QT_QPA_PLATFORM=offscreen
 uv run ruff check src tests && uv run ruff format --check src tests && uv run mypy
 uv run python -I tools/validate_pack.py   # skills/rules consistency
 uv add <package>                          # add a dependency (updates pyproject + uv.lock)
+tools/test_server_sql.sh                  # server SQL checks on a throwaway PostgreSQL
 packaging/windows/build.ps1               # Windows installer (on Windows)
 ```
 
@@ -63,7 +64,7 @@ packaging/            PyInstaller spec, Inno Setup script, build scripts
 
 ## Non-negotiable rules
 
-1. Do not invent or reinterpret business requirements. Do not resolve anything in `OPEN_QUESTIONS.md` by assumption; keep it configurable, parametrized in tests, or unbuilt.
+1. Do not invent or reinterpret business requirements. Do not resolve anything in `OPEN_QUESTIONS.md` by assumption; follow the flexibility rule below.
 2. Stock is the sum of movements (INV-01). Party balance = Σ Debit − Σ Credit, positive = they owe us (BR-03). Account balance = opening + in − out (BR-04).
 3. One Save = one atomic local transaction across business rows, outbox and audit (SYNC-01); one idempotent server RPC per document re-checks everything under lock (SYNC-03, SYNC-04, SYNC-12).
 4. Entries, masters and users are never deleted. Edits and cancels reverse and re-post, with audit and reason (BR-06, BR-07).
@@ -74,6 +75,10 @@ packaging/            PyInstaller spec, Inno Setup script, build scripts
 9. UI never blocks on network or heavy work; UI → services → repositories only.
 10. Migrations are append-only: never edit a released migration file (local or server).
 11. User data lives in per-user folders, never in the install folder; upgrades and uninstall keep it.
+
+## Flexibility rule (owner, 17 Dec 2026)
+
+When something is unclear or missing, build the more flexible option (offer both, keep it switchable), list it in ROADMAP "Flexible options", and carry on. Ask first only for things that cost money, publish data, delete work or weaken security. For units: store one value in the PRD unit (yarn in lbs), and also accept and show the other (kg) by conversion, so the two can never disagree.
 
 ## Roadmap tracking
 

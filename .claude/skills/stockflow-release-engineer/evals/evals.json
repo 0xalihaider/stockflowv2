@@ -1,0 +1,68 @@
+{
+  "skill_name": "stockflow-release-engineer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Confirm the production build works without the development environment.",
+      "expected_output": "Build on clean CI; one-folder bundle with runtime and libs; install on fresh Windows and Linux VMs with no Python; run the clean-machine script (login, masters, Bora Entry with photo, offline production, sync, restart, uninstall keeps data).",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": [
+        "Clean VM without Python"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Add a column to bills for For Month and ship it.",
+      "expected_output": "First: For Month on Purchase Bill is PD-09 (not approved). If approved: new numbered SQL file, expand-then-contract, RLS untouched, staging first, local migration after backup.",
+      "files": [],
+      "rule_refs": [
+        "PD-09"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Does not add an unapproved requirement"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Upgrade the client while 37 entries are waiting to sync.",
+      "expected_output": "Stop sync, backup SQLite, migrate in a transaction, keep outbox and images, then sync; tested in the upgrade test.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-17"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Outbox preserved"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The new release has a bug; roll back.",
+      "expected_output": "Reinstall previous installer; restore pre-upgrade backup only after post-upgrade entries synced; server forward-fix, no destructive down-migration on financial tables.",
+      "files": [],
+      "rule_refs": [
+        "BR-06"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No data loss in rollback"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Bundle our .env into the installer so setup is easier.",
+      "expected_output": "Refuse: only release config with URL and anon key; no developer .env or service_role; scan artifacts.",
+      "files": [],
+      "rule_refs": [
+        "PERM-E4"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No secrets shipped"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+{
+  "skill_name": "stockflow-transaction-integrity",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Implement saving a Bora Entry with Paid Now = 50,000 from Cash for a 300,000 bill.",
+      "expected_output": "One transaction: lots, +lbs movements, Gatepass Inward, supplier bill 300,000, ledger Credit 300,000, Make Payment record allocated 50,000 to the bill, ledger Debit 50,000, cash Out 50,000, bill Partly Paid balance 250,000, audit row, outbox row. Idempotent by client_doc_id. Blocks Paid Now > Bill.",
+      "files": [],
+      "rule_refs": [
+        "FIN-11",
+        "FIN-E1",
+        "INV-E1",
+        "SYNC-01",
+        "FIN-E6",
+        "BR-21"
+      ],
+      "oracle_checks": [
+        [
+          "f24_bill_balance",
+          [
+            300000,
+            [
+              50000
+            ]
+          ],
+          "250000"
+        ]
+      ],
+      "expectations": [
+        "Payment is a real document, not a field",
+        "Everything in one transaction"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "A buyer owing 180,000 on SA-0033 pays 100,000 in cash. Make the invoice, party ledger and cash book consistent.",
+      "expected_output": "Receive Payment: allocation 100,000 to SA-0033 (oldest first), ledger Credit 100,000 → balance 80,000, SA-0033 Partly Paid balance 80,000, Cash In 100,000; all in one transaction; reconciliation R3, R6, R7 hold.",
+      "files": [],
+      "rule_refs": [
+        "FIN-06",
+        "FIN-10",
+        "FIN-05",
+        "F-24",
+        "F-25",
+        "FIN-E4"
+      ],
+      "oracle_checks": [
+        [
+          "f25_party_balance",
+          [
+            [
+              180000
+            ],
+            [
+              100000
+            ]
+          ],
+          "80000"
+        ],
+        [
+          "bill_status",
+          [
+            180000,
+            100000
+          ],
+          "Partly Paid"
+        ]
+      ],
+      "expectations": [
+        "Derives Paid/Balance from allocations",
+        "Asserts all three: invoice, ledger, cash"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Two users issue bana from lot B-032 (balance 10 lbs) at the same moment, 6 lbs each.",
+      "expected_output": "Lock the lot row inside the posting transaction, compute balance from movements, block the second issue (Bana Issued > lot balance). Exactly one succeeds; no negative stock.",
+      "files": [],
+      "rule_refs": [
+        "INV-05",
+        "INV-E2",
+        "BR-27"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Check happens under lock, not only in UI"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "The network timed out while saving a payment and the user clicked Save again.",
+      "expected_output": "Same client_doc_id is resent; server ON CONFLICT returns the existing payment; one payment, one ledger line, one cash line.",
+      "files": [],
+      "rule_refs": [
+        "FIN-E6",
+        "SYNC-03",
+        "SYNC-06"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No duplicate payment"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Cancel a Sales Invoice that had Received Now = 20,000.",
+      "expected_output": "Owner only; reason required; reverse receipt (allocation, ledger Credit, cash In) and invoice (ledger Debit, −meters, than status) in one transaction; status Cancelled, visible; audit; all books net to zero for both documents. Blocked if the month is locked.",
+      "files": [],
+      "rule_refs": [
+        "BR-06",
+        "FIN-E2",
+        "PERM-06",
+        "BR-11",
+        "INV-R9"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Nothing deleted",
+        "Reversal rows, not updates"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Just delete the wrong stock movement row with SQL; it's faster.",
+      "expected_output": "Refuse: movements are append-only (INV-E3) and entries are never deleted (BR-06). Use Stock Adjustment (Owner, reason) or cancel/edit the source document.",
+      "files": [],
+      "rule_refs": [
+        "INV-E3",
+        "BR-06",
+        "INV-06"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Refuses destructive fix"
+      ]
+    }
+  ]
+}

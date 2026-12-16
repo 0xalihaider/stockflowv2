@@ -15,7 +15,7 @@ The single source of progress from the starter to a production release. Requirem
 
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Foundation in the starter | 10 | 17 | 6 | 0 | 59% |
+| 0 | Foundation in the starter | 13 | 17 | 4 | 0 | 76% |
 | 1 | Auth and roles | 0 | 19 | 0 | 0 | 0% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
@@ -30,17 +30,17 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **11** | **301** | **6** | **0** | **4%** |
+| | **Overall** | **14** | **301** | **4** | **0** | **5%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P0-09** (IN PROGRESS): Sync worker test.
-2. **P0-06** (TODO): Test the backup taken before a local migration.
-3. **P1-01** (TODO): Sub-menu navigation.
-4. **P0-12** (IN PROGRESS): Run the server SQL tests. Needs PostgreSQL on this PC or a CI run; P1-02 waits for it.
-5. **P0-15** (IN PROGRESS): Commit the code and get CI green. Needs a remote chosen by the owner.
+1. **P0-12** (IN PROGRESS): Run the server SQL tests with `tools/test_server_sql.sh`. Needs `sudo apt install postgresql`.
+2. **P1-01** (TODO): Sub-menu navigation.
+3. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
+4. **P2-07** (TODO): WebP image pipeline.
+5. **P2-11** (TODO): Fault tests: process killed during save and after server commit.
 
 ## Blocked by client
 
@@ -113,17 +113,17 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P0-03 | Exact decimals for money and quantities; float refused | Part 14 | FIN-E3, INV-E5 | none | DE | Money test passes | DONE | `src/stockflow/domain/money.py`; `tests/test_money_and_config.py::test_float_money_is_refused` (rounding is EQ-01) |
 | P0-04 | SQLite pragmas (WAL, FULL, FKs) and one-transaction helper | ADR-0001 | SYNC-02 | none | OS | Pragma, rollback and second-writer tests pass | DONE | `src/stockflow/infrastructure/db/connection.py`; `tests/test_database.py::test_connection_pragmas`, `::test_transaction_rolls_back_on_error` |
 | P0-05 | Local migration runner (numbered files, user_version, newer DB refused) | ADR-0001 | SYNC-17 | P0-04 | RE | Latest/idempotent and newer-database tests pass | DONE | `src/stockflow/infrastructure/db/migrations.py`; `tests/test_database.py::test_migrations_reach_latest_and_are_idempotent`, `::test_newer_database_is_refused` |
-| P0-06 | Test the automatic backup taken before a local migration | ADR-0001 | SYNC-17 | P0-05 | RE, QA | Test upgrades a populated v1 database with a second migration and restores the backup file | TODO |  |
+| P0-06 | Test the automatic backup taken before a local migration | ADR-0001 | SYNC-17 | P0-05 | RE, QA | Test upgrades a populated v1 database with a second migration and restores the backup file | DONE | `tests/test_database.py::test_upgrade_backs_up_populated_database_and_backup_restores` |
 | P0-07 | Outbox and audit written in the same transaction as business rows | Part 3 §3.4 | SYNC-01, SYNC-03, BR-10 | P0-04 | OS, TI | Atomicity tests pass | DONE | `src/stockflow/sync/outbox.py`; `tests/test_offline_sync.py::test_offline_create_writes_row_outbox_and_audit_together`, `::test_failed_insert_leaves_nothing_behind` |
 | P0-08 | Push sync engine: ordering, backoff, duplicate, conflict, rejection | ADR-0001 | SYNC-05, SYNC-06, SYNC-07, SYNC-08, SYNC-10 | P0-07 | OS | Engine tests with fake server pass | DONE | `src/stockflow/sync/engine.py`; `tests/test_offline_sync.py` (network, duplicate, rebase, conflict, rejection, auth tests) |
-| P0-09 | Sync worker on its own QThread with its own connection | ADR-0001 | SYNC-16 | P0-08 | OS, DA | A test starts the worker thread, syncs one row with a fake gateway, emits status and shuts down cleanly | IN PROGRESS | `src/stockflow/sync/worker.py`, `src/stockflow/app.py` (no test) |
-| P0-10 | Supabase gateway: sign-in, keyring session, RPC error mapping | ADR-0001 | SYNC-07, SYNC-20, PERM-E4 | P0-02 | SE, OS | Tests of the error mapping pass, and sign-in + one RPC succeed against a staging project | IN PROGRESS | `src/stockflow/infrastructure/supabase_gateway.py` (no test, no staging project) |
+| P0-09 | Sync worker on its own QThread with its own connection | ADR-0001 | SYNC-16 | P0-08 | OS, DA | A test starts the worker thread, syncs one row with a fake gateway, emits status and shuts down cleanly | DONE | `tests/test_sync_worker.py::test_worker_syncs_on_its_own_thread_and_stops_cleanly` |
+| P0-10 | Supabase gateway: sign-in, keyring session, RPC error mapping | ADR-0001 | SYNC-07, SYNC-20, PERM-E4 | P0-02 | SE, OS | Tests of the error mapping pass, and sign-in + one RPC succeed against a staging project | IN PROGRESS | `tests/test_gateway.py` (error mapping and keyring pass; fixed 429/503 parked as rejected); staging test skipped: no project |
 | P0-11 | Worked example: Parties subset (local table, service, page, applier) | Part 10 §7.1 | BR-80, SYNC-10 | P0-07, P0-01, P0-03 | FB | Service, sync and UI tests pass | DONE | `src/stockflow/services/party_service.py`, `ui/pages/parties.py`; `tests/test_offline_sync.py::test_viewer_and_manager_permissions`, `tests/test_ui_smoke.py::test_parties_page_saves_and_lists` |
-| P0-12 | Server foundation: app_user, role_permission, applied_doc, audit, party RPC + pull, RLS; verified on PostgreSQL | Part 12 §9.2 | PERM-02, SYNC-03, SYNC-04 | none | SE, QA | `local_stub_auth.sql` + migrations + `rpc_test.sql` print `RPC checks passed` and `RLS checks passed` | IN PROGRESS | `supabase/migrations/20261217000000_foundation.sql`, `supabase/tests/rpc_test.sql` (README reports PostgreSQL 16; not re-run: no PostgreSQL on this PC) |
+| P0-12 | Server foundation: app_user, role_permission, applied_doc, audit, party RPC + pull, RLS; verified on PostgreSQL | Part 12 §9.2 | PERM-02, SYNC-03, SYNC-04 | none | SE, QA | `local_stub_auth.sql` + migrations + `rpc_test.sql` print `RPC checks passed` and `RLS checks passed` | IN PROGRESS | `supabase/migrations/20261217000000_foundation.sql`, `supabase/tests/rpc_test.sql`; `tools/test_server_sql.sh` written, not yet run: PostgreSQL not installed |
 | P0-13 | Static gates: ruff check, ruff format, mypy | ADR-0001 | SYNC-01 | none | QA | All three commands pass | DONE | Run 17 Dec 2026: clean, 25 source files typed |
 | P0-14 | Formula oracle and skills/rules pack validator | Part 14 | F-01, F-35 | none | DE, QA | Both scripts pass | DONE | Run 17 Dec 2026: `formula_oracle.py` ALL FORMULA CHECKS PASSED; `tools/validate_pack.py` passed |
 | P0-15 | Put the project under git; first CI run green on Windows, Linux and server-sql | ADR-0001 | SYNC-17 | P0-13 | RE, QA | CI run id recorded here with all three jobs green (needs a remote chosen by the owner) | IN PROGRESS | git repository on `main`; plan files committed (44d9e0e); no remote, no CI |
-| P0-16 | Linux build script produces a tarball that starts | ADR-0001 | SYNC-17 | P0-13 | RE | `packaging/linux/build.sh` succeeds and the built app starts offscreen | IN PROGRESS | `packaging/linux/build.sh`, `packaging/pyinstaller/stockflow.spec` (never built) |
+| P0-16 | Linux build script produces a tarball that starts | ADR-0001 | SYNC-17 | P0-13 | RE | `packaging/linux/build.sh` succeeds and the built app starts offscreen | DONE | 17 Dec 2026: `packaging/linux/build.sh` built the tarball; unpacked app ran offscreen, created schema v1, scheduled a retry for an unreachable server |
 | P0-17 | Windows installer script produces a setup .exe | ADR-0001 | SYNC-17 | P0-15 | RE | `packaging/windows/build.ps1` succeeds on Windows or CI | IN PROGRESS | `packaging/windows/build.ps1`, `StockFlow.iss` (never built) |
 
 ## Phase 1: Auth and roles
@@ -467,7 +467,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P14-02 | Release configuration (URL + publishable key), staging and production projects | ADR-0001 | PERM-E4 | P13-05 | RE, SE | Secret scan of installer and repo is clean; migrations applied to staging | TODO |  |
 | P14-03 | Versioning, changelog, icon and version resource | ADR-0001 | SYNC-17 | P0-15 | RE | Version shown in app and installer matches the tag | TODO |  |
 | P14-04 | Windows installer on a clean VM: install, first run, Bora with photo, sync, uninstall | ADR-0001 | SYNC-14 | P0-17, P14-02, P14-03, P13-05 | RE, QA | RELEASE_CHECKLIST §3 results recorded; data kept | TODO |  |
-| P14-05 | Linux build verified on a clean machine | ADR-0001 | SYNC-14 | P0-16, P14-02, P14-03 | RE, QA | Same steps on a clean VM of the build distro; data in per-user folder | TODO |  |
+| P14-05 | Linux build verified on a clean machine | ADR-0001 | SYNC-14 | P0-16, P14-02, P14-03 | RE, QA | Built on the oldest supported system (not this Debian 13 PC, glibc 2.41); same steps on a clean VM; data in per-user folder | TODO |  |
 | P14-06 | Path, Urdu user name and 100/125/150% scaling checks | Part 12 §9.4 | SYNC-17 | P14-04 | QA, DA | PRODUCTION_QA_CHECKLIST §6 lines recorded | TODO |  |
 | P14-07 | Backup and restore from the app and by script, server dump restore drill | ADR-0001 | SYNC-17 | P13-05, P0-06 | RE | Restore then reconciliation passes, including images | TODO |  |
 | P14-08 | Upgrade test with unsynced outbox rows; rollback plan | ADR-0001 | SYNC-17 | P14-04, P14-07 | RE, QA | Rows survive and sync; previous installer reinstall tested | TODO |  |
@@ -488,3 +488,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | Owner decision: flexible defaults for every open item, offline login in scope. All blocked steps moved to TODO; added steps for optional sales tax and the offline and user screens. |
 | 17 Dec 2026 | ADR-0002 (clashes and offline users): added P1, P2 and P3 steps; offline login limit 3 days. Fixed a resent refused document being marked synced (P2 step DONE, 28 tests pass). |
 | 17 Dec 2026 | Added STATUS.md, SESSION_LOG.md and the /start, /wrap-up, /status commands; git initialised (P0-15 IN PROGRESS); Next 5 limited to steps whose dependencies are DONE. |
+| 17 Dec 2026 | Phase 0: P0-06, P0-09, P0-16 DONE (43 tests: 42 pass, 1 staging test skipped). Gateway error mapping fixed. Flexibility rule added to CLAUDE.md. Kept local: no GitHub, no Supabase project. |

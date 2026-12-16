@@ -1,0 +1,16 @@
+"""Domain errors. Services raise these; the UI turns them into messages."""
+
+
+class DomainError(Exception):
+    """A business rule refused the action."""
+
+
+class ValidationError(DomainError):
+    def __init__(self, field: str, message: str) -> None:
+        super().__init__(f"{field}: {message}")
+        self.field = field
+        self.message = message
+
+
+class PermissionDenied(DomainError):
+    """The current role may not do this (PERMISSIONS_REFERENCE.md). The server re-checks (PERM-02)."""

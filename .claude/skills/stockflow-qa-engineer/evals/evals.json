@@ -1,0 +1,134 @@
+{
+  "skill_name": "stockflow-qa-engineer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Write tests proving that saving a Bora Entry produces correct yarn stock and supplier bill.",
+      "expected_output": "Posting test on fresh DB: Tana T-031 +500, Bana B-032 +500, bill 300,000 Unpaid due 31-12-2026, ledger −300,000, GP-IN, audit; blocks (Rate 0 Own, Bags ≤ 0, duplicate lot, Paid Now > Bill); idempotency; expected values from oracle.",
+      "files": [],
+      "rule_refs": [
+        "BR-21",
+        "BR-22",
+        "F-11",
+        "F-12",
+        "F-23"
+      ],
+      "oracle_checks": [
+        [
+          "f23_due_date",
+          [
+            "2026-12-01",
+            30
+          ],
+          "2026-12-31"
+        ]
+      ],
+      "expectations": [
+        "Asserts all books",
+        "Expected values from PRD"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Test that Sizing Output reconciles yarn sent, yarn in beams, returned yarn and wastage.",
+      "expected_output": "Golden step 3 assertions + R9 query: 500 = 448.8 + 38 + 13.2; negative wastage blocked; duplicate beam blocked; partial receipts parametrized as PD-11.",
+      "files": [],
+      "rule_refs": [
+        "INV-R2",
+        "F-08",
+        "BR-24",
+        "PD-11"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Reconciliation identity asserted"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Test that production deducts the correct Bana and Tana quantities.",
+      "expected_output": "After PR rows totalling 1,000 m with 205 lbs bana: B-032 balance 295, BM-0101 meters left 0 (1,080 − 1,000 × 1.08); per-row tana 32.4 m for 30 m; block bana > lot balance and duplicate loom/date/shift.",
+      "files": [],
+      "rule_refs": [
+        "BR-27",
+        "F-17",
+        "INV-R3",
+        "INV-R4"
+      ],
+      "oracle_checks": [
+        [
+          "f17_beam_meters_left",
+          [
+            1080,
+            1000,
+            "0.08"
+          ],
+          "0"
+        ]
+      ],
+      "expectations": [
+        "Tana in meters, bana in lbs"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Test that a partial payment updates its bill, party ledger and cash/bank book consistently.",
+      "expected_output": "Bill 5,000 Unpaid → pay 2,500 Partly Paid balance 2,500 → pay 2,500 Paid; ledger and cash lines match; R3, R6, R7 return nothing.",
+      "files": [],
+      "rule_refs": [
+        "FIN-05",
+        "FIN-E4",
+        "F-24"
+      ],
+      "oracle_checks": [
+        [
+          "bill_status",
+          [
+            5000,
+            2500
+          ],
+          "Partly Paid"
+        ],
+        [
+          "bill_status",
+          [
+            5000,
+            5000
+          ],
+          "Paid"
+        ]
+      ],
+      "expectations": [
+        "Uses PRD 8.0 example"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Prove offline entries survive application restart and failed sync loses nothing.",
+      "expected_output": "S-01, S-02, S-03, S-05, S-12 with real process kill and network block; inspect SQLite after restart; rejected rows in conflict inbox.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-01",
+        "SYNC-08"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Real kill, not mocks"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Write the permission tests.",
+      "expected_output": "Generate from PERMISSIONS_REFERENCE table: every role × row × action at RLS with real JWTs; '(setting)' rows run both ways; column absence for Manager/Viewer; P-01..P-12.",
+      "files": [],
+      "rule_refs": [
+        "PERM-E6",
+        "PERM-12"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Settings parametrized"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "skill_name": "stockflow-feature-builder",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Add the Expense Heads master screen.",
+      "expected_output": "Read PRD Part 10 §7.5 fields; local migration 0002 with version and sync_state; server migration with RLS, role_permission rows from the PRD table (Owner/Accountant A V E, Manager and Viewer none), sf_upsert RPC with client_doc_id and base_version; service + applier registered; page; tests incl. denied roles.",
+      "files": [],
+      "rule_refs": ["SYNC-01", "SYNC-10", "PERM-02"],
+      "oracle_checks": [],
+      "expectations": ["PRD fields only", "Both migrations", "Permission row from PRD", "Tests for denied roles"]
+    },
+    {
+      "id": 2,
+      "prompt": "Just insert the bora entry row now and add it to the sync queue later in a background job.",
+      "expected_output": "Refuse: the outbox row must be written in the same local transaction as the business rows, or a power cut loses the upload. Use transaction() + enqueue().",
+      "files": [],
+      "rule_refs": ["SYNC-01"],
+      "oracle_checks": [],
+      "expectations": ["Same transaction", "Explains the failure mode"]
+    },
+    {
+      "id": 3,
+      "prompt": "Allow the app to insert sales invoices directly into the Supabase table with an RLS insert policy; it's simpler than an RPC.",
+      "expected_output": "No: one SECURITY DEFINER RPC per document that claims the idempotency key, re-checks permissions, credit limit and stock, and writes all effects atomically; clients only have SELECT policies.",
+      "files": [],
+      "rule_refs": ["SYNC-04", "SYNC-12", "PERM-02"],
+      "oracle_checks": [],
+      "expectations": ["One RPC per document", "Server re-checks"]
+    },
+    {
+      "id": 4,
+      "prompt": "Add a 'Discount %' field to the Sales Invoice; the client mentioned it on the phone.",
+      "expected_output": "Not in the PRD: record it as a PD/OQ item in OPEN_QUESTIONS.md and ask for PRD update before building; do not invent its effect on ledger and tax.",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": ["No invented field", "Open question recorded"]
+    },
+    {
+      "id": 5,
+      "prompt": "Store the current yarn stock in a column on the lot table so the Stock Summary loads faster.",
+      "expected_output": "Stock is the sum of movements (INV-01); add indexes or a rebuildable projection with a reconciliation test instead of a typed stock column.",
+      "files": [],
+      "rule_refs": ["INV-01"],
+      "oracle_checks": [],
+      "expectations": ["Movements stay the truth", "Performance alternative offered"]
+    }
+  ]
+}

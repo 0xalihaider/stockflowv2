@@ -1,0 +1,69 @@
+{
+  "skill_name": "stockflow-performance-engineer",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Stock Summary takes 9 seconds with a year of data. Store current stock in a column instead.",
+      "expected_output": "Not as the truth: add a same-transaction projection (lot_balances) rebuildable from movements and reconciled nightly, plus indexes; measure before/after; oracle and reconciliation stay green.",
+      "files": [],
+      "rule_refs": [
+        "INV-01",
+        "INV-E4"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Movements stay truth"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Startup takes 11 seconds on the office PC.",
+      "expected_output": "Measure with -X importtime and timestamps; lazy-load heavy modules; show login first; start sync after first paint; consider one-folder build; record before/after against 3 s budget (proposed, needs sign-off).",
+      "files": [],
+      "rule_refs": [],
+      "oracle_checks": [],
+      "expectations": [
+        "Measure first"
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Set SQLite synchronous=OFF to speed up saves.",
+      "expected_output": "Refuse for the outbox DB: risks losing committed entries on power cut (SYNC-02); optimise with WAL, batching, indexes instead.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-02"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Durability preserved"
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Sales tab checks stock per line with get_stock() and is slow.",
+      "expected_output": "Replace N+1 with one grouped query for all lines; final check still inside the posting transaction under lock.",
+      "files": [],
+      "rule_refs": [
+        "INV-E2"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "No N+1; integrity kept"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "Attaching a 12 MP receipt photo freezes the window.",
+      "expected_output": "Process on worker with exif_transpose, draft/thumbnail to 1600 px, JPEG 80; release image references; measure.",
+      "files": [],
+      "rule_refs": [
+        "SYNC-14"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Worker thread"
+      ]
+    }
+  ]
+}

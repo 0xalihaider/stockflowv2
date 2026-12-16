@@ -1,0 +1,10 @@
+# Copy to the user config folder as config.toml (path is printed by `uv run stockflow --paths`)
+# or set the same values as environment variables (STOCKFLOW_SUPABASE_URL, ...).
+#
+# ONLY the publishable (anon) key belongs here. The secret / service_role key bypasses
+# Row Level Security and must never be put in the desktop app, its config, or its installer.
+
+environment = "dev"                                  # dev | staging | prod
+supabase_url = "https://YOUR-PROJECT-REF.supabase.co"
+supabase_publishable_key = "sb_publishable_REPLACE_ME"
+sync_interval_seconds = 30

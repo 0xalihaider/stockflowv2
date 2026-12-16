@@ -1,0 +1,71 @@
+# CI: same tests on Windows and Linux (QA rule 9). Check action versions when you first push (pin to latest majors).
+name: ci
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      QT_QPA_PLATFORM: offscreen
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Qt runtime libraries (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - run: uv sync --frozen
+      - run: uv run ruff check src tests
+      - run: uv run ruff format --check src tests
+      - run: uv run mypy
+      - run: uv run pytest -q
+      - name: Skills pack and domain checks
+        run: |
+          uv run python -I tools/validate_pack.py
+          uv run python -I .claude/skills/stockflow-domain-expert/scripts/formula_oracle.py
+          uv run python -I .claude/skills/loom-management-expert/scripts/loom_calc.py
+          uv run python -I .claude/skills/manufacturing-erp-business-logic-expert/scripts/erp_calc.py
+          uv run python -I .claude/skills/desktop-erp-architecture-expert/scripts/outbox_sync_demo.py
+
+  server-sql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply migrations and run RPC/RLS checks
+        env:
+          PGPASSWORD: postgres
+        run: |
+          cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/rpc_test.sql \
+            | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
+
+  windows-installer:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [test, server-sql]
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $env:Path += ";C:\Program Files (x86)\Inno Setup 6"
+          ./packaging/windows/build.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StockFlow-Setup
+          path: packaging/windows/Output/*.exe

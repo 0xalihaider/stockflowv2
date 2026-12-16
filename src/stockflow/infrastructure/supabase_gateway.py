@@ -1,0 +1,126 @@
+"""Thin Supabase adapter: sign-in, session in the OS keyring, RPC calls with error mapping.
+
+- Publishable key only (config.assert_client_safe_key). All writes go through RPC functions that
+  re-check permissions and business rules on the server (PERM-02, SYNC-04, SYNC-12).
+- Refresh tokens are single use: the newest one is saved after every refresh.
+- Retries happen in one layer only (the sync engine), so the client's own retry is turned off.
+NOTE: written against supabase-py 2.34 signatures; test against a staging project before release.
+"""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+import httpx
+import keyring
+from keyring.errors import KeyringError
+
+from stockflow.config import AppConfig, assert_client_safe_key
+from stockflow.sync.engine import AuthRequired, TransientError
+
+log = logging.getLogger(__name__)
+KEYRING_SERVICE = "StockFlow"
+_TRANSIENT_PG_CODES = {"57014", "40001", "40P01", "53300", "57P01", "08006", "08001"}
+
+
+class SupabaseGateway:
+    def __init__(self, config: AppConfig) -> None:
+        if not config.online_configured:
+            raise ValueError("Supabase URL / publishable key not configured: running offline only")
+        assert_client_safe_key(config.supabase_publishable_key)
+        self.config = config
+        self._client: Any = None
+
+    # -- client ---------------------------------------------------------------
+    def _get_client(self) -> Any:
+        if self._client is None:
+            from supabase import ClientOptions, create_client  # imported lazily: keeps start-up fast
+
+            options = ClientOptions(
+                auto_refresh_token=False,
+                persist_session=False,
+                postgrest_client_timeout=15,
+                postgrest_client_retry=False,
+            )
+            self._client = create_client(self.config.supabase_url, self.config.supabase_publishable_key, options)
+        return self._client
+
+    # -- session --------------------------------------------------------------
+    def _key(self) -> str:
+        return f"{self.config.supabase_url}:refresh_token"
+
+    def _save_refresh_token(self, token: str | None) -> None:
+        try:
+            if token:
+                keyring.set_password(KEYRING_SERVICE, self._key(), token)
+            else:
+                keyring.delete_password(KEYRING_SERVICE, self._key())
+        except KeyringError as exc:
+            log.warning("keyring unavailable: %s", type(exc).__name__)
+
+    def sign_in(self, email: str, password: str) -> str:
+        """Returns the user id. The password is never stored (SYNC-20)."""
+        try:
+            res = self._get_client().auth.sign_in_with_password({"email": email, "password": password})
+        except httpx.TransportError as exc:
+            raise TransientError("cannot reach server") from exc
+        self._save_refresh_token(res.session.refresh_token if res.session else None)
+        return str(res.user.id)
+
+    def resume_session(self) -> bool:
+        try:
+            token = keyring.get_password(KEYRING_SERVICE, self._key())
+        except KeyringError:
+            token = None
+        if not token:
+            return False
+        try:
+            res = self._get_client().auth.refresh_session(token)
+        except httpx.TransportError as exc:
+            raise TransientError("cannot reach server") from exc
+        except Exception as exc:  # invalid/expired/reused refresh token
+            log.info("session refresh refused: %s", type(exc).__name__)
+            self._save_refresh_token(None)
+            return False
+        self._save_refresh_token(res.session.refresh_token if res.session else None)
+        return res.session is not None
+
+    def sign_out(self) -> None:
+        try:
+            if self._client is not None:
+                self._client.auth.sign_out()
+        finally:
+            self._save_refresh_token(None)
+
+    # -- calls ----------------------------------------------------------------
+    def reachable(self) -> bool:
+        try:
+            r = httpx.get(
+                f"{self.config.supabase_url}/auth/v1/health",
+                timeout=5,
+                headers={"apikey": self.config.supabase_publishable_key},
+            )
+            return r.status_code < 500
+        except httpx.HTTPError:
+            return False
+
+    def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
+        from postgrest.exceptions import APIError
+
+        try:
+            data = self._get_client().rpc(rpc, params).execute().data
+        except httpx.TransportError as exc:  # timeouts, DNS, connection reset
+            raise TransientError(type(exc).__name__) from exc
+        except APIError as exc:
+            code = str(exc.code or "")
+            if code.startswith("PGRST3") or code == "401":  # JWT missing/expired
+                raise AuthRequired(code) from exc
+            # A refusal by the database always carries a code. No code (rate limit or proxy answer) or 429
+            # means we do not know the outcome: retry, never park the document (SYNC-07).
+            if not code or code == "429" or code in _TRANSIENT_PG_CODES or code.startswith("5"):
+                raise TransientError(code or "no error code") from exc
+            return {"status": "rejected", "reason": f"{code}: {exc.message}"}
+        if not isinstance(data, dict):
+            return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}
+        return data
