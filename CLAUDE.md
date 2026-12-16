@@ -42,6 +42,7 @@ uv run ruff check src tests && uv run ruff format --check src tests && uv run my
 uv run python -I tools/validate_pack.py   # skills/rules consistency
 uv add <package>                          # add a dependency (updates pyproject + uv.lock)
 tools/test_server_sql.sh                  # server SQL checks on a throwaway PostgreSQL
+uv run --env-file .env python tools/dev_sync.py  # upload the dev queue to the development project (env.example)
 packaging/windows/build.ps1               # Windows installer (on Windows)
 ```
 

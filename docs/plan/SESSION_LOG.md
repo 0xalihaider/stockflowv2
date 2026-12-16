@@ -1,5 +1,18 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-17 (4): connection test and server SQL
+- **Steps:** P0-10 and P0-12 done. Phase 0 is 15/17.
+- **Changed:** `tests/test_gateway.py` (staging test checks the exact reason), `docs/plan/`.
+- **Tests:** pytest 42 passed, 1 skipped; staging test passed with `.env`; server SQL passed on PostgreSQL 17.12, unpacked from Debian packages into a temporary folder (nothing installed).
+- **Decisions:** none.
+- **Next session first:** P1-01. P0-15 and P0-17 need a GitHub remote.
+
+## 2026-12-17 (3): development env file
+- **Steps:** none closed; prepares P0-10.
+- **Changed:** `env.example`, `.env` (ignored by git), `tools/dev_sync.py`, `.gitignore`, `CLAUDE.md`.
+- **Tests:** existing checks re-run and clean; `dev_sync.py` not yet run against a real project.
+- **Next session first:** once `.env` is filled, run the staging test and `dev_sync.py`.
+
 ## 2026-12-17 (2): Phase 0
 - **Steps:** P0-06, P0-09, P0-16 done; P0-10, P0-12, P0-15 advanced.
 - **Changed:** `tests/test_sync_worker.py`, `tests/test_gateway.py`, `tests/test_database.py`, `infrastructure/supabase_gateway.py`, `tools/test_server_sql.sh`, `CLAUDE.md`, `docs/plan/`.

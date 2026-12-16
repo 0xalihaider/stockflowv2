@@ -127,6 +127,10 @@ def test_staging_sign_in_and_one_rpc():
     )
     g.sign_in(env["STOCKFLOW_STAGING_EMAIL"], env["STOCKFLOW_STAGING_PASSWORD"])
     try:
-        assert g.call_rpc("sf_upsert_party", {"payload": {}})["status"] == "rejected"
+        # this exact reason means: migration applied, function callable, and the user has an active role
+        assert g.call_rpc("sf_upsert_party", {"payload": {}}) == {
+            "status": "rejected",
+            "reason": "client_doc_id and id are required",
+        }
     finally:
         g.sign_out()

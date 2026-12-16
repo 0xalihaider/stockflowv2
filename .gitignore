@@ -13,6 +13,8 @@ packaging/windows/Output/
 # local config and secrets: never commit
 config.toml
 .env
+.env.*
+.devdata/
 *.pem
 # local databases and logs created while developing
 *.sqlite3
