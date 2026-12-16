@@ -1,5 +1,12 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-17 (5): Phase 0 complete
+- **Steps:** P0-15 and P0-17 done. Phase 0 is 17/17.
+- **Changed:** `.github/workflows/ci.yml` (installer can be started by hand), `packaging/windows/build.ps1` (fails on errors), `packaging/pyinstaller/stockflow.spec` (no developer tools), `README.md`, `docs/plan/`.
+- **Tests:** CI green on Windows, Linux and server SQL; installer built; Linux package rebuilt and started.
+- **Decisions (project owner):** push the whole project to a private repository `0xalihaider/stockflowv2`.
+- **Next session first:** P1-01.
+
 ## 2026-12-17 (4): connection test and server SQL
 - **Steps:** P0-10 and P0-12 done. Phase 0 is 15/17.
 - **Changed:** `tests/test_gateway.py` (staging test checks the exact reason), `docs/plan/`.

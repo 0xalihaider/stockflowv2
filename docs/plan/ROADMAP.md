@@ -15,7 +15,7 @@ The single source of progress from the starter to a production release. Requirem
 
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
-| 0 | Foundation in the starter | 15 | 17 | 2 | 0 | 88% |
+| 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 0 | 19 | 0 | 0 | 0% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **16** | **301** | **2** | **0** | **5%** |
+| | **Overall** | **18** | **301** | **0** | **0** | **6%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -41,8 +41,6 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 3. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 4. **P2-01** (TODO): Make the pull cursor safe.
 5. **P2-07** (TODO): WebP image pipeline.
-
-Still open in Phase 0: **P0-15** and **P0-17**, both waiting for a GitHub remote (P0-17 can also use a Windows PC).
 
 ## Blocked by client
 
@@ -124,9 +122,9 @@ Still open in Phase 0: **P0-15** and **P0-17**, both waiting for a GitHub remote
 | P0-12 | Server foundation: app_user, role_permission, applied_doc, audit, party RPC + pull, RLS; verified on PostgreSQL | Part 12 §9.2 | PERM-02, SYNC-03, SYNC-04 | none | SE, QA | `local_stub_auth.sql` + migrations + `rpc_test.sql` print `RPC checks passed` and `RLS checks passed` | DONE | 17 Dec 2026: `tools/test_server_sql.sh` on PostgreSQL 17.12 printed `RPC checks passed` and `RLS checks passed` |
 | P0-13 | Static gates: ruff check, ruff format, mypy | ADR-0001 | SYNC-01 | none | QA | All three commands pass | DONE | Run 17 Dec 2026: clean, 25 source files typed |
 | P0-14 | Formula oracle and skills/rules pack validator | Part 14 | F-01, F-35 | none | DE, QA | Both scripts pass | DONE | Run 17 Dec 2026: `formula_oracle.py` ALL FORMULA CHECKS PASSED; `tools/validate_pack.py` passed |
-| P0-15 | Put the project under git; first CI run green on Windows, Linux and server-sql | ADR-0001 | SYNC-17 | P0-13 | RE, QA | CI run id recorded here with all three jobs green (needs a remote chosen by the owner) | IN PROGRESS | git repository on `main`; whole project committed locally (8dfbc5b); no remote, no CI |
+| P0-15 | Put the project under git; first CI run green on Windows, Linux and server-sql | ADR-0001 | SYNC-17 | P0-13 | RE, QA | CI run id recorded here with all three jobs green (needs a remote chosen by the owner) | DONE | private repo `0xalihaider/stockflowv2`; CI run 49927944133: server-sql, Windows and Linux green |
 | P0-16 | Linux build script produces a tarball that starts | ADR-0001 | SYNC-17 | P0-13 | RE | `packaging/linux/build.sh` succeeds and the built app starts offscreen | DONE | 17 Dec 2026: `packaging/linux/build.sh` built the tarball; unpacked app ran offscreen, created schema v1, scheduled a retry for an unreachable server |
-| P0-17 | Windows installer script produces a setup .exe | ADR-0001 | SYNC-17 | P0-15 | RE | `packaging/windows/build.ps1` succeeds on Windows or CI | IN PROGRESS | `packaging/windows/build.ps1`, `StockFlow.iss` (never built) |
+| P0-17 | Windows installer script produces a setup .exe | ADR-0001 | SYNC-17 | P0-15 | RE | `packaging/windows/build.ps1` succeeds on Windows or CI | DONE | CI run 49931005233 (commit 0aa060d) built `StockFlow-Setup-0.1.0.exe`; installing it is P14-04 |
 
 ## Phase 1: Auth and roles
 
@@ -492,3 +490,4 @@ Still open in Phase 0: **P0-15** and **P0-17**, both waiting for a GitHub remote
 | 17 Dec 2026 | Added STATUS.md, SESSION_LOG.md and the /start, /wrap-up, /status commands; git initialised (P0-15 IN PROGRESS); Next 5 limited to steps whose dependencies are DONE. |
 | 17 Dec 2026 | Phase 0: P0-06, P0-09, P0-16 DONE (43 tests: 42 pass, 1 staging test skipped). Gateway error mapping fixed. Flexibility rule added to CLAUDE.md. Kept local: no GitHub, no Supabase project. |
 | 17 Dec 2026 | P0-10 and P0-12 DONE (development project connection; server SQL on PostgreSQL 17). Phase 0 is 15/17, not complete: P0-15 and P0-17 open. |
+| 17 Dec 2026 | **Phase 0 complete (17/17).** P0-15: private GitHub repo and green CI. P0-17: Windows installer built on CI; developer tools excluded from builds. |

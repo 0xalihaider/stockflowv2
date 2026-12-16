@@ -9,7 +9,7 @@ Offline-first desktop ERP for a power-loom weaving factory. PySide6 + SQLite on 
    ```bash
    uv sync            # downloads Python 3.14 if needed, creates .venv from uv.lock
    uv run stockflow   # opens the app; works with no server configured (local only)
-   uv run pytest -q   # 25 tests
+   uv run pytest -q   # run the tests
    ```
 3. To connect a Supabase project (use a **staging** project first):
    - Apply `supabase/migrations/*.sql` (Supabase CLI `supabase db push`, or the SQL editor).
@@ -26,7 +26,7 @@ Offline-first desktop ERP for a power-loom weaving factory. PySide6 + SQLite on 
 | Supabase: RLS, role permissions, idempotent `sf_upsert_party` RPC, pull function | Done, tested on PostgreSQL 16 |
 | Parties master (subset of PRD §7.1) as the worked example | Done |
 | Sign-in screen, role loading, pull sync, WebP image pipeline, Sync Conflicts screen, all other PRD screens | To build (see `stockflow-feature-builder` skill) |
-| Windows installer | Script ready (`packaging/windows`); not yet built on Windows |
+| Windows installer | Built on CI (`packaging/windows`); not yet installed on a clean machine |
 
 ## Build an installer
 
