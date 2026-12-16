@@ -1,0 +1,1 @@
+Read docs/plan/STATUS.md and the ROADMAP rows for the in-progress and next steps. Check git status and run uv run pytest -q. Tell me in 5 lines: where we are, what's half-done, today's step, its Done-when, and any blocker. Then wait for my go.

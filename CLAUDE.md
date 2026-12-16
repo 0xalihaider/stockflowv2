@@ -1,0 +1,104 @@
+# CLAUDE.md: StockFlow ERP
+
+StockFlow is a desktop ERP for a Pakistani power-loom weaving factory: yarn purchase (Bora Entry), tana sizing and beams, looms, daily production, doffing, grey cloth stock, sales, job work, finance (bills, partial payments, cheques, cash and bank, expenses, salaries, weaver wages, monthly cost per meter), gatepasses, masters, reports, and users with roles. It is built for real client deployment and must work **fully offline and fully online**, Windows first (installer), Linux supported.
+
+## Where we are (read first)
+@docs/plan/STATUS.md
+Full plan: docs/plan/ROADMAP.md. History: docs/plan/SESSION_LOG.md.
+Rules: at session start, read STATUS.md and continue the IN PROGRESS step, or else NEXT STEP; work on
+one step at a time; never skip a step whose dependencies are not DONE; before ending (or when I say
+"wrap up"), run the checks, then update ROADMAP.md (status + evidence + summary), STATUS.md, and add a
+SESSION_LOG entry. Never mark DONE without proof.
+
+## Sources of truth (in order)
+
+1. `docs/prd/StockFlow-PRD-v2.md` (PRD v2, 15 Dec 2026). The PDF copy is the client-facing version. **The PRD wins every conflict.**
+2. `docs/adr/` decisions (ADR-0001: stack and offline-first architecture).
+3. Rule files at the repo root: `BUSINESS_RULES.md`, `FORMULAS_REFERENCE.md`, `INVENTORY_RULES.md`, `FINANCIAL_RULES.md`, `PERMISSIONS_REFERENCE.md`, `OFFLINE_SYNC_RULES.md`.
+4. Skills in `.claude/skills/` (procedures; they cite rule IDs instead of restating rules). Generic skills (`loom-management-expert`, `manufacturing-erp-business-logic-expert`, `desktop-erp-architecture-expert`) give background and options; StockFlow rules win over them.
+5. `OPEN_QUESTIONS.md`: everything not decided.
+
+If two of these disagree, follow the higher one and add a PD item to `OPEN_QUESTIONS.md`. Never fix a disagreement silently.
+
+## Stack (ADR-0001)
+
+| Area | Choice |
+| --- | --- |
+| Python | 3.14 (`.python-version`), managed by **uv** (`pyproject.toml`, committed `uv.lock`) |
+| UI | PySide6 6.12, Qt Widgets, model/view; all I/O off the UI thread (`ui/workers.py`, `sync/worker.py`) |
+| Local DB | SQLite per user (platformdirs), WAL, `synchronous=FULL`, FKs on, numbered SQL migrations + `user_version` |
+| Cloud | Supabase: Auth, PostgreSQL with RLS, RPC functions for every write, Storage for WebP images |
+| Sync | Transactional outbox, idempotent `client_doc_id`, backoff with jitter, versioned masters, conflict/rejected lists |
+| Packaging | PyInstaller onedir + Inno Setup per-user installer (`packaging/`); Linux tarball |
+| Tests | pytest, pytest-qt (offscreen), ruff, mypy; server SQL tests on PostgreSQL; CI on Windows + Linux |
+
+## Commands
+
+```bash
+uv sync                                   # create .venv from uv.lock (installs Python 3.14 if needed)
+uv run stockflow                          # start the app (add --debug for console logs, --paths to show data folders)
+uv run pytest -q                          # tests (set QT_QPA_PLATFORM=offscreen on headless machines)
+uv run ruff check src tests && uv run ruff format --check src tests && uv run mypy
+uv run python -I tools/validate_pack.py   # skills/rules consistency
+uv add <package>                          # add a dependency (updates pyproject + uv.lock)
+packaging/windows/build.ps1               # Windows installer (on Windows)
+```
+
+## Code layout
+
+```
+src/stockflow/
+  app.py              bootstrap: paths, logging, config, DB + migrations, window, sync thread
+  config.py           per-user paths; config.toml / STOCKFLOW_* env; refuses secret keys
+  domain/             pure rules: money (Decimal), errors, formulas (no Qt, no DB)
+  services/           use cases: validate -> permission -> one transaction (rows + outbox + audit)
+  infrastructure/db/  connection pragmas, transaction(), migrations/NNNN_*.sql
+  infrastructure/supabase_gateway.py   auth, keyring, RPC calls, error mapping
+  sync/               outbox, engine (pure Python), Qt worker thread
+  ui/                 main window (PRD menu tree), pages, workers
+supabase/migrations/  server schema, RLS, RPCs (tested by supabase/tests/rpc_test.sql)
+tests/                unit, offline/sync, UI smoke
+packaging/            PyInstaller spec, Inno Setup script, build scripts
+```
+
+## Non-negotiable rules
+
+1. Do not invent or reinterpret business requirements. Do not resolve anything in `OPEN_QUESTIONS.md` by assumption; keep it configurable, parametrized in tests, or unbuilt.
+2. Stock is the sum of movements (INV-01). Party balance = Σ Debit − Σ Credit, positive = they owe us (BR-03). Account balance = opening + in − out (BR-04).
+3. One Save = one atomic local transaction across business rows, outbox and audit (SYNC-01); one idempotent server RPC per document re-checks everything under lock (SYNC-03, SYNC-04, SYNC-12).
+4. Entries, masters and users are never deleted. Edits and cancels reverse and re-post, with audit and reason (BR-06, BR-07).
+5. Permissions follow the PRD table and are enforced in the service **and** in the database (PERM-02). Only the Supabase **publishable** key ships; the secret/service_role key never goes in the app, config, installer or repo.
+6. Exact decimals for money and quantities; never float.
+7. Business values come from Settings or masters, never literals (BR-14).
+8. Offline work must never be lost or duplicated (OFFLINE_SYNC_RULES).
+9. UI never blocks on network or heavy work; UI → services → repositories only.
+10. Migrations are append-only: never edit a released migration file (local or server).
+11. User data lives in per-user folders, never in the install folder; upgrades and uninstall keep it.
+
+## Roadmap tracking
+
+docs/plan/ROADMAP.md is the single source of progress. Before starting work, read it and pick the next TODO step whose dependencies are DONE. When you finish a step, set its Status and Evidence, update the summary and Next 5 steps, and add a Change log line. If something blocks you, mark it BLOCKED with the open-question id.
+
+Owner decision (17 Dec 2026): for anything incomplete, build the flexible option in the roadmap's "Flexible options" table and keep it switchable. That table replaces the "unbuilt" / "do not assume" handling in rule 1, the rule files and the skills for the items listed.
+
+## Which skill to use
+
+| Task | Skill |
+| --- | --- |
+| Adding or changing any screen, master or document | `stockflow-feature-builder` (then the ones below) |
+| Any weaving term, formula, quantity, wastage, wages, cost per meter | `stockflow-domain-expert` (background: `loom-management-expert`) |
+| Any save/edit/cancel/payment/allocation/stock check/posting function | `stockflow-transaction-integrity` (background: `manufacturing-erp-business-logic-expert`) |
+| Local SQLite, outbox, sync, conflicts, offline photos | `stockflow-offline-sync` (background: `desktop-erp-architecture-expert`) |
+| Login, roles, RLS, hidden columns, secrets, audit log | `stockflow-security-engineer` |
+| Folder structure, screens, workers, Windows/Linux UI, porting old Tkinter code | `stockflow-desktop-architect` |
+| Tests, reconciliation, golden scenario, sign-off | `stockflow-qa-engineer` |
+| Build, installer, migrations, backup, upgrade, rollback | `stockflow-release-engineer` |
+| Slowness, freezes, queries, memory, benchmarks | `stockflow-performance-engineer` |
+
+## Working conventions
+
+- Cite PRD sections as "PRD Part 5 §2.3" and rules by ID (INV-05, FIN-33, PERM-05, SYNC-03, F-07).
+- Reference cloth for examples and tests: **Q-01 = 30×30 / 76×68 / 63"**; Part 13 golden scenario is the master acceptance test.
+- Formula oracle: `uv run python -I .claude/skills/stockflow-domain-expert/scripts/formula_oracle.py`.
+- Worked example of the full pattern: Parties (`services/party_service.py`, `ui/pages/parties.py`, `supabase/migrations/*_foundation.sql`).
+- Starter limits to remember: sign-in screen and role loading are not built yet (`app.current_role` acts as Owner only in `dev`); pull sync, image upload and Sync Conflicts screen are still to build.

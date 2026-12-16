@@ -1,0 +1,1 @@
+Run uv run pytest -q, uv run ruff check src tests, uv run mypy, uv run python -I tools/validate_pack.py. Update ROADMAP.md rows touched today (Status, Evidence), the phase summary and Next 5 steps, rewrite STATUS.md, add a SESSION_LOG.md entry, then show me the diff of those three files and suggest a git commit message.
