@@ -9,7 +9,7 @@ Phase 0, Foundation: 10/17 done. Overall: 11/301 done (4%). No step is BLOCKED.
 | P0-09 | Sync worker written | `src/stockflow/sync/worker.py`, `app.py` | A thread start/sync/stop test |
 | P0-10 | Gateway written | `infrastructure/supabase_gateway.py` | Error-mapping tests; staging project |
 | P0-12 | Server SQL written | `supabase/migrations/`, `supabase/tests/` | Run on PostgreSQL |
-| P0-15 | Git repo, plan files committed | `.gitignore` | Commit the code; remote; green CI |
+| P0-15 | Git repo, plan files committed (44d9e0e) | `.gitignore` | Commit the code; remote; green CI |
 | P0-16 | Linux script written | `packaging/linux/build.sh` | Build and start the app |
 | P0-17 | Installer script written | `packaging/windows/` | Build on Windows or CI (after P0-15) |
 
