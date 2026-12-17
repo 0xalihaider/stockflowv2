@@ -1,57 +1,26 @@
-"""Main window: sidebar with the 9 PRD modules, stacked pages, sync status in the status bar."""
+"""Main window: PRD menu tree on the left, one page per sub-menu, sync status in the status bar."""
 
 from __future__ import annotations
 
 import sqlite3
 
-from PySide6.QtWidgets import QLabel, QListWidget, QMainWindow, QSplitter, QStackedWidget, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QLabel,
+    QMainWindow,
+    QSplitter,
+    QStackedWidget,
+    QTreeWidget,
+    QTreeWidgetItem,
+    QWidget,
+)
 
 from stockflow import APP_NAME, __version__
+from stockflow.domain.menu import MENU
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
 
-# PRD v2 Part 3 §3.1 menu tree (module -> sub-menus)
-MODULES: dict[str, list[str]] = {
-    "Dashboard": [],
-    "Operations": [
-        "Bora Entry",
-        "Sizing Input",
-        "Sizing Output",
-        "Beam Loading",
-        "Daily Production",
-        "Doffing",
-        "Loom Status Board",
-        "Job Work Orders",
-    ],
-    "Inventory": [
-        "Stock Summary",
-        "Yarn Stock",
-        "Beam Stock",
-        "Grey Cloth Stock",
-        "Waste Stock and Waste Sale",
-        "Stock Adjustment",
-        "Stock Movement History",
-    ],
-    "Sales": ["Sales Invoice", "Sales Return", "Job Work Delivery and Conversion Bill"],
-    "Finance": [
-        "Payables",
-        "Make Payment",
-        "Receivables",
-        "Receive Payment",
-        "Party Ledger",
-        "Cheque Register",
-        "Cash and Bank Book",
-        "Daily Expenses",
-        "Staff Salaries",
-        "Weaver Wages",
-        "Advances",
-        "Monthly Cost Sheet",
-    ],
-    "Gate": ["Gatepass Inward", "Gatepass Outward", "Gatepass Register"],
-    "Masters": ["Parties", "Quality Master", "Looms", "Employees", "Expense Heads", "Cash and Bank Accounts"],
-    "Reports": ["Production", "Stock", "Wastage", "Finance", "Cost and Profit"],
-    "Admin": ["Users", "Roles and Permissions", "Audit Log", "Settings"],
-}
+_KEY = Qt.ItemDataRole.UserRole
 
 
 class MainWindow(QMainWindow):
@@ -59,14 +28,25 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1200, 760)
-        self.nav = QListWidget()
-        self.nav.setMaximumWidth(200)
+        self.nav = QTreeWidget()
+        self.nav.setHeaderHidden(True)
+        self.nav.setMaximumWidth(300)
         self.pages = QStackedWidget()
-        for module, subs in MODULES.items():
-            self.nav.addItem(module)
-            page: QWidget = PartiesPage(conn, role, user_id) if module == "Masters" else PlaceholderPage(module, subs)
-            self.pages.addWidget(page)
-        self.nav.currentRowChanged.connect(self.pages.setCurrentIndex)
+        self._pages: dict[str, QWidget] = {}
+        self._items: dict[str, QTreeWidgetItem] = {}
+        for module in MENU:
+            top = QTreeWidgetItem([module.label])
+            self.nav.addTopLevelItem(top)
+            if not module.subs:  # Dashboard: the module itself is the page
+                self._add_page(module.key, top, PlaceholderPage(module.label))
+            for sub in module.subs:
+                item = QTreeWidgetItem(top, [sub.label])
+                page: QWidget = (
+                    PartiesPage(conn, role, user_id) if sub.key == "masters.parties" else PlaceholderPage(sub.label)
+                )
+                self._add_page(sub.key, item, page)
+        self.nav.expandAll()
+        self.nav.currentItemChanged.connect(self._show_item)
         split = QSplitter()
         split.addWidget(self.nav)
         split.addWidget(self.pages)
@@ -77,7 +57,33 @@ class MainWindow(QMainWindow):
         self.role_label = QLabel(f"Role: {role}")
         self.statusBar().addWidget(self.sync_label, 1)
         self.statusBar().addPermanentWidget(self.role_label)
-        self.nav.setCurrentRow(0)
+        self.open_page(MENU[0].key)
+
+    def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:
+        item.setData(0, _KEY, key)
+        self._items[key], self._pages[key] = item, page
+        self.pages.addWidget(page)
+
+    def _show_item(self, item: QTreeWidgetItem | None, _previous: QTreeWidgetItem | None = None) -> None:
+        if item is None:
+            return
+        key = item.data(0, _KEY)
+        if key is None:  # a module heading: show its first sub-menu
+            child = item.child(0)
+            if child is not None:
+                self.nav.setCurrentItem(child)
+            return
+        self.pages.setCurrentWidget(self._pages[key])
+
+    def open_page(self, key: str) -> None:
+        self.nav.setCurrentItem(self._items[key])
+
+    def page(self, key: str) -> QWidget:
+        return self._pages[key]
+
+    def current_key(self) -> str:
+        item = self.nav.currentItem()
+        return str(item.data(0, _KEY)) if item is not None else ""
 
     def on_sync_status(self, s: dict) -> None:
         state = {True: "Online", False: "Offline", None: "Local only"}[s.get("online")]

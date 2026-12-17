@@ -14,7 +14,7 @@
 | Server schema + RPC | `supabase/migrations/20261217000000_foundation.sql` (`party`, `sf_upsert_party`, `sf_pull_parties`) | RLS, `role_permission`, `private.has_perm`, `applied_doc` |
 | Server tests | `supabase/tests/rpc_test.sql` | Allowed + denied + duplicate + conflict + RLS |
 | Screen | `src/stockflow/ui/pages/parties.py` | `RowsModel` (fetch more) + form; Save disabled while saving |
-| Navigation | `src/stockflow/ui/main_window.py` (`MODULES`) | PRD Part 3 menu tree |
+| Navigation | `src/stockflow/ui/main_window.py` , `src/stockflow/domain/menu.py` (`MENU`) | PRD Part 3 menu tree, one page per sub-menu key |
 | Tests | `tests/test_offline_sync.py`, `tests/test_ui_smoke.py`, `tests/test_database.py` | Fake server mirrors the RPC contract |
 
 ## RPC contract (all write RPCs)

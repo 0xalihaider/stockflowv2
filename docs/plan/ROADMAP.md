@@ -16,7 +16,7 @@ The single source of progress from the starter to a production release. Requirem
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
-| 1 | Auth and roles | 0 | 19 | 0 | 0 | 0% |
+| 1 | Auth and roles | 1 | 19 | 0 | 0 | 5% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **18** | **301** | **0** | **0** | **6%** |
+| | **Overall** | **19** | **301** | **0** | **0** | **6%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -130,7 +130,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 
 | ID | Step | PRD section | Rule IDs | Depends on | Skills to use | Done when (testable) | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P1-01 | Sub-menu navigation: every PRD sub-menu has its own page slot (Parties moves under Masters) | Part 3 §3.1 | PERM-01 | P0-01 | DA | UI test opens each of the PRD sub-menus; Parties sits under Masters | TODO |  |
+| P1-01 | Sub-menu navigation: every PRD sub-menu has its own page slot (Parties moves under Masters) | Part 3 §3.1 | PERM-01 | P0-01 | DA | UI test opens each of the PRD sub-menus; Parties sits under Masters | DONE | `domain/menu.py`, `ui/main_window.py`; `tests/test_ui_smoke.py::test_every_prd_sub_menu_has_its_own_page` |
 | P1-02 | Server permission model: full PRD permission table per sub-menu, special flags, setting cells | Part 12 §9.2 | PERM-02, PERM-12, PERM-E1 | P0-12 | SE, QA | New migration seeds every table row; SQL test compares role x row x action with PERMISSIONS_REFERENCE §2 | TODO |  |
 | P1-03 | Local permission cache and one service-level check used by all services | Part 12 §9.2 | PERM-E1, PERM-E5, PERM-E6 | P1-02 | SE, FB | Generated test covers role x row x action; `party_service` uses the shared check, no local role sets | TODO |  |
 | P1-04 | Custom roles: replace the four-value role constraint with a role table (copy and tick) | Part 12 §9.2 | PERM-02 | P1-02 | SE | SQL test: a Guard role can add gatepasses only | TODO |  |
