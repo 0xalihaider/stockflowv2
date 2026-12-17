@@ -95,6 +95,7 @@ class PartyService:
                 entity="party",
                 entity_id=party_id,
                 payload={"id": party_id, "base_version": 0, **row},
+                author_id=self.user_id,
             )
             audit(self.conn, user_id=self.user_id, action="create", entity="party", entity_id=party_id, detail=row)
         return party_id
@@ -129,6 +130,7 @@ class PartyService:
                 entity="party",
                 entity_id=party_id,
                 payload={"id": party_id, "base_version": current["version"], **row},
+                author_id=self.user_id,
             )
             audit(self.conn, user_id=self.user_id, action="update", entity="party", entity_id=party_id, detail=row)
 

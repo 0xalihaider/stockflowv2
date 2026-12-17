@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 import uuid
+from collections.abc import Iterable
 from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Any
@@ -27,16 +28,42 @@ def enqueue(
     entity: str,
     entity_id: str,
     payload: dict[str, Any],
+    author_id: str | None,
+    depends_on: Iterable[str] = (),
     client_doc_id: str | None = None,
 ) -> str:
-    """Add one document to the outbox. Must run inside `transaction(conn)` with the business rows."""
+    """Add one document to the outbox. Must run inside `transaction(conn)` with the business rows.
+
+    `author_id` is who saved it (SYNC-22). `depends_on` lists the client_doc_id of other documents that must
+    reach the server first (SYNC-24); an unsent earlier save of the same record is added here.
+    """
     if not conn.in_transaction:
         raise RuntimeError("enqueue() must be called inside the same transaction as the business write")
     doc_id = client_doc_id or str(uuid.uuid4())
     body = dict(payload, client_doc_id=doc_id)
+    needs = list(depends_on)
+    for needed in needs:
+        if conn.execute("SELECT 1 FROM outbox WHERE client_doc_id=?", (needed,)).fetchone() is None:
+            raise ValueError(f"depends_on names an unknown document: {needed}")
+    earlier = conn.execute(
+        "SELECT client_doc_id, status FROM outbox WHERE entity=? AND entity_id=? ORDER BY seq DESC LIMIT 1",
+        (entity, entity_id),
+    ).fetchone()
+    if earlier is not None and earlier["status"] != "done":
+        needs.insert(0, earlier["client_doc_id"])
     conn.execute(
-        "INSERT INTO outbox (client_doc_id, rpc, entity, entity_id, payload, created_at) VALUES (?,?,?,?,?,?)",
-        (doc_id, rpc, entity, entity_id, json.dumps(body, default=_json_default), utc_now()),
+        "INSERT INTO outbox (client_doc_id, rpc, entity, entity_id, payload, author_id, depends_on, created_at) "
+        "VALUES (?,?,?,?,?,?,?,?)",
+        (
+            doc_id,
+            rpc,
+            entity,
+            entity_id,
+            json.dumps(body, default=_json_default),
+            author_id,
+            json.dumps(list(dict.fromkeys(needs))),
+            utc_now(),
+        ),
     )
     return doc_id
 
