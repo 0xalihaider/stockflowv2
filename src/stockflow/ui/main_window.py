@@ -65,6 +65,12 @@ class MainWindow(QMainWindow):
         self.role_label = QLabel(f"{session.full_name} | Role: {session.role}")
         self.statusBar().addWidget(self.sync_label, 1)
         self.statusBar().addPermanentWidget(self.role_label)
+        self.offline_label = QLabel("Offline sign-in")
+        self.offline_label.setToolTip("Signed in without the server. Entries are kept here and uploaded later.")
+        if session.offline:
+            self.statusBar().addPermanentWidget(self.offline_label)
+        else:
+            self.offline_label.hide()
         self.sign_out_btn = QPushButton("Sign out")
         self.sign_out_btn.clicked.connect(self.sign_out_requested)
         if session.user_id is not None:  # not for the developer shortcut

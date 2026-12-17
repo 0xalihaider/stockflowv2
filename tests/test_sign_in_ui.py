@@ -2,13 +2,15 @@
 
 import threading
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from test_auth_service import FakeAuth, profile
 
 from stockflow.domain.errors import SignInError
+from stockflow.domain.session import Session
 from stockflow.services import permission_service
 from stockflow.services.auth_service import AuthService
 from stockflow.ui.controller import Controller
+from stockflow.ui.main_window import MainWindow
 from stockflow.ui.sign_in import SignInDialog
 
 
@@ -142,3 +144,35 @@ def test_a_deactivated_user_is_signed_out_at_the_next_sync(qtbot, db_path, conn)
     controller._on_sync_status({"online": True, "message": "", "deactivated": True})
     qtbot.waitUntil(lambda: controller.window is None, timeout=3000)
     assert gateway.signed_out == 1 and "no longer active" in controller.dialog.message.text()
+
+
+def test_restarted_without_network_the_user_signs_in_and_saves_a_record(qtbot, db_path, conn):
+    accounts = {"owner@x.pk": ("pw", profile())}
+
+    class Server(FakeAuth):
+        def use_user(self, user_id):
+            pass
+
+    AuthService(db_path, Server(accounts)).sign_in("owner@x.pk", "pw")  # yesterday, online
+
+    controller = Controller(conn, AuthService(db_path, Server(accounts, offline=True)), sync=None)
+    controller.start()
+    qtbot.addWidget(controller.dialog)
+    fill(controller.dialog, "owner@x.pk", "pw")
+    qtbot.waitUntil(lambda: controller.window is not None, timeout=3000)
+    window = controller.window
+    qtbot.addWidget(window)
+    assert window.offline_label.isVisible() and controller.setup_dialog is None
+    window.open_page("masters.parties")
+    page = window.page("masters.parties")
+    page.name.setText("Saved Offline")
+    page.roles.item(1).setCheckState(Qt.CheckState.Checked)
+    page.save()
+    assert conn.execute("SELECT sync_state FROM party WHERE party_name='Saved Offline'").fetchone()[0] == "pending"
+
+
+def test_an_online_session_shows_no_offline_indicator(qtbot, db_path, conn):
+    window = MainWindow(conn, Session.builtin("owner", "u1"))
+    qtbot.addWidget(window)
+    window.show()
+    assert not window.offline_label.isVisible()
