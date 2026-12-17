@@ -16,7 +16,7 @@ The single source of progress from the starter to a production release. Requirem
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
-| 1 | Auth and roles | 5 | 19 | 0 | 0 | 26% |
+| 1 | Auth and roles | 6 | 19 | 0 | 0 | 32% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **23** | **301** | **0** | **0** | **8%** |
+| | **Overall** | **24** | **301** | **0** | **0** | **8%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -148,7 +148,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P1-16 | Offline sign-in: salted slow-hash verifier in the OS keyring for users who signed in online on this PC | ADR-0001 | SYNC-20, PERM-E5 | P1-06 | SE, OS | Tests: right and wrong password offline; expired after the Settings limit (default 3 days); deactivation applies at next sync; never signed in here = refused; server session resumes when back online (EQ-06) | TODO |  |
 | P1-17 | Sign-in screen offline path and 'offline' indicator | ADR-0001 | SYNC-20, SYNC-16 | P1-16, P1-06 | SE, DA, QA | pytest-qt: app restarted with no network signs in and saves a record | TODO |  |
 | P1-18 | Admin > Users: add user and reset password | Part 12 §9.1 | PERM-03, PERM-04 | P1-14, P1-11 | SE, FB | pytest-qt: Owner adds and resets; disabled offline | TODO |  |
-| P1-19 | One saved session per user (keyring key per user); required before multi-user use | ADR-0002 | SYNC-22, SYNC-20 | P1-05 | SE, OS | Test: two users sign in on one PC and both sessions resume separately | TODO |  |
+| P1-19 | One saved session per user (keyring key per user); required before multi-user use | ADR-0002 | SYNC-22, SYNC-20 | P1-05 | SE, OS | Test: two users sign in on one PC and both sessions resume separately | DONE | `supabase_gateway.py` keyring key per user; `tests/test_gateway.py::test_two_users_on_one_pc_each_keep_their_own_session` |
 
 ## Phase 2: Sync completion
 

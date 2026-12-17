@@ -32,9 +32,9 @@ class FakeClient:
             raise self.error
         return type("Response", (), {"data": self.data})
 
-    def _session(self, token):
+    def _session(self, token, user_id="u-1"):
         session = type("Session", (), {"refresh_token": token})
-        return type("Auth", (), {"session": session, "user": type("User", (), {"id": "u-1"})})
+        return type("Auth", (), {"session": session, "user": type("User", (), {"id": user_id})})
 
     def sign_in_with_password(self, credentials):
         return self._session("token-1")
@@ -72,6 +72,11 @@ def vault(monkeypatch):
     monkeypatch.setattr(keyring, "set_password", lambda s, k, v: store.__setitem__((s, k), v))
     monkeypatch.setattr(keyring, "delete_password", lambda s, k: store.pop((s, k), None))
     return store
+
+
+def tokens(vault):
+    """Saved refresh tokens by user id."""
+    return {key.rsplit(":", 1)[1]: value for (_, key), value in vault.items() if ":refresh_token:" in key}
 
 
 def test_result_is_returned():
@@ -114,11 +119,11 @@ def test_session_is_kept_in_the_keyring_and_password_is_not(vault):
     client = FakeClient()
     g = gateway(client)
     assert g.sign_in("owner@example.com", "secret-password") == "u-1"
-    assert list(vault.values()) == ["token-1"]
+    assert tokens(vault) == {"u-1": "token-1"} and "secret-password" not in str(vault)
     assert g.resume_session() and client.refreshed_with == "token-1"
-    assert list(vault.values()) == ["token-2"]  # refresh tokens are single use
+    assert tokens(vault) == {"u-1": "token-2"}  # refresh tokens are single use
     client.error = RuntimeError("refused")
-    assert not g.resume_session() and vault == {}
+    assert not g.resume_session() and tokens(vault) == {}
 
 
 def test_a_queued_write_is_never_sent_without_a_session():
@@ -169,7 +174,7 @@ def test_an_outage_during_refresh_keeps_the_saved_session(vault):
     client.error = AuthRetryableError("bad gateway", 502)
     with pytest.raises(TransientError):
         g.resume_session()
-    assert list(vault.values()) == ["token-1"]
+    assert tokens(vault) == {"u-1": "token-1"}
 
 
 def test_sign_out_ends_only_this_pcs_session(vault):
@@ -177,9 +182,31 @@ def test_sign_out_ends_only_this_pcs_session(vault):
     g = gateway(client, live=False)
     g.sign_in("owner@example.com", "pw")
     g.sign_out()
-    assert client.signed_out_with == {"scope": "local"} and vault == {}
+    assert client.signed_out_with == {"scope": "local"} and tokens(vault) == {}
     with pytest.raises(AuthRequired):
         g.call_rpc("f", {})
+
+
+def test_two_users_on_one_pc_each_keep_their_own_session(vault):
+    class TwoUsers(FakeClient):
+        def sign_in_with_password(self, credentials):
+            return self._session(f"token-{credentials['email']}", credentials["email"])
+
+        def refresh_session(self, token):
+            self.refreshed_with = token
+            return self._session(token + "+", token.removeprefix("token-").rstrip("+"))
+
+    client = TwoUsers()
+    g = gateway(client, live=False)
+    g.sign_in("ali", "pw")
+    g.sign_in("sana", "pw")
+    assert tokens(vault) == {"ali": "token-ali", "sana": "token-sana"}
+    assert g.resume_session("ali") and (g.user_id, client.refreshed_with) == ("ali", "token-ali")
+    assert g.resume_session("sana") and (g.user_id, client.refreshed_with) == ("sana", "token-sana")
+    fresh = gateway(client, live=False)  # application restarted: the last user's session is the default
+    assert fresh.resume_session() and fresh.user_id == "sana"
+    fresh.sign_out()
+    assert list(tokens(vault)) == ["ali"]
 
 
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")

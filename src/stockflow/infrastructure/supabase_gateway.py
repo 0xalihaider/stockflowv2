@@ -53,15 +53,26 @@ class SupabaseGateway:
         return self._client
 
     # -- session --------------------------------------------------------------
-    def _key(self) -> str:
-        return f"{self.config.supabase_url}:refresh_token"
+    # one saved session per user, so one person's entries are never sent with another's (SYNC-22)
+    def _token_key(self, user_id: str) -> str:
+        return f"{self.config.supabase_url}:refresh_token:{user_id}"
 
-    def _save_refresh_token(self, token: str | None) -> None:
+    def _last_user_key(self) -> str:
+        return f"{self.config.supabase_url}:last_user"
+
+    def _read(self, key: str) -> str | None:
         try:
-            if token:
-                keyring.set_password(KEYRING_SERVICE, self._key(), token)
+            return keyring.get_password(KEYRING_SERVICE, key)
+        except KeyringError as exc:
+            log.warning("keyring unavailable: %s", type(exc).__name__)
+            return None
+
+    def _write(self, key: str, value: str | None) -> None:
+        try:
+            if value:
+                keyring.set_password(KEYRING_SERVICE, key, value)
             else:
-                keyring.delete_password(KEYRING_SERVICE, self._key())
+                keyring.delete_password(KEYRING_SERVICE, key)
         except KeyringError as exc:
             log.warning("keyring unavailable: %s", type(exc).__name__)
 
@@ -80,31 +91,34 @@ class SupabaseGateway:
                 if exc.status == 429:
                     raise SignInError("Too many attempts. Wait a few minutes and try again.") from exc
                 raise SignInError("Wrong user name or password") from exc
-            self._save_refresh_token(res.session.refresh_token if res.session else None)
             self.user_id, self._live = str(res.user.id), res.session is not None
+            self._write(self._token_key(self.user_id), res.session.refresh_token if res.session else None)
+            self._write(self._last_user_key(), self.user_id)
             return self.user_id
 
-    def resume_session(self) -> bool:
+    def resume_session(self, user_id: str | None = None) -> bool:
+        """Sign in again from the saved token of this user (default: the current or last one)."""
         from supabase_auth.errors import AuthRetryableError
 
         with self._lock:
-            try:
-                token = keyring.get_password(KEYRING_SERVICE, self._key())
-            except KeyringError:
-                token = None
-            if not token:
+            user_id = user_id or self.user_id or self._read(self._last_user_key())
+            token = self._read(self._token_key(user_id)) if user_id else None
+            if not user_id or not token:
+                if user_id != self.user_id:
+                    self.user_id, self._live = user_id, False
                 return False
             try:
                 res = self._get_client().auth.refresh_session(token)
             except (httpx.TransportError, AuthRetryableError) as exc:  # outage: keep the saved session
+                self.user_id, self._live = user_id, False
                 raise TransientError("cannot reach server") from exc
             except Exception as exc:  # invalid/expired/reused refresh token
                 log.info("session refresh refused: %s", type(exc).__name__)
-                self._save_refresh_token(None)
-                self._live = False
+                self._write(self._token_key(user_id), None)
+                self.user_id, self._live = user_id, False
                 return False
-            self._save_refresh_token(res.session.refresh_token if res.session else None)
-            self._live = res.session is not None
+            self.user_id, self._live = user_id, res.session is not None
+            self._write(self._token_key(user_id), res.session.refresh_token if res.session else None)
             return self._live
 
     def sign_out(self) -> None:
@@ -116,7 +130,9 @@ class SupabaseGateway:
             except Exception as exc:  # offline: the local session is dropped regardless
                 log.info("server sign-out not confirmed: %s", type(exc).__name__)
             finally:
-                self._save_refresh_token(None)
+                if self.user_id:
+                    self._write(self._token_key(self.user_id), None)
+                    self._write(self._last_user_key(), None)
                 self._client, self.user_id, self._live = None, None, False
 
     # -- calls ----------------------------------------------------------------
