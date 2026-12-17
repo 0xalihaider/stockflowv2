@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from stockflow.domain.errors import PermissionDenied
+from stockflow.domain.session import Session
 from stockflow.services.party_service import PartyInput, PartyService, apply_server_result
 from stockflow.sync.engine import AuthRequired, SyncEngine, TransientError
 from stockflow.sync.outbox import counts
@@ -64,14 +65,14 @@ def later(minutes=20):
 
 
 def test_offline_create_writes_row_outbox_and_audit_together(conn):
-    pid = PartyService(conn, "owner", None).create(party())
+    pid = PartyService(conn, Session.builtin("owner")).create(party())
     assert conn.execute("SELECT sync_state FROM party WHERE id=?", (pid,)).fetchone()[0] == "pending"
     assert counts(conn)["pending"] == 1
     assert conn.execute("SELECT count(*) FROM audit_log").fetchone()[0] == 1
 
 
 def test_failed_insert_leaves_nothing_behind(conn):
-    svc = PartyService(conn, "owner", None)
+    svc = PartyService(conn, Session.builtin("owner"))
     conn.execute("CREATE TRIGGER boom BEFORE INSERT ON audit_log BEGIN SELECT RAISE(ABORT, 'disk'); END")
     with pytest.raises(Exception, match="disk"):
         svc.create(party())
@@ -81,15 +82,15 @@ def test_failed_insert_leaves_nothing_behind(conn):
 
 def test_viewer_and_manager_permissions(conn):
     with pytest.raises(PermissionDenied):
-        PartyService(conn, "viewer", None).create(party())
-    pid = PartyService(conn, "manager", None).create(party())
+        PartyService(conn, Session.builtin("viewer")).create(party())
+    pid = PartyService(conn, Session.builtin("manager")).create(party())
     with pytest.raises(PermissionDenied):
-        PartyService(conn, "manager", None).update(pid, party("New name"))
+        PartyService(conn, Session.builtin("manager")).update(pid, party("New name"))
 
 
 def test_sync_success_gets_server_code_and_version(conn):
     server = FakeServer()
-    pid = PartyService(conn, "owner", None).create(party())
+    pid = PartyService(conn, Session.builtin("owner")).create(party())
     report = engine(conn, server).run_once()
     assert report.sent == 1
     row = conn.execute("SELECT party_code, version, sync_state FROM party WHERE id=?", (pid,)).fetchone()
@@ -100,8 +101,8 @@ def test_sync_success_gets_server_code_and_version(conn):
 def test_network_down_keeps_outbox_and_backs_off(conn):
     server = FakeServer()
     server.down = True
-    PartyService(conn, "owner", None).create(party("A"))
-    PartyService(conn, "owner", None).create(party("B"))
+    PartyService(conn, Session.builtin("owner")).create(party("A"))
+    PartyService(conn, Session.builtin("owner")).create(party("B"))
     report = engine(conn, server).run_once()
     assert report.stopped_reason == "offline" and server.calls == 1  # does not hammer a dead network
     row = conn.execute("SELECT status, attempts, next_attempt_at FROM outbox ORDER BY seq").fetchone()
@@ -115,7 +116,7 @@ def test_network_down_keeps_outbox_and_backs_off(conn):
 def test_duplicate_after_lost_response_is_not_applied_twice(conn):
     server = FakeServer()
     server.fail_after_apply = True
-    PartyService(conn, "owner", None).create(party())
+    PartyService(conn, Session.builtin("owner")).create(party())
     engine(conn, server).run_once()
     assert len(server.applied) == 1 and counts(conn)["retry"] == 1
     report = engine(conn, server).run_once(now=later())
@@ -133,7 +134,7 @@ def _resend_after_lost_reply(conn, server):
 def test_lost_reply_of_a_rejection_is_not_marked_synced(conn):
     server = FakeServer()
     server.reject = "PERM: role may not add parties"
-    PartyService(conn, "owner", None).create(party())
+    PartyService(conn, Session.builtin("owner")).create(party())
     report = _resend_after_lost_reply(conn, server)
     assert (report.sent, report.rejected) == (0, 1) and counts(conn)["rejected"] == 1
     assert conn.execute("SELECT sync_state FROM party").fetchone()[0] == "rejected"
@@ -142,7 +143,7 @@ def test_lost_reply_of_a_rejection_is_not_marked_synced(conn):
 
 def test_lost_reply_of_a_conflict_is_not_marked_synced(conn):
     server = FakeServer()
-    pid = PartyService(conn, "owner", None).create(party())
+    pid = PartyService(conn, Session.builtin("owner")).create(party())
     server.parties[pid] = {"version": 5, "party_code": "P-0009", "name": "Other PC"}
     report = _resend_after_lost_reply(conn, server)
     assert (report.sent, report.conflict) == (0, 1) and counts(conn)["conflict"] == 1
@@ -154,13 +155,13 @@ def test_duplicate_without_original_status_is_kept(conn):
         def call_rpc(self, rpc, params):
             return {"status": "duplicate"}
 
-    PartyService(conn, "owner", None).create(party())
+    PartyService(conn, Session.builtin("owner")).create(party())
     assert engine(conn, Unclear()).run_once().rejected == 1 and counts(conn)["rejected"] == 1
 
 
 def test_two_offline_edits_rebase_and_apply_in_order(conn):
     server = FakeServer()
-    svc = PartyService(conn, "owner", None)
+    svc = PartyService(conn, Session.builtin("owner"))
     pid = svc.create(party("A"))
     svc.update(pid, party("A2"))
     svc.update(pid, party("A3"))
@@ -171,7 +172,7 @@ def test_two_offline_edits_rebase_and_apply_in_order(conn):
 
 def test_conflict_parks_record_and_blocks_its_later_edits(conn):
     server = FakeServer()
-    svc = PartyService(conn, "owner", None)
+    svc = PartyService(conn, Session.builtin("owner"))
     pid = svc.create(party("A"))
     engine(conn, server).run_once()
     server.parties[pid]["version"] = 5  # someone else edited it on another PC
@@ -190,7 +191,7 @@ def test_rejection_is_kept_with_reason(conn):
         def call_rpc(self, rpc, params):
             return {"status": "rejected", "reason": "PERM-02: role may not add parties"}
 
-    PartyService(conn, "owner", None).create(party())
+    PartyService(conn, Session.builtin("owner")).create(party())
     report = engine(conn, Rejecting()).run_once()
     assert report.rejected == 1
     row = conn.execute("SELECT status, last_error, server_result FROM outbox").fetchone()
@@ -203,6 +204,6 @@ def test_auth_required_stops_without_touching_outbox(conn):
         def call_rpc(self, rpc, params):
             raise AuthRequired("PGRST301")
 
-    PartyService(conn, "owner", None).create(party())
+    PartyService(conn, Session.builtin("owner")).create(party())
     assert engine(conn, NoAuth()).run_once().stopped_reason == "auth"
     assert counts(conn)["pending"] == 1

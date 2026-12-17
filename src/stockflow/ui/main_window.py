@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 
 from stockflow import APP_NAME, __version__
 from stockflow.domain.menu import MENU
+from stockflow.domain.session import Session
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
 
@@ -24,7 +25,7 @@ _KEY = Qt.ItemDataRole.UserRole
 
 
 class MainWindow(QMainWindow):
-    def __init__(self, conn: sqlite3.Connection, role: str, user_id: str | None) -> None:
+    def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1200, 760)
@@ -42,7 +43,7 @@ class MainWindow(QMainWindow):
             for sub in module.subs:
                 item = QTreeWidgetItem(top, [sub.label])
                 page: QWidget = (
-                    PartiesPage(conn, role, user_id) if sub.key == "masters.parties" else PlaceholderPage(sub.label)
+                    PartiesPage(conn, session) if sub.key == "masters.parties" else PlaceholderPage(sub.label)
                 )
                 self._add_page(sub.key, item, page)
         self.nav.expandAll()
@@ -54,7 +55,7 @@ class MainWindow(QMainWindow):
         self.setCentralWidget(split)
 
         self.sync_label = QLabel("Starting...")
-        self.role_label = QLabel(f"Role: {role}")
+        self.role_label = QLabel(f"{session.full_name} | Role: {session.role}")
         self.statusBar().addWidget(self.sync_label, 1)
         self.statusBar().addPermanentWidget(self.role_label)
         self.open_page(MENU[0].key)

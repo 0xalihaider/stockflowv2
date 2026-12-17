@@ -1,13 +1,14 @@
 from PySide6.QtCore import Qt
 
 from stockflow.domain.menu import MENU
+from stockflow.domain.session import Session
 from stockflow.services.party_service import PartyService
 from stockflow.ui.main_window import MainWindow
 from stockflow.ui.pages.parties import PartiesPage
 
 
 def test_main_window_shows_prd_modules(qtbot, conn):
-    w = MainWindow(conn, "owner", None)
+    w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     w.show()
     tree = w.nav
@@ -18,7 +19,7 @@ def test_main_window_shows_prd_modules(qtbot, conn):
 
 
 def test_parties_page_saves_and_lists(qtbot, conn):
-    w = MainWindow(conn, "owner", None)
+    w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     w.open_page("masters.parties")
     page = w.pages.currentWidget()
@@ -26,18 +27,18 @@ def test_parties_page_saves_and_lists(qtbot, conn):
     page.roles.item(1).setCheckState(Qt.CheckState.Checked)
     page.save()
     assert page.model.rowCount() == 1
-    assert PartyService(conn, "owner", None).list_page()[0]["party_name"] == "Example Textiles"
+    assert PartyService(conn, Session.builtin("owner")).list_page()[0]["party_name"] == "Example Textiles"
 
 
 def test_large_list_loads_incrementally(qtbot, conn):
-    svc = PartyService(conn, "owner", None)
+    svc = PartyService(conn, Session.builtin("owner"))
     conn.execute("BEGIN")
     conn.executemany(
         "INSERT INTO party (id, party_name, party_type, created_at, updated_at) VALUES (?,?,?,?,?)",
         [(f"id{i:05d}", f"Party {i:05d}", "Company", "t", "t") for i in range(5000)],
     )
     conn.execute("COMMIT")
-    w = MainWindow(conn, "owner", None)
+    w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     page = w.page("masters.parties")
     assert page.model.rowCount() == 200  # first page only; the rest loads on scroll
@@ -47,7 +48,7 @@ def test_large_list_loads_incrementally(qtbot, conn):
 
 
 def test_every_prd_sub_menu_has_its_own_page(qtbot, conn):
-    w = MainWindow(conn, "owner", None)
+    w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     keys = [sub.key for module in MENU for sub in module.subs]
     assert len(keys) == len(set(keys)) == 48

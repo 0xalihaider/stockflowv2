@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stockflow import APP_NAME, __version__
 from stockflow.config import AppConfig, AppPaths, ConfigError
+from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.logging_setup import setup_logging
@@ -19,12 +20,12 @@ from stockflow.ui.main_window import MainWindow
 log = logging.getLogger(__name__)
 
 
-def current_role(config: AppConfig) -> tuple[str, str | None]:
-    """TEMPORARY until sign-in and roles are built (PRD Part 12, PERM-01..05, EQ-06).
+def current_session(config: AppConfig) -> Session:
+    """TEMPORARY until sign-in is built (P1-05, P1-06).
 
     dev builds act as Owner so screens can be tried; any other environment is read-only (Viewer).
     """
-    return ("owner", None) if config.environment == "dev" else ("viewer", None)
+    return Session.builtin("owner" if config.environment == "dev" else "viewer")
 
 
 def run(argv: list[str]) -> int:
@@ -51,8 +52,7 @@ def run(argv: list[str]) -> int:
 
         gateway = SupabaseGateway(config)
 
-    role, user_id = current_role(config)
-    window = MainWindow(conn, role, user_id)
+    window = MainWindow(conn, current_session(config))
 
     thread = QThread()
     worker = SyncWorker(paths.db_path, gateway, config.sync_interval_seconds)

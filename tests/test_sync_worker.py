@@ -2,6 +2,7 @@
 
 from PySide6.QtCore import QMetaObject, Qt, QThread
 
+from stockflow.domain.session import Session
 from stockflow.services.party_service import PartyInput, PartyService
 from stockflow.sync.worker import SyncWorker
 
@@ -16,7 +17,7 @@ class Gateway:
 
 
 def test_worker_syncs_on_its_own_thread_and_stops_cleanly(qtbot, conn, db_path):
-    PartyService(conn, "owner", None).create(PartyInput("Example Textiles", "Company", ("Buyer",)))
+    PartyService(conn, Session.builtin("owner")).create(PartyInput("Example Textiles", "Company", ("Buyer",)))
     gateway = Gateway()
     thread = QThread()
     worker = SyncWorker(db_path, gateway, interval_s=3600)

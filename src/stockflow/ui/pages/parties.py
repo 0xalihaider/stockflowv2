@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import DomainError
 from stockflow.domain.money import display
+from stockflow.domain.session import Session
 from stockflow.services.party_service import PARTY_ROLES, PARTY_TYPES, PartyInput, PartyService
 
 _Index = QModelIndex | QPersistentModelIndex
@@ -94,9 +95,9 @@ class PartiesPage(QWidget):
         ("sync_state", "Sync"),
     ]
 
-    def __init__(self, conn: sqlite3.Connection, role: str, user_id: str | None) -> None:
+    def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
         super().__init__()
-        self.service = PartyService(conn, role, user_id)
+        self.service = PartyService(conn, session)
         # Local SQLite page queries are fast (indexed, LIMIT); slow sources would load in a Task instead.
         self.model = RowsModel(self.COLUMNS, lambda off, lim: self.service.list_page(off, lim))
         self.table = QTableView()

@@ -14,16 +14,16 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import Any
 
-from stockflow.domain.errors import PermissionDenied, ValidationError
+from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import to_decimal
+from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
 
 PARTY_TYPES = ("Company", "Person")
 PARTY_ROLES = ("Supplier", "Buyer", "Sizing Unit", "Job Work Client", "Transporter", "Waste Buyer", "Other")
-# Masters: Parties = Owner A V E, Manager A V, Accountant V, Viewer V; credit limit edit = Owner only.
-_CAN_ADD = {"owner", "manager"}
-_CAN_EDIT = {"owner"}
+PERM = "masters.parties"
+CREDIT_PERM = "masters.credit_limits"  # its own row in the PRD table (PERM-07)
 
 
 @dataclass(frozen=True)
@@ -59,14 +59,17 @@ def _validate(data: PartyInput) -> dict[str, Any]:
 
 
 class PartyService:
-    def __init__(self, conn: sqlite3.Connection, role: str, user_id: str | None) -> None:
-        self.conn, self.role, self.user_id = conn, role, user_id
+    def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
+        self.conn, self.session = conn, session
+        self.user_id = session.user_id
+
+    def _require_credit_permission(self) -> None:
+        self.session.permissions.require(CREDIT_PERM, "edit", "Your role cannot set credit limits")
 
     def create(self, data: PartyInput) -> str:
-        if self.role not in _CAN_ADD:
-            raise PermissionDenied("Your role cannot add parties")
-        if Decimal(data.credit_limit) != 0 and self.role != "owner":
-            raise PermissionDenied("Only the Owner sets credit limits")
+        self.session.permissions.require(PERM, "add", "Your role cannot add parties")
+        if Decimal(data.credit_limit) != 0:
+            self._require_credit_permission()
         row = _validate(data)
         party_id = str(uuid.uuid4())
         now = utc_now()
@@ -97,13 +100,14 @@ class PartyService:
         return party_id
 
     def update(self, party_id: str, data: PartyInput) -> None:
-        if self.role not in _CAN_EDIT:
-            raise PermissionDenied("Only the Owner edits saved parties")
+        self.session.permissions.require(PERM, "edit", "Your role cannot edit saved parties")
         row = _validate(data)
         with transaction(self.conn):
-            current = self.conn.execute("SELECT version FROM party WHERE id=?", (party_id,)).fetchone()
+            current = self.conn.execute("SELECT version, credit_limit FROM party WHERE id=?", (party_id,)).fetchone()
             if current is None:
                 raise ValidationError("id", "party not found")
+            if row["credit_limit"] != current["credit_limit"]:
+                self._require_credit_permission()
             self.conn.execute(
                 "UPDATE party SET party_name=?, party_type=?, roles=?, phone=?, city=?, credit_limit=?, "
                 "sync_state='pending', updated_at=? WHERE id=?",
