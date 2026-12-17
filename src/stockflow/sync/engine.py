@@ -36,8 +36,14 @@ class AuthRequired(Exception):
     """No valid session: stop pushing until the user signs in again (outbox is kept)."""
 
 
+class OtherUser(Exception):
+    """The signed-in person did not save this entry, so it must not go up in their name (SYNC-22)."""
+
+
 class Gateway(Protocol):
-    def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
+    def call_rpc(self, rpc: str, params: dict[str, Any], *, as_user: str | None = None) -> dict[str, Any]:
+        """With `as_user`, send only if that person is signed in, else raise OtherUser."""
+        ...
 
 
 # entity -> function(conn, entity_id, outcome, server_result) that updates local rows in the same transaction
@@ -51,6 +57,7 @@ class SyncReport:
     rejected: int = 0
     conflict: int = 0
     skipped_blocked: int = 0
+    waiting_author: int = 0  # saved by someone who is not signed in, or by nobody known
     stopped_reason: str | None = None
     errors: list[str] = field(default_factory=list)
 
@@ -72,10 +79,12 @@ class SyncEngine:
         now = now or datetime.now(UTC)
         report = SyncReport()
         blocked: set[tuple[str, str]] = set()
-        rows = self.conn.execute(
-            "SELECT * FROM outbox WHERE status != 'done' ORDER BY seq LIMIT ?", (limit,)
-        ).fetchall()
+        # no SQL LIMIT: entries waiting for someone else must not fill the batch and starve this person's
+        rows = self.conn.execute("SELECT * FROM outbox WHERE status != 'done' ORDER BY seq").fetchall()
+        tried = 0
         for row in rows:
+            if tried >= limit:
+                break
             key = (row["entity"], row["entity_id"])
             if key in blocked:
                 report.skipped_blocked += 1
@@ -87,10 +96,18 @@ class SyncEngine:
             if not due:
                 blocked.add(key)
                 continue
+            if row["author_id"] is None:  # never send an entry in a name we cannot prove
+                report.waiting_author += 1
+                blocked.add(key)
+                continue
             # re-read: an earlier row of the same record may have rebased this payload (rebase_pending)
             payload = self.conn.execute("SELECT payload FROM outbox WHERE seq=?", (row["seq"],)).fetchone()[0]
             try:
-                result = self.gateway.call_rpc(row["rpc"], {"payload": json.loads(payload)})
+                result = self.gateway.call_rpc(row["rpc"], {"payload": json.loads(payload)}, as_user=row["author_id"])
+            except OtherUser:
+                report.waiting_author += 1
+                blocked.add(key)
+                continue
             except AuthRequired:
                 report.stopped_reason = "auth"
                 break
@@ -99,6 +116,7 @@ class SyncEngine:
                 report.retry += 1
                 report.stopped_reason = "offline"
                 break  # the network is down: do not hammer it with the rest of the queue
+            tried += 1
             outcome = self._apply(row, result)
             if outcome in ("applied", "duplicate"):
                 report.sent += 1

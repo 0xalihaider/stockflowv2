@@ -20,13 +20,13 @@ class Gateway:
     def __init__(self):
         self.threads = []
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         self.threads.append(QThread.currentThread())
         return {"status": "applied", "version": 1, "party_code": "P-0001"}
 
 
 def test_worker_syncs_on_its_own_thread_and_stops_cleanly(qtbot, conn, db_path):
-    PartyService(conn, Session.builtin("owner")).create(PartyInput("Example Textiles", "Company", ("Buyer",)))
+    PartyService(conn, Session.builtin("owner", "u1")).create(PartyInput("Example Textiles", "Company", ("Buyer",)))
     gateway = Gateway()
     thread = QThread()
     worker = SyncWorker(db_path, gateway, interval_s=3600)

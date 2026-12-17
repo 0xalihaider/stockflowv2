@@ -28,14 +28,14 @@ class Server(FakeAuth):
     def use_user(self, user_id):
         self.user_id = user_id
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         if self.offline:
             from stockflow.sync.engine import TransientError
 
             raise TransientError("offline")
         if rpc == "sf_my_profile" and self.profile_override is not None:
             return self.profile_override
-        return super().call_rpc(rpc, params)
+        return super().call_rpc(rpc, params, as_user=as_user)
 
 
 @pytest.fixture

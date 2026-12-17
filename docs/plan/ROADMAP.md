@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 2 | 18 | 0 | 0 | 11% |
+| 2 | Sync completion | 3 | 18 | 0 | 0 | 17% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **38** | **301** | **0** | **0** | **13%** |
+| | **Overall** | **39** | **301** | **0** | **0** | **13%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-14** (TODO): Upload each entry only under its author's session (needed before two people share a PC).
+1. **P2-15** (TODO): Hold documents that depend on a refused or waiting document.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -169,7 +169,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P2-11 | Fault tests: process killed during save and after server commit | ADR-0001 | SYNC-01, SYNC-06 | P0-08 | QA, OS | Automated kill test: all-or-nothing on restart, no duplicate on resend | TODO |  |
 | P2-12 | A resent refused document stays refused (was marked synced) | ADR-0002 | SYNC-21, SYNC-08 | P0-08 | OS, QA | Lost-reply tests for rejected, conflict and unclear answers pass | DONE | `src/stockflow/sync/engine.py`; `tests/test_offline_sync.py::test_lost_reply_of_a_rejection_is_not_marked_synced`, `::test_lost_reply_of_a_conflict_is_not_marked_synced`, `::test_duplicate_without_original_status_is_kept` |
 | P2-13 | Outbox records author and depends-on (new local migration) | ADR-0002 | SYNC-22, SYNC-24, SYNC-05 | P0-08, P0-05, P0-06 | OS, TI | Migration upgrades a database with queued rows; services set both fields | DONE | local migration 0003, `sync/outbox.py`, `services/party_service.py`; `tests/test_outbox_author.py` (upgrade of queued rows, author, depends-on) |
-| P2-14 | Upload each entry only under its author's session; required before multi-user use | ADR-0002 | SYNC-22, PERM-E5 | P2-13, P1-19 | OS, SE | Test: a Manager's queued entry is never sent with the Owner's session; it waits instead | TODO |  |
+| P2-14 | Upload each entry only under its author's session; required before multi-user use | ADR-0002 | SYNC-22, PERM-E5 | P2-13, P1-19 | OS, SE | Test: a Manager's queued entry is never sent with the Owner's session; it waits instead | DONE | `sync/engine.py`, `supabase_gateway.call_rpc(as_user=)`; `tests/test_upload_author.py` |
 | P2-15 | Hold documents that depend on a refused or waiting document | ADR-0002 | SYNC-24, SYNC-05 | P2-13 | OS | Test: a return against a refused sale is not sent until the sale is resolved | TODO |  |
 | P2-16 | Owner approves or cancels entries of an inactive or refused author (RPC + screen) | ADR-0002 | SYNC-22, PERM-03, BR-10 | P2-14, P2-06, P1-10 | SE, OS, FB | SQL and UI tests: Owner only; both names audited; cancel keeps the record | TODO |  |
 | P2-17 | Online PC removes a deactivated user's offline login and session | ADR-0002 | SYNC-20, PERM-04 | P2-04, P1-16, P1-19 | SE, OS | Test: after the pull, offline sign-in is refused | TODO |  |
@@ -495,3 +495,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | **Phase 0 complete (17/17).** P0-15: private GitHub repo and green CI. P0-17: Windows installer built on CI; developer tools excluded from builds. |
 | 17 Dec 2026 | **Phase 1 complete (19/19).** Sign-in (online and offline), the full permission table, custom roles, Users and Roles pages, two Edge Functions. Added PD-29 and PD-30. Server migrations 20261218 to 20261227 and both functions are NOT applied to the development project yet. |
 | 17 Dec 2026 | P2-13 DONE: the outbox records author and depends-on (local migration 0003). Phase 2 is 2/18. |
+| 17 Dec 2026 | P2-14 DONE: each entry uploads only under its author's session. Phase 2 is 3/18. |

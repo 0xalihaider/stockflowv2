@@ -9,7 +9,7 @@ import os
 import sys
 
 from stockflow.config import AppConfig, AppPaths
-from stockflow.infrastructure.db.connection import connect
+from stockflow.infrastructure.db.connection import connect, transaction
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.infrastructure.supabase_gateway import SupabaseGateway
 from stockflow.sync.engine import SyncEngine
@@ -30,7 +30,11 @@ def main() -> int:
     conn = connect(paths.db_path)
     migrate(conn, paths.backup_dir)
     gateway = SupabaseGateway(AppConfig(supabase_url=url.rstrip("/"), supabase_publishable_key=key))
-    gateway.sign_in(email, password)
+    user_id = gateway.sign_in(email, password)
+    if os.environ.get("STOCKFLOW_ENVIRONMENT") == "dev":
+        # entries made with STOCKFLOW_DEV_ROLE have no author and would never upload: give them to the test user
+        with transaction(conn):
+            conn.execute("UPDATE outbox SET author_id=? WHERE author_id IS NULL", (user_id,))
     try:
         report = SyncEngine(conn, gateway, APPLIERS).run_once()
     finally:

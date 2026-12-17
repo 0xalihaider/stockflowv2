@@ -44,7 +44,7 @@ class FakeAuth:
         self.signed_in = known[1]
         return known[1].get("user_id", "u1")
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         if rpc == "sf_record_login":
             if self.audit_down:
                 raise TransientError("audit down")

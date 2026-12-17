@@ -19,7 +19,7 @@ from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
 from stockflow.domain.errors import SignInError, WrongPassword
-from stockflow.sync.engine import AuthRequired, TransientError
+from stockflow.sync.engine import AuthRequired, OtherUser, TransientError
 
 log = logging.getLogger(__name__)
 KEYRING_SERVICE = "StockFlow"
@@ -234,11 +234,19 @@ class SupabaseGateway:
             return {"status": "rejected", "reason": f"unexpected server answer ({answer.status_code})"}
         return data
 
-    def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
-        """Call as the signed-in user. Without a session nothing is sent (it would go up as anonymous)."""
+    def call_rpc(self, rpc: str, params: dict[str, Any], *, as_user: str | None = None) -> dict[str, Any]:
+        """Call as the signed-in user. Without a session nothing is sent (it would go up as anonymous).
+
+        `as_user` is checked under the same lock as the send, so a sign-in on another thread cannot slip
+        in between (SYNC-22).
+        """
         with self._lock:
+            if as_user is not None and self.user_id is not None and as_user != self.user_id:
+                raise OtherUser
             if not self._live and not self.resume_session():
                 raise AuthRequired("not signed in")
+            if as_user is not None and as_user != self.user_id:
+                raise OtherUser
             try:
                 return self._rpc(rpc, params)
             except AuthRequired:  # expired access token: refresh once, then repeat

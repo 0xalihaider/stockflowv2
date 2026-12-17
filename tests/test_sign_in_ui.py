@@ -89,10 +89,10 @@ class Flagged(FakeAuth):
             raise SignInError("Password is too weak")
         self.new_password = password
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         if rpc == "sf_password_changed":
             return {"status": "ok"}
-        return super().call_rpc(rpc, params)
+        return super().call_rpc(rpc, params, as_user=as_user)
 
 
 def sign_in_flagged(qtbot, conn, db_path):

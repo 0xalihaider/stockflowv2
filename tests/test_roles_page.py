@@ -36,7 +36,7 @@ class FakeRoleServer:
             "flags": {f: p.has_flag(f) for f in perms.FLAGS},
         }
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         if rpc == "sf_admin_list_roles":
             return {"status": "ok", "roles": list(self.roles.values())}
         if rpc == "sf_admin_copy_role":
@@ -129,10 +129,10 @@ def test_the_owner_is_asked_once_after_signing_in(qtbot, db_path, conn):
     server = FakeRoleServer()
 
     class OwnerServer(FakeAuth):
-        def call_rpc(self, rpc, params):
+        def call_rpc(self, rpc, params, *, as_user=None):
             if rpc.startswith("sf_admin_"):
-                return server.call_rpc(rpc, params)
-            return super().call_rpc(rpc, params)
+                return server.call_rpc(rpc, params, as_user=as_user)
+            return super().call_rpc(rpc, params, as_user=as_user)
 
     auth = AuthService(db_path, OwnerServer())
     controller = Controller(conn, auth, sync=None)

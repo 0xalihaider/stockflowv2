@@ -59,6 +59,8 @@ class SyncWorker(QObject):
                 message = {"offline": "Server not reachable, will retry", "auth": "Sign in to sync"}.get(
                     stopped or "", "Synced"
                 )
+                if stopped is None and report.waiting_author:
+                    message = f"{report.waiting_author} waiting for the person who saved it to sign in"
                 if deactivated:
                     message = "This user is no longer active"
             except TransientError:

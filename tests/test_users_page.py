@@ -33,7 +33,7 @@ class FakeAdmin:
             )  # fmt: skip
         return {"status": "applied"}
 
-    def call_rpc(self, rpc, params):
+    def call_rpc(self, rpc, params, *, as_user=None):
         if self.offline:
             raise TransientError("cannot reach server")
         self.calls.append((rpc, params))
