@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 15 | 18 | 0 | 0 | 83% |
+| 2 | Sync completion | 16 | 18 | 0 | 0 | 89% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **51** | **301** | **0** | **0** | **17%** |
+| | **Overall** | **52** | **301** | **0** | **0** | **17%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-08** (TODO): Server storage bucket and policies; attachment path on the document.
+1. **P2-09** (TODO): Upload queue: idempotent upload, retry, local file removed only after confirm.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -163,7 +163,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P2-05 | Conflict service: list rejected/conflict items, resolve by edit-and-resend or cancel, audited | ADR-0001 | SYNC-08, SYNC-09, BR-10 | P2-03, P1-03 | OS, TI | Tests: resolving unblocks later edits of the record; nothing is deleted | DONE | `services/conflict_service.py`, local migration 0004; `tests/test_conflicts.py` |
 | P2-06 | Sync Conflicts / Rejected screen (Owner) and status bar link | ADR-0001 | SYNC-08, SYNC-16 | P2-05, P1-01 | OS, DA | pytest-qt: reason, author, time and the clashing entry shown; retry (new ID) and cancel work | DONE | `ui/pages/conflicts.py`, local migration 0005; `tests/test_conflicts_screen.py` |
 | P2-07 | Image pipeline: EXIF rotate, max side 1600, WebP 80, content-addressed file, off the UI thread | ADR-0001 | SYNC-14 | P0-04 | OS, PE | Tests on a rotated large photo check size, format and hash path | DONE | `infrastructure/images.py`; `tests/test_images.py` |
-| P2-08 | Server storage bucket and policies; attachment path on the document | ADR-0001 | SYNC-15, PERM-02 | P0-12 | SE, OS | Policy test: permitted role uploads and reads, others refused | TODO |  |
+| P2-08 | Server storage bucket and policies; attachment path on the document | ADR-0001 | SYNC-15, PERM-02 | P0-12 | SE, OS | Policy test: permitted role uploads and reads, others refused | DONE | `20270101000000_attachments.sql`; `supabase/tests/attachment_test.sql` |
 | P2-09 | Upload queue: idempotent upload, retry, local file removed only after confirm | ADR-0001 | SYNC-14, SYNC-15 | P2-07, P2-08, P2-03 | OS | Tests: retry after drop creates one object; missing file marked failed | TODO |  |
 | P2-10 | Shared attach-photo widget (used by all Photo fields) | Part 5 §2.1 | SYNC-14 | P2-09 | DA | pytest-qt: attach, preview, save offline, upload later | TODO |  |
 | P2-11 | Fault tests: process killed during save and after server commit | ADR-0001 | SYNC-01, SYNC-06 | P0-08 | QA, OS | Automated kill test: all-or-nothing on restart, no duplicate on resend | DONE | `tests/test_fault_kill.py` |
@@ -508,3 +508,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | P2-18 DONE. Phase 2 is 13/18. |
 | 17 Dec 2026 | P2-11 DONE. Phase 2 is 14/18. |
 | 17 Dec 2026 | P2-07 DONE. Phase 2 is 15/18. |
+| 17 Dec 2026 | P2-08 DONE. Phase 2 is 16/18. |

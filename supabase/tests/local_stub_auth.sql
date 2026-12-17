@@ -15,3 +15,13 @@ grant usage on schema public to anon, authenticated;
 -- Supabase grants everything on new public tables and functions to the API roles; RLS and revokes must cope
 alter default privileges in schema public grant all on tables to anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
+-- Supabase Storage, as far as our policies touch it
+create schema if not exists storage;
+create table if not exists storage.buckets (
+    id text primary key, name text not null, public boolean not null default false,
+    file_size_limit bigint, allowed_mime_types text[]);
+create table if not exists storage.objects (
+    bucket_id text not null references storage.buckets (id), name text not null, unique (bucket_id, name));
+alter table storage.objects enable row level security;
+grant usage on schema storage to anon, authenticated;
+grant select, insert, update, delete on storage.objects to anon, authenticated;
