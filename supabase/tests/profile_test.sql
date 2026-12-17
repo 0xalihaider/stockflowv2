@@ -34,3 +34,25 @@ begin
     reset role;
     raise notice 'Profile checks passed';
 end $$;
+
+-- P1-08: only your own "change password" flag can be cleared
+update public.app_user set must_change_password = true
+where user_id in ('00000000-0000-0000-0000-0000000000a5', '00000000-0000-0000-0000-0000000000b5');
+do $$
+declare r jsonb;
+begin
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a5', true);
+    set local role authenticated;
+    assert (public.sf_my_profile() ->> 'must_change_password')::boolean;
+    r := public.sf_password_changed();
+    assert r ->> 'status' = 'ok', r::text;
+    assert not (public.sf_my_profile() ->> 'must_change_password')::boolean;
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b5', true);
+    r := public.sf_password_changed();
+    assert r ->> 'status' = 'rejected', 'an inactive user changes nothing: ' || r::text;
+    reset role;
+    assert (select must_change_password from public.app_user
+            where user_id = '00000000-0000-0000-0000-0000000000b5');
+    assert (select count(*) from public.audit_log where action = 'password_changed') = 1;
+    raise notice 'Password flag checks passed';
+end $$;

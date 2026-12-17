@@ -5,6 +5,7 @@ from __future__ import annotations
 import sqlite3
 from collections.abc import Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -18,6 +19,7 @@ from stockflow.services import permission_service
 class AuthGateway(Protocol):
     def sign_in(self, identifier: str, password: str) -> str: ...
     def sign_out(self) -> None: ...
+    def update_password(self, password: str) -> None: ...
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
 
 
@@ -61,6 +63,20 @@ class AuthService:
                 }.get(str(profile.get("status")), f"Could not load your permissions: {profile.get('reason')}")
             )
         session = session_from_profile(profile)
+        with self._db() as conn:
+            permission_service.save_session(conn, session)
+        return session
+
+    def change_password(self, session: Session, new: str, again: str) -> Session:
+        if self.gateway is None:
+            raise SignInError("No server is configured on this PC")
+        if not new or new != again:
+            raise SignInError("Type the same new password twice")
+        self.gateway.update_password(new)
+        result = self.gateway.call_rpc("sf_password_changed", {})
+        if result.get("status") != "ok":
+            raise SignInError(f"Password changed, but the server did not confirm: {result.get('reason')}")
+        session = replace(session, must_change_password=False)
         with self._db() as conn:
             permission_service.save_session(conn, session)
         return session

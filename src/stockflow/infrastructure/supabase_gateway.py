@@ -121,6 +121,19 @@ class SupabaseGateway:
             self._write(self._token_key(user_id), res.session.refresh_token if res.session else None)
             return self._live
 
+    def update_password(self, password: str) -> None:
+        from supabase_auth.errors import AuthError, AuthRetryableError
+
+        with self._lock:
+            if not self._live and not self.resume_session():
+                raise AuthRequired("not signed in")
+            try:
+                self._get_client().auth.update_user({"password": password})
+            except (httpx.TransportError, AuthRetryableError) as exc:
+                raise TransientError("cannot reach server") from exc
+            except AuthError as exc:  # weak or unchanged password: the server's wording says which
+                raise SignInError(exc.message) from exc
+
     def sign_out(self) -> None:
         """Ends this PC's session only; the user's other PCs stay signed in."""
         with self._lock:

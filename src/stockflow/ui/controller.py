@@ -10,6 +10,7 @@ from PySide6.QtWidgets import QApplication
 from stockflow.domain.session import Session
 from stockflow.services.auth_service import AuthService
 from stockflow.sync.runner import SyncRunner
+from stockflow.ui.change_password import ChangePasswordDialog
 from stockflow.ui.main_window import MainWindow
 from stockflow.ui.sign_in import SignInDialog
 from stockflow.ui.workers import Task, run_in_background
@@ -20,6 +21,7 @@ class Controller(QObject):
         super().__init__()
         self.conn, self.auth, self.sync = conn, auth, sync
         self.window: MainWindow | None = None
+        self.change_dialog: ChangePasswordDialog | None = None
         self._task: Task | None = None
         self.dialog = SignInDialog(auth)
         self.dialog.signed_in.connect(self.open_main)
@@ -32,12 +34,30 @@ class Controller(QObject):
 
     @Slot(object)
     def open_main(self, session: Session) -> None:
+        if session.must_change_password:  # nothing else is reachable until it is changed (PERM-04)
+            self.change_dialog = ChangePasswordDialog(self.auth, session)
+            self.change_dialog.changed.connect(self._password_changed)
+            self.change_dialog.rejected.connect(self.sign_out)
+            self.change_dialog.show()
+            self.dialog.hide()
+            return
         self.window = MainWindow(self.conn, session)
         self.window.sign_out_requested.connect(self.sign_out)
         self.window.show()
         self.dialog.hide()
         if self.sync is not None:
             self.sync.start()
+
+    @Slot(object)
+    def _password_changed(self, session: Session) -> None:
+        self._close_change_dialog()
+        self.open_main(session)
+
+    def _close_change_dialog(self) -> None:
+        if self.change_dialog is not None:
+            self.change_dialog.hide()
+            self.change_dialog.deleteLater()
+            self.change_dialog = None
 
     @Slot()
     def sign_out(self) -> None:
@@ -49,6 +69,7 @@ class Controller(QObject):
     @Slot(object)
     def _signed_out(self, _result: object = None) -> None:
         self.dialog.show()
+        self._close_change_dialog()
         if self.window is not None:
             self.window.close()
             self.window.deleteLater()

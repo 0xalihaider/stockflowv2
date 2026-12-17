@@ -5,6 +5,8 @@ import threading
 from PySide6.QtCore import QTimer
 from test_auth_service import FakeAuth, profile
 
+from stockflow.domain.errors import SignInError
+from stockflow.services import permission_service
 from stockflow.services.auth_service import AuthService
 from stockflow.ui.controller import Controller
 from stockflow.ui.sign_in import SignInDialog
@@ -71,3 +73,59 @@ def test_without_a_server_the_screen_says_so(qtbot, db_path, conn):
     dialog = SignInDialog(AuthService(db_path, None))
     qtbot.addWidget(dialog)
     assert "No server" in dialog.message.text() and not dialog.sign_in_btn.isEnabled()
+
+
+class Flagged(FakeAuth):
+    """A user whose password the Owner just set."""
+
+    def __init__(self):
+        super().__init__({"new@x.pk": ("temp", profile("manager", must_change_password=True))})
+        self.new_password = None
+
+    def update_password(self, password):
+        if password == "weak":
+            raise SignInError("Password is too weak")
+        self.new_password = password
+
+    def call_rpc(self, rpc, params):
+        if rpc == "sf_password_changed":
+            return {"status": "ok"}
+        return super().call_rpc(rpc, params)
+
+
+def sign_in_flagged(qtbot, conn, db_path):
+    gateway = Flagged()
+    controller = Controller(conn, AuthService(db_path, gateway), sync=None)
+    controller.start()
+    qtbot.addWidget(controller.dialog)
+    fill(controller.dialog, "new@x.pk", "temp")
+    qtbot.waitUntil(lambda: controller.change_dialog is not None, timeout=3000)
+    qtbot.addWidget(controller.change_dialog)
+    return gateway, controller
+
+
+def change(dialog, new, again):
+    dialog.new_password.setText(new)
+    dialog.confirm.setText(again)
+    dialog.save_btn.click()
+
+
+def test_no_main_window_before_the_password_is_changed(qtbot, db_path, conn):
+    gateway, controller = sign_in_flagged(qtbot, conn, db_path)
+    assert controller.window is None
+    for new, again, reason in (("abcd1234", "other", "same"), ("weak", "weak", "too weak")):
+        change(controller.change_dialog, new, again)
+        qtbot.waitUntil(lambda reason=reason: reason in controller.change_dialog.message.text(), timeout=3000)
+        assert controller.window is None and gateway.new_password is None
+    change(controller.change_dialog, "abcd1234", "abcd1234")
+    qtbot.waitUntil(lambda: controller.window is not None, timeout=3000)
+    qtbot.addWidget(controller.window)
+    assert gateway.new_password == "abcd1234"
+    assert not permission_service.load_session(conn, "u1").must_change_password
+
+
+def test_cancelling_the_password_change_signs_out(qtbot, db_path, conn):
+    gateway, controller = sign_in_flagged(qtbot, conn, db_path)
+    controller.change_dialog.reject()
+    qtbot.waitUntil(lambda: gateway.signed_out == 1 and controller.dialog.isVisible(), timeout=3000)
+    assert controller.window is None
