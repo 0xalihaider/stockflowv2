@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import sqlite3
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
+    QPushButton,
     QSplitter,
     QStackedWidget,
     QTreeWidget,
@@ -25,6 +26,8 @@ _KEY = Qt.ItemDataRole.UserRole
 
 
 class MainWindow(QMainWindow):
+    sign_out_requested = Signal()
+
     def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
@@ -58,6 +61,12 @@ class MainWindow(QMainWindow):
         self.role_label = QLabel(f"{session.full_name} | Role: {session.role}")
         self.statusBar().addWidget(self.sync_label, 1)
         self.statusBar().addPermanentWidget(self.role_label)
+        self.sign_out_btn = QPushButton("Sign out")
+        self.sign_out_btn.clicked.connect(self.sign_out_requested)
+        if session.user_id is not None:  # not for the developer shortcut
+            self.statusBar().addPermanentWidget(self.sign_out_btn)
+        else:
+            self.sign_out_btn.hide()
         self.open_page(MENU[0].key)
 
     def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:

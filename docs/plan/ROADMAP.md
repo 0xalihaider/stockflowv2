@@ -16,7 +16,7 @@ The single source of progress from the starter to a production release. Requirem
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
-| 1 | Auth and roles | 6 | 19 | 0 | 0 | 32% |
+| 1 | Auth and roles | 7 | 19 | 0 | 0 | 37% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **24** | **301** | **0** | **0** | **8%** |
+| | **Overall** | **25** | **301** | **0** | **0** | **8%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -135,7 +135,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P1-03 | Local permission cache and one service-level check used by all services | Part 12 §9.2 | PERM-E1, PERM-E5, PERM-E6 | P1-02 | SE, FB | Generated test covers role x row x action; `party_service` uses the shared check, no local role sets | DONE | `services/permission_service.py`, `domain/session.py`, local migration 0002; `tests/test_permission_service.py` (role x row x action); `party_service` uses the shared check |
 | P1-04 | Custom roles: replace the four-value role constraint with a role table (copy and tick) | Part 12 §9.2 | PERM-02 | P1-02 | SE | SQL test: a Guard role can add gatepasses only | DONE | `supabase/migrations/20261219000000_custom_roles.sql`; `supabase/tests/roles_test.sql` (Guard role adds gatepasses only; retired role grants nothing) |
 | P1-05 | Sign-in service: background sign-in, role and permissions loaded from app_user, sign-out; session shared with the sync worker | Part 12 §9.1 | PERM-04, SYNC-20, PERM-E5 | P1-03, P0-10, P0-09 | SE, OS, DA | Tests with fake auth: owner/inactive/wrong password; `current_role` dev shortcut removed | DONE | `services/auth_service.py`, `sf_my_profile` (migration 20261220), locked gateway sessions; `tests/test_auth_service.py`, `tests/test_gateway.py`, `supabase/tests/profile_test.sql`. `current_role` removed (source runs may set STOCKFLOW_DEV_ROLE) |
-| P1-06 | Sign-in screen (email and password, first sign-in needs internet) | Part 12 §9.1 | SYNC-20, PERM-04 | P1-05 | SE, DA, FB | pytest-qt: failed and successful sign-in; UI stays responsive | TODO |  |
+| P1-06 | Sign-in screen (email and password, first sign-in needs internet) | Part 12 §9.1 | SYNC-20, PERM-04 | P1-05 | SE, DA, FB | pytest-qt: failed and successful sign-in; UI stays responsive | DONE | `ui/sign_in.py`, `ui/controller.py`, `sync/runner.py`; `tests/test_sign_in_ui.py` (failed, successful, slow server, sign-out) |
 | P1-07 | Hide menus, buttons and cost/salary columns by loaded permissions | Part 12 §9.2 | PERM-01, PERM-09 | P1-05, P1-01 | SE, DA | UI test per role: only permitted menus are visible | TODO |  |
 | P1-08 | User changes own password at first login | Part 12 §9.1 | PERM-04 | P1-06 | SE | Test: flagged user cannot reach the main window before changing the password | TODO |  |
 | P1-09 | Audit Login and Failed login on the server | Part 12 §9.3 | BR-10, PERM-11 | P1-05 | SE | SQL test: both actions recorded; client cannot insert arbitrary audit rows | TODO |  |
