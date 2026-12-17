@@ -63,3 +63,25 @@ begin
     assert (select count(*) from public.audit_log where action = 'Edited' and entity_id = owner_b::text) = 1;
     raise notice 'User admin checks passed';
 end $$;
+
+-- P1-14: a password reset is Owner only, needs a reason, flags the user and is audited
+do $$
+declare
+    clerk constant uuid := '00000000-0000-0000-0000-0000000000b7';
+    r jsonb;
+begin
+    update public.app_user set must_change_password = false where user_id = clerk;
+    set local role authenticated;
+    perform set_config('request.jwt.claim.sub', clerk::text, true);
+    assert public.sf_admin_password_reset(clerk, 'x') ->> 'status' = 'rejected';
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+    assert public.sf_admin_password_reset(clerk, ' ') ->> 'status' = 'rejected';
+    assert public.sf_admin_password_reset(gen_random_uuid(), 'x') ->> 'status' = 'rejected';
+    r := public.sf_admin_password_reset(clerk, 'forgot it');
+    assert r ->> 'status' = 'applied', r::text;
+    reset role;
+    assert (select must_change_password from public.app_user where user_id = clerk);
+    assert (select detail ->> 'reason' from public.audit_log
+            where action = 'Edited' and entity_id = clerk::text and detail ->> 'field' = 'password') = 'forgot it';
+    raise notice 'Password reset checks passed';
+end $$;

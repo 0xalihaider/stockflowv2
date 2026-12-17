@@ -51,10 +51,20 @@ jobs:
           cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql \
             | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
 
+  edge-functions:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - run: deno test supabase/functions/
+      - run: deno check supabase/functions/*/index.ts
+
   windows-installer:
     # version tags, or by hand from the Actions tab / `gh workflow run ci`
     if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: [test, server-sql]
+    needs: [test, server-sql, edge-functions]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
