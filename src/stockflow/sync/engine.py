@@ -40,6 +40,10 @@ class OtherUser(Exception):
     """The signed-in person did not save this entry, so it must not go up in their name (SYNC-22)."""
 
 
+class PullRefused(Exception):
+    """The server refused a download or answered with something that is not a list of rows."""
+
+
 class Gateway(Protocol):
     def call_rpc(self, rpc: str, params: dict[str, Any], *, as_user: str | None = None) -> dict[str, Any]:
         """With `as_user`, send only if that person is signed in, else raise OtherUser."""

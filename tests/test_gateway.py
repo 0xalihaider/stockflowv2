@@ -10,7 +10,7 @@ from supabase_auth.errors import AuthApiError, AuthRetryableError
 from stockflow.config import AppConfig
 from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.infrastructure.supabase_gateway import SupabaseGateway
-from stockflow.sync.engine import AuthRequired, TransientError
+from stockflow.sync.engine import AuthRequired, PullRefused, TransientError
 
 CONFIG = AppConfig(supabase_url="https://example.supabase.co", supabase_publishable_key="sb_publishable_test")
 
@@ -294,3 +294,34 @@ def test_staging_sign_in_and_one_rpc():
         }
     finally:
         g.sign_out()
+
+
+def test_pull_returns_the_list():
+    rows = [{"id": "a", "change_id": 7}]
+    assert gateway(FakeClient(data=rows)).pull("sf_pull_parties", {"since": 0}) == rows
+    assert gateway(FakeClient(data=[])).pull("f", {}) == []
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (httpx.ReadTimeout("slow"), TransientError),
+        (api_error(503, b'{"message":"unavailable"}'), TransientError),
+        (APIError({"code": "PGRST301", "message": "JWT expired"}), AuthRequired),
+        (APIError({"code": "42501", "message": "permission denied"}), PullRefused),
+    ],
+)
+def test_pull_errors_are_mapped_like_push(error, expected):
+    with pytest.raises(expected):
+        gateway(FakeClient(error=error)).pull("f", {})
+
+
+def test_pull_refuses_an_answer_that_is_not_a_list_of_rows():
+    for data in ({"status": "applied"}, None, [1]):
+        with pytest.raises(PullRefused):
+            gateway(FakeClient(data=data)).pull("f", {})
+
+
+def test_pull_needs_a_session():
+    with pytest.raises(AuthRequired):
+        gateway(FakeClient(data=[]), live=False).pull("f", {})

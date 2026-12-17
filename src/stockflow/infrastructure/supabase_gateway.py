@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
+from collections.abc import Callable
 from typing import Any
 
 import httpx
@@ -19,7 +20,7 @@ from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
 from stockflow.domain.errors import SignInError, WrongPassword
-from stockflow.sync.engine import AuthRequired, OtherUser, TransientError
+from stockflow.sync.engine import AuthRequired, OtherUser, PullRefused, TransientError
 
 log = logging.getLogger(__name__)
 KEYRING_SERVICE = "StockFlow"
@@ -243,23 +244,55 @@ class SupabaseGateway:
         with self._lock:
             if as_user is not None and self.user_id is not None and as_user != self.user_id:
                 raise OtherUser
-            if not self._live and not self.resume_session():
-                raise AuthRequired("not signed in")
+            self._require_session()
             if as_user is not None and as_user != self.user_id:
                 raise OtherUser
+            return self._refreshing(lambda: self._rpc(rpc, params))
+
+    def pull(self, rpc: str, params: dict[str, Any]) -> list[dict[str, Any]]:
+        """Download rows as the signed-in user (SYNC-11). Errors map as for push."""
+        from postgrest.exceptions import APIError
+
+        with self._lock:
+            self._require_session()
             try:
-                return self._rpc(rpc, params)
-            except AuthRequired:  # expired access token: refresh once, then repeat
-                self._live = False
-                if not self.resume_session():
-                    raise
-                return self._rpc(rpc, params)
+                data = self._refreshing(lambda: self._execute(rpc, params))
+            except APIError as exc:
+                raise PullRefused(f"{exc.code}: {exc.message}") from exc
+        if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+            raise PullRefused(f"unexpected {rpc} result type {type(data).__name__}")
+        return data
+
+    def _require_session(self) -> None:
+        if not self._live and not self.resume_session():
+            raise AuthRequired("not signed in")
+
+    def _refreshing[T](self, send: Callable[[], T]) -> T:
+        try:
+            return send()
+        except AuthRequired:  # expired access token: refresh once, then repeat
+            self._live = False
+            if not self.resume_session():
+                raise
+            return send()
 
     def _rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
         from postgrest.exceptions import APIError
 
         try:
-            data = self._get_client().rpc(rpc, params).execute().data
+            data = self._execute(rpc, params)
+        except APIError as exc:
+            return {"status": "rejected", "reason": f"{exc.code}: {exc.message}"}
+        if not isinstance(data, dict):
+            return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}
+        return data
+
+    def _execute(self, rpc: str, params: dict[str, Any]) -> Any:
+        """One request. A database refusal is left as APIError; everything uncertain is mapped here."""
+        from postgrest.exceptions import APIError
+
+        try:
+            return self._get_client().rpc(rpc, params).execute().data
         except httpx.TransportError as exc:  # timeouts, DNS, connection reset
             raise TransientError(type(exc).__name__) from exc
         except APIError as exc:
@@ -270,7 +303,4 @@ class SupabaseGateway:
             # means we do not know the outcome: retry, never park the document (SYNC-07).
             if not code or code == "429" or code in _TRANSIENT_PG_CODES or code.startswith("5"):
                 raise TransientError(code or "no error code") from exc
-            return {"status": "rejected", "reason": f"{code}: {exc.message}"}
-        if not isinstance(data, dict):
-            return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}
-        return data
+            raise
