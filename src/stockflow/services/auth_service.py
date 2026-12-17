@@ -16,18 +16,18 @@ from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.services import permission_service
 from stockflow.services.offline_login import DEFAULT_DAYS, NEVER_HERE, OfflineLogin
+from stockflow.services.user_admin_service import AdminGateway
 from stockflow.sync.engine import TransientError
 
 log = logging.getLogger(__name__)
 
 
-class AuthGateway(Protocol):
+class AuthGateway(AdminGateway, Protocol):  # one gateway serves sign-in and the admin screens
     def sign_in(self, identifier: str, password: str) -> str: ...
     def sign_out(self) -> None: ...
     def record_failed_login(self, identifier: str) -> None: ...
     def use_user(self, user_id: str) -> None: ...
     def update_password(self, password: str) -> None: ...
-    def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
 
 
 def session_from_profile(profile: dict[str, Any]) -> Session:

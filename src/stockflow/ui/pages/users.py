@@ -1,4 +1,4 @@
-"""Admin > Users: list, change role, activate and deactivate. Users are never deleted (PERM-04)."""
+"""Admin > Users: add, reset password, change role, activate and deactivate. Users are never deleted (PERM-04)."""
 
 from __future__ import annotations
 
@@ -9,7 +9,10 @@ from typing import Any
 from PySide6.QtCore import Slot
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
+    QCheckBox,
     QComboBox,
+    QFormLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -43,6 +46,8 @@ class UsersPage(QWidget):
         self.service = service
         self._task: Task | None = None
         self._loaded = False
+        self._busy = False
+        self._online = False  # True once the server has answered
         self._users: list[dict[str, Any]] = []
         self._rows: list[dict[str, Any]] = []
         self.model = RowsModel(self.COLUMNS, lambda off, lim: self._rows[off : off + lim])
@@ -62,8 +67,37 @@ class UsersPage(QWidget):
         self.active_btn.clicked.connect(self._toggle_active)
         self.refresh_btn = QPushButton("Refresh")
         self.refresh_btn.clicked.connect(self.refresh)
+        self.reset_password = QLineEdit()
+        self.reset_password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.reset_password.setPlaceholderText("Temporary password")
+        self.reset_btn = QPushButton("Reset password")
+        self.reset_btn.clicked.connect(self._reset_password)
         self.message = QLabel()
         self.message.setWordWrap(True)
+
+        self.new_email, self.new_full_name = QLineEdit(), QLineEdit()
+        self.new_user_name, self.new_phone, self.new_password = QLineEdit(), QLineEdit(), QLineEdit()
+        self.new_password.setEchoMode(QLineEdit.EchoMode.Password)
+        self.new_role = QComboBox()
+        self.existing = QCheckBox("The sign-in already exists (made in the Supabase dashboard)")
+        self.existing.toggled.connect(lambda on: self.new_password.setEnabled(not on))
+        self.add_btn = QPushButton("Add user")
+        self.add_btn.clicked.connect(self._add_user)
+        form = QFormLayout()
+        rows: tuple[tuple[str, QWidget], ...] = (
+            ("Email", self.new_email),
+            ("Full Name", self.new_full_name),
+            ("User Name", self.new_user_name),
+            ("Phone", self.new_phone),
+            ("Role", self.new_role),
+            ("Temporary password", self.new_password),
+        )
+        for label, field in rows:
+            form.addRow(label, field)
+        form.addRow(self.existing)
+        form.addRow(self.add_btn)
+        add_box = QGroupBox("New user")
+        add_box.setLayout(form)
 
         actions = QHBoxLayout()
         for widget in (self.role, self.role_btn, self.active_btn, self.reason, self.refresh_btn):
@@ -71,6 +105,12 @@ class UsersPage(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(self.table)
         layout.addLayout(actions)
+        reset = QHBoxLayout()
+        reset.addWidget(self.reset_password)
+        reset.addWidget(self.reset_btn)
+        reset.addStretch()
+        layout.addLayout(reset)
+        layout.addWidget(add_box)
         layout.addWidget(self.message)
         self._set_busy(False)
         if service.gateway is None:
@@ -97,9 +137,13 @@ class UsersPage(QWidget):
     def _show(self, result: dict[str, Any]) -> None:
         self._users = result["users"]
         names = {r["role"]: r["name"] for r in result["roles"]}
+        chosen = self.new_role.currentData()
         self.role.clear()
+        self.new_role.clear()
         for role, name in names.items():
             self.role.addItem(name, role)
+            self.new_role.addItem(name, role)
+        self.new_role.setCurrentIndex(max(self.new_role.findData(chosen or "viewer"), 0))
         self._rows = [
             {
                 **u,
@@ -111,11 +155,14 @@ class UsersPage(QWidget):
         ]
         self.model.reload()
         self.message.setText("")
+        self._online = True
         self._set_busy(False)
 
     @Slot(str)
     def _failed(self, message: str) -> None:
         self.message.setText(message)
+        if message == OFFLINE:
+            self._online = False
         self._set_busy(False)
 
     def selected(self) -> dict[str, Any] | None:
@@ -137,10 +184,46 @@ class UsersPage(QWidget):
         self.reason.clear()
         self.refresh()
 
+    def _new_fields(self) -> dict[str, str]:
+        return {
+            "email": self.new_email.text(),
+            "full_name": self.new_full_name.text(),
+            "user_name": self.new_user_name.text(),
+            "phone": self.new_phone.text(),
+            "role": self.new_role.currentData(),
+        }
+
+    def _add_user(self) -> None:
+        fields = self._new_fields()
+        if self.existing.isChecked():
+            self._run(lambda: self.service.link_user(**fields), self._added)
+        else:
+            password = self.new_password.text()
+            self._run(lambda: self.service.add_user(password=password, **fields), self._added)
+
+    @Slot(object)
+    def _added(self, _result: object) -> None:
+        for edit in (self.new_email, self.new_full_name, self.new_user_name, self.new_phone, self.new_password):
+            edit.clear()
+        self.refresh()
+
+    def _reset_password(self) -> None:
+        user, password, reason = self.selected(), self.reset_password.text(), self.reason.text()
+        if user is not None:
+            self._run(lambda: self.service.reset_password(user["user_id"], password, reason), self._reset_done)
+
+    @Slot(object)
+    def _reset_done(self, _result: object) -> None:
+        self.reset_password.clear()
+        self.reason.clear()
+        self._set_busy(False)
+        self.message.setText("Password reset. The user must change it at the next sign-in.")
+
     # -- state ------------------------------------------------------------------
     def _set_busy(self, busy: bool) -> None:
         self._busy = busy
         self.refresh_btn.setEnabled(not busy)
+        self.add_btn.setEnabled(not busy and self._online)
         self._selection_changed()
 
     def _selection_changed(self, *_: object) -> None:
@@ -148,6 +231,7 @@ class UsersPage(QWidget):
         ready = user is not None and not self._busy
         self.role_btn.setEnabled(ready)
         self.active_btn.setEnabled(ready)
+        self.reset_btn.setEnabled(ready and self._online)
         if user is not None:
             self.active_btn.setText("Deactivate" if user["active"] else "Activate")
             self.role.setCurrentIndex(self.role.findData(user["role"]))

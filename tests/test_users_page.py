@@ -18,6 +18,20 @@ class FakeAdmin:
         self.users = [dict(u) for u in USERS]
         self.offline = False
         self.calls = []
+        self.functions = []
+
+    def call_function(self, name, body):
+        if self.offline:
+            raise TransientError("cannot reach server")
+        self.functions.append((name, body))
+        if body["action"] == "create":
+            if body["email"] == "taken@x.pk":
+                return {"status": "rejected", "reason": "email already registered"}
+            self.users.append(
+                {**USERS[1], "user_id": "u3", "full_name": body["full_name"], "role": body["role"],
+                 "user_name": body["user_name"], "email": body["email"]}
+            )  # fmt: skip
+        return {"status": "applied"}
 
     def call_rpc(self, rpc, params):
         if self.offline:
@@ -25,6 +39,8 @@ class FakeAdmin:
         self.calls.append((rpc, params))
         if rpc == "sf_admin_list_users":
             return {"status": "ok", "users": [dict(u) for u in self.users], "roles": ROLES}
+        if rpc == "sf_admin_link_user":
+            return {"status": "applied"}
         if params["p_reason"] == "":
             return {"status": "rejected", "reason": "a reason is required"}
         user = next(u for u in self.users if u["user_id"] == params["p_user_id"])
@@ -98,3 +114,72 @@ def test_hidden_for_other_roles(qtbot, conn):
         window = MainWindow(conn, Session.builtin(role, "u9"), gateway=FakeAdmin())
         qtbot.addWidget(window)
         assert "admin.users" not in window._pages
+
+
+def fill_new_user(page, email="new@x.pk", password="temp-pass"):
+    page.new_email.setText(email)
+    page.new_full_name.setText("New Person")
+    page.new_user_name.setText("newperson")
+    page.new_phone.setText("0300-1234567")
+    page.new_role.setCurrentIndex(page.new_role.findData("manager"))
+    page.new_password.setText(password)
+
+
+def test_owner_adds_a_user(qtbot, conn):
+    gateway = FakeAdmin()
+    page = users_page(qtbot, conn, gateway)
+    qtbot.waitUntil(lambda: page.model.rowCount() == 2)
+    fill_new_user(page)
+    page.add_btn.click()
+    qtbot.waitUntil(lambda: page.model.rowCount() == 3)
+    assert gateway.functions == [
+        ("admin-users", {"action": "create", "email": "new@x.pk", "password": "temp-pass", "full_name": "New Person",
+                         "user_name": "newperson", "phone": "0300-1234567", "role": "manager"})
+    ]  # fmt: skip
+    assert page.new_password.text() == "" and page.new_email.text() == ""
+
+
+def test_a_refused_new_user_keeps_the_typed_fields(qtbot, conn):
+    page = users_page(qtbot, conn, FakeAdmin())
+    qtbot.waitUntil(lambda: page.model.rowCount() == 2)
+    fill_new_user(page, email="taken@x.pk")
+    page.add_btn.click()
+    qtbot.waitUntil(lambda: "already registered" in page.message.text())
+    assert page.new_email.text() == "taken@x.pk"
+
+
+def test_owner_links_a_sign_in_made_in_the_dashboard(qtbot, conn):
+    gateway = FakeAdmin()
+    page = users_page(qtbot, conn, gateway)
+    qtbot.waitUntil(lambda: page.model.rowCount() == 2)
+    fill_new_user(page, password="")
+    page.existing.setChecked(True)
+    assert not page.new_password.isEnabled()
+    page.add_btn.click()
+    qtbot.waitUntil(lambda: any(rpc == "sf_admin_link_user" for rpc, _ in gateway.calls))
+    assert gateway.functions == []
+
+
+def test_owner_resets_a_password(qtbot, conn):
+    gateway = FakeAdmin()
+    page = users_page(qtbot, conn, gateway)
+    qtbot.waitUntil(lambda: page.model.rowCount() == 2)
+    page.table.selectRow(1)
+    page.reset_password.setText("temp-pass-2")
+    page.reason.setText("forgot it")
+    page.reset_btn.click()
+    qtbot.waitUntil(lambda: bool(gateway.functions))
+    assert gateway.functions == [
+        ("admin-users", {"action": "reset_password", "user_id": "u2", "password": "temp-pass-2", "reason": "forgot it"})
+    ]
+    qtbot.waitUntil(lambda: page.reset_password.text() == "")
+
+
+def test_add_and_reset_are_disabled_offline(qtbot, conn):
+    gateway = FakeAdmin()
+    gateway.offline = True
+    page = users_page(qtbot, conn, gateway)
+    qtbot.waitUntil(lambda: "internet" in page.message.text())
+    assert not page.add_btn.isEnabled() and not page.reset_btn.isEnabled()
+    nothing = users_page(qtbot, conn, None)
+    assert not nothing.add_btn.isEnabled() and not nothing.reset_btn.isEnabled()

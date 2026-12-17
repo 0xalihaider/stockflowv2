@@ -202,6 +202,38 @@ class SupabaseGateway:
             except Exception as exc:  # best effort: it must never change what the person is told
                 log.info("failed login not recorded: %s", type(exc).__name__)
 
+    def call_function(self, name: str, body: dict[str, Any]) -> dict[str, Any]:
+        """Call an Edge Function as the signed-in user. Returns its {"status": ...} answer."""
+        with self._lock:
+            if not self._live and not self.resume_session():
+                raise AuthRequired("not signed in")
+            session = self._get_client().auth.get_session()  # refreshes an expired access token
+            if session is None:
+                raise AuthRequired("not signed in")
+            try:
+                answer = httpx.post(
+                    f"{self.config.supabase_url}/functions/v1/{name}",
+                    json=body,
+                    headers={
+                        "apikey": self.config.supabase_publishable_key,
+                        "Authorization": f"Bearer {session.access_token}",
+                    },
+                    timeout=20,
+                )
+            except httpx.TransportError as exc:
+                raise TransientError("cannot reach server") from exc
+        if answer.status_code >= 500:
+            raise TransientError("server error")
+        if answer.status_code == 404:
+            return {"status": "rejected", "reason": f"the server function {name} is not installed"}
+        try:
+            data = answer.json()
+        except ValueError:
+            data = None
+        if not isinstance(data, dict) or "status" not in data:
+            return {"status": "rejected", "reason": f"unexpected server answer ({answer.status_code})"}
+        return data
+
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
         """Call as the signed-in user. Without a session nothing is sent (it would go up as anonymous)."""
         with self._lock:

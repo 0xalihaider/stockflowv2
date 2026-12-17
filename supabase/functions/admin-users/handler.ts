@@ -41,6 +41,7 @@ export async function handle(req: Request, deps: Deps): Promise<Response> {
       p_full_name: fullName,
       p_user_name: typeof body.user_name === "string" ? body.user_name : "",
       p_role: role,
+      p_phone: typeof body.phone === "string" ? body.phone : "",
     });
     if (linked.status !== "applied") {
       await deps.deleteAuthUser(made.id);

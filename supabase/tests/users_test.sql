@@ -85,3 +85,17 @@ begin
             where action = 'Edited' and entity_id = clerk::text and detail ->> 'field' = 'password') = 'forgot it';
     raise notice 'Password reset checks passed';
 end $$;
+
+-- P1-18: the PRD "Phone" field is stored with a new user
+insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000e7', 'phone@x.pk');
+do $$
+declare r jsonb;
+begin
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+    set local role authenticated;
+    r := public.sf_admin_link_user('phone@x.pk', 'With Phone', 'phone1', 'viewer', ' 0300-1234567 ');
+    assert r ->> 'status' = 'applied', r::text;
+    assert public.sf_admin_list_users() -> 'users' @> '[{"user_name": "phone1", "phone": "0300-1234567"}]'::jsonb;
+    reset role;
+    raise notice 'User phone checks passed';
+end $$;

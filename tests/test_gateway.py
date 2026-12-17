@@ -260,6 +260,24 @@ def test_after_an_offline_sign_in_only_that_persons_saved_session_is_used(vault)
     assert g.call_rpc("f", {}) == {"status": "applied"} and client.refreshed_with == "token-1"
 
 
+def test_a_server_function_is_called_as_the_signed_in_user(monkeypatch, vault):
+    class WithToken(FakeClient):
+        def get_session(self):
+            return type("Session", (), {"access_token": "access-1"})
+
+    sent = []
+
+    def post(url, **kwargs):
+        sent.append((url, kwargs["headers"]["Authorization"], kwargs["json"]))
+        return httpx.Response(200, json={"status": "applied"}, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    assert gateway(WithToken()).call_function("admin-users", {"action": "x"}) == {"status": "applied"}
+    assert sent == [("https://example.supabase.co/functions/v1/admin-users", "Bearer access-1", {"action": "x"})]
+    with pytest.raises(AuthRequired):
+        gateway(WithToken(), live=False).call_function("admin-users", {})
+
+
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")
 def test_staging_sign_in_and_one_rpc():
     """Set STOCKFLOW_STAGING_URL, _KEY, _EMAIL and _PASSWORD (a staging project, never production)."""

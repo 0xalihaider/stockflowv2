@@ -47,7 +47,7 @@ Deno.test("create: sign-in first, then the StockFlow user as the Owner", async (
   assertEquals([status, answer], [200, { status: "applied", user_id: "new-id" }]);
   assertEquals(calls, [
     ["create", "new@x.pk"],
-    ["sf_admin_link_user", { p_email: "new@x.pk", p_full_name: "New", p_user_name: "new1", p_role: "manager" }],
+    ["sf_admin_link_user", { p_email: "new@x.pk", p_full_name: "New", p_user_name: "new1", p_role: "manager", p_phone: "" }],
   ]);
 });
 
