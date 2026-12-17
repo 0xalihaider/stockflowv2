@@ -19,4 +19,5 @@ trap cleanup EXIT
 "$bin/pg_ctl" -D "$work/data" -l "$work/server.log" -o "-c listen_addresses='' -k $work" -w start >/dev/null
 cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql |
     "$bin/psql" -h "$work" -U postgres -d postgres -v ON_ERROR_STOP=1 -q
+supabase/tests/pull_cursor_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
 echo "Server SQL checks finished"

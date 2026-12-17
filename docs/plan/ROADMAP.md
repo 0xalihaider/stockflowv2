@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 4 | 18 | 0 | 0 | 22% |
+| 2 | Sync completion | 5 | 18 | 0 | 0 | 28% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **40** | **301** | **0** | **0** | **13%** |
+| | **Overall** | **41** | **301** | **0** | **0** | **14%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-01** (TODO): Make the pull cursor safe: a slow commit must not be skipped.
+1. **P2-02** (TODO): Gateway pull method that returns a list.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -156,7 +156,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 
 | ID | Step | PRD section | Rule IDs | Depends on | Skills to use | Done when (testable) | Status | Evidence |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| P2-01 | Make the pull cursor safe: change_id is assigned before commit, so a slow commit can be skipped | ADR-0001 | SYNC-11 | P0-12 | OS, SE | Concurrency SQL test with two sessions shows no missed row | TODO |  |
+| P2-01 | Make the pull cursor safe: change_id is assigned before commit, so a slow commit can be skipped | ADR-0001 | SYNC-11 | P0-12 | OS, SE | Concurrency SQL test with two sessions shows no missed row | DONE | `20261228000000_pull_cursor.sql`; `supabase/tests/pull_cursor_check.sh` (two sessions) |
 | P2-02 | Gateway pull method (call_rpc treats a list result as rejected) | ADR-0001 | SYNC-11 | P0-10 | OS | Test: list results are returned; transient and auth errors map as for push | TODO |  |
 | P2-03 | Pull engine: cursors per stream, one transaction per batch, pending local edits kept | ADR-0001 | SYNC-10, SYNC-11, SYNC-18 | P2-01, P2-02 | OS | Tests: resume from cursor, crash mid-batch, server row never overwrites an unsent local edit | TODO |  |
 | P2-04 | Pull Parties, app settings of the signed-in user (role, permissions) | Part 12 §9.2 | SYNC-11, PERM-E5 | P2-03, P1-05 | OS, SE | Two local databases converge through the fake server | TODO |  |
@@ -497,3 +497,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | P2-13 DONE: the outbox records author and depends-on (local migration 0003). Phase 2 is 2/18. |
 | 17 Dec 2026 | P2-14 DONE: each entry uploads only under its author's session. Phase 2 is 3/18. |
 | 17 Dec 2026 | P2-15 DONE. Phase 2 is 4/18. |
+| 17 Dec 2026 | P2-01 DONE. Phase 2 is 5/18. |

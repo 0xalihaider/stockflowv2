@@ -1,7 +1,7 @@
 # StockFlow Status (updated 2026-12-17)
 
 ## Current phase
-**Phase 1 complete (19/19), in code and tests.** Phase 0 complete. Phase 2: 4/18. Overall: 40/301 done (13%). No step is BLOCKED.
+**Phase 1 complete (19/19), in code and tests.** Phase 0 complete. Phase 2: 5/18. Overall: 41/301 done (14%). No step is BLOCKED.
 
 ## In progress
 None.
@@ -9,17 +9,17 @@ None.
 ## Last 5 completed
 | ID | Date | Evidence |
 | --- | --- | --- |
+| P2-01 | 2026-12-17 | `20261228000000_pull_cursor.sql`; `supabase/tests/pull_cursor_check.sh` (two sessions) |
 | P2-15 | 2026-12-17 | `sync/engine.py`; `tests/test_dependencies.py` |
 | P2-14 | 2026-12-17 | `tests/test_upload_author.py` (waits for its author) |
 | P2-13 | 2026-12-17 | `tests/test_outbox_author.py` (upgrade, author, depends-on) |
 | P1-18 | 2026-12-17 | `tests/test_users_page.py` (add, link, reset, offline) |
-| P1-17 | 2026-12-17 | `tests/test_sign_in_ui.py` offline restart and save |
 
 ## NEXT STEP
-**P2-01** Make the pull cursor safe: a slow commit must not be skipped.
+**P2-02** Gateway pull method that returns a list.
 
 ## Development server (`stockflowdev`)
-All migrations (to 20261227), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
+All migrations (to 20261228), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
 
 ## Blocked
 No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmation and are built with the defaults in ROADMAP "Flexible options".
