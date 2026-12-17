@@ -16,7 +16,7 @@ The single source of progress from the starter to a production release. Requirem
 | Phase | Name | Done | Total | In progress | Blocked | % done |
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
-| 1 | Auth and roles | 12 | 19 | 0 | 0 | 63% |
+| 1 | Auth and roles | 13 | 19 | 0 | 0 | 68% |
 | 2 | Sync completion | 1 | 18 | 0 | 0 | 6% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **30** | **301** | **0** | **0** | **10%** |
+| | **Overall** | **31** | **301** | **0** | **0** | **10%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -141,7 +141,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P1-09 | Audit Login and Failed login on the server | Part 12 §9.3 | BR-10, PERM-11 | P1-05 | SE | SQL test: both actions recorded; client cannot insert arbitrary audit rows | DONE | `supabase/migrations/20261222000000_audit.sql`; `supabase/tests/audit_test.sql` (both actions recorded; no client insert; update, delete and truncate refused); `tests/test_auth_service.py`. Offline sign-ins are not recorded on the server |
 | P1-10 | Admin > Users: list, role change, activate/deactivate RPCs; last active Owner protected | Part 12 §9.1 | PERM-03, PERM-04, BR-07 | P1-02 | SE, TI | SQL test: Owner only; removing the last active Owner is rejected; changes audited | DONE | `supabase/migrations/20261223000000_users.sql`; `supabase/tests/users_test.sql` (Owner only, last active Owner protected, reason required, audited) |
 | P1-11 | Admin > Users page (online only) | Part 12 §9.1 | PERM-03 | P1-10, P1-07 | FB, DA | pytest-qt: list, change role, deactivate; hidden for other roles | DONE | `ui/pages/users.py`, `services/user_admin_service.py`; `tests/test_users_page.py` (list, role change, deactivate, offline, hidden for other roles) |
-| P1-12 | Admin > Roles and Permissions: RPCs to copy a role and tick permissions | Part 12 §9.2 | PERM-02, PERM-12, BR-10 | P1-04, P1-10 | SE | SQL test: Owner only; permission change audited | TODO |  |
+| P1-12 | Admin > Roles and Permissions: RPCs to copy a role and tick permissions | Part 12 §9.2 | PERM-02, PERM-12, BR-10 | P1-04, P1-10 | SE | SQL test: Owner only; permission change audited | DONE | `supabase/migrations/20261224000000_role_admin.sql`; `supabase/tests/setperm_test.sql` (Owner only, Owner role locked, reason required, old and new values audited) |
 | P1-13 | Admin > Roles and Permissions page, including the (setting) cells | Part 12 §9.2 | PERM-12 | P1-12, P1-07 | FB, DA | pytest-qt: copy role and save ticks; (setting) cells start Off and are chosen at first-run setup (OQ-04, OQ-05) | TODO |  |
 | P1-14 | Server function (Edge Function, holds the secret key server-side) to create users and reset passwords | Part 12 §9.1 | PERM-03, PERM-04 | P1-11 | SE | Test: Owner only; other roles refused; no secret key in app, installer or repo; dashboard creation still works (EQ-11) | TODO |  |
 | P1-15 | Sign in by User Name or email | Part 12 §9.1 | PERM-04 | P1-06 | SE | Tests: both identifiers sign in; unknown name gives the same error as a wrong password (PD-21) | TODO |  |
