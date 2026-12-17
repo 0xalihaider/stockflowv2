@@ -41,7 +41,7 @@ def main() -> int:
         gateway.sign_out()
     print(f"sent={report.sent} rejected={report.rejected} conflict={report.conflict} retry={report.retry}")
     print("still in queue:", counts(conn))
-    for row in conn.execute("SELECT entity, status, last_error FROM outbox WHERE status != 'done'"):
+    for row in conn.execute("SELECT entity, status, last_error FROM outbox WHERE status NOT IN ('done', 'cancelled')"):
         print(f"  {row['entity']}: {row['status']}: {row['last_error']}")
     conn.close()
     return 0

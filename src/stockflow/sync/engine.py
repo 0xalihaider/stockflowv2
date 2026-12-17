@@ -86,7 +86,9 @@ class SyncEngine:
         report = SyncReport()
         blocked: set[tuple[str, str]] = set()
         # no SQL LIMIT: entries waiting for someone else must not fill the batch and starve this person's
-        rows = self.conn.execute("SELECT * FROM outbox WHERE status != 'done' ORDER BY seq").fetchall()
+        rows = self.conn.execute(
+            "SELECT * FROM outbox WHERE status NOT IN ('done', 'cancelled') ORDER BY seq"
+        ).fetchall()
         tried = 0
         for row in rows:
             if tried >= limit:

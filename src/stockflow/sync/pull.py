@@ -30,7 +30,8 @@ class Stream:
 
 def _has_unsent(conn: sqlite3.Connection, entity: str, entity_id: str) -> bool:
     found = conn.execute(
-        "SELECT 1 FROM outbox WHERE entity=? AND entity_id=? AND status != 'done' LIMIT 1", (entity, entity_id)
+        "SELECT 1 FROM outbox WHERE entity=? AND entity_id=? AND status NOT IN ('done', 'cancelled') LIMIT 1",
+        (entity, entity_id),
     ).fetchone()
     return found is not None
 

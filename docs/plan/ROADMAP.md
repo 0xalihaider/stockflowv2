@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 8 | 18 | 0 | 0 | 44% |
+| 2 | Sync completion | 9 | 18 | 0 | 0 | 50% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **44** | **301** | **0** | **0** | **15%** |
+| | **Overall** | **45** | **301** | **0** | **0** | **15%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-05** (TODO): Conflict service: list refused and conflicting entries; resolve by edit-and-resend or cancel, audited.
+1. **P2-06** (TODO): Sync Conflicts screen (Owner) and status bar link.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -160,7 +160,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P2-02 | Gateway pull method (call_rpc treats a list result as rejected) | ADR-0001 | SYNC-11 | P0-10 | OS | Test: list results are returned; transient and auth errors map as for push | DONE | `supabase_gateway.pull`; `tests/test_gateway.py` pull tests |
 | P2-03 | Pull engine: cursors per stream, one transaction per batch, pending local edits kept | ADR-0001 | SYNC-10, SYNC-11, SYNC-18 | P2-01, P2-02 | OS | Tests: resume from cursor, crash mid-batch, server row never overwrites an unsent local edit | DONE | `sync/pull.py`; `tests/test_pull.py` (resume, crash, local edit kept) |
 | P2-04 | Pull Parties, app settings of the signed-in user (role, permissions) | Part 12 §9.2 | SYNC-11, PERM-E5 | P2-03, P1-05 | OS, SE | Two local databases converge through the fake server | DONE | `20261229000000_pull_parties_text.sql`; `tests/test_convergence.py`; `supabase/tests/pull_test.sql` |
-| P2-05 | Conflict service: list rejected/conflict items, resolve by edit-and-resend or cancel, audited | ADR-0001 | SYNC-08, SYNC-09, BR-10 | P2-03, P1-03 | OS, TI | Tests: resolving unblocks later edits of the record; nothing is deleted | TODO |  |
+| P2-05 | Conflict service: list rejected/conflict items, resolve by edit-and-resend or cancel, audited | ADR-0001 | SYNC-08, SYNC-09, BR-10 | P2-03, P1-03 | OS, TI | Tests: resolving unblocks later edits of the record; nothing is deleted | DONE | `services/conflict_service.py`, local migration 0004; `tests/test_conflicts.py` |
 | P2-06 | Sync Conflicts / Rejected screen (Owner) and status bar link | ADR-0001 | SYNC-08, SYNC-16 | P2-05, P1-01 | OS, DA | pytest-qt: reason, author, time and the clashing entry shown; retry (new ID) and cancel work | TODO |  |
 | P2-07 | Image pipeline: EXIF rotate, max side 1600, WebP 80, content-addressed file, off the UI thread | ADR-0001 | SYNC-14 | P0-04 | OS, PE | Tests on a rotated large photo check size, format and hash path | TODO |  |
 | P2-08 | Server storage bucket and policies; attachment path on the document | ADR-0001 | SYNC-15, PERM-02 | P0-12 | SE, OS | Policy test: permitted role uploads and reads, others refused | TODO |  |
@@ -501,3 +501,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | P2-02 DONE. Phase 2 is 6/18. |
 | 17 Dec 2026 | P2-03 DONE. Phase 2 is 7/18. |
 | 17 Dec 2026 | P2-04 DONE. Phase 2 is 8/18. |
+| 17 Dec 2026 | P2-05 DONE. Phase 2 is 9/18. |

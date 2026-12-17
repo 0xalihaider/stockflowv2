@@ -49,7 +49,7 @@ def enqueue(
         "SELECT client_doc_id, status FROM outbox WHERE entity=? AND entity_id=? ORDER BY seq DESC LIMIT 1",
         (entity, entity_id),
     ).fetchone()
-    if earlier is not None and earlier["status"] != "done":
+    if earlier is not None and earlier["status"] not in ("done", "cancelled"):
         needs.insert(0, earlier["client_doc_id"])
     conn.execute(
         "INSERT INTO outbox (client_doc_id, rpc, entity, entity_id, payload, author_id, depends_on, created_at) "
@@ -94,7 +94,9 @@ def rebase_pending(conn: sqlite3.Connection, entity: str, entity_id: str, server
 
 
 def counts(conn: sqlite3.Connection) -> dict[str, int]:
-    rows = conn.execute("SELECT status, count(*) FROM outbox WHERE status != 'done' GROUP BY status").fetchall()
+    rows = conn.execute(
+        "SELECT status, count(*) FROM outbox WHERE status NOT IN ('done', 'cancelled') GROUP BY status"
+    ).fetchall()
     result = {"pending": 0, "retry": 0, "rejected": 0, "conflict": 0}
     result.update({r[0]: r[1] for r in rows})
     return result

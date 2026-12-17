@@ -151,7 +151,8 @@ def apply_server_result(conn: sqlite3.Connection, entity_id: str, outcome: str, 
         # later offline edits of the same party were made on top of this one: move their base version
         rebase_pending(conn, "party", entity_id, version)
         still_pending = conn.execute(
-            "SELECT 1 FROM outbox WHERE entity='party' AND entity_id=? AND status != 'done'", (entity_id,)
+            "SELECT 1 FROM outbox WHERE entity='party' AND entity_id=? AND status NOT IN ('done', 'cancelled')",
+            (entity_id,),
         ).fetchone()
         conn.execute(
             "UPDATE party SET version=?, party_code=COALESCE(?, party_code), sync_state=? WHERE id=?",
@@ -159,6 +160,21 @@ def apply_server_result(conn: sqlite3.Connection, entity_id: str, outcome: str, 
         )
     else:
         conn.execute("UPDATE party SET sync_state=? WHERE id=?", (outcome, entity_id))
+
+
+def on_resend(conn: sqlite3.Connection, entity_id: str) -> None:
+    conn.execute("UPDATE party SET sync_state='pending' WHERE id=?", (entity_id,))
+
+
+def on_cancel(conn: sqlite3.Connection, entity_id: str, never_created: bool, still_open: bool) -> None:
+    """Undo a cancelled entry locally. Records are never deleted (BR-06)."""
+    if never_created:  # the server has no such party: keep it, inactive
+        conn.execute("UPDATE party SET active=0, sync_state='rejected' WHERE id=?", (entity_id,))
+    elif still_open:
+        conn.execute("UPDATE party SET sync_state='pending' WHERE id=?", (entity_id,))
+    else:  # download the server's values again: the cursor may already be past this party
+        conn.execute("UPDATE party SET sync_state='synced' WHERE id=?", (entity_id,))
+        conn.execute("DELETE FROM sync_cursor WHERE stream=?", (STREAM.name,))
 
 
 def apply_server_row(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
