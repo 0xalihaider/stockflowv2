@@ -13,7 +13,7 @@ from typing import Any, Protocol
 from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.domain.permissions import ACTIONS, Permissions
 from stockflow.domain.session import Session
-from stockflow.infrastructure.db.connection import connect
+from stockflow.infrastructure.db.connection import connect, transaction
 from stockflow.services import permission_service
 from stockflow.services.offline_login import DEFAULT_DAYS, NEVER_HERE, OfflineLogin
 from stockflow.services.user_admin_service import AdminGateway
@@ -27,6 +27,7 @@ class AuthGateway(AdminGateway, Protocol):  # one gateway serves sign-in and the
     def sign_out(self) -> None: ...
     def record_failed_login(self, identifier: str) -> None: ...
     def use_user(self, user_id: str) -> None: ...
+    def forget_user(self, user_id: str) -> None: ...
     def update_password(self, password: str) -> None: ...
 
 
@@ -132,7 +133,27 @@ class AuthService:
             self._keep(session)
             if session.must_change_password:
                 self.offline.forget(user_id)
+            self._drop_deactivated(user_id)
         return True
+
+    def _drop_deactivated(self, current: str) -> None:
+        """Others who signed in on this PC and have since been deactivated lose their sign-in here (SYNC-20)."""
+        assert self.gateway is not None
+        with self._db() as conn:
+            others = [r[0] for r in conn.execute("SELECT user_id FROM session_profile WHERE user_id != ?", (current,))]
+        if not others:
+            return
+        answer = self.gateway.call_rpc("sf_inactive_users", {"p_ids": others})
+        if answer.get("status") != "ok":
+            return
+        gone = set(answer.get("inactive", ()))
+        for user_id in gone:
+            self.offline.forget(user_id)
+            self.gateway.forget_user(user_id)
+        with self._db() as conn, transaction(conn):
+            conn.executemany(
+                "UPDATE session_profile SET inactive=? WHERE user_id=?", [(int(u in gone), u) for u in others]
+            )
 
     def change_password(self, session: Session, new: str, again: str) -> Session:
         if self.gateway is None:

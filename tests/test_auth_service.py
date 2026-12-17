@@ -50,6 +50,8 @@ class FakeAuth:
                 raise TransientError("audit down")
             self.logins += 1
             return {"status": "ok"}
+        if rpc == "sf_inactive_users":
+            return {"status": "ok", "inactive": []}
         assert rpc == "sf_my_profile" and self.signed_in is not None
         return self.signed_in
 
