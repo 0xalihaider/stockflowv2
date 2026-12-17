@@ -3,7 +3,6 @@
 import os
 
 import httpx
-import keyring
 import pytest
 from postgrest.exceptions import APIError, APIErrorFromJSON, generate_default_error_message
 from supabase_auth.errors import AuthApiError, AuthRetryableError
@@ -66,15 +65,6 @@ def api_error(status, body):
         return APIError(dict(APIErrorFromJSON.model_validate_json(body)))
     except ValueError:
         return APIError(generate_default_error_message(response))
-
-
-@pytest.fixture(autouse=True)  # no test may touch the real OS keyring
-def vault(monkeypatch):
-    store: dict[tuple[str, str], str] = {}
-    monkeypatch.setattr(keyring, "get_password", lambda s, k: store.get((s, k)))
-    monkeypatch.setattr(keyring, "set_password", lambda s, k, v: store.__setitem__((s, k), v))
-    monkeypatch.setattr(keyring, "delete_password", lambda s, k: store.pop((s, k), None))
-    return store
 
 
 def tokens(vault):
@@ -257,6 +247,17 @@ def test_user_name_sign_in_failures(monkeypatch, status, body, expected, message
     name_function(monkeypatch, status, body)
     with pytest.raises(expected, match=message):
         gateway(FakeClient(), live=False).sign_in("ali", "pw")
+
+
+def test_after_an_offline_sign_in_only_that_persons_saved_session_is_used(vault):
+    client = FakeClient(data={"status": "applied"})
+    g = gateway(client, live=False)
+    g.sign_in("owner@example.com", "pw")  # saves token-1 for u-1
+    g.use_user("someone-else")
+    with pytest.raises(AuthRequired):
+        g.call_rpc("f", {})
+    g.use_user("u-1")
+    assert g.call_rpc("f", {}) == {"status": "applied"} and client.refreshed_with == "token-1"
 
 
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")

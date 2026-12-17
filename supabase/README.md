@@ -9,8 +9,8 @@
 Local checks without Supabase:
 
 ```bash
-../tools/test_server_sql.sh          # from the repo root: tools/test_server_sql.sh
-deno test supabase/functions/        # from the repo root
+tools/test_server_sql.sh             # run from the repo root
+deno test supabase/functions/
 ```
 
 Deploying (a development project first):

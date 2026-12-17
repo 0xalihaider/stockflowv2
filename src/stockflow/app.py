@@ -16,6 +16,7 @@ from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.logging_setup import setup_logging
 from stockflow.services.auth_service import AuthService
+from stockflow.services.offline_login import OfflineLogin
 from stockflow.sync.runner import SyncRunner
 from stockflow.sync.worker import SyncWorker
 from stockflow.ui.controller import Controller
@@ -59,10 +60,11 @@ def run(argv: list[str]) -> int:
 
         gateway = SupabaseGateway(config)
 
-    sync = SyncRunner(SyncWorker(paths.db_path, gateway, config.sync_interval_seconds))
+    auth = AuthService(paths.db_path, gateway, OfflineLogin(config.supabase_url))
+    sync = SyncRunner(SyncWorker(paths.db_path, gateway, config.sync_interval_seconds, auth.check_current_user))
     session = dev_session()
     if session is None:
-        controller = Controller(conn, AuthService(paths.db_path, gateway), sync)
+        controller = Controller(conn, auth, sync)
         app.setQuitOnLastWindowClosed(True)
         controller.start()
     else:

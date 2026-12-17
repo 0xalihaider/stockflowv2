@@ -129,3 +129,16 @@ def test_cancelling_the_password_change_signs_out(qtbot, db_path, conn):
     controller.change_dialog.reject()
     qtbot.waitUntil(lambda: gateway.signed_out == 1 and controller.dialog.isVisible(), timeout=3000)
     assert controller.window is None
+
+
+def test_a_deactivated_user_is_signed_out_at_the_next_sync(qtbot, db_path, conn):
+    gateway = FakeAuth()
+    controller = Controller(conn, AuthService(db_path, gateway), sync=None)
+    controller.start()
+    qtbot.addWidget(controller.dialog)
+    fill(controller.dialog, "owner@x.pk", "pw")
+    qtbot.waitUntil(lambda: controller.window is not None, timeout=3000)
+    qtbot.addWidget(controller.window)
+    controller._on_sync_status({"online": True, "message": "", "deactivated": True})
+    qtbot.waitUntil(lambda: controller.window is None, timeout=3000)
+    assert gateway.signed_out == 1 and "no longer active" in controller.dialog.message.text()

@@ -94,6 +94,9 @@ class Controller(QObject):
     def _on_sync_status(self, status: dict) -> None:
         if self.window is not None:
             self.window.on_sync_status(status)
+            if status.get("deactivated") and self.window.isEnabled():
+                self.dialog.message.setText("This user is no longer active. Ask the Owner.")
+                self.sign_out()
 
     @Slot()
     def _quit(self) -> None:

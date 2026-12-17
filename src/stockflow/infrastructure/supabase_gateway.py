@@ -161,6 +161,13 @@ class SupabaseGateway:
             except AuthError as exc:  # weak or unchanged password: the server's wording says which
                 raise SignInError(exc.message) from exc
 
+    def use_user(self, user_id: str) -> None:
+        """After an offline sign-in: only this person's saved session may be used from now on."""
+        with self._lock:
+            if user_id != self.user_id:
+                self._live = False  # nothing is sent until this person's own token has been refreshed
+            self.user_id = user_id
+
     def sign_out(self) -> None:
         """Ends this PC's session only; the user's other PCs stay signed in."""
         with self._lock:

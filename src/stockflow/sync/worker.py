@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import logging
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 from stockflow.infrastructure.db.connection import connect
 from stockflow.services import party_service
-from stockflow.sync.engine import Applier, Gateway, SyncEngine
+from stockflow.sync.engine import Applier, AuthRequired, Gateway, SyncEngine, TransientError
 from stockflow.sync.outbox import counts
 
 log = logging.getLogger(__name__)
@@ -22,9 +23,12 @@ class SyncWorker(QObject):
 
     status = Signal(dict)  # {"online": bool|None, "pending": int, "rejected": int, "conflict": int, "message": str}
 
-    def __init__(self, db_path: Path, gateway: Gateway | None, interval_s: int) -> None:
+    def __init__(
+        self, db_path: Path, gateway: Gateway | None, interval_s: int, check_user: Callable[[], bool] | None = None
+    ) -> None:
         super().__init__()
         self.db_path, self.gateway, self.interval_ms = db_path, gateway, interval_s * 1000
+        self.check_user = check_user  # False = the signed-in user was deactivated
         self._timer: QTimer | None = None
         self._engine: SyncEngine | None = None
         self._conn: sqlite3.Connection | None = None
@@ -44,13 +48,23 @@ class SyncWorker(QObject):
         assert self._conn is not None
         online: bool | None = None
         message = "Offline mode (no server configured)"
+        deactivated = False
         if self._engine is not None:
             try:
                 report = self._engine.run_once()
-                online = report.stopped_reason != "offline"
+                stopped = report.stopped_reason
+                if stopped is None and self.check_user is not None:
+                    deactivated = not self.check_user()
+                online = stopped != "offline"
                 message = {"offline": "Server not reachable, will retry", "auth": "Sign in to sync"}.get(
-                    report.stopped_reason or "", "Synced"
+                    stopped or "", "Synced"
                 )
+                if deactivated:
+                    message = "This user is no longer active"
+            except TransientError:
+                online, message = False, "Server not reachable, will retry"
+            except AuthRequired:
+                online, message = True, "Sign in to sync"
             except Exception:  # keep the worker alive; details go to the log
                 log.exception("sync run failed")
                 message = "Sync error (see log)"
@@ -62,6 +76,7 @@ class SyncWorker(QObject):
                 "rejected": c["rejected"],
                 "conflict": c["conflict"],
                 "message": message,
+                "deactivated": deactivated,
             }
         )
 

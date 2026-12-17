@@ -15,6 +15,8 @@ from stockflow.domain.permissions import ACTIONS, Permissions
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.services import permission_service
+from stockflow.services.offline_login import DEFAULT_DAYS, NEVER_HERE, OfflineLogin
+from stockflow.sync.engine import TransientError
 
 log = logging.getLogger(__name__)
 
@@ -23,6 +25,7 @@ class AuthGateway(Protocol):
     def sign_in(self, identifier: str, password: str) -> str: ...
     def sign_out(self) -> None: ...
     def record_failed_login(self, identifier: str) -> None: ...
+    def use_user(self, user_id: str) -> None: ...
     def update_password(self, password: str) -> None: ...
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
 
@@ -39,8 +42,11 @@ def session_from_profile(profile: dict[str, Any]) -> Session:
 
 
 class AuthService:
-    def __init__(self, db_path: Path, gateway: AuthGateway | None) -> None:
+    def __init__(self, db_path: Path, gateway: AuthGateway | None, offline: OfflineLogin | None = None) -> None:
         self.db_path, self.gateway = db_path, gateway
+        self.offline = offline or OfflineLogin()
+        self.current_user: str | None = None
+        self._identifier = ""
 
     @contextmanager
     def _db(self) -> Iterator[sqlite3.Connection]:
@@ -51,13 +57,21 @@ class AuthService:
             conn.close()
 
     def sign_in(self, identifier: str, password: str) -> Session:
+        """Online when the server answers; otherwise against this PC's verifier (SYNC-20)."""
         identifier = identifier.strip()
         if not identifier or not password:
             raise SignInError("Enter your user name and password")
         if self.gateway is None:
             raise SignInError("No server is configured on this PC, so it cannot sign you in")
         try:
-            self.gateway.sign_in(identifier, password)
+            return self._sign_in_online(identifier, password)
+        except TransientError:
+            return self._sign_in_offline(identifier, password)
+
+    def _sign_in_online(self, identifier: str, password: str) -> Session:
+        assert self.gateway is not None
+        try:
+            user_id = self.gateway.sign_in(identifier, password)
         except WrongPassword:
             if "@" in identifier:  # failures by user name are recorded by the server function
                 with suppress(Exception):
@@ -65,6 +79,8 @@ class AuthService:
             raise
         profile = self.gateway.call_rpc("sf_my_profile", {})
         if profile.get("status") != "ok":
+            if profile.get("status") in ("inactive", "unknown"):
+                self.offline.forget(user_id)
             self.gateway.sign_out()
             raise SignInError(
                 {
@@ -77,9 +93,46 @@ class AuthService:
             self.gateway.call_rpc("sf_record_login", {})
         except Exception:
             log.warning("login was not recorded in the audit log", exc_info=True)
+        self._keep(session)
+        self.current_user, self._identifier = session.user_id, identifier
+        if session.must_change_password:  # the Owner's password must not become an offline login
+            self.offline.forget(user_id)
+        else:
+            self.offline.remember(identifier, password, user_id)
+        return session
+
+    def _sign_in_offline(self, identifier: str, password: str) -> Session:
+        assert self.gateway is not None
+        with self._db() as conn:
+            row = conn.execute("SELECT value FROM app_setting WHERE key='offline_login_days'").fetchone()
+            days = int(row[0]) if row else DEFAULT_DAYS
+            user_id = self.offline.verify(identifier, password, days)
+            session = permission_service.load_session(conn, user_id, offline=True)
+        if session is None:
+            raise SignInError(NEVER_HERE)
+        self.gateway.use_user(user_id)
+        self.current_user, self._identifier = user_id, identifier
+        return session
+
+    def _keep(self, session: Session) -> None:
         with self._db() as conn:
             permission_service.save_session(conn, session)
-        return session
+
+    def check_current_user(self) -> bool:
+        """At each sync: apply a deactivation or changed permissions. False = this user may no longer work here."""
+        user_id = self.current_user
+        if self.gateway is None or user_id is None:
+            return True
+        profile = self.gateway.call_rpc("sf_my_profile", {})
+        if profile.get("status") in ("inactive", "unknown"):
+            self.offline.forget(user_id)
+            return False
+        if profile.get("status") == "ok" and str(profile.get("user_id")) == user_id:
+            session = session_from_profile(profile)
+            self._keep(session)
+            if session.must_change_password:
+                self.offline.forget(user_id)
+        return True
 
     def change_password(self, session: Session, new: str, again: str) -> Session:
         if self.gateway is None:
@@ -91,10 +144,12 @@ class AuthService:
         if result.get("status") != "ok":
             raise SignInError(f"Password changed, but the server did not confirm: {result.get('reason')}")
         session = replace(session, must_change_password=False)
-        with self._db() as conn:
-            permission_service.save_session(conn, session)
+        self._keep(session)
+        if session.user_id:
+            self.offline.remember(self._identifier, new, session.user_id)
         return session
 
     def sign_out(self) -> None:
+        self.current_user = None
         if self.gateway is not None:
             self.gateway.sign_out()

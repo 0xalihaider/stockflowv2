@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import keyring
 import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # UI tests run headless in CI
@@ -29,3 +30,12 @@ def isolated_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("STOCKFLOW_HOME", str(tmp_path / "home"))
     for name in ("ENVIRONMENT", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "SYNC_INTERVAL_SECONDS"):
         monkeypatch.delenv(f"STOCKFLOW_{name}", raising=False)
+
+
+@pytest.fixture(autouse=True)  # no test may touch the real OS keyring
+def vault(monkeypatch: pytest.MonkeyPatch) -> dict[tuple[str, str], str]:
+    store: dict[tuple[str, str], str] = {}
+    monkeypatch.setattr(keyring, "get_password", lambda s, k: store.get((s, k)))
+    monkeypatch.setattr(keyring, "set_password", lambda s, k, v: store.__setitem__((s, k), v))
+    monkeypatch.setattr(keyring, "delete_password", lambda s, k: store.pop((s, k), None))
+    return store

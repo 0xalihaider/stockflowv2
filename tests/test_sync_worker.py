@@ -1,10 +1,19 @@
 """The sync worker on its own thread, wired the way app.py wires it (P0-09)."""
 
+import pytest
 from PySide6.QtCore import QMetaObject, Qt, QThread
 
 from stockflow.domain.session import Session
 from stockflow.services.party_service import PartyInput, PartyService
+from stockflow.sync.engine import AuthRequired, TransientError
 from stockflow.sync.worker import SyncWorker
+
+
+def _raise(error):
+    def fail():
+        raise error
+
+    return fail
 
 
 class Gateway:
@@ -36,3 +45,21 @@ def test_worker_syncs_on_its_own_thread_and_stops_cleanly(qtbot, conn, db_path):
         thread.quit()
         assert thread.wait(5000)
     assert worker._conn is None
+
+
+@pytest.mark.parametrize(
+    ("check", "expected"),
+    [
+        (lambda: True, (True, False, "Synced")),
+        (lambda: False, (True, True, "This user is no longer active")),
+        (_raise(TransientError("down")), (False, False, "Server not reachable, will retry")),
+        (_raise(AuthRequired("expired")), (True, False, "Sign in to sync")),
+    ],
+)
+def test_each_sync_checks_the_signed_in_user(qtbot, conn, db_path, check, expected):
+    worker = SyncWorker(db_path, Gateway(), interval_s=3600, check_user=check)
+    with qtbot.waitSignal(worker.status) as emitted:
+        worker.start()  # same thread: only the logic is under test here
+    status = emitted.args[0]
+    worker.stop()
+    assert (status["online"], status.get("deactivated", False), status["message"]) == expected
