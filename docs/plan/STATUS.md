@@ -1,7 +1,7 @@
 # StockFlow Status (updated 2026-12-17)
 
 ## Current phase
-**Phase 1 complete (19/19), in code and tests.** Phase 0 complete. Phase 2: 3/18. Overall: 39/301 done (13%). No step is BLOCKED.
+**Phase 1 complete (19/19), in code and tests.** Phase 0 complete. Phase 2: 4/18. Overall: 40/301 done (13%). No step is BLOCKED.
 
 ## In progress
 None.
@@ -9,14 +9,14 @@ None.
 ## Last 5 completed
 | ID | Date | Evidence |
 | --- | --- | --- |
+| P2-15 | 2026-12-17 | `sync/engine.py`; `tests/test_dependencies.py` |
 | P2-14 | 2026-12-17 | `tests/test_upload_author.py` (waits for its author) |
 | P2-13 | 2026-12-17 | `tests/test_outbox_author.py` (upgrade, author, depends-on) |
 | P1-18 | 2026-12-17 | `tests/test_users_page.py` (add, link, reset, offline) |
 | P1-17 | 2026-12-17 | `tests/test_sign_in_ui.py` offline restart and save |
-| P1-16 | 2026-12-17 | `tests/test_offline_login.py` |
 
 ## NEXT STEP
-**P2-15** Hold documents that depend on a refused or waiting document. Done when: a return against a refused sale is not sent until the sale is resolved.
+**P2-01** Make the pull cursor safe: a slow commit must not be skipped.
 
 ## Development server (`stockflowdev`)
 All migrations (to 20261227), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
@@ -28,7 +28,7 @@ No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmati
 Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every push (test, server-sql, edge-functions); build the Windows installer with `gh workflow run ci.yml`.
 
 ## Last check results (2026-12-17)
-pytest 152 passed, 1 skipped without `.env`; ruff, mypy and validate_pack passed. Server SQL, Deno tests and the Linux package were last run at the end of Phase 1 (no server or packaging change since).
+pytest 155 passed, 1 skipped without `.env`; ruff, mypy and validate_pack passed. Server SQL, Deno tests and the Linux package were last run at the end of Phase 1 (no server or packaging change since).
 
 ## Known broken or risky
 - Shared PC: another person's queued entries wait until that person signs in; entries with no recorded author wait until the Owner can approve them (P2-16). Not tried against a real server.

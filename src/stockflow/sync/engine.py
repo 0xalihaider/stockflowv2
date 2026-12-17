@@ -89,6 +89,10 @@ class SyncEngine:
             if key in blocked:
                 report.skipped_blocked += 1
                 continue
+            if self._waits_for_another(row["seq"]):
+                report.skipped_blocked += 1
+                blocked.add(key)
+                continue
             if row["status"] in ("rejected", "conflict"):
                 blocked.add(key)  # later edits of this record wait for the user to resolve (SYNC-05/08)
                 continue
@@ -127,6 +131,19 @@ class SyncEngine:
                 report.rejected += 1
                 blocked.add(key)
         return report
+
+    def _waits_for_another(self, seq: int) -> bool:
+        """True while a document this one depends on is not on the server (SYNC-24).
+
+        Asked at send time, so a dependency uploaded earlier in this same run already counts.
+        """
+        found = self.conn.execute(
+            "SELECT 1 FROM outbox AS o, json_each(o.depends_on) AS needed "
+            "JOIN outbox AS d ON d.client_doc_id = needed.value "
+            "WHERE o.seq = ? AND d.status != 'done' LIMIT 1",
+            (seq,),
+        ).fetchone()
+        return found is not None
 
     def _schedule_retry(self, row: sqlite3.Row, error: str, now: datetime) -> None:
         attempts = row["attempts"] + 1
