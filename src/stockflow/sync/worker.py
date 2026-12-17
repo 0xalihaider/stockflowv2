@@ -14,6 +14,7 @@ from stockflow.services import party_service
 from stockflow.sync.engine import Applier, AuthRequired, Gateway, PullRefused, SyncEngine, TransientError
 from stockflow.sync.outbox import counts
 from stockflow.sync.pull import pull_stream
+from stockflow.sync.uploads import upload_pending
 
 log = logging.getLogger(__name__)
 APPLIERS: dict[str, Applier] = {"party": party_service.apply_server_result}  # register every synced entity here
@@ -73,6 +74,10 @@ class SyncWorker(QObject):
                     except PullRefused:
                         log.warning("download refused", exc_info=True)
                         message = "Could not download changes (see log)"
+                    upload_pending(self._conn, self.gateway)
+                    failed = self._conn.execute("SELECT count(*) FROM attachment WHERE status='failed'").fetchone()[0]
+                    if failed:
+                        message = f"{failed} photo(s) could not be uploaded"
             except TransientError:
                 online, message = False, "Server not reachable, will retry"
             except AuthRequired:

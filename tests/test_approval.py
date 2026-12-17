@@ -105,3 +105,15 @@ def test_approve_from_the_screen(qtbot, conn, queued_by_a_leaver):
     dialog.reason.setText("checked")
     dialog.approve_btn.click()
     assert cells(dialog.table) == [] and upload(conn)[0][0] == "sf_approve_entry"
+
+
+def test_approving_an_entry_takes_its_photos_along(conn, queued_by_a_leaver):
+    record = conn.execute("SELECT id FROM party").fetchone()[0]
+    conn.execute(
+        "INSERT INTO attachment (id, owner_entity, owner_id, sha256, local_path, byte_size, author_id, created_at) "
+        "VALUES ('f', 'party', ?, 'x', 'x.webp', 1, 'u2', 't')",
+        (record,),
+    )
+    service = ConflictService(conn, OWNER)
+    service.approve(service.list_open()[0].seq, "checked")
+    assert conn.execute("SELECT author_id FROM attachment").fetchone()[0] == "u1"

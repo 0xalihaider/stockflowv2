@@ -20,7 +20,7 @@ from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
 from stockflow.domain.errors import SignInError, WrongPassword
-from stockflow.sync.engine import AuthRequired, OtherUser, PullRefused, TransientError
+from stockflow.sync.engine import AuthRequired, OtherUser, PullRefused, TransientError, UploadRefused
 
 log = logging.getLogger(__name__)
 KEYRING_SERVICE = "StockFlow"
@@ -267,6 +267,33 @@ class SupabaseGateway:
         if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
             raise PullRefused(f"unexpected {rpc} result type {type(data).__name__}")
         return data
+
+    def upload(self, path: str, data: bytes, content_type: str, *, as_user: str) -> None:
+        """Put one file in the private bucket (SYNC-15). "Already there" is success: files are never replaced."""
+        with self._lock:
+            if self.user_id is not None and as_user != self.user_id:
+                raise OtherUser
+            self._require_session()
+            if as_user != self.user_id:
+                raise OtherUser
+            self._refreshing(lambda: self._store(path, data, content_type))
+
+    def _store(self, path: str, data: bytes, content_type: str) -> None:
+        from storage3.exceptions import StorageApiError
+
+        try:
+            self._get_client().storage.from_("attachments").upload(path, data, {"content-type": content_type})
+        except httpx.TransportError as exc:
+            raise TransientError(type(exc).__name__) from exc
+        except StorageApiError as exc:
+            status, code = str(exc.status), str(exc.code)
+            if status == "409" or code == "Duplicate":
+                return
+            if status == "401" or "jwt" in str(exc.message).lower():
+                raise AuthRequired(status) from exc
+            if status == "429" or status.startswith("5"):
+                raise TransientError(status) from exc
+            raise UploadRefused(f"{status}: {exc.message}") from exc
 
     def _require_session(self) -> None:
         if not self._live and not self.resume_session():

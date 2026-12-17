@@ -44,12 +44,18 @@ class PullRefused(Exception):
     """The server refused a download or answered with something that is not a list of rows."""
 
 
+class UploadRefused(Exception):
+    """The server will not take this file; sending it again would not help."""
+
+
 class Gateway(Protocol):
     def call_rpc(self, rpc: str, params: dict[str, Any], *, as_user: str | None = None) -> dict[str, Any]:
         """With `as_user`, send only if that person is signed in, else raise OtherUser."""
         ...
 
     def pull(self, rpc: str, params: dict[str, Any]) -> list[dict[str, Any]]: ...
+
+    def upload(self, path: str, data: bytes, content_type: str, *, as_user: str) -> None: ...
 
 
 # entity -> function(conn, entity_id, outcome, server_result) that updates local rows in the same transaction

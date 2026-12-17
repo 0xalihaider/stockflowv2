@@ -93,6 +93,10 @@ class ConflictService:
                 if row.needs_approval:
                     self._approve(row.seq, reason)
                     self._audit("approve", row, reason, {})
+            self.conn.execute(  # its files would otherwise wait for the same person for ever
+                "UPDATE attachment SET author_id=? WHERE owner_entity=? AND owner_id=? AND status='pending'",
+                (self.session.user_id, item.entity, item.entity_id),
+            )
 
     def resend(self, seq: int, reason: str) -> str:
         """Send the record as it stands now under a new client_doc_id, in the Owner's name. Returns that id."""
