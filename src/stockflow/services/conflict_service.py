@@ -38,11 +38,15 @@ class Item:
     payload: dict[str, Any]
     server_result: dict[str, Any]
     waiting_on: str | None  # a cancelled document this entry depends on: it can never be sent
+    author_name: str | None  # None = this PC does not know who that is
+    server_row: dict[str, Any] | None  # what the server holds, when this PC has downloaded it
 
 
 _OPEN_ROWS = (
     "SELECT o.*, (SELECT d.client_doc_id FROM json_each(o.depends_on) AS needed "
-    "JOIN outbox AS d ON d.client_doc_id = needed.value WHERE d.status = 'cancelled' LIMIT 1) AS waiting_on "
+    "JOIN outbox AS d ON d.client_doc_id = needed.value WHERE d.status = 'cancelled' LIMIT 1) AS waiting_on, "
+    "(SELECT full_name FROM session_profile WHERE user_id = o.author_id) AS author_name, "
+    "(SELECT data FROM server_copy AS s WHERE s.entity = o.entity AND s.entity_id = o.entity_id) AS server_row "
     "FROM outbox AS o WHERE o.status NOT IN ('done', 'cancelled')"
 )
 
@@ -60,6 +64,8 @@ def _item(row: sqlite3.Row) -> Item:
         payload=json.loads(row["payload"]),
         server_result=json.loads(row["server_result"] or "{}"),
         waiting_on=row["waiting_on"],
+        author_name=row["author_name"],
+        server_row=json.loads(row["server_row"]) if row["server_row"] else None,
     )
 
 

@@ -6,6 +6,7 @@ issues in commit order, so a saved cursor never skips anything (SYNC-11). Client
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -56,7 +57,14 @@ def pull_stream(conn: sqlite3.Connection, gateway: PullGateway, stream: Stream, 
                 if _has_unsent(conn, stream.entity, str(row["id"])):
                     before = row["change_id"] - 1
                     held = before if held is None else min(held, before)
+                    conn.execute(  # kept so the Owner can compare the two
+                        "INSERT OR REPLACE INTO server_copy (entity, entity_id, data) VALUES (?,?,?)",
+                        (stream.entity, str(row["id"]), json.dumps(row)),
+                    )
                 else:
+                    conn.execute(
+                        "DELETE FROM server_copy WHERE entity=? AND entity_id=?", (stream.entity, str(row["id"]))
+                    )
                     stream.apply(conn, row)
                     applied += 1
             conn.execute(

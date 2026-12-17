@@ -19,7 +19,9 @@ from PySide6.QtWidgets import (
 from stockflow import APP_NAME, __version__
 from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
+from stockflow.services.conflict_service import ConflictService
 from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
+from stockflow.ui.pages.conflicts import ConflictsDialog
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
 from stockflow.ui.pages.roles import RolesPage
@@ -71,6 +73,12 @@ class MainWindow(QMainWindow):
             self.statusBar().addPermanentWidget(self.offline_label)
         else:
             self.offline_label.hide()
+        self.conn, self.session = conn, session
+        self.conflicts_dialog: ConflictsDialog | None = None
+        self.conflicts_btn = QPushButton("Sync conflicts")
+        self.conflicts_btn.clicked.connect(self.open_conflicts)
+        self.statusBar().addPermanentWidget(self.conflicts_btn)
+        self._update_conflicts()
         self.sign_out_btn = QPushButton("Sign out")
         self.sign_out_btn.clicked.connect(self.sign_out_requested)
         if session.user_id is not None:  # not for the developer shortcut
@@ -117,7 +125,26 @@ class MainWindow(QMainWindow):
         item = self.nav.currentItem()
         return str(item.data(0, _KEY)) if item is not None else ""
 
+    def _update_conflicts(self) -> None:
+        """The link is for the signed-in Owner, and only while there is something to resolve."""
+        owner = self.session.role == "owner" and self.session.user_id is not None
+        count = len(ConflictService(self.conn, self.session).list_open()) if owner else 0
+        self.conflicts_btn.setText(f"Sync conflicts ({count})")
+        self.conflicts_btn.setVisible(count > 0)
+
+    def open_conflicts(self) -> None:
+        self.conflicts_dialog = ConflictsDialog(self.conn, self.session, self)
+        self.conflicts_dialog.resolved.connect(self._conflict_resolved)
+        self.conflicts_dialog.open()
+
+    def _conflict_resolved(self) -> None:
+        self._update_conflicts()
+        parties = self._pages.get("masters.parties")
+        if isinstance(parties, PartiesPage):
+            parties.model.reload()
+
     def on_sync_status(self, s: dict) -> None:
+        self._update_conflicts()
         parties = self._pages.get("masters.parties")
         if s.get("pulled") and isinstance(parties, PartiesPage):
             parties.model.reload()  # show what other PCs saved
