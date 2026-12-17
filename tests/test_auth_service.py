@@ -113,3 +113,17 @@ def test_an_audit_problem_never_blocks_or_changes_the_answer(conn, db_path):
     assert service.sign_in("owner@x.pk", "pw").role == "owner"
     with pytest.raises(WrongPassword):
         service.sign_in("owner@x.pk", "nope")
+
+
+def test_both_identifiers_sign_in_and_give_the_same_error(conn, db_path):
+    gateway = FakeAuth({"owner@x.pk": ("pw", profile()), "ali": ("pw", profile())})
+    service = AuthService(db_path, gateway)
+    for identifier in ("owner@x.pk", "ali"):
+        assert service.sign_in(identifier, "pw").role == "owner"
+    errors = []
+    for identifier in ("ghost", "ali", "owner@x.pk"):
+        with pytest.raises(WrongPassword) as caught:
+            service.sign_in(identifier, "nope")
+        errors.append(str(caught.value))
+    assert len(set(errors)) == 1
+    assert gateway.failed == ["owner@x.pk"]  # the server function records failures of user names itself

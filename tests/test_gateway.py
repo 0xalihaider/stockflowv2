@@ -39,6 +39,9 @@ class FakeClient:
     def sign_in_with_password(self, credentials):
         return self._session("token-1")
 
+    def set_session(self, access_token, refresh_token):
+        return self._session(refresh_token, "u-named")
+
     def refresh_session(self, token):
         if self.error:
             raise self.error
@@ -198,15 +201,15 @@ def test_two_users_on_one_pc_each_keep_their_own_session(vault):
 
     client = TwoUsers()
     g = gateway(client, live=False)
-    g.sign_in("ali", "pw")
-    g.sign_in("sana", "pw")
-    assert tokens(vault) == {"ali": "token-ali", "sana": "token-sana"}
-    assert g.resume_session("ali") and (g.user_id, client.refreshed_with) == ("ali", "token-ali")
-    assert g.resume_session("sana") and (g.user_id, client.refreshed_with) == ("sana", "token-sana")
+    g.sign_in("ali@x", "pw")
+    g.sign_in("sana@x", "pw")
+    assert tokens(vault) == {"ali@x": "token-ali@x", "sana@x": "token-sana@x"}
+    assert g.resume_session("ali@x") and (g.user_id, client.refreshed_with) == ("ali@x", "token-ali@x")
+    assert g.resume_session("sana@x") and (g.user_id, client.refreshed_with) == ("sana@x", "token-sana@x")
     fresh = gateway(client, live=False)  # application restarted: the last user's session is the default
-    assert fresh.resume_session() and fresh.user_id == "sana"
+    assert fresh.resume_session() and fresh.user_id == "sana@x"
     fresh.sign_out()
-    assert list(tokens(vault)) == ["ali"]
+    assert list(tokens(vault)) == ["ali@x"]
 
 
 def test_a_failed_login_is_reported_without_a_session():
@@ -219,6 +222,41 @@ def test_a_failed_login_is_reported_without_a_session():
 
     gateway(Recording(), live=False).record_failed_login("ghost@x.pk")
     assert sent == [("sf_record_failed_login", {"identifier": "ghost@x.pk"})]
+
+
+def name_function(monkeypatch, status, body):
+    """Answer the name-sign-in Edge Function."""
+    sent = []
+
+    def post(url, **kwargs):
+        sent.append((url, kwargs["json"]))
+        return httpx.Response(status, json=body, request=httpx.Request("POST", url))
+
+    monkeypatch.setattr(httpx, "post", post)
+    return sent
+
+
+def test_a_user_name_signs_in_through_the_server_function(monkeypatch, vault):
+    sent = name_function(monkeypatch, 200, {"status": "ok", "access_token": "a", "refresh_token": "token-n"})
+    g = gateway(FakeClient(), live=False)
+    assert g.sign_in("ali", "pw") == "u-named"
+    assert sent == [("https://example.supabase.co/functions/v1/name-sign-in", {"user_name": "ali", "password": "pw"})]
+    assert tokens(vault) == {"u-named": "token-n"}
+
+
+@pytest.mark.parametrize(
+    ("status", "body", "expected", "message"),
+    [
+        (401, {"status": "rejected", "reason": "Wrong user name or password"}, WrongPassword, "Wrong user name"),
+        (429, {"status": "rejected", "reason": "Too many attempts."}, SignInError, "Too many"),
+        (404, {"message": "not found"}, SignInError, "email"),
+        (503, {}, TransientError, "server"),
+    ],
+)
+def test_user_name_sign_in_failures(monkeypatch, status, body, expected, message):
+    name_function(monkeypatch, status, body)
+    with pytest.raises(expected, match=message):
+        gateway(FakeClient(), live=False).sign_in("ali", "pw")
 
 
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")

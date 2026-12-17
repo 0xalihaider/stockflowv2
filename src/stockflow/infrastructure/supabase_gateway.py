@@ -76,25 +76,52 @@ class SupabaseGateway:
         except KeyringError as exc:
             log.warning("keyring unavailable: %s", type(exc).__name__)
 
-    def sign_in(self, email: str, password: str) -> str:
-        """Returns the user id. The password is never stored (SYNC-20)."""
-        from supabase_auth.errors import AuthApiError, AuthRetryableError
-
+    def sign_in(self, identifier: str, password: str) -> str:
+        """By email, or by User Name (PD-21). Returns the user id. The password is never stored (SYNC-20)."""
         with self._lock:
-            try:
-                res = self._get_client().auth.sign_in_with_password({"email": email, "password": password})
-            except (httpx.TransportError, AuthRetryableError) as exc:
-                raise TransientError("cannot reach server") from exc
-            except AuthApiError as exc:
-                if exc.status >= 500:
-                    raise TransientError("server error") from exc
-                if exc.status == 429:
-                    raise SignInError("Too many attempts. Wait a few minutes and try again.") from exc
-                raise WrongPassword from exc
+            res = self._password_sign_in(identifier, password) if "@" in identifier else None
+            if res is None:
+                res = self._name_sign_in(identifier, password)
             self.user_id, self._live = str(res.user.id), res.session is not None
             self._write(self._token_key(self.user_id), res.session.refresh_token if res.session else None)
             self._write(self._last_user_key(), self.user_id)
             return self.user_id
+
+    def _password_sign_in(self, email: str, password: str) -> Any:
+        from supabase_auth.errors import AuthApiError, AuthRetryableError
+
+        try:
+            return self._get_client().auth.sign_in_with_password({"email": email, "password": password})
+        except (httpx.TransportError, AuthRetryableError) as exc:
+            raise TransientError("cannot reach server") from exc
+        except AuthApiError as exc:
+            if exc.status >= 500:
+                raise TransientError("server error") from exc
+            if exc.status == 429:
+                raise SignInError("Too many attempts. Wait a few minutes and try again.") from exc
+            raise WrongPassword from exc
+
+    def _name_sign_in(self, user_name: str, password: str) -> Any:
+        """The name-sign-in Edge Function knows the email behind a name; this PC never learns it."""
+        try:
+            answer = httpx.post(
+                f"{self.config.supabase_url}/functions/v1/name-sign-in",
+                json={"user_name": user_name, "password": password},
+                headers={"apikey": self.config.supabase_publishable_key},
+                timeout=15,
+            )
+        except httpx.TransportError as exc:
+            raise TransientError("cannot reach server") from exc
+        if answer.status_code >= 500:
+            raise TransientError("server error")
+        if answer.status_code == 401:
+            raise WrongPassword
+        if answer.status_code == 429:
+            raise SignInError("Too many attempts. Wait a few minutes and try again.")
+        if answer.status_code != 200:
+            raise SignInError("User name sign-in is not set up on the server. Sign in with your email.")
+        tokens = answer.json()
+        return self._get_client().auth.set_session(tokens["access_token"], tokens["refresh_token"])
 
     def resume_session(self, user_id: str | None = None) -> bool:
         """Sign in again from the saved token of this user (default: the current or last one)."""

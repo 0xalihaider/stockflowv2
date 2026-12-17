@@ -59,8 +59,9 @@ class AuthService:
         try:
             self.gateway.sign_in(identifier, password)
         except WrongPassword:
-            with suppress(Exception):
-                self.gateway.record_failed_login(identifier)
+            if "@" in identifier:  # failures by user name are recorded by the server function
+                with suppress(Exception):
+                    self.gateway.record_failed_login(identifier)
             raise
         profile = self.gateway.call_rpc("sf_my_profile", {})
         if profile.get("status") != "ok":

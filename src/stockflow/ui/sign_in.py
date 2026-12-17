@@ -29,7 +29,7 @@ class SignInDialog(QDialog):
         self.message = QLabel("The first sign-in on this PC needs internet.")
         self.message.setWordWrap(True)
         form = QFormLayout(self)
-        form.addRow("Email", self.identifier)
+        form.addRow("User name or email", self.identifier)
         form.addRow("Password", self.password)
         form.addRow(self.sign_in_btn)
         form.addRow(self.message)
