@@ -118,6 +118,9 @@ class MainWindow(QMainWindow):
         return str(item.data(0, _KEY)) if item is not None else ""
 
     def on_sync_status(self, s: dict) -> None:
+        parties = self._pages.get("masters.parties")
+        if s.get("pulled") and isinstance(parties, PartiesPage):
+            parties.model.reload()  # show what other PCs saved
         state = {True: "Online", False: "Offline", None: "Local only"}[s.get("online")]
         text = f"{state} | Not yet synced: {s.get('pending', 0)}"
         if s.get("rejected") or s.get("conflict"):

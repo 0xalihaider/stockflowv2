@@ -20,6 +20,9 @@ class Gateway:
     def __init__(self):
         self.threads = []
 
+    def pull(self, rpc, params):
+        return []
+
     def call_rpc(self, rpc, params, *, as_user=None):
         self.threads.append(QThread.currentThread())
         return {"status": "applied", "version": 1, "party_code": "P-0001"}

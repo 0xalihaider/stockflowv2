@@ -49,6 +49,8 @@ class Gateway(Protocol):
         """With `as_user`, send only if that person is signed in, else raise OtherUser."""
         ...
 
+    def pull(self, rpc: str, params: dict[str, Any]) -> list[dict[str, Any]]: ...
+
 
 # entity -> function(conn, entity_id, outcome, server_result) that updates local rows in the same transaction
 Applier = Callable[[sqlite3.Connection, str, str, dict[str, Any]], None]

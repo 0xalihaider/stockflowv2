@@ -17,6 +17,9 @@ class Server:
         self.user_id = user_id
         self.sent: list[tuple[str, str]] = []  # (signed-in user, party name)
 
+    def pull(self, rpc, params):
+        return []
+
     def call_rpc(self, rpc, params, *, as_user=None):
         if as_user != self.user_id:
             raise OtherUser

@@ -11,17 +11,19 @@ from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 from stockflow.infrastructure.db.connection import connect
 from stockflow.services import party_service
-from stockflow.sync.engine import Applier, AuthRequired, Gateway, SyncEngine, TransientError
+from stockflow.sync.engine import Applier, AuthRequired, Gateway, PullRefused, SyncEngine, TransientError
 from stockflow.sync.outbox import counts
+from stockflow.sync.pull import pull_stream
 
 log = logging.getLogger(__name__)
 APPLIERS: dict[str, Applier] = {"party": party_service.apply_server_result}  # register every synced entity here
+STREAMS = (party_service.STREAM,)  # ... and what is downloaded for it
 
 
 class SyncWorker(QObject):
     """Create with no parent, moveToThread(thread), then connect thread.started -> start."""
 
-    status = Signal(dict)  # {"online": bool|None, "pending": int, "rejected": int, "conflict": int, "message": str}
+    status = Signal(dict)  # online, pending, rejected, conflict, pulled, message, deactivated
 
     def __init__(
         self, db_path: Path, gateway: Gateway | None, interval_s: int, check_user: Callable[[], bool] | None = None
@@ -49,6 +51,7 @@ class SyncWorker(QObject):
         online: bool | None = None
         message = "Offline mode (no server configured)"
         deactivated = False
+        pulled = 0
         if self._engine is not None:
             try:
                 report = self._engine.run_once()
@@ -63,6 +66,13 @@ class SyncWorker(QObject):
                     message = f"{report.waiting_author} waiting for the person who saved it to sign in"
                 if deactivated:
                     message = "This user is no longer active"
+                elif stopped is None:  # upload first, then download what others changed
+                    assert self.gateway is not None
+                    try:
+                        pulled = sum(pull_stream(self._conn, self.gateway, stream) for stream in STREAMS)
+                    except PullRefused:
+                        log.warning("download refused", exc_info=True)
+                        message = "Could not download changes (see log)"
             except TransientError:
                 online, message = False, "Server not reachable, will retry"
             except AuthRequired:
@@ -79,6 +89,7 @@ class SyncWorker(QObject):
                 "conflict": c["conflict"],
                 "message": message,
                 "deactivated": deactivated,
+                "pulled": pulled,
             }
         )
 

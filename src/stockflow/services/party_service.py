@@ -19,6 +19,7 @@ from stockflow.domain.money import to_decimal
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
+from stockflow.sync.pull import Stream
 
 PARTY_TYPES = ("Company", "Person")
 PARTY_ROLES = ("Supplier", "Buyer", "Sizing Unit", "Job Work Client", "Transporter", "Waste Buyer", "Other")
@@ -158,3 +159,32 @@ def apply_server_result(conn: sqlite3.Connection, entity_id: str, outcome: str, 
         )
     else:
         conn.execute("UPDATE party SET sync_state=? WHERE id=?", (outcome, entity_id))
+
+
+def apply_server_row(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    """Write one downloaded party. The pull engine calls this inside its transaction, never over an unsent edit."""
+    conn.execute(
+        "INSERT INTO party (id, party_code, party_name, party_type, roles, phone, city, credit_limit, active, "
+        "version, sync_state, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'synced',?,?) "
+        "ON CONFLICT (id) DO UPDATE SET party_code=excluded.party_code, party_name=excluded.party_name, "
+        "party_type=excluded.party_type, roles=excluded.roles, phone=excluded.phone, city=excluded.city, "
+        "credit_limit=excluded.credit_limit, active=excluded.active, version=excluded.version, "
+        "sync_state='synced', updated_at=excluded.updated_at",
+        (
+            row["id"],
+            row["party_code"],
+            row["party_name"],
+            row["party_type"],
+            json.dumps(row["roles"]),
+            row["phone"],
+            row["city"],
+            to_decimal(row["credit_limit"], "credit_limit"),
+            int(row["active"]),
+            row["version"],
+            row["created_at"],
+            row["updated_at"],
+        ),
+    )
+
+
+STREAM = Stream("parties", "sf_pull_parties", "party", apply_server_row)
