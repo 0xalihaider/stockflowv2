@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 11 | 18 | 0 | 0 | 61% |
+| 2 | Sync completion | 12 | 18 | 0 | 0 | 67% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **47** | **301** | **0** | **0** | **16%** |
+| | **Overall** | **48** | **301** | **0** | **0** | **16%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-16** (TODO): Owner approves or cancels entries of an inactive or unknown author.
+1. **P2-18** (TODO): Two-PC clash tests through the server.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -171,7 +171,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P2-13 | Outbox records author and depends-on (new local migration) | ADR-0002 | SYNC-22, SYNC-24, SYNC-05 | P0-08, P0-05, P0-06 | OS, TI | Migration upgrades a database with queued rows; services set both fields | DONE | local migration 0003, `sync/outbox.py`, `services/party_service.py`; `tests/test_outbox_author.py` (upgrade of queued rows, author, depends-on) |
 | P2-14 | Upload each entry only under its author's session; required before multi-user use | ADR-0002 | SYNC-22, PERM-E5 | P2-13, P1-19 | OS, SE | Test: a Manager's queued entry is never sent with the Owner's session; it waits instead | DONE | `sync/engine.py`, `supabase_gateway.call_rpc(as_user=)`; `tests/test_upload_author.py` |
 | P2-15 | Hold documents that depend on a refused or waiting document | ADR-0002 | SYNC-24, SYNC-05 | P2-13 | OS | Test: a return against a refused sale is not sent until the sale is resolved | DONE | `sync/engine.py`; `tests/test_dependencies.py` |
-| P2-16 | Owner approves or cancels entries of an inactive or refused author (RPC + screen) | ADR-0002 | SYNC-22, PERM-03, BR-10 | P2-14, P2-06, P1-10 | SE, OS, FB | SQL and UI tests: Owner only; both names audited; cancel keeps the record | TODO |  |
+| P2-16 | Owner approves or cancels entries of an inactive or refused author (RPC + screen) | ADR-0002 | SYNC-22, PERM-03, BR-10 | P2-14, P2-06, P1-10 | SE, OS, FB | SQL and UI tests: Owner only; both names audited; cancel keeps the record | DONE | `sf_approve_entry`, `sf_record_resolution` (20261231), local migration 0007; `supabase/tests/approval_test.sql`, `tests/test_approval.py` |
 | P2-17 | Online PC removes a deactivated user's offline login and session | ADR-0002 | SYNC-20, PERM-04 | P2-04, P1-16, P1-19 | SE, OS | Test: after the pull, offline sign-in is refused | DONE | `sf_inactive_users` (20261230), `services/auth_service.py`; `tests/test_deactivated_elsewhere.py` |
 | P2-18 | Two-PC clash tests through the server (both offline, one online) | ADR-0002 | SYNC-09, SYNC-24 | P2-05, P2-15 | QA, OS | First to arrive is accepted, second is in Sync Conflicts, nothing lost | TODO |  |
 
@@ -504,3 +504,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | P2-05 DONE. Phase 2 is 9/18. |
 | 17 Dec 2026 | P2-06 DONE. Phase 2 is 10/18. |
 | 17 Dec 2026 | P2-17 DONE. Phase 2 is 11/18. |
+| 17 Dec 2026 | P2-16 DONE. Phase 2 is 12/18. |

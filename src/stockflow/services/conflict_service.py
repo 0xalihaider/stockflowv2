@@ -40,13 +40,16 @@ class Item:
     waiting_on: str | None  # a cancelled document this entry depends on: it can never be sent
     author_name: str | None  # None = this PC does not know who that is
     server_row: dict[str, Any] | None  # what the server holds, when this PC has downloaded it
+    needs_approval: bool  # waiting, and its author can never send it: inactive, or not recorded
 
 
 _OPEN_ROWS = (
     "SELECT o.*, (SELECT d.client_doc_id FROM json_each(o.depends_on) AS needed "
     "JOIN outbox AS d ON d.client_doc_id = needed.value WHERE d.status = 'cancelled' LIMIT 1) AS waiting_on, "
     "(SELECT full_name FROM session_profile WHERE user_id = o.author_id) AS author_name, "
-    "(SELECT data FROM server_copy AS s WHERE s.entity = o.entity AND s.entity_id = o.entity_id) AS server_row "
+    "(SELECT data FROM server_copy AS s WHERE s.entity = o.entity AND s.entity_id = o.entity_id) AS server_row, "
+    "(o.status IN ('pending', 'retry') AND o.approved_by IS NULL AND (o.author_id IS NULL OR EXISTS "
+    "(SELECT 1 FROM session_profile WHERE user_id = o.author_id AND inactive = 1))) AS needs_approval "
     "FROM outbox AS o WHERE o.status NOT IN ('done', 'cancelled')"
 )
 
@@ -66,6 +69,7 @@ def _item(row: sqlite3.Row) -> Item:
         waiting_on=row["waiting_on"],
         author_name=row["author_name"],
         server_row=json.loads(row["server_row"]) if row["server_row"] else None,
+        needs_approval=bool(row["needs_approval"]),
     )
 
 
@@ -74,9 +78,21 @@ class ConflictService:
         self.conn, self.session = conn, session
 
     def list_open(self) -> list[Item]:
-        """Refused and clashing entries, and those left waiting on a cancelled one, oldest first."""
+        """What only the Owner can move on: refused, clashing, stuck behind a cancelled one, or orphaned."""
         rows = self.conn.execute(f"{_OPEN_ROWS} ORDER BY o.seq").fetchall()
-        return [item for item in map(_item, rows) if item.status in REFUSED or item.waiting_on]
+        return [i for i in map(_item, rows) if i.status in REFUSED or i.waiting_on or i.needs_approval]
+
+    def approve(self, seq: int, reason: str) -> None:
+        """Send an orphaned record's entries in the Owner's name; the server records both names."""
+        reason = self._check(reason)
+        with transaction(self.conn):
+            item = self._load(seq)
+            if not item.needs_approval:
+                raise ValidationError("entry", "it does not need approval")
+            for row in self._open_rows_of(item):
+                if row.needs_approval:
+                    self._approve(row.seq, reason)
+                    self._audit("approve", row, reason, {})
 
     def resend(self, seq: int, reason: str) -> str:
         """Send the record as it stands now under a new client_doc_id, in the Owner's name. Returns that id."""
@@ -112,6 +128,11 @@ class ConflictService:
             )
             for row in rows:
                 self.conn.execute("UPDATE outbox SET replaced_by=? WHERE seq=?", (new_id, row.seq))
+            if item.author_id != self.session.user_id:
+                self.conn.execute("UPDATE outbox SET author_id=? WHERE client_doc_id=?", (item.author_id, new_id))
+                self._approve(
+                    self.conn.execute("SELECT seq FROM outbox WHERE client_doc_id=?", (new_id,)).fetchone()[0], reason
+                )
             self._repoint(replaced, new_id)
             if item.entity in HANDLERS:
                 HANDLERS[item.entity][0](self.conn, item.entity_id)
@@ -123,7 +144,7 @@ class ConflictService:
         reason = self._check(reason)
         with transaction(self.conn):
             item = self._load(seq)
-            if item.status not in REFUSED and not item.waiting_on:
+            if item.status not in REFUSED and not item.waiting_on and not item.needs_approval:
                 raise ValidationError("entry", "it is only waiting to upload")
             never_created = item.payload.get("base_version") == 0
             rows = self._open_rows_of(item) if never_created else [item]
@@ -134,8 +155,32 @@ class ConflictService:
             if item.entity in HANDLERS:
                 HANDLERS[item.entity][1](self.conn, item.entity_id, never_created, bool(left))
             self._audit("cancel", item, reason, {})
+            for row in rows:  # another person's entry: the server's audit log gets both names too
+                if row.author_id != self.session.user_id:
+                    self._tell_server(row, reason)
 
     # -- inside the transaction ---------------------------------------------
+    def _approve(self, seq: int, reason: str) -> None:
+        self.conn.execute(
+            "UPDATE outbox SET approved_by=?, approval_reason=?, next_attempt_at=NULL WHERE seq=?",
+            (self.session.user_id, reason, seq),
+        )
+
+    def _tell_server(self, item: Item, reason: str) -> None:
+        enqueue(
+            self.conn,
+            rpc="sf_record_resolution",
+            entity="resolution",
+            entity_id=item.client_doc_id,
+            payload={
+                "entity": item.entity,
+                "cancelled_doc_id": item.client_doc_id,
+                "author_id": item.author_id,
+                "reason": reason,
+            },
+            author_id=self.session.user_id,
+        )
+
     def _check(self, reason: str) -> str:
         if self.session.role != "owner" or self.session.user_id is None:
             raise PermissionDenied("Only the signed-in Owner resolves refused entries")

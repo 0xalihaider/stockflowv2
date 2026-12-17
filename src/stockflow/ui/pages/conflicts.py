@@ -37,6 +37,18 @@ def _when(utc: str) -> str:
     return datetime.fromisoformat(utc).astimezone().strftime("%d-%m-%Y %H:%M")
 
 
+def _status(item: Item) -> str:
+    if item.needs_approval:
+        return "Needs approval"
+    return _STATUS.get(item.status, "Waiting on a cancelled entry")
+
+
+def _reason(item: Item) -> str:
+    if not item.needs_approval:
+        return item.reason
+    return "Saved by a user who is no longer active" if item.author_id else "No record of who saved it"
+
+
 def _table() -> QTableView:
     table = QTableView()
     table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -80,12 +92,15 @@ class ConflictsDialog(QDialog):
         self.reason = QLineEdit()
         self.reason.setPlaceholderText("Reason (required)")
         self.message = QLabel()
+        self.approve_btn = QPushButton("Approve and send")
+        self.approve_btn.clicked.connect(lambda: self._resolve(self.service.approve))
         self.resend_btn = QPushButton("Send again")
         self.cancel_btn = QPushButton("Cancel entry")
         self.resend_btn.clicked.connect(lambda: self._resolve(self.service.resend))
         self.cancel_btn.clicked.connect(self._cancel)
         buttons = QHBoxLayout()
         buttons.addWidget(self.reason, 1)
+        buttons.addWidget(self.approve_btn)
         buttons.addWidget(self.resend_btn)
         buttons.addWidget(self.cancel_btn)
 
@@ -101,8 +116,8 @@ class ConflictsDialog(QDialog):
         self._rows = [
             {
                 "record": f"{item.entity.title()}: {item.payload.get('party_name', item.entity_id)}",
-                "status": _STATUS.get(item.status, "Waiting on a cancelled entry"),
-                "reason": item.reason,
+                "status": _status(item),
+                "reason": _reason(item),
                 "author": item.author_name or "Another user",
                 "when": _when(item.created_at),
             }
@@ -128,6 +143,7 @@ class ConflictsDialog(QDialog):
         ]
         self.detail_model.reload()
         self.detail.resizeColumnsToContents()
+        self.approve_btn.setEnabled(item is not None and item.needs_approval)
         self.resend_btn.setEnabled(item is not None and item.status in REFUSED)
         self.cancel_btn.setEnabled(item is not None)
 

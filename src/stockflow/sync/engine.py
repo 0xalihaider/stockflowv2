@@ -108,14 +108,19 @@ class SyncEngine:
             if not due:
                 blocked.add(key)
                 continue
-            if row["author_id"] is None:  # never send an entry in a name we cannot prove
+            sender = row["approved_by"] or row["author_id"]
+            if sender is None:  # never send an entry in a name we cannot prove
                 report.waiting_author += 1
                 blocked.add(key)
                 continue
             # re-read: an earlier row of the same record may have rebased this payload (rebase_pending)
             payload = self.conn.execute("SELECT payload FROM outbox WHERE seq=?", (row["seq"],)).fetchone()[0]
             try:
-                result = self.gateway.call_rpc(row["rpc"], {"payload": json.loads(payload)}, as_user=row["author_id"])
+                rpc, params = row["rpc"], {"payload": json.loads(payload)}
+                if row["approved_by"]:  # the server runs the same function and records both names
+                    params |= {"p_rpc": rpc, "p_author": row["author_id"], "p_reason": row["approval_reason"]}
+                    rpc = "sf_approve_entry"
+                result = self.gateway.call_rpc(rpc, params, as_user=sender)
             except OtherUser:
                 report.waiting_author += 1
                 blocked.add(key)
