@@ -25,18 +25,17 @@ Example: two users, both offline, sell than TH-0501. The first PC to sync is acc
 ## Decisions
 
 1. **A resend reports the first answer.** `duplicate` carries `original_status`; only `applied` counts as saved (SYNC-21). Built.
-2. **Entries upload under their author.** The outbox records the author; each user has their own saved session. An entry whose author is inactive or not permitted waits for the Owner, who approves it (both names audited) or cancels it (SYNC-22). Not built.
+2. **Entries upload under their author.** The outbox records the author; each user has their own saved session. An entry whose author is inactive or not permitted waits for the Owner, who approves it (both names audited) or cancels it (SYNC-22). Built.
 3. **PC duties.** The Owner can assign each kind of document to one PC. Settings: off; while offline only (default); always. "Offline only" stops two offline PCs from clashing, but an online PC can still clash with the assigned offline PC. "Always" closes that too (SYNC-23). Not built.
 4. **Refused documents do not count.** They leave local stock and money totals until resolved, and documents that depend on them wait (SYNC-24). Not built.
 5. **Possible-duplicate warnings** on documents the server cannot refuse (SYNC-25). Not built.
-6. **Offline login lasts 3 days** since the last online sign-in (setting). An online PC removes a deactivated user's offline login (SYNC-20). Not built.
+6. **Offline login lasts 3 days** since the last online sign-in (setting). An online PC removes a deactivated user's offline login (SYNC-20). Built.
 
 ## What stays true
 
 - A PC that never connects cannot learn of a deactivation. Until the limit expires, that user can open it and view or enter data. Those entries reach the server only if the Owner approves.
 - The first entry to arrive wins, even if the other was typed earlier. The Owner corrects this in Sync Conflicts.
 - A gatepass or invoice may already be printed when its document is refused.
-- Until decision 2 is built, do not use one PC's queue with more than one user.
 
 ## Not chosen
 

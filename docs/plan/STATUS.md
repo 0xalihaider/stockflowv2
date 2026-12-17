@@ -1,7 +1,7 @@
 # StockFlow Status (updated 2026-12-17)
 
 ## Current phase
-**Phase 1 complete (19/19), in code and tests.** Phase 0 complete. Phase 2: 18/18. Overall: 54/301 done (18%). No step is BLOCKED.
+**Phases 0, 1 and 2 complete in code and tests** (17/17, 19/19, 18/18). Overall: 54/301 done (18%). No step is BLOCKED.
 
 ## In progress
 None.
@@ -19,7 +19,7 @@ None.
 **P3-01** Settings storage and service.
 
 ## Development server (`stockflowdev`)
-All migrations (to 20261229), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
+All migrations (to 20270101), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
 
 ## Blocked
 No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmation and are built with the defaults in ROADMAP "Flexible options".
@@ -28,11 +28,13 @@ No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmati
 Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every push (test, server-sql, edge-functions); build the Windows installer with `gh workflow run ci.yml`.
 
 ## Last check results (2026-12-17)
-pytest 218 passed, 1 skipped without `.env`; ruff, mypy and validate_pack passed. Server SQL, Deno tests and the Linux package were last run at the end of Phase 1 (no server or packaging change since).
+pytest 218 passed, 1 skipped without `.env`; ruff, mypy, validate_pack and server SQL (PostgreSQL 17) passed; staging sign-in test passed; Linux package built and started. Deno tests last run at the end of Phase 1.
 
 ## Known broken or risky
-- Shared PC: another person's queued entries wait until that person signs in; entries with no recorded author wait until the Owner can approve them (P2-16). Not tried against a real server.
-- On the real server only email sign-in, the Owner's profile and one RPC are checked. Password change, User Name sign-in, adding users and syncing from the app are not.
+- Shared PC: another person's queued entries wait until that person signs in; entries of a deactivated or unknown author wait for the Owner to approve or cancel.
+- On the real server only email sign-in, the Owner's profile, one RPC and an empty download are checked. Uploading entries and photos, approvals, deactivation, password change, User Name sign-in and adding users are not.
+- The Parties screen cannot edit a saved party (P4-04), so a refused one can only be sent again unchanged or cancelled.
+- No screen has a Photo field yet; the shared control is ready for them.
 - A wrong password offline is not rate limited beyond the slow hash; offline sign-ins are not in the server audit log.
 - Permission changes reach an open screen at the next sign-in (deactivation signs the user out at the next sync).
 - Users page has no Linked Employee field until the Employees master exists (Phase 4).

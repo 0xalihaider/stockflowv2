@@ -38,9 +38,9 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 
 1. **P3-01** (TODO): Settings storage and service.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
-3. **P2-01** (TODO): Make the pull cursor safe.
-4. **P2-02** (TODO): Gateway pull method.
-5. **P2-07** (TODO): WebP image pipeline.
+3. **P3-03** (TODO): Stock movement tables.
+4. **P3-04** (TODO): Ledger line table.
+5. **P3-05** (TODO): Account and cash line tables.
 
 ## Blocked by client
 
