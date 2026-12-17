@@ -9,9 +9,11 @@ from PySide6.QtWidgets import QApplication
 
 from stockflow.domain.session import Session
 from stockflow.services.auth_service import AuthService
+from stockflow.services.user_admin_service import RoleAdminService
 from stockflow.sync.runner import SyncRunner
 from stockflow.ui.change_password import ChangePasswordDialog
 from stockflow.ui.main_window import MainWindow
+from stockflow.ui.setup_dialog import SetupDialog
 from stockflow.ui.sign_in import SignInDialog
 from stockflow.ui.workers import Task, run_in_background
 
@@ -22,6 +24,8 @@ class Controller(QObject):
         self.conn, self.auth, self.sync = conn, auth, sync
         self.window: MainWindow | None = None
         self.change_dialog: ChangePasswordDialog | None = None
+        self.setup_dialog: SetupDialog | None = None
+        self._setup_task: Task | None = None
         self._task: Task | None = None
         self.dialog = SignInDialog(auth)
         self.dialog.signed_in.connect(self.open_main)
@@ -47,6 +51,16 @@ class Controller(QObject):
         self.dialog.hide()
         if self.sync is not None:
             self.sync.start()
+        if session.role == "owner" and not session.offline and self.auth.gateway is not None:
+            service = RoleAdminService(self.auth.gateway)
+            self._setup_task = run_in_background(service.setup_done, on_result=self._ask_setup)
+
+    @Slot(object)
+    def _ask_setup(self, done: bool) -> None:
+        """Once per factory: the Owner chooses the "(setting)" cells. If the check failed, ask next time."""
+        if not done and self.window is not None:
+            self.setup_dialog = SetupDialog(self.auth.gateway, self.window)
+            self.setup_dialog.open()
 
     @Slot(object)
     def _password_changed(self, session: Session) -> None:
@@ -70,6 +84,7 @@ class Controller(QObject):
     def _signed_out(self, _result: object = None) -> None:
         self.dialog.show()
         self._close_change_dialog()
+        self.setup_dialog = None  # a child of the window, closed with it
         if self.window is not None:
             self.window.close()
             self.window.deleteLater()

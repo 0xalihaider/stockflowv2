@@ -19,9 +19,10 @@ from PySide6.QtWidgets import (
 from stockflow import APP_NAME, __version__
 from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
-from stockflow.services.user_admin_service import AdminGateway, UserAdminService
+from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
+from stockflow.ui.pages.roles import RolesPage
 from stockflow.ui.pages.users import UsersPage
 
 _KEY = Qt.ItemDataRole.UserRole
@@ -80,6 +81,8 @@ class MainWindow(QMainWindow):
             return PartiesPage(conn, session)
         if sub.key == "admin.users":
             return UsersPage(UserAdminService(gateway))
+        if sub.key == "admin.roles":
+            return RolesPage(RoleAdminService(gateway))
         return PlaceholderPage(sub.label)
 
     def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:

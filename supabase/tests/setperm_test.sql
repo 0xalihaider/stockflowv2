@@ -51,3 +51,19 @@ begin
     reset role;
     raise notice 'Role permission checks passed';
 end $$;
+
+-- P1-13: the first-run question about "(setting)" cells is asked until the Owner has answered it
+do $$
+begin
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000b8', true);
+    set local role authenticated;
+    assert public.sf_admin_setup_state() ->> 'status' = 'rejected';
+    assert public.sf_admin_finish_setup() ->> 'status' = 'rejected';
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a8', true);
+    assert public.sf_admin_setup_state() = '{"status": "ok", "done": false}'::jsonb;
+    assert public.sf_admin_finish_setup() ->> 'status' = 'applied';
+    assert public.sf_admin_finish_setup() ->> 'status' = 'applied';
+    assert public.sf_admin_setup_state() = '{"status": "ok", "done": true}'::jsonb;
+    reset role;
+    raise notice 'Setup state checks passed';
+end $$;

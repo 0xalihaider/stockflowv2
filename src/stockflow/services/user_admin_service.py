@@ -1,4 +1,4 @@
-"""Admin > Users (PRD Part 12 §9.1). Online only: the server decides and audits. Run off the UI thread."""
+"""Admin > Users and Roles (PRD Part 12). Online only: the server decides and audits. Run off the UI thread."""
 
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ class AdminGateway(Protocol):
 OFFLINE = "This screen needs internet and a signed-in server session."
 
 
-class UserAdminService:
+class _AdminCalls:
     def __init__(self, gateway: AdminGateway | None) -> None:
         self.gateway = gateway
 
@@ -34,6 +34,8 @@ class UserAdminService:
             raise AdminRefused(str(result.get("reason") or "refused by the server"))
         return result
 
+
+class UserAdminService(_AdminCalls):
     def list_users(self) -> dict[str, Any]:
         """{"users": [...], "roles": [{"role", "name"}]}"""
         return self._call("sf_admin_list_users")
@@ -43,3 +45,21 @@ class UserAdminService:
 
     def set_active(self, user_id: str, active: bool, reason: str) -> None:
         self._call("sf_admin_set_user_active", p_user_id=user_id, p_active=active, p_reason=reason.strip())
+
+
+class RoleAdminService(_AdminCalls):
+    def list_roles(self) -> list[dict[str, Any]]:
+        return list(self._call("sf_admin_list_roles")["roles"])
+
+    def copy_role(self, source: str, name: str) -> str:
+        return str(self._call("sf_admin_copy_role", p_from=source, p_name=name.strip())["role"])
+
+    def set_permissions(self, role: str, rows: list[dict[str, Any]], flags: dict[str, bool], reason: str) -> None:
+        """Only the rows and flags given are changed. Users get them at their next sign-in (PERM-E5)."""
+        self._call("sf_admin_set_permissions", p_role=role, p_rows=rows, p_flags=flags, p_reason=reason.strip())
+
+    def setup_done(self) -> bool:
+        return bool(self._call("sf_admin_setup_state")["done"])
+
+    def finish_setup(self) -> None:
+        self._call("sf_admin_finish_setup")
