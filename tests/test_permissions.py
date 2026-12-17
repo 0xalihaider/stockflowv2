@@ -1,0 +1,82 @@
+"""The permission matrix is the PRD table (Part 12 §9.2), and the server SQL test is generated from it."""
+
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from stockflow.domain import permissions as perms
+from stockflow.domain.errors import PermissionDenied
+from stockflow.domain.menu import MENU
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def reference_table() -> list[tuple[str, ...]]:
+    text = (ROOT / "PERMISSIONS_REFERENCE.md").read_text(encoding="utf-8")
+    section = text.split("## 2. Permission table")[1].split("## 3.")[0]
+    rows = [tuple(c.strip() for c in line.strip("|").split("|")) for line in section.splitlines() if line[:1] == "|"]
+    return rows[2:]  # header and separator
+
+
+def test_code_table_is_the_prd_table_verbatim():
+    assert [(r.label, *r.cells) for r in perms.PRD_TABLE] == reference_table()
+
+
+def test_every_menu_page_has_exactly_one_row():
+    keys = [k for r in perms.PRD_TABLE for k in r.keys]
+    pages = [s.key for m in MENU for s in m.subs] + [m.key for m in MENU if not m.subs]
+    assert len(keys) == len(set(keys))
+    assert set(keys) == set(pages) | set(perms.EXTRA_KEYS) == set(perms.ALL_KEYS)
+
+
+@pytest.mark.parametrize(
+    ("role", "key", "allowed"),
+    [
+        ("owner", "operations.bora_entry", "view add edit cancel"),
+        ("manager", "operations.bora_entry", "view add"),
+        ("accountant", "operations.bora_entry", "view"),
+        ("viewer", "inventory.stock_adjustment", ""),
+        ("manager", "finance.make_payment", ""),  # (setting) cells start Off (OQ-04)
+        ("viewer", "dashboard.money_cards", ""),  # (setting) cells start Off (OQ-05)
+        ("manager", "finance.party_ledger", ""),
+        ("accountant", "finance.daily_expenses", "view add edit"),
+        ("owner", "masters.credit_limits", "edit"),
+        ("manager", "masters.employees", "view"),
+    ],
+)
+def test_built_in_defaults(role, key, allowed):
+    p = perms.builtin(role)
+    assert " ".join(a for a in perms.ACTIONS if p.can(key, a)) == allowed
+
+
+def test_flags():
+    held = {role: {f for f in perms.FLAGS if perms.builtin(role).has_flag(f)} for role in perms.ROLES}
+    assert held == {
+        "owner": set(perms.FLAGS),
+        "manager": set(),
+        "accountant": {"view_costs_profit", "view_salaries"},
+        "viewer": set(),
+    }
+
+
+def test_require_and_unknown_names():
+    p = perms.builtin("viewer")
+    p.require("masters.parties", "view")
+    with pytest.raises(PermissionDenied):
+        p.require("masters.parties", "add")
+    with pytest.raises(ValueError):
+        p.can("masters.partys")
+    with pytest.raises(ValueError):
+        p.can("masters.parties", "delete")
+    assert not perms.NOTHING.can("masters.parties")
+
+
+def test_generated_server_test_is_current():
+    done = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "gen_permission_sql.py"), "--check"], capture_output=True, text=True
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert re.search(r"masters\.parties", (ROOT / "supabase/tests/permissions_test.sql").read_text(encoding="utf-8"))

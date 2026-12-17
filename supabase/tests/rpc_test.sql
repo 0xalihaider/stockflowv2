@@ -95,3 +95,26 @@ begin
     reset role;
     raise notice 'RLS checks passed';
 end $$;
+
+-- 7 flags follow the signed-in user's role; no client role may write the permission tables
+do $$
+begin
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000b', true);
+    set local role authenticated;
+    assert not private.has_flag('view_salaries'), 'manager must not see salaries';
+    assert not private.has_perm('finance.make_payment', 'add'), 'setting cell starts Off';
+    begin
+        update public.role_permission set can_edit = true where role = 'manager';
+        raise exception 'permission update should have been refused';
+    exception when insufficient_privilege then null;
+    end;
+    begin
+        update public.role_flag set view_salaries = true;
+        raise exception 'flag update should have been refused';
+    exception when insufficient_privilege then null;
+    end;
+    perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', true);
+    assert private.has_flag('view_salaries') and not private.has_flag('nonsense');
+    reset role;
+    raise notice 'Flag checks passed';
+end $$;

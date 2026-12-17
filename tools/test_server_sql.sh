@@ -17,6 +17,6 @@ trap cleanup EXIT
 
 "$bin/initdb" -D "$work/data" -U postgres -A trust >/dev/null
 "$bin/pg_ctl" -D "$work/data" -l "$work/server.log" -o "-c listen_addresses='' -k $work" -w start >/dev/null
-cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/rpc_test.sql |
+cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql |
     "$bin/psql" -h "$work" -U postgres -d postgres -v ON_ERROR_STOP=1 -q
 echo "Server SQL checks finished"

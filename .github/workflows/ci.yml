@@ -48,7 +48,7 @@ jobs:
         env:
           PGPASSWORD: postgres
         run: |
-          cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/rpc_test.sql \
+          cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql \
             | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
 
   windows-installer:
