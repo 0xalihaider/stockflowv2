@@ -41,7 +41,7 @@ class Controller(QObject):
             self.change_dialog.show()
             self.dialog.hide()
             return
-        self.window = MainWindow(self.conn, session)
+        self.window = MainWindow(self.conn, session, gateway=self.auth.gateway)
         self.window.sign_out_requested.connect(self.sign_out)
         self.window.show()
         self.dialog.hide()

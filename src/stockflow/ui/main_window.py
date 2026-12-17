@@ -17,10 +17,12 @@ from PySide6.QtWidgets import (
 )
 
 from stockflow import APP_NAME, __version__
-from stockflow.domain.menu import MENU
+from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
+from stockflow.services.user_admin_service import AdminGateway, UserAdminService
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
+from stockflow.ui.pages.users import UsersPage
 
 _KEY = Qt.ItemDataRole.UserRole
 
@@ -28,7 +30,7 @@ _KEY = Qt.ItemDataRole.UserRole
 class MainWindow(QMainWindow):
     sign_out_requested = Signal()
 
-    def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
+    def __init__(self, conn: sqlite3.Connection, session: Session, *, gateway: AdminGateway | None = None) -> None:
         super().__init__()
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1200, 760)
@@ -49,10 +51,7 @@ class MainWindow(QMainWindow):
                 self._add_page(module.key, top, PlaceholderPage(module.label))
             for sub in subs:
                 item = QTreeWidgetItem(top, [sub.label])
-                page: QWidget = (
-                    PartiesPage(conn, session) if sub.key == "masters.parties" else PlaceholderPage(sub.label)
-                )
-                self._add_page(sub.key, item, page)
+                self._add_page(sub.key, item, self._make_page(sub, conn, session, gateway))
         self.nav.expandAll()
         self.nav.currentItemChanged.connect(self._show_item)
         split = QSplitter()
@@ -73,6 +72,15 @@ class MainWindow(QMainWindow):
             self.sign_out_btn.hide()
         if self._items:
             self.open_page(next(iter(self._items)))
+
+    def _make_page(
+        self, sub: SubMenu, conn: sqlite3.Connection, session: Session, gateway: AdminGateway | None
+    ) -> QWidget:
+        if sub.key == "masters.parties":
+            return PartiesPage(conn, session)
+        if sub.key == "admin.users":
+            return UsersPage(UserAdminService(gateway))
+        return PlaceholderPage(sub.label)
 
     def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:
         item.setData(0, _KEY, key)
