@@ -1,12 +1,12 @@
 # StockFlow Session Log (newest first; append only)
 
 ## 2026-12-17 (6): Phase 2 started
-- **Steps:** P2-13 and P2-14 done. Also P2-15. Also P2-01. Also P2-02. Phase 2 is 6/18.
+- **Steps:** P2-13 and P2-14 done. Also P2-15. Also P2-01. Also P2-02. Also P2-03. Phase 2 is 7/18.
 - **Changed:** local migration 0003, `sync/outbox.py`, `services/party_service.py`, `tests/test_outbox_author.py`, `sync/engine.py`, `supabase_gateway.py`, `tools/dev_sync.py`, `tests/test_upload_author.py`, `docs/plan/`.
 - **Tests:** pytest 152 passed, 1 skipped; ruff, mypy and validate_pack passed; server SQL and Deno not run (unchanged).
 - **Decisions:** none. Older queued rows take their author from the local audit log.
 - **Server:** at the owner's request, migration 20261217 was marked applied (it was already there), 20261218 to 20261227 pushed and `admin-users` deployed to `stockflowdev`. Staging test passed.
-- **Next session first:** P2-03.
+- **Next session first:** P2-04.
 
 ## 2026-12-17 (5): Phase 1, auth and roles
 - **Steps:** P1-01 to P1-19 done (P1-19 taken after P1-05), one commit each.
