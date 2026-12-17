@@ -17,7 +17,7 @@ The single source of progress from the starter to a production release. Requirem
 | --- | --- | --- | --- | --- | --- | --- |
 | 0 | Foundation in the starter | 17 | 17 | 0 | 0 | 100% |
 | 1 | Auth and roles | 19 | 19 | 0 | 0 | 100% |
-| 2 | Sync completion | 17 | 18 | 0 | 0 | 94% |
+| 2 | Sync completion | 18 | 18 | 0 | 0 | 100% |
 | 3 | Shared books and shared services | 0 | 15 | 0 | 0 | 0% |
 | 4 | Masters (PRD Part 10) | 0 | 19 | 0 | 0 | 0% |
 | 5 | Operations (PRD Part 5) | 0 | 42 | 0 | 0 | 0% |
@@ -30,13 +30,13 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **53** | **301** | **0** | **0** | **18%** |
+| | **Overall** | **54** | **301** | **0** | **0** | **18%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
 ## Next 5 steps
 
-1. **P2-10** (TODO): Shared attach-photo widget.
+1. **P3-01** (TODO): Settings storage and service.
 2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
 3. **P2-01** (TODO): Make the pull cursor safe.
 4. **P2-02** (TODO): Gateway pull method.
@@ -165,7 +165,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P2-07 | Image pipeline: EXIF rotate, max side 1600, WebP 80, content-addressed file, off the UI thread | ADR-0001 | SYNC-14 | P0-04 | OS, PE | Tests on a rotated large photo check size, format and hash path | DONE | `infrastructure/images.py`; `tests/test_images.py` |
 | P2-08 | Server storage bucket and policies; attachment path on the document | ADR-0001 | SYNC-15, PERM-02 | P0-12 | SE, OS | Policy test: permitted role uploads and reads, others refused | DONE | `20270101000000_attachments.sql`; `supabase/tests/attachment_test.sql` |
 | P2-09 | Upload queue: idempotent upload, retry, local file removed only after confirm | ADR-0001 | SYNC-14, SYNC-15 | P2-07, P2-08, P2-03 | OS | Tests: retry after drop creates one object; missing file marked failed | DONE | `sync/uploads.py`, `supabase_gateway.upload`, local migration 0008; `tests/test_uploads.py` |
-| P2-10 | Shared attach-photo widget (used by all Photo fields) | Part 5 §2.1 | SYNC-14 | P2-09 | DA | pytest-qt: attach, preview, save offline, upload later | TODO |  |
+| P2-10 | Shared attach-photo widget (used by all Photo fields) | Part 5 §2.1 | SYNC-14 | P2-09 | DA | pytest-qt: attach, preview, save offline, upload later | DONE | `ui/attach_photo.py`; `tests/test_attach_photo.py` |
 | P2-11 | Fault tests: process killed during save and after server commit | ADR-0001 | SYNC-01, SYNC-06 | P0-08 | QA, OS | Automated kill test: all-or-nothing on restart, no duplicate on resend | DONE | `tests/test_fault_kill.py` |
 | P2-12 | A resent refused document stays refused (was marked synced) | ADR-0002 | SYNC-21, SYNC-08 | P0-08 | OS, QA | Lost-reply tests for rejected, conflict and unclear answers pass | DONE | `src/stockflow/sync/engine.py`; `tests/test_offline_sync.py::test_lost_reply_of_a_rejection_is_not_marked_synced`, `::test_lost_reply_of_a_conflict_is_not_marked_synced`, `::test_duplicate_without_original_status_is_kept` |
 | P2-13 | Outbox records author and depends-on (new local migration) | ADR-0002 | SYNC-22, SYNC-24, SYNC-05 | P0-08, P0-05, P0-06 | OS, TI | Migration upgrades a database with queued rows; services set both fields | DONE | local migration 0003, `sync/outbox.py`, `services/party_service.py`; `tests/test_outbox_author.py` (upgrade of queued rows, author, depends-on) |
@@ -510,3 +510,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | P2-07 DONE. Phase 2 is 15/18. |
 | 17 Dec 2026 | P2-08 DONE. Phase 2 is 16/18. |
 | 17 Dec 2026 | P2-09 DONE. Phase 2 is 17/18. |
+| 17 Dec 2026 | P2-10 DONE. Phase 2 is 18/18. |
