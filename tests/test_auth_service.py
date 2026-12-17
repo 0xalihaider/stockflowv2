@@ -3,7 +3,7 @@
 import pytest
 
 from stockflow.domain import permissions as perms
-from stockflow.domain.errors import SignInError
+from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.services import permission_service
 from stockflow.services.auth_service import AuthService
 from stockflow.sync.engine import TransientError
@@ -31,19 +31,32 @@ class FakeAuth:
         self.accounts, self.offline = accounts or {"owner@x.pk": ("pw", profile())}, offline
         self.signed_in: dict | None = None
         self.signed_out = 0
+        self.logins = 0
+        self.failed: list[str] = []
+        self.audit_down = False
 
     def sign_in(self, identifier, password):
         if self.offline:
             raise TransientError("cannot reach server")
         known = self.accounts.get(identifier)
         if known is None or known[0] != password:
-            raise SignInError("Wrong user name or password")
+            raise WrongPassword
         self.signed_in = known[1]
         return known[1].get("user_id", "u1")
 
     def call_rpc(self, rpc, params):
+        if rpc == "sf_record_login":
+            if self.audit_down:
+                raise TransientError("audit down")
+            self.logins += 1
+            return {"status": "ok"}
         assert rpc == "sf_my_profile" and self.signed_in is not None
         return self.signed_in
+
+    def record_failed_login(self, identifier):
+        if self.audit_down:
+            raise TransientError("audit down")
+        self.failed.append(identifier)
 
     def sign_out(self):
         self.signed_in = None
@@ -82,3 +95,21 @@ def test_wrong_password_and_empty_fields(conn, db_path):
 def test_no_server_configured(db_path, conn):
     with pytest.raises(SignInError, match="server"):
         AuthService(db_path, None).sign_in("owner@x.pk", "pw")
+
+
+def test_logins_and_wrong_passwords_are_reported_to_the_audit_log(conn, db_path):
+    gateway = FakeAuth()
+    service = AuthService(db_path, gateway)
+    service.sign_in("owner@x.pk", "pw")
+    with pytest.raises(SignInError):
+        service.sign_in("owner@x.pk", "nope")
+    assert gateway.logins == 1 and gateway.failed == ["owner@x.pk"]
+
+
+def test_an_audit_problem_never_blocks_or_changes_the_answer(conn, db_path):
+    gateway = FakeAuth()
+    gateway.audit_down = True
+    service = AuthService(db_path, gateway)
+    assert service.sign_in("owner@x.pk", "pw").role == "owner"
+    with pytest.raises(WrongPassword):
+        service.sign_in("owner@x.pk", "nope")

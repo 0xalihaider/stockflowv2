@@ -18,3 +18,10 @@ class PermissionDenied(DomainError):
 
 class SignInError(DomainError):
     """Sign-in was refused; the message is safe to show to the person typing."""
+
+
+class WrongPassword(SignInError):
+    """Unknown name or wrong password: one message for both, so names cannot be probed."""
+
+    def __init__(self, message: str = "Wrong user name or password") -> None:
+        super().__init__(message)

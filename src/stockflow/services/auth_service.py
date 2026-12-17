@@ -2,23 +2,27 @@
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, Protocol
 
-from stockflow.domain.errors import SignInError
+from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.domain.permissions import ACTIONS, Permissions
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.services import permission_service
 
+log = logging.getLogger(__name__)
+
 
 class AuthGateway(Protocol):
     def sign_in(self, identifier: str, password: str) -> str: ...
     def sign_out(self) -> None: ...
+    def record_failed_login(self, identifier: str) -> None: ...
     def update_password(self, password: str) -> None: ...
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
 
@@ -52,7 +56,12 @@ class AuthService:
             raise SignInError("Enter your user name and password")
         if self.gateway is None:
             raise SignInError("No server is configured on this PC, so it cannot sign you in")
-        self.gateway.sign_in(identifier, password)
+        try:
+            self.gateway.sign_in(identifier, password)
+        except WrongPassword:
+            with suppress(Exception):
+                self.gateway.record_failed_login(identifier)
+            raise
         profile = self.gateway.call_rpc("sf_my_profile", {})
         if profile.get("status") != "ok":
             self.gateway.sign_out()
@@ -63,6 +72,10 @@ class AuthService:
                 }.get(str(profile.get("status")), f"Could not load your permissions: {profile.get('reason')}")
             )
         session = session_from_profile(profile)
+        try:  # the audit entry is best effort: a sign-in that worked must not fail because of it
+            self.gateway.call_rpc("sf_record_login", {})
+        except Exception:
+            log.warning("login was not recorded in the audit log", exc_info=True)
         with self._db() as conn:
             permission_service.save_session(conn, session)
         return session

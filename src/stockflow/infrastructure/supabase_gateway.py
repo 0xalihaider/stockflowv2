@@ -18,7 +18,7 @@ import keyring
 from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
-from stockflow.domain.errors import SignInError
+from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.sync.engine import AuthRequired, TransientError
 
 log = logging.getLogger(__name__)
@@ -90,7 +90,7 @@ class SupabaseGateway:
                     raise TransientError("server error") from exc
                 if exc.status == 429:
                     raise SignInError("Too many attempts. Wait a few minutes and try again.") from exc
-                raise SignInError("Wrong user name or password") from exc
+                raise WrongPassword from exc
             self.user_id, self._live = str(res.user.id), res.session is not None
             self._write(self._token_key(self.user_id), res.session.refresh_token if res.session else None)
             self._write(self._last_user_key(), self.user_id)
@@ -159,6 +159,14 @@ class SupabaseGateway:
             return r.status_code < 500
         except httpx.HTTPError:
             return False
+
+    def record_failed_login(self, identifier: str) -> None:
+        """The one call made without a session (the server limits what it records)."""
+        with self._lock:
+            try:
+                self._get_client().rpc("sf_record_failed_login", {"identifier": identifier}).execute()
+            except Exception as exc:  # best effort: it must never change what the person is told
+                log.info("failed login not recorded: %s", type(exc).__name__)
 
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
         """Call as the signed-in user. Without a session nothing is sent (it would go up as anonymous)."""

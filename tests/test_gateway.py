@@ -9,7 +9,7 @@ from postgrest.exceptions import APIError, APIErrorFromJSON, generate_default_er
 from supabase_auth.errors import AuthApiError, AuthRetryableError
 
 from stockflow.config import AppConfig
-from stockflow.domain.errors import SignInError
+from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.infrastructure.supabase_gateway import SupabaseGateway
 from stockflow.sync.engine import AuthRequired, TransientError
 
@@ -151,7 +151,7 @@ def test_an_expired_token_is_refreshed_once_and_the_call_repeated(vault):
 @pytest.mark.parametrize(
     ("error", "expected"),
     [
-        (AuthApiError("Invalid login credentials", 400, "invalid_credentials"), SignInError),
+        (AuthApiError("Invalid login credentials", 400, "invalid_credentials"), WrongPassword),
         (AuthApiError("too many", 429, "over_request_rate_limit"), SignInError),
         (AuthApiError("boom", 500, "unexpected_failure"), TransientError),
         (AuthRetryableError("bad gateway", 502), TransientError),
@@ -207,6 +207,18 @@ def test_two_users_on_one_pc_each_keep_their_own_session(vault):
     assert fresh.resume_session() and fresh.user_id == "sana"
     fresh.sign_out()
     assert list(tokens(vault)) == ["ali"]
+
+
+def test_a_failed_login_is_reported_without_a_session():
+    sent = []
+
+    class Recording(FakeClient):
+        def rpc(self, name, params):
+            sent.append((name, params))
+            return self
+
+    gateway(Recording(), live=False).record_failed_login("ghost@x.pk")
+    assert sent == [("sf_record_failed_login", {"identifier": "ghost@x.pk"})]
 
 
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")
