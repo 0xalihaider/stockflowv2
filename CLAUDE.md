@@ -42,6 +42,7 @@ uv run ruff check src tests && uv run ruff format --check src tests && uv run my
 uv run python -I tools/validate_pack.py   # skills/rules consistency
 uv add <package>                          # add a dependency (updates pyproject + uv.lock)
 tools/test_server_sql.sh                  # server SQL checks on a throwaway PostgreSQL
+deno test supabase/functions/             # Edge Function tests
 uv run --env-file .env python tools/dev_sync.py  # upload the dev queue to the development project (env.example)
 packaging/windows/build.ps1               # Windows installer (on Windows)
 ```
@@ -107,4 +108,4 @@ Owner decision (17 Dec 2026): for anything incomplete, build the flexible option
 - Reference cloth for examples and tests: **Q-01 = 30×30 / 76×68 / 63"**; Part 13 golden scenario is the master acceptance test.
 - Formula oracle: `uv run python -I .claude/skills/stockflow-domain-expert/scripts/formula_oracle.py`.
 - Worked example of the full pattern: Parties (`services/party_service.py`, `ui/pages/parties.py`, `supabase/migrations/*_foundation.sql`).
-- Starter limits to remember: sign-in screen and role loading are not built yet (`app.current_role` acts as Owner only in `dev`); pull sync, image upload and Sync Conflicts screen are still to build.
+- Starter limits to remember: pull sync, image upload, Sync Conflicts screen and per-author upload (P2-14) are still to build. From source, `STOCKFLOW_DEV_ROLE=owner` opens the screens without a server.

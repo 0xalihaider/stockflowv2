@@ -36,10 +36,10 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 
 ## Next 5 steps
 
-1. **P1-01** (TODO): Sub-menu navigation.
-2. **P1-02** (TODO): Server permission model from the full PRD table.
-3. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
-4. **P2-01** (TODO): Make the pull cursor safe.
+1. **P2-13** (TODO): Outbox records its author (then P2-14: upload only under that author; needed before two people share a PC).
+2. **P3-11** (TODO): Formulas F-01 to F-35 tested against the oracle.
+3. **P2-01** (TODO): Make the pull cursor safe.
+4. **P2-02** (TODO): Gateway pull method.
 5. **P2-07** (TODO): WebP image pipeline.
 
 ## Blocked by client
@@ -50,7 +50,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 
 "Built by default" is what the steps build; the other options must be reachable from the place named without rewriting saved data, unless marked "new work".
 
-**Added beyond the PRD** (check these with the client): For Month on Purchase Bill (PD-09), client beam receipt (PD-15), expense approval (PD-17), User Name sign-in (PD-21), opening entry screen (PD-22), print templates (PD-23), Paid Now on Waste Sale (PD-24), job work order field (PD-25), bounce charge (PD-27), B-grade settings (PD-28), optional sales tax (OQ-08), server function for users (EQ-11).
+**Added beyond the PRD** (check these with the client): For Month on Purchase Bill (PD-09), client beam receipt (PD-15), expense approval (PD-17), User Name sign-in (PD-21), opening entry screen (PD-22), print templates (PD-23), Paid Now on Waste Sale (PD-24), job work order field (PD-25), bounce charge (PD-27), B-grade settings (PD-28), optional sales tax (OQ-08), server function for users (EQ-11), linking a dashboard-made sign-in from the Users page (EQ-11), a limit on recorded failed logins (5 per name in 15 minutes, 100 an hour) and the same 5-failure pause on User Name sign-in, and a developer-only STOCKFLOW_DEV_ROLE that the built app ignores.
 
 | Item | Question | Built by default | Other options | Where to change | Steps |
 | --- | --- | --- | --- | --- | --- |
@@ -103,6 +103,8 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | EQ-10 | Day boundary for night shifts | Production date = shift start date | Day-start hour; edit date | Settings | P5-28 |
 | EQ-11 | Server component to create users and reset passwords | In-app creation through a server function | Create in Supabase dashboard | Deployment | P1-14 |
 | EQ-12 | Code-signing certificate | Unsigned with checksums | Sign when a certificate exists | Build config | P14-13 |
+| PD-29 | Who holds the special flags by default? | Owner all; Accountant costs and salaries | Any role | Roles and Permissions | P1-02, P1-13 |
+| PD-30 | May a custom role manage users and roles? | Owner only | Grant to other roles (new work) | Server RPCs | P1-10, P1-12 |
 
 ## Phase 0: Foundation in the starter
 
@@ -491,3 +493,4 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | 17 Dec 2026 | Phase 0: P0-06, P0-09, P0-16 DONE (43 tests: 42 pass, 1 staging test skipped). Gateway error mapping fixed. Flexibility rule added to CLAUDE.md. Kept local: no GitHub, no Supabase project. |
 | 17 Dec 2026 | P0-10 and P0-12 DONE (development project connection; server SQL on PostgreSQL 17). Phase 0 is 15/17, not complete: P0-15 and P0-17 open. |
 | 17 Dec 2026 | **Phase 0 complete (17/17).** P0-15: private GitHub repo and green CI. P0-17: Windows installer built on CI; developer tools excluded from builds. |
+| 17 Dec 2026 | **Phase 1 complete (19/19).** Sign-in (online and offline), the full permission table, custom roles, Users and Roles pages, two Edge Functions. Added PD-29 and PD-30. Server migrations 20261218 to 20261227 and both functions are NOT applied to the development project yet. |

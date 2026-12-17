@@ -54,6 +54,8 @@ Three groups:
 | PD-26 | The permission table has no row for adding a Purchase Bill, an Account Transfer or a Daily Cash Closing. | Part 8 §5.1, §5.7; Part 12 §9.2 | Owner only; grants to other roles are not made until decided |
 | PD-27 | A bounced received cheque allows "an optional bounce charge", but no amount field, posting or expense head is given. | Part 8 §5.6 | Bounce reversal is built without a charge |
 | PD-28 | Weaver Wages has a "B-Grade Deduction (if enabled)", but no setting enables it and no field holds the penalty per meter. | Part 8 §5.10; Part 12 §9.4 | No B-grade deduction until the fields are specified |
+| PD-29 | The permission table has special flags (override_credit_limit, view_costs_profit, view_salaries, approve_large_expense, lock_month) but does not say who holds each by default. | Part 12 §9.2; PERM-07, PERM-09 | Owner holds all; Accountant sees costs, profit and salaries; Manager and Viewer hold none. The Owner can change them per role |
+| PD-30 | "Admin: Users, Roles, Settings" is Owner only in the table, and custom roles can tick any permission. May a custom role manage users or roles? | Part 12 §9.1, §9.2; PERM-03 | No: the server allows user and role changes to the Owner role only, and the Owner role cannot be edited |
 
 ## EQ: engineering decisions that need client sign-off
 

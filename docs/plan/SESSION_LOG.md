@@ -1,5 +1,13 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-17 (5): Phase 1, auth and roles
+- **Steps:** P1-01 to P1-19 done (P1-19 taken after P1-05), one commit each.
+- **Changed:** sign-in, offline sign-in, permission matrix, Users and Roles pages (`src/`), migrations 20261218 to 20261227, local migration 0002, `supabase/functions/`, CI job `edge-functions`.
+- **Tests:** pytest 141 passed, 1 skipped; ruff, mypy, validate_pack, server SQL and Deno tests passed; Linux package built and started.
+- **Decisions (project owner):** all 19 steps; code and tests only (nothing applied or deployed to Supabase); commit per step and push.
+- **Added questions:** PD-29 (who holds the special flags), PD-30 (custom roles and user management).
+- **Next session first:** P2-13. Ask the owner before applying migrations to the development project.
+
 ## 2026-12-17 (5): Phase 0 complete
 - **Steps:** P0-15 and P0-17 done. Phase 0 is 17/17.
 - **Changed:** `.github/workflows/ci.yml` (installer can be started by hand), `packaging/windows/build.ps1` (fails on errors), `packaging/pyinstaller/stockflow.spec` (no developer tools), `README.md`, `docs/plan/`.
