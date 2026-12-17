@@ -38,12 +38,16 @@ class MainWindow(QMainWindow):
         self.pages = QStackedWidget()
         self._pages: dict[str, QWidget] = {}
         self._items: dict[str, QTreeWidgetItem] = {}
-        for module in MENU:
+        can = session.permissions.can
+        for module in MENU:  # menus a role cannot view are not built at all (PERM-01)
+            subs = [sub for sub in module.subs if can(sub.key)]
+            if not subs and (module.subs or not can(module.key)):
+                continue
             top = QTreeWidgetItem([module.label])
             self.nav.addTopLevelItem(top)
             if not module.subs:  # Dashboard: the module itself is the page
                 self._add_page(module.key, top, PlaceholderPage(module.label))
-            for sub in module.subs:
+            for sub in subs:
                 item = QTreeWidgetItem(top, [sub.label])
                 page: QWidget = (
                     PartiesPage(conn, session) if sub.key == "masters.parties" else PlaceholderPage(sub.label)
@@ -67,7 +71,8 @@ class MainWindow(QMainWindow):
             self.statusBar().addPermanentWidget(self.sign_out_btn)
         else:
             self.sign_out_btn.hide()
-        self.open_page(MENU[0].key)
+        if self._items:
+            self.open_page(next(iter(self._items)))
 
     def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:
         item.setData(0, _KEY, key)

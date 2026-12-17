@@ -26,7 +26,8 @@ from PySide6.QtWidgets import (
 from stockflow.domain.errors import DomainError
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
-from stockflow.services.party_service import PARTY_ROLES, PARTY_TYPES, PartyInput, PartyService
+from stockflow.services.party_service import PARTY_ROLES, PARTY_TYPES, PERM, PartyInput, PartyService
+from stockflow.ui.columns import visible_columns
 
 _Index = QModelIndex | QPersistentModelIndex
 
@@ -99,7 +100,9 @@ class PartiesPage(QWidget):
         super().__init__()
         self.service = PartyService(conn, session)
         # Local SQLite page queries are fast (indexed, LIMIT); slow sources would load in a Task instead.
-        self.model = RowsModel(self.COLUMNS, lambda off, lim: self.service.list_page(off, lim))
+        self.model = RowsModel(
+            visible_columns(self.COLUMNS, session.permissions), lambda off, lim: self.service.list_page(off, lim)
+        )
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -126,7 +129,7 @@ class PartiesPage(QWidget):
         form.addRow("Phone", self.phone)
         form.addRow("City", self.city)
         form.addRow(self.save_btn)
-        box = QGroupBox("New party")
+        self.form_box = box = QGroupBox("New party")
         box.setLayout(form)
         box.setMaximumWidth(360)
 
@@ -135,6 +138,8 @@ class PartiesPage(QWidget):
         left.addWidget(self.table)
         layout.addLayout(left, 1)
         layout.addWidget(box)
+        if not session.permissions.can(PERM, "add"):  # buttons a role cannot use are not shown
+            box.hide()
         self.model.reload()
 
     def checked_roles(self) -> tuple[str, ...]:
