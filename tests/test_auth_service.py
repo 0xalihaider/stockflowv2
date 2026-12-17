@@ -1,0 +1,84 @@
+"""Sign-in: who the server says you are becomes the session and the local cache (PRD Part 12 §9.1)."""
+
+import pytest
+
+from stockflow.domain import permissions as perms
+from stockflow.domain.errors import SignInError
+from stockflow.services import permission_service
+from stockflow.services.auth_service import AuthService
+from stockflow.sync.engine import TransientError
+
+
+def profile(role="owner", status="ok", user_id="u1", **extra):
+    p = perms.builtin(role)
+    keys = sorted({k for k, _ in p.grants})
+    return {
+        "status": status,
+        "user_id": user_id,
+        "full_name": "Ali",
+        "role": role,
+        "must_change_password": False,
+        "permissions": [{"sub_menu": k, **{f"can_{a}": (k, a) in p.grants for a in perms.ACTIONS}} for k in keys],
+        "flags": sorted(p.flags),
+        **extra,
+    }
+
+
+class FakeAuth:
+    """Stands in for SupabaseGateway: accounts are {identifier: (password, profile)}."""
+
+    def __init__(self, accounts=None, offline=False):
+        self.accounts, self.offline = accounts or {"owner@x.pk": ("pw", profile())}, offline
+        self.signed_in: dict | None = None
+        self.signed_out = 0
+
+    def sign_in(self, identifier, password):
+        if self.offline:
+            raise TransientError("cannot reach server")
+        known = self.accounts.get(identifier)
+        if known is None or known[0] != password:
+            raise SignInError("Wrong user name or password")
+        self.signed_in = known[1]
+        return known[1].get("user_id", "u1")
+
+    def call_rpc(self, rpc, params):
+        assert rpc == "sf_my_profile" and self.signed_in is not None
+        return self.signed_in
+
+    def sign_out(self):
+        self.signed_in = None
+        self.signed_out += 1
+
+
+def test_owner_signs_in_and_the_permissions_are_cached(conn, db_path):
+    session = AuthService(db_path, FakeAuth()).sign_in(" owner@x.pk ", "pw")
+    assert (session.user_id, session.role, session.offline) == ("u1", "owner", False)
+    assert session.permissions == perms.builtin("owner")
+    assert permission_service.load_session(conn, "u1") == session
+
+
+def test_inactive_user_is_refused_and_signed_out(conn, db_path):
+    gateway = FakeAuth({"old@x.pk": ("pw", {"status": "inactive"})})
+    with pytest.raises(SignInError, match="inactive"):
+        AuthService(db_path, gateway).sign_in("old@x.pk", "pw")
+    assert gateway.signed_out == 1
+
+
+def test_a_sign_in_without_a_stockflow_user_is_refused(conn, db_path):
+    gateway = FakeAuth({"new@x.pk": ("pw", {"status": "unknown"})})
+    with pytest.raises(SignInError, match="Owner"):
+        AuthService(db_path, gateway).sign_in("new@x.pk", "pw")
+    assert gateway.signed_out == 1
+
+
+def test_wrong_password_and_empty_fields(conn, db_path):
+    service = AuthService(db_path, FakeAuth())
+    for identifier, password in (("owner@x.pk", "nope"), ("", "pw"), ("owner@x.pk", "")):
+        with pytest.raises(SignInError):
+            service.sign_in(identifier, password)
+    assert conn.execute("SELECT count(*) FROM session_profile").fetchone()[0] == 0
+
+
+def test_no_server_configured(db_path, conn):
+    with pytest.raises(SignInError, match="server"):
+        AuthService(db_path, None).sign_in("owner@x.pk", "pw")

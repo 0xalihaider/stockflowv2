@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import sys
 
 from PySide6.QtCore import QThread
@@ -10,6 +11,7 @@ from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stockflow import APP_NAME, __version__
 from stockflow.config import AppConfig, AppPaths, ConfigError
+from stockflow.domain.permissions import ROLES
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
@@ -20,12 +22,15 @@ from stockflow.ui.main_window import MainWindow
 log = logging.getLogger(__name__)
 
 
-def current_session(config: AppConfig) -> Session:
-    """TEMPORARY until sign-in is built (P1-05, P1-06).
+def dev_session() -> Session | None:
+    """Source runs only: STOCKFLOW_DEV_ROLE=owner|manager|accountant|viewer opens the screens without a server.
 
-    dev builds act as Owner so screens can be tried; any other environment is read-only (Viewer).
+    Ignored by the built application, so it cannot be used to get round sign-in on a factory PC.
     """
-    return Session.builtin("owner" if config.environment == "dev" else "viewer")
+    role = os.environ.get("STOCKFLOW_DEV_ROLE", "")
+    if getattr(sys, "frozen", False) or role not in ROLES:
+        return None
+    return Session.builtin(role)
 
 
 def run(argv: list[str]) -> int:
@@ -52,7 +57,12 @@ def run(argv: list[str]) -> int:
 
         gateway = SupabaseGateway(config)
 
-    window = MainWindow(conn, current_session(config))
+    session = dev_session()
+    if session is None:
+        QMessageBox.information(None, APP_NAME, "Sign-in is not available yet.")
+        conn.close()
+        return 2
+    window = MainWindow(conn, session)
 
     thread = QThread()
     worker = SyncWorker(paths.db_path, gateway, config.sync_interval_seconds)

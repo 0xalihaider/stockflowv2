@@ -14,3 +14,7 @@ class ValidationError(DomainError):
 
 class PermissionDenied(DomainError):
     """The current role may not do this (PERMISSIONS_REFERENCE.md). The server re-checks (PERM-02)."""
+
+
+class SignInError(DomainError):
+    """Sign-in was refused; the message is safe to show to the person typing."""

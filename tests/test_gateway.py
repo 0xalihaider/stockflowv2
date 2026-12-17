@@ -6,8 +6,10 @@ import httpx
 import keyring
 import pytest
 from postgrest.exceptions import APIError, APIErrorFromJSON, generate_default_error_message
+from supabase_auth.errors import AuthApiError, AuthRetryableError
 
 from stockflow.config import AppConfig
+from stockflow.domain.errors import SignInError
 from stockflow.infrastructure.supabase_gateway import SupabaseGateway
 from stockflow.sync.engine import AuthRequired, TransientError
 
@@ -43,13 +45,14 @@ class FakeClient:
         self.refreshed_with = token
         return self._session("token-2")
 
-    def sign_out(self):
-        pass
+    def sign_out(self, options=None):
+        self.signed_out_with = options
 
 
-def gateway(client):
+def gateway(client, live=True):
     g = SupabaseGateway(CONFIG)
     g._client = client
+    g._live, g.user_id = live, "u-1" if live else None
     return g
 
 
@@ -62,7 +65,7 @@ def api_error(status, body):
         return APIError(generate_default_error_message(response))
 
 
-@pytest.fixture
+@pytest.fixture(autouse=True)  # no test may touch the real OS keyring
 def vault(monkeypatch):
     store: dict[tuple[str, str], str] = {}
     monkeypatch.setattr(keyring, "get_password", lambda s, k: store.get((s, k)))
@@ -116,6 +119,67 @@ def test_session_is_kept_in_the_keyring_and_password_is_not(vault):
     assert list(vault.values()) == ["token-2"]  # refresh tokens are single use
     client.error = RuntimeError("refused")
     assert not g.resume_session() and vault == {}
+
+
+def test_a_queued_write_is_never_sent_without_a_session():
+    client = FakeClient(data={"status": "applied"})
+    with pytest.raises(AuthRequired):
+        gateway(client, live=False).call_rpc("f", {})
+
+
+def test_an_expired_token_is_refreshed_once_and_the_call_repeated(vault):
+    class Expiring(FakeClient):
+        calls = 0
+
+        def execute(self):
+            Expiring.calls += 1
+            if Expiring.calls == 1:
+                raise APIError({"code": "PGRST301", "message": "JWT expired"})
+            return super().execute()
+
+    g = gateway(FakeClient(), live=False)
+    g.sign_in("owner@example.com", "pw")
+    g._client = client = Expiring(data={"status": "applied"})
+    assert g.call_rpc("f", {}) == {"status": "applied"} and client.refreshed_with == "token-1"
+
+
+@pytest.mark.parametrize(
+    ("error", "expected"),
+    [
+        (AuthApiError("Invalid login credentials", 400, "invalid_credentials"), SignInError),
+        (AuthApiError("too many", 429, "over_request_rate_limit"), SignInError),
+        (AuthApiError("boom", 500, "unexpected_failure"), TransientError),
+        (AuthRetryableError("bad gateway", 502), TransientError),
+        (httpx.ConnectError("no network"), TransientError),
+    ],
+)
+def test_sign_in_failures(error, expected):
+    class Refusing(FakeClient):
+        def sign_in_with_password(self, credentials):
+            raise error
+
+    with pytest.raises(expected):
+        gateway(Refusing(), live=False).sign_in("owner@example.com", "pw")
+
+
+def test_an_outage_during_refresh_keeps_the_saved_session(vault):
+    client = FakeClient()
+    g = gateway(client, live=False)
+    g.sign_in("owner@example.com", "pw")
+    client.error = AuthRetryableError("bad gateway", 502)
+    with pytest.raises(TransientError):
+        g.resume_session()
+    assert list(vault.values()) == ["token-1"]
+
+
+def test_sign_out_ends_only_this_pcs_session(vault):
+    client = FakeClient()
+    g = gateway(client, live=False)
+    g.sign_in("owner@example.com", "pw")
+    g.sign_out()
+    assert client.signed_out_with == {"scope": "local"} and vault == {}
+    with pytest.raises(AuthRequired):
+        g.call_rpc("f", {})
 
 
 @pytest.mark.skipif(not os.environ.get("STOCKFLOW_STAGING_EMAIL"), reason="no staging Supabase project configured")

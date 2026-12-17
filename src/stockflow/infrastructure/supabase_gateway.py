@@ -10,6 +10,7 @@ NOTE: written against supabase-py 2.34 signatures; test against a staging projec
 from __future__ import annotations
 
 import logging
+import threading
 from typing import Any
 
 import httpx
@@ -17,6 +18,7 @@ import keyring
 from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
+from stockflow.domain.errors import SignInError
 from stockflow.sync.engine import AuthRequired, TransientError
 
 log = logging.getLogger(__name__)
@@ -31,6 +33,10 @@ class SupabaseGateway:
         assert_client_safe_key(config.supabase_publishable_key)
         self.config = config
         self._client: Any = None
+        # one client is shared by the sync thread and the UI's background tasks
+        self._lock = threading.RLock()
+        self.user_id: str | None = None
+        self._live = False  # True while the client holds a session
 
     # -- client ---------------------------------------------------------------
     def _get_client(self) -> Any:
@@ -61,37 +67,57 @@ class SupabaseGateway:
 
     def sign_in(self, email: str, password: str) -> str:
         """Returns the user id. The password is never stored (SYNC-20)."""
-        try:
-            res = self._get_client().auth.sign_in_with_password({"email": email, "password": password})
-        except httpx.TransportError as exc:
-            raise TransientError("cannot reach server") from exc
-        self._save_refresh_token(res.session.refresh_token if res.session else None)
-        return str(res.user.id)
+        from supabase_auth.errors import AuthApiError, AuthRetryableError
+
+        with self._lock:
+            try:
+                res = self._get_client().auth.sign_in_with_password({"email": email, "password": password})
+            except (httpx.TransportError, AuthRetryableError) as exc:
+                raise TransientError("cannot reach server") from exc
+            except AuthApiError as exc:
+                if exc.status >= 500:
+                    raise TransientError("server error") from exc
+                if exc.status == 429:
+                    raise SignInError("Too many attempts. Wait a few minutes and try again.") from exc
+                raise SignInError("Wrong user name or password") from exc
+            self._save_refresh_token(res.session.refresh_token if res.session else None)
+            self.user_id, self._live = str(res.user.id), res.session is not None
+            return self.user_id
 
     def resume_session(self) -> bool:
-        try:
-            token = keyring.get_password(KEYRING_SERVICE, self._key())
-        except KeyringError:
-            token = None
-        if not token:
-            return False
-        try:
-            res = self._get_client().auth.refresh_session(token)
-        except httpx.TransportError as exc:
-            raise TransientError("cannot reach server") from exc
-        except Exception as exc:  # invalid/expired/reused refresh token
-            log.info("session refresh refused: %s", type(exc).__name__)
-            self._save_refresh_token(None)
-            return False
-        self._save_refresh_token(res.session.refresh_token if res.session else None)
-        return res.session is not None
+        from supabase_auth.errors import AuthRetryableError
+
+        with self._lock:
+            try:
+                token = keyring.get_password(KEYRING_SERVICE, self._key())
+            except KeyringError:
+                token = None
+            if not token:
+                return False
+            try:
+                res = self._get_client().auth.refresh_session(token)
+            except (httpx.TransportError, AuthRetryableError) as exc:  # outage: keep the saved session
+                raise TransientError("cannot reach server") from exc
+            except Exception as exc:  # invalid/expired/reused refresh token
+                log.info("session refresh refused: %s", type(exc).__name__)
+                self._save_refresh_token(None)
+                self._live = False
+                return False
+            self._save_refresh_token(res.session.refresh_token if res.session else None)
+            self._live = res.session is not None
+            return self._live
 
     def sign_out(self) -> None:
-        try:
-            if self._client is not None:
-                self._client.auth.sign_out()
-        finally:
-            self._save_refresh_token(None)
+        """Ends this PC's session only; the user's other PCs stay signed in."""
+        with self._lock:
+            try:
+                if self._client is not None:
+                    self._client.auth.sign_out({"scope": "local"})
+            except Exception as exc:  # offline: the local session is dropped regardless
+                log.info("server sign-out not confirmed: %s", type(exc).__name__)
+            finally:
+                self._save_refresh_token(None)
+                self._client, self.user_id, self._live = None, None, False
 
     # -- calls ----------------------------------------------------------------
     def reachable(self) -> bool:
@@ -106,6 +132,19 @@ class SupabaseGateway:
             return False
 
     def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
+        """Call as the signed-in user. Without a session nothing is sent (it would go up as anonymous)."""
+        with self._lock:
+            if not self._live and not self.resume_session():
+                raise AuthRequired("not signed in")
+            try:
+                return self._rpc(rpc, params)
+            except AuthRequired:  # expired access token: refresh once, then repeat
+                self._live = False
+                if not self.resume_session():
+                    raise
+                return self._rpc(rpc, params)
+
+    def _rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]:
         from postgrest.exceptions import APIError
 
         try:

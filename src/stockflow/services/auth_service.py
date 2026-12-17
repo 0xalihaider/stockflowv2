@@ -1,0 +1,70 @@
+"""Sign-in and sign-out (PRD Part 12 §9.1). Network calls: run these in a background task, never on the UI thread."""
+
+from __future__ import annotations
+
+import sqlite3
+from collections.abc import Iterator
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Any, Protocol
+
+from stockflow.domain.errors import SignInError
+from stockflow.domain.permissions import ACTIONS, Permissions
+from stockflow.domain.session import Session
+from stockflow.infrastructure.db.connection import connect
+from stockflow.services import permission_service
+
+
+class AuthGateway(Protocol):
+    def sign_in(self, identifier: str, password: str) -> str: ...
+    def sign_out(self) -> None: ...
+    def call_rpc(self, rpc: str, params: dict[str, Any]) -> dict[str, Any]: ...
+
+
+def session_from_profile(profile: dict[str, Any]) -> Session:
+    grants = [(row["sub_menu"], a) for row in profile["permissions"] for a in ACTIONS if row[f"can_{a}"]]
+    return Session(
+        user_id=str(profile["user_id"]),
+        full_name=str(profile["full_name"]),
+        role=str(profile["role"]),
+        permissions=Permissions.of(grants, profile["flags"]),
+        must_change_password=bool(profile["must_change_password"]),
+    )
+
+
+class AuthService:
+    def __init__(self, db_path: Path, gateway: AuthGateway | None) -> None:
+        self.db_path, self.gateway = db_path, gateway
+
+    @contextmanager
+    def _db(self) -> Iterator[sqlite3.Connection]:
+        conn = connect(self.db_path)  # these methods run off the UI thread: never share its connection
+        try:
+            yield conn
+        finally:
+            conn.close()
+
+    def sign_in(self, identifier: str, password: str) -> Session:
+        identifier = identifier.strip()
+        if not identifier or not password:
+            raise SignInError("Enter your user name and password")
+        if self.gateway is None:
+            raise SignInError("No server is configured on this PC, so it cannot sign you in")
+        self.gateway.sign_in(identifier, password)
+        profile = self.gateway.call_rpc("sf_my_profile", {})
+        if profile.get("status") != "ok":
+            self.gateway.sign_out()
+            raise SignInError(
+                {
+                    "inactive": "This user is inactive. Ask the Owner.",
+                    "unknown": "This sign-in has no StockFlow user. Ask the Owner to add you.",
+                }.get(str(profile.get("status")), f"Could not load your permissions: {profile.get('reason')}")
+            )
+        session = session_from_profile(profile)
+        with self._db() as conn:
+            permission_service.save_session(conn, session)
+        return session
+
+    def sign_out(self) -> None:
+        if self.gateway is not None:
+            self.gateway.sign_out()
