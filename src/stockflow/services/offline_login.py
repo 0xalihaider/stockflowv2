@@ -18,10 +18,11 @@ import keyring
 from keyring.errors import KeyringError
 
 from stockflow.domain.errors import SignInError, WrongPassword
+from stockflow.domain.settings import DEFAULTS
 
 log = logging.getLogger(__name__)
 SERVICE = "StockFlow"
-DEFAULT_DAYS = 3  # moves to Settings in P3-01 (app_setting 'offline_login_days')
+DEFAULT_DAYS: int = DEFAULTS["offline_login_days"]  # the Owner can change it in Settings
 NEVER_HERE = "No internet. The first sign-in on this PC needs internet."
 
 

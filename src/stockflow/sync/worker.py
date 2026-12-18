@@ -10,15 +10,28 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 from stockflow.infrastructure.db.connection import connect
-from stockflow.services import party_service
+from stockflow.services import book_sync, masters, ops, party_service, settings_service
+from stockflow.services.ops import service as documents
 from stockflow.sync.engine import Applier, AuthRequired, Gateway, PullRefused, SyncEngine, TransientError
 from stockflow.sync.outbox import counts
 from stockflow.sync.pull import pull_stream
 from stockflow.sync.uploads import upload_pending
 
 log = logging.getLogger(__name__)
-APPLIERS: dict[str, Applier] = {"party": party_service.apply_server_result}  # register every synced entity here
-STREAMS = (party_service.STREAM,)  # ... and what is downloaded for it
+APPLIERS: dict[str, Applier] = {  # register every synced entity here
+    "party": party_service.apply_server_result,
+    **{entity: masters.apply_result(m) for entity, m in masters.MASTERS.items()},
+    "setting": settings_service.apply_server_result,
+    "document": documents.apply_server_result,
+}
+STREAMS = (  # ... and what is downloaded for them
+    party_service.STREAM,
+    settings_service.STREAM,
+    *(masters.stream_of(m) for m in masters.MASTERS.values()),
+    masters.PAY_STREAM,
+    ops.STREAM,
+    *book_sync.STREAMS,
+)
 
 
 class SyncWorker(QObject):

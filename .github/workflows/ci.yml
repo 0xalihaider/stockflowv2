@@ -51,6 +51,7 @@ jobs:
           cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql \
             | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
           supabase/tests/pull_cursor_check.sh psql -h localhost -U postgres
+          supabase/tests/allocation_lock_check.sh psql -h localhost -U postgres
 
   edge-functions:
     runs-on: ubuntu-latest

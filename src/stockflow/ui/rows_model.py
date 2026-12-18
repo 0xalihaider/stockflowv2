@@ -24,6 +24,9 @@ class RowsModel(QAbstractTableModel):
         self._rows: list[Any] = []
         self._exhausted = False
 
+    def row(self, number: int) -> Any:
+        return self._rows[number]
+
     def reload(self) -> None:
         self.beginResetModel()
         self._rows, self._exhausted = [], False

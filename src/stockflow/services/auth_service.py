@@ -14,8 +14,8 @@ from stockflow.domain.errors import SignInError, WrongPassword
 from stockflow.domain.permissions import ACTIONS, Permissions
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect, transaction
-from stockflow.services import permission_service
-from stockflow.services.offline_login import DEFAULT_DAYS, NEVER_HERE, OfflineLogin
+from stockflow.services import permission_service, settings_service
+from stockflow.services.offline_login import NEVER_HERE, OfflineLogin
 from stockflow.services.user_admin_service import AdminGateway
 from stockflow.sync.engine import TransientError
 
@@ -105,8 +105,7 @@ class AuthService:
     def _sign_in_offline(self, identifier: str, password: str) -> Session:
         assert self.gateway is not None
         with self._db() as conn:
-            row = conn.execute("SELECT value FROM app_setting WHERE key='offline_login_days'").fetchone()
-            days = int(row[0]) if row else DEFAULT_DAYS
+            days = settings_service.read(conn, "offline_login_days")
             user_id = self.offline.verify(identifier, password, days)
             session = permission_service.load_session(conn, user_id, offline=True)
         if session is None:

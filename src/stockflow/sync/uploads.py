@@ -37,8 +37,11 @@ def queue(conn: sqlite3.Connection, file: Prepared, *, entity: str, entity_id: s
 
 
 def _document_is_on_the_server(conn: sqlite3.Connection, entity: str, entity_id: str) -> bool:
-    statuses = {
-        r[0] for r in conn.execute("SELECT status FROM outbox WHERE entity=? AND entity_id=?", (entity, entity_id))
+    statuses = {  # a document's photo is named by its type; its outbox entity is "document"
+        r[0]
+        for r in conn.execute(
+            "SELECT status FROM outbox WHERE entity IN (?, 'document') AND entity_id=?", (entity, entity_id)
+        )
     }
     if statuses - {"done", "cancelled"}:
         return False  # still queued or refused

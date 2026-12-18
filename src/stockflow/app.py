@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import sys
+from pathlib import Path
 
 from PySide6.QtWidgets import QApplication, QMessageBox
 
@@ -17,6 +18,7 @@ from stockflow.infrastructure.db.migrations import migrate
 from stockflow.logging_setup import setup_logging
 from stockflow.services.auth_service import AuthService
 from stockflow.services.offline_login import OfflineLogin
+from stockflow.services.reconciliation import reconcile
 from stockflow.sync.runner import SyncRunner
 from stockflow.sync.worker import SyncWorker
 from stockflow.ui.controller import Controller
@@ -36,9 +38,27 @@ def dev_session() -> Session | None:
     return Session.builtin(role)
 
 
+def check_books(db_path: Path) -> int:
+    """`stockflow --check-books`: compare the books on this PC (FIN-E4, INV-R). 0 = no differences."""
+    conn = connect(db_path)
+    try:
+        findings = reconcile(conn)
+    finally:
+        conn.close()
+    for finding in findings:
+        print(f"{finding.rule}: {finding.detail}")
+    print(f"{len(findings)} difference(s) found" if findings else "The books agree")
+    return 1 if findings else 0
+
+
 def run(argv: list[str]) -> int:
     paths = AppPaths.default()
     paths.ensure()
+    if "--check-books" in argv:
+        conn = connect(paths.db_path)
+        migrate(conn, paths.backup_dir)
+        conn.close()
+        return check_books(paths.db_path)
     setup_logging(paths.log_dir, debug="--debug" in argv)
     log.info("%s %s starting; data=%s", APP_NAME, __version__, paths.data_dir)
 
@@ -64,11 +84,11 @@ def run(argv: list[str]) -> int:
     sync = SyncRunner(SyncWorker(paths.db_path, gateway, config.sync_interval_seconds, auth.check_current_user))
     session = dev_session()
     if session is None:
-        controller = Controller(conn, auth, sync)
+        controller = Controller(conn, auth, sync, paths.attachments_dir)
         app.setQuitOnLastWindowClosed(True)
         controller.start()
     else:
-        window = MainWindow(conn, session)
+        window = MainWindow(conn, session, attachments=paths.attachments_dir)
         sync.worker.status.connect(window.on_sync_status)  # queued: delivered on the GUI thread
         sync.start()
         window.show()

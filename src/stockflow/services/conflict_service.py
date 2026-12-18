@@ -15,13 +15,17 @@ from typing import Any
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
-from stockflow.services import party_service
+from stockflow.services import masters, party_service, settings_service
+from stockflow.services.ops import service as documents
 from stockflow.sync.outbox import audit, enqueue, utc_now
 
 REFUSED = ("rejected", "conflict")
 # entity -> (put the local record back to waiting, undo it locally after the last open entry was cancelled)
 HANDLERS: dict[str, tuple[Callable[..., None], Callable[..., None]]] = {
-    "party": (party_service.on_resend, party_service.on_cancel),
+    "party": (party_service.on_party_resend, party_service.on_party_cancel),
+    **{entity: (masters.on_resend(m), masters.on_cancel(m)) for entity, m in masters.MASTERS.items()},
+    "setting": (settings_service.on_resend, settings_service.on_cancel),
+    "document": (documents.on_resend, documents.on_cancel),
 }
 
 
@@ -94,8 +98,8 @@ class ConflictService:
                     self._approve(row.seq, reason)
                     self._audit("approve", row, reason, {})
             self.conn.execute(  # its files would otherwise wait for the same person for ever
-                "UPDATE attachment SET author_id=? WHERE owner_entity=? AND owner_id=? AND status='pending'",
-                (self.session.user_id, item.entity, item.entity_id),
+                "UPDATE attachment SET author_id=? WHERE owner_id=? AND status='pending'",
+                (self.session.user_id, item.entity_id),
             )
 
     def resend(self, seq: int, reason: str) -> str:

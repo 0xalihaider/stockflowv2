@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtWidgets import QApplication
@@ -19,9 +20,12 @@ from stockflow.ui.workers import Task, run_in_background
 
 
 class Controller(QObject):
-    def __init__(self, conn: sqlite3.Connection, auth: AuthService, sync: SyncRunner | None) -> None:
+    def __init__(
+        self, conn: sqlite3.Connection, auth: AuthService, sync: SyncRunner | None, attachments: Path | None = None
+    ) -> None:
         super().__init__()
         self.conn, self.auth, self.sync = conn, auth, sync
+        self.attachments = attachments
         self.window: MainWindow | None = None
         self.change_dialog: ChangePasswordDialog | None = None
         self.setup_dialog: SetupDialog | None = None
@@ -45,7 +49,7 @@ class Controller(QObject):
             self.change_dialog.show()
             self.dialog.hide()
             return
-        self.window = MainWindow(self.conn, session, gateway=self.auth.gateway)
+        self.window = MainWindow(self.conn, session, gateway=self.auth.gateway, attachments=self.attachments)
         self.window.sign_out_requested.connect(self.sign_out)
         self.window.show()
         self.dialog.hide()

@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import sqlite3
+from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import Qt, Signal, Slot
 from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
@@ -19,12 +20,20 @@ from PySide6.QtWidgets import (
 from stockflow import APP_NAME, __version__
 from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
+from stockflow.services import masters
 from stockflow.services.conflict_service import ConflictService
 from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
 from stockflow.ui.pages.conflicts import ConflictsDialog
+from stockflow.ui.pages.document_page import DocumentPage
+from stockflow.ui.pages.loom_board import LoomBoardPage
+from stockflow.ui.pages.master_page import MasterPage
+from stockflow.ui.pages.operations import PAGES, PaymentPage
 from stockflow.ui.pages.parties import PartiesPage
+from stockflow.ui.pages.payables import PayablesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
+from stockflow.ui.pages.production import ProductionPage
 from stockflow.ui.pages.roles import RolesPage
+from stockflow.ui.pages.sizing_output import SizingOutputTabs
 from stockflow.ui.pages.users import UsersPage
 
 _KEY = Qt.ItemDataRole.UserRole
@@ -33,8 +42,16 @@ _KEY = Qt.ItemDataRole.UserRole
 class MainWindow(QMainWindow):
     sign_out_requested = Signal()
 
-    def __init__(self, conn: sqlite3.Connection, session: Session, *, gateway: AdminGateway | None = None) -> None:
+    def __init__(
+        self,
+        conn: sqlite3.Connection,
+        session: Session,
+        *,
+        gateway: AdminGateway | None = None,
+        attachments: Path | None = None,
+    ) -> None:
         super().__init__()
+        self.attachments = attachments  # where photos wait for upload
         self.setWindowTitle(f"{APP_NAME} {__version__}")
         self.resize(1200, 760)
         self.nav = QTreeWidget()
@@ -93,6 +110,21 @@ class MainWindow(QMainWindow):
     ) -> QWidget:
         if sub.key == "masters.parties":
             return PartiesPage(conn, session)
+        for master in masters.MASTERS.values():
+            if sub.key == master.perm:
+                return MasterPage(conn, session, master)
+        if sub.key in PAGES:
+            return PAGES[sub.key](conn, session, store=self.attachments)
+        if sub.key == "operations.sizing_output":
+            return SizingOutputTabs(conn, session, store=self.attachments)
+        if sub.key == "operations.daily_production":
+            return ProductionPage(conn, session)
+        if sub.key == "operations.loom_status":
+            return LoomBoardPage(conn, session)
+        if sub.key == "finance.payables":
+            payables = PayablesPage(conn, session)
+            payables.pay_requested.connect(self._pay_bill)
+            return payables
         if sub.key == "admin.users":
             return UsersPage(UserAdminService(gateway))
         if sub.key == "admin.roles":
@@ -125,6 +157,15 @@ class MainWindow(QMainWindow):
         item = self.nav.currentItem()
         return str(item.data(0, _KEY)) if item is not None else ""
 
+    @Slot(str, str)
+    def _pay_bill(self, party_id: str, bill_id: str) -> None:
+        page = self._pages.get("finance.make_payment")
+        if not isinstance(page, PaymentPage):
+            return
+        self.open_page("finance.make_payment")
+        page.reload()
+        page.open_for(party_id, bill_id)
+
     def _update_conflicts(self) -> None:
         """The link is for the signed-in Owner, and only while there is something to resolve."""
         owner = self.session.role == "owner" and self.session.user_id is not None
@@ -139,15 +180,18 @@ class MainWindow(QMainWindow):
 
     def _conflict_resolved(self) -> None:
         self._update_conflicts()
-        parties = self._pages.get("masters.parties")
-        if isinstance(parties, PartiesPage):
-            parties.model.reload()
+        self._reload_masters()
+
+    def _reload_masters(self) -> None:
+        kinds = (MasterPage, DocumentPage, SizingOutputTabs, ProductionPage, LoomBoardPage, PayablesPage)
+        for page in self._pages.values():
+            if isinstance(page, kinds):
+                page.reload()
 
     def on_sync_status(self, s: dict) -> None:
         self._update_conflicts()
-        parties = self._pages.get("masters.parties")
-        if s.get("pulled") and isinstance(parties, PartiesPage):
-            parties.model.reload()  # show what other PCs saved
+        if s.get("pulled"):
+            self._reload_masters()  # show what other PCs saved
         state = {True: "Online", False: "Offline", None: "Local only"}[s.get("online")]
         text = f"{state} | Not yet synced: {s.get('pending', 0)}"
         if s.get("rejected") or s.get("conflict"):

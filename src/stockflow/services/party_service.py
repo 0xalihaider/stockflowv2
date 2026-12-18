@@ -1,30 +1,29 @@
-"""Parties master (PRD Part 10 §7.1, subset): the worked example of the save pattern.
-
-Pattern for every screen (see .claude/skills/stockflow-feature-builder):
-  validate -> permission check -> ONE local transaction (business rows + outbox + audit) -> return.
-The server RPC re-validates and re-checks permissions (PERM-02, SYNC-12).
-"""
+"""Parties master (PRD Part 10 §7.1): the shared master save pattern plus credit limits and opening balance."""
 
 from __future__ import annotations
 
 import json
 import sqlite3
-import uuid
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
+from datetime import date
 from decimal import Decimal
 from typing import Any
 
+from stockflow.domain import formulas
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import to_decimal
 from stockflow.domain.session import Session
-from stockflow.infrastructure.db.connection import transaction
-from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
-from stockflow.sync.pull import Stream
+from stockflow.services import books
+from stockflow.services.masters import Field, Master, MasterService, apply_result, on_cancel, on_resend, stream_of
+from stockflow.services.month_lock import check_month_open
+from stockflow.services.settings_service import read
 
 PARTY_TYPES = ("Company", "Person")
 PARTY_ROLES = ("Supplier", "Buyer", "Sizing Unit", "Job Work Client", "Transporter", "Waste Buyer", "Other")
 PERM = "masters.parties"
 CREDIT_PERM = "masters.credit_limits"  # its own row in the PRD table (PERM-07)
+OPENING_PERM = "finance.manual_ledger"  # opening balances are manual ledger entries (FIN-17)
+SIDES = (("they_owe", "They owe us"), ("we_owe", "We owe them"))
 
 
 @dataclass(frozen=True)
@@ -35,172 +34,144 @@ class PartyInput:
     phone: str = ""
     city: str = ""
     credit_limit: Decimal | str | int = Decimal(0)
+    contact_person: str = ""
+    address: str = ""
+    ntn: str = ""
+    strn: str = ""
+    cnic: str = ""
+    opening_balance: Decimal | str | int = Decimal(0)
+    opening_side: str = "they_owe"
+    opening_date: date | None = None
+    opening_reason: str = ""  # required to change a saved opening balance
+    credit_days: int | str = 0
+    over_limit_action: str = ""  # blank = the Settings default
+    overdue_block_days: int | str | None = None  # blank = the Settings value (PD-12)
+    default_rate: Decimal | str | None = None
+    active: bool = True
 
 
-def _validate(data: PartyInput) -> dict[str, Any]:
-    name = data.party_name.strip()
-    if not name:
-        raise ValidationError("party_name", "required")
-    if data.party_type not in PARTY_TYPES:
-        raise ValidationError("party_type", f"must be one of {PARTY_TYPES}")
-    unknown = set(data.roles) - set(PARTY_ROLES)
-    if not data.roles or unknown:
-        raise ValidationError("roles", f"choose at least one of {PARTY_ROLES}")
-    limit = to_decimal(data.credit_limit, "credit_limit")
-    if limit < 0:
-        raise ValidationError("credit_limit", "cannot be negative (0 = no credit)")
-    return {
-        "party_name": name,
-        "party_type": data.party_type,
-        "roles": sorted(data.roles),
-        "phone": data.phone.strip(),
-        "city": data.city.strip(),
-        "credit_limit": limit,
-    }
+def _signed(row: dict[str, Any]) -> Decimal:
+    amount = to_decimal(row.get("opening_balance") or 0)
+    return amount if row.get("opening_side") == "they_owe" else -amount
 
 
-class PartyService:
+def _opening_changed(row: dict[str, Any], current: dict[str, Any] | None) -> bool:
+    if current is None:
+        return _signed(row) != 0
+    if _signed(row) != _signed(current):
+        return True
+    return _signed(row) != 0 and row.get("opening_date") != current.get("opening_date")
+
+
+def _before(service: MasterService, row: dict[str, Any], current: dict[str, Any] | None) -> None:
+    permissions = service.session.permissions
+    if row["credit_limit"] != (current["credit_limit"] if current else 0):
+        permissions.require(CREDIT_PERM, "edit", "Your role cannot set credit limits")
+    if _opening_changed(row, current):
+        permissions.require(OPENING_PERM, "add", "Your role cannot set opening balances")
+        if current is not None and _signed(current) != 0 and not row["opening_reason"]:
+            raise ValidationError("opening_reason", "say why the opening balance changes")
+        for day in (row["opening_date"], current["opening_date"] if current else None):
+            if day:
+                check_month_open(service.conn, day)
+
+
+def _finish(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
+    if _signed(row) and not row["opening_date"]:
+        row["opening_date"] = date.today().isoformat()
+
+
+def _decorate(conn: sqlite3.Connection, session: Session, row: dict[str, Any]) -> None:
+    if session.permissions.can("finance.party_ledger"):  # others never download the ledger
+        row["current_balance"] = books.party_balance(conn, row["id"])
+        row["available_credit"] = formulas.available_credit(row["credit_limit"], row["current_balance"])
+
+
+PARTY = Master(
+    "party",
+    "parties",
+    PERM,
+    "parties",
+    (
+        Field("party_name", "Party Name", required=True),
+        Field("party_type", "Party Type", "choice", required=True, choices=PARTY_TYPES, default="Company"),
+        Field("roles", "Roles", "multi", required=True, choices=PARTY_ROLES),
+        Field("contact_person", "Contact Person", blank=""),
+        Field("phone", "Phone", blank=""),
+        Field("address", "Address", blank=""),
+        Field("city", "City", blank=""),
+        Field("ntn", "NTN", blank=""),
+        Field("strn", "STRN", blank=""),
+        Field("cnic", "CNIC", blank=""),
+        Field("opening_balance", "Opening Balance", "number", default=Decimal(0)),
+        Field("opening_side", "Opening Balance Side", "choice", choices=SIDES, default="they_owe"),
+        Field("opening_date", "Opening As Of", "date"),
+        Field("opening_reason", "Reason for Change", column=False, blank=""),
+        Field("credit_limit", "Credit Limit (Rs)", "number", default=Decimal(0)),
+        Field("credit_days", "Credit Days", "int", default=0),
+        Field(
+            "over_limit_action",
+            "Over-limit Action",
+            "choice",
+            choices=(("warn", "Warn"), ("block", "Block")),
+            default=lambda conn: read(conn, "over_limit_action"),
+        ),  # fmt: skip
+        Field("overdue_block_days", "Block if overdue more than (days)", "int"),
+        Field("default_rate", "Default Rate", "number"),
+        Field("active", "Active", "bool", default=True),
+    ),
+    "party_name",
+    (
+        ("party_code", "Code"),
+        ("party_name", "Party Name"),
+        ("party_type", "Type"),
+        ("city", "City"),
+        ("credit_limit", "Credit Limit (Rs)"),
+        ("current_balance", "Current Balance", "ledger"),
+        ("available_credit", "Available Credit", "ledger"),
+    ),
+    "party_name",
+    code="party_code",
+    finish=_finish,
+    decorate=_decorate,
+    before=_before,
+)
+
+
+class PartyService(MasterService):
     def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
-        self.conn, self.session = conn, session
-        self.user_id = session.user_id
+        super().__init__(conn, session, PARTY)
 
-    def _require_credit_permission(self) -> None:
-        self.session.permissions.require(CREDIT_PERM, "edit", "Your role cannot set credit limits")
+    def create(self, data: PartyInput | dict[str, Any]) -> str:
+        return super().create(data if isinstance(data, dict) else asdict(data))
 
-    def create(self, data: PartyInput) -> str:
-        self.session.permissions.require(PERM, "add", "Your role cannot add parties")
-        if Decimal(data.credit_limit) != 0:
-            self._require_credit_permission()
-        row = _validate(data)
-        party_id = str(uuid.uuid4())
-        now = utc_now()
-        with transaction(self.conn):
-            self.conn.execute(
-                "INSERT INTO party (id, party_name, party_type, roles, phone, city, credit_limit, created_at, "
-                "updated_at) VALUES (?,?,?,?,?,?,?,?,?)",
-                (
-                    party_id,
-                    row["party_name"],
-                    row["party_type"],
-                    json.dumps(row["roles"]),
-                    row["phone"],
-                    row["city"],
-                    row["credit_limit"],
-                    now,
-                    now,
-                ),
-            )
-            enqueue(
-                self.conn,
-                rpc="sf_upsert_party",
-                entity="party",
-                entity_id=party_id,
-                payload={"id": party_id, "base_version": 0, **row},
-                author_id=self.user_id,
-            )
-            audit(self.conn, user_id=self.user_id, action="create", entity="party", entity_id=party_id, detail=row)
-        return party_id
+    def update(self, party_id: str, data: PartyInput | dict[str, Any]) -> None:
+        super().update(party_id, data if isinstance(data, dict) else asdict(data))
 
-    def update(self, party_id: str, data: PartyInput) -> None:
-        self.session.permissions.require(PERM, "edit", "Your role cannot edit saved parties")
-        row = _validate(data)
-        with transaction(self.conn):
-            current = self.conn.execute("SELECT version, credit_limit FROM party WHERE id=?", (party_id,)).fetchone()
-            if current is None:
-                raise ValidationError("id", "party not found")
-            if row["credit_limit"] != current["credit_limit"]:
-                self._require_credit_permission()
-            self.conn.execute(
-                "UPDATE party SET party_name=?, party_type=?, roles=?, phone=?, city=?, credit_limit=?, "
-                "sync_state='pending', updated_at=? WHERE id=?",
-                (
-                    row["party_name"],
-                    row["party_type"],
-                    json.dumps(row["roles"]),
-                    row["phone"],
-                    row["city"],
-                    row["credit_limit"],
-                    utc_now(),
-                    party_id,
-                ),
-            )
-            # base_version = the server version this edit was made from (optimistic check, SYNC-10)
-            enqueue(
-                self.conn,
-                rpc="sf_upsert_party",
-                entity="party",
-                entity_id=party_id,
-                payload={"id": party_id, "base_version": current["version"], **row},
-                author_id=self.user_id,
-            )
-            audit(self.conn, user_id=self.user_id, action="update", entity="party", entity_id=party_id, detail=row)
+    def visible(self, f: Field) -> bool:
+        return True
 
-    def list_page(self, offset: int = 0, limit: int = 200, active_only: bool = True) -> list[sqlite3.Row]:
-        where = "WHERE active = 1" if active_only else ""
-        return self.conn.execute(
-            f"SELECT id, party_code, party_name, party_type, city, credit_limit, sync_state FROM party {where} "  # noqa: S608
-            "ORDER BY party_name, id LIMIT ? OFFSET ?",
-            (limit, offset),
-        ).fetchall()
+    def _expand(self, row: sqlite3.Row) -> dict[str, Any]:
+        out = dict(row)
+        out["roles"] = json.loads(out["roles"])
+        out["opening_reason"] = ""
+        return out
 
 
-def apply_server_result(conn: sqlite3.Connection, entity_id: str, outcome: str, result: dict[str, Any]) -> None:
-    """Called by the sync engine inside its transaction after the server answered."""
-    if outcome in ("applied", "duplicate"):
-        version = int(result.get("version", 0))
-        # later offline edits of the same party were made on top of this one: move their base version
-        rebase_pending(conn, "party", entity_id, version)
-        still_pending = conn.execute(
-            "SELECT 1 FROM outbox WHERE entity='party' AND entity_id=? AND status NOT IN ('done', 'cancelled')",
-            (entity_id,),
-        ).fetchone()
-        conn.execute(
-            "UPDATE party SET version=?, party_code=COALESCE(?, party_code), sync_state=? WHERE id=?",
-            (version, result.get("party_code"), "pending" if still_pending else "synced", entity_id),
-        )
-    else:
-        conn.execute("UPDATE party SET sync_state=? WHERE id=?", (outcome, entity_id))
+apply_server_result = apply_result(PARTY)
+_resend = on_resend(PARTY)
 
 
-def on_resend(conn: sqlite3.Connection, entity_id: str) -> None:
-    conn.execute("UPDATE party SET sync_state='pending' WHERE id=?", (entity_id,))
-
-
-def on_cancel(conn: sqlite3.Connection, entity_id: str, never_created: bool, still_open: bool) -> None:
-    """Undo a cancelled entry locally. Records are never deleted (BR-06)."""
-    if never_created:  # the server has no such party: keep it, inactive
-        conn.execute("UPDATE party SET active=0, sync_state='rejected' WHERE id=?", (entity_id,))
-    elif still_open:
-        conn.execute("UPDATE party SET sync_state='pending' WHERE id=?", (entity_id,))
-    else:  # download the server's values again: the cursor may already be past this party
-        conn.execute("UPDATE party SET sync_state='synced' WHERE id=?", (entity_id,))
-        conn.execute("DELETE FROM sync_cursor WHERE stream=?", (STREAM.name,))
-
-
-def apply_server_row(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
-    """Write one downloaded party. The pull engine calls this inside its transaction, never over an unsent edit."""
+def on_party_resend(conn: sqlite3.Connection, entity_id: str) -> None:
+    """The server asks why an opening balance changes; a later save that did not touch it carries no reason."""
+    _resend(conn, entity_id)
     conn.execute(
-        "INSERT INTO party (id, party_code, party_name, party_type, roles, phone, city, credit_limit, active, "
-        "version, sync_state, created_at, updated_at) VALUES (?,?,?,?,?,?,?,?,?,?,'synced',?,?) "
-        "ON CONFLICT (id) DO UPDATE SET party_code=excluded.party_code, party_name=excluded.party_name, "
-        "party_type=excluded.party_type, roles=excluded.roles, phone=excluded.phone, city=excluded.city, "
-        "credit_limit=excluded.credit_limit, active=excluded.active, version=excluded.version, "
-        "sync_state='synced', updated_at=excluded.updated_at",
-        (
-            row["id"],
-            row["party_code"],
-            row["party_name"],
-            row["party_type"],
-            json.dumps(row["roles"]),
-            row["phone"],
-            row["city"],
-            to_decimal(row["credit_limit"], "credit_limit"),
-            int(row["active"]),
-            row["version"],
-            row["created_at"],
-            row["updated_at"],
-        ),
+        "UPDATE outbox SET payload=json_set(payload, '$.opening_reason', 'resent by the Owner') "
+        "WHERE entity='party' AND entity_id=? AND status='pending' AND attempts=0 "
+        "AND coalesce(json_extract(payload, '$.opening_reason'), '')=''",
+        (entity_id,),
     )
 
 
-STREAM = Stream("parties", "sf_pull_parties", "party", apply_server_row)
+on_party_cancel = on_cancel(PARTY)
+STREAM = stream_of(PARTY)

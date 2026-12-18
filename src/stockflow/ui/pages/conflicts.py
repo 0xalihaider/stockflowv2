@@ -49,6 +49,17 @@ def _reason(item: Item) -> str:
     return "Saved by a user who is no longer active" if item.author_id else "No record of who saved it"
 
 
+def record_label(item: Item) -> str:
+    if item.entity == "document":  # "Bora Entry: BE-0001", not "Document: <id>"
+        kind = item.payload.get("doc_type", "document")
+        return f"{kind.replace('_', ' ').title()}: {item.payload.get('doc_no') or item.entity_id}"
+    name = next(
+        (item.payload[k] for k in ("party_name", "name", "quality_name", "loom_no", "key") if item.payload.get(k)),
+        item.entity_id,
+    )
+    return f"{item.entity.replace('_', ' ').title()}: {name}"
+
+
 def _table() -> QTableView:
     table = QTableView()
     table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
@@ -115,7 +126,7 @@ class ConflictsDialog(QDialog):
         self._items = self.service.list_open()
         self._rows = [
             {
-                "record": f"{item.entity.title()}: {item.payload.get('party_name', item.entity_id)}",
+                "record": record_label(item),
                 "status": _status(item),
                 "reason": _reason(item),
                 "author": item.author_name or "Another user",
