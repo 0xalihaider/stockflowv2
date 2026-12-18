@@ -13,6 +13,7 @@ from stockflow.domain import formulas
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display
 from stockflow.services import books, masters
+from stockflow.services.ops import queries
 from stockflow.services.ops.base import (
     ZERO,
     Built,
@@ -382,4 +383,9 @@ class JobOrder(DocType):
         )
 
     def status_text(self, conn: sqlite3.Connection, row: dict[str, Any]) -> str:
-        return "Closed" if row["data"]["closed"] else "Open"  # "Partly delivered" comes with deliveries (Phase 7)
+        if row["data"]["closed"]:
+            return "Closed"
+        delivered = queries.job_reconciliation(conn, row["id"])["delivered_meters"]  # P5-43
+        if delivered <= 0:
+            return "Open"
+        return "Delivered" if delivered >= Decimal(row["data"]["meters"]) else "Partly delivered"

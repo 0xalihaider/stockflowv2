@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from datetime import date, datetime, timedelta
 from decimal import Decimal
@@ -181,7 +182,15 @@ def job_reconciliation(conn: sqlite3.Connection, order_id: str) -> dict[str, Any
     wasted, pct = ZERO, ZERO
     if received != held:
         wasted, pct = formulas.jobwork_wastage(received, in_cloth, 0, held)
+    delivered = ZERO
+    for row in conn.execute(
+        "SELECT d.data FROM document_live AS d, json_each(d.uses) AS u "
+        "WHERE d.doc_type='job_work_delivery' AND u.value=?",
+        (f"order:{order_id}",),
+    ).fetchall():
+        delivered += Decimal(json.loads(row[0])["meters"])
     return {
+        "delivered_meters": delivered,
         "received": received,
         "woven_meters": woven,
         "in_cloth": in_cloth,

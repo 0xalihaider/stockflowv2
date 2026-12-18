@@ -1,5 +1,13 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-18: Phase 6 (Inventory), Phase 5 closed
+- **Steps:** P5-44 (cost fields kept off roles without view_costs_profit), P6-01 to P6-21, P7-17, P7-18 and P5-43 done. P6-22 not started.
+- **Changed:** `services/inventory/` (filters, stock), `services/ops/inventory.py` (WasteSale, StockAdjustment, JobWorkDelivery), `services/reconciliation.py` (INV-R4, R5), `ui/pages/stock_page.py`, `ui/pages/operations.py`, `ui/main_window.py`; server migrations 20270112 (cost privacy), 20270113 (inventory), 20270114 (job delivery); parity scenario; OPEN_QUESTIONS PD-39 to PD-41.
+- **Tests:** pytest 588 passed, 1 skipped; ruff, format, mypy and validate_pack 577/577 clean; server SQL passed on PostgreSQL 16 (earlier runs used 17).
+- **Decisions:** Phases 3 to 5 committed locally on branch `phase-3-6` (nothing pushed); P7-17/18 brought forward, screen P7-19 stays in Phase 7.
+- **Server:** nothing applied to `stockflowdev` (needs owner approval).
+- **Next session first:** P6-22 (needs views for opening lots, beams and thans on both sides; opening movements use source `adjustment` because the source CHECK has no 'opening').
+
 ## 2026-12-18: Phase 5, operations
 - **Steps:** P5-01 to P5-42 done; P8-01, P8-02, P8-07, P8-08, P8-09 done (needed by P5-06). P5-43 added (waits for P7-18).
 - **Changed:** ADR-0003; local migration 0019; server migration 20270111 and small changes to the unapplied 20270106 and 20270107; `services/ops/`; `services/posting.py`; screens `ui/pages/document_page.py`, `operations.py`, `production.py`, `loom_board.py`, `payables.py`, `sizing_output.py`; `ui/label.py`; `tools/gen_parity_test.py`; tests; `OPEN_QUESTIONS.md` (PD-36 to PD-38); `docs/plan/`.

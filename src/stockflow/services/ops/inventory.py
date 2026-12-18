@@ -18,6 +18,7 @@ from stockflow.services.ops.base import (
     Context,
     DocType,
     choice,
+    document_data,
     need,
     need_party,
     number,
@@ -26,6 +27,7 @@ from stockflow.services.ops.base import (
     text,
 )
 from stockflow.services.posting import Posting
+from stockflow.services.settings_service import read
 
 WASTE_ORDER = ("sizing", "bana", "beam_ends")  # a sale takes from the first source that has waste (§3.5)
 ADJUST_PLACES = ("tana_store", "bana_store", "grey_cloth", "waste")
@@ -191,3 +193,85 @@ class StockAdjustment(DocType):
                 p.movement("adjustment", place, difference, unit, owner=owner, owner_party_id=owner_party, **keys)
 
         return Built(out, post)
+
+
+class JobWorkDelivery(DocType):
+    """Finished cloth goes back to the client and the conversion bill is raised (PRD Part 7 §4.3, F-19, F-21).
+    Only the client's own cloth, of the order's quality, whole thans. Picks use the pick_rate_unit setting (OQ-02)."""
+
+    name, title, menu, series = "job_work_delivery", "Job Work Delivery", "sales.job_work_delivery", "job_work_delivery"
+
+    def build(self, ctx: Context, data: dict[str, Any]) -> Built:
+        conn = ctx.conn
+        order = need(conn, "job_order", data.get("order_id"), "order_id")
+        if document_data(conn, order["id"])["closed"]:
+            raise ValidationError("order_id", "is closed")
+        party = need_party(conn, order["party_id"], "Job Work Client")
+        quality = need(conn, "quality", order["quality_id"], "order_id")
+        rate = Decimal(order["rate"] or 0)
+        if rate <= 0:
+            raise ValidationError("order_id", "has no conversion rate")
+        ppi = Decimal(quality["ppi"])
+        unit = read(conn, "pick_rate_unit")
+        lines: list[dict[str, Any]] = []
+        seen: set[str] = set()
+        meters_total = ZERO
+        for raw in data.get("lines") or []:
+            than = need(conn, "than", raw.get("than_id"), "lines")
+            if than["id"] in seen:
+                raise ValidationError("lines", "the same than twice")
+            seen.add(than["id"])
+            if than["owner"] != "client" or than["owner_party_id"] != party["id"]:
+                raise ValidationError("lines", f"{than['than_no']} is not this client's cloth")
+            if than["quality_id"] != quality["id"]:
+                raise ValidationError("lines", f"{than['than_no']} is a different quality from the order")
+            meters = books.stock_balance(conn, "grey_cloth", than_id=than["id"], owner="client")
+            if meters <= 0:
+                raise ValidationError("lines", f"{than['than_no']} has no cloth in stock")
+            meters_total += meters
+            lines.append({"than": than, "meters": meters})
+        if not lines:
+            raise ValidationError("lines", "add at least one than")
+        picks = formulas.picks_for_pay(meters_total, ppi, unit)
+        amount = q6(picks * rate)
+        credit_days = int(number(data, "credit_days", default=party["credit_days"]))
+        due = formulas.due_date(ctx.on, credit_days)
+        out = {
+            "date": ctx.on.isoformat(),
+            "order_id": order["id"],
+            "party_id": party["id"],
+            "quality_id": quality["id"],
+            "lines": [{"than_id": ln["than"]["id"], "meters": s(ln["meters"])} for ln in lines],
+            "meters": s(meters_total),
+            "ppi": s(ppi),
+            "picks": s(picks),
+            "rate": s(rate),
+            "amount": s(amount),
+            "credit_days": credit_days,
+            "due_date": due.isoformat(),
+            "vehicle_no": text(data, "vehicle_no"),
+            "notes": text(data, "notes"),
+            "gatepass_no": (ctx.old or {}).get("data", {}).get("gatepass_no")
+            or LocalSeries().next(conn, "gatepass_out", ctx.on),
+        }
+
+        def post(p: Posting) -> None:
+            for ln in lines:
+                t = ln["than"]
+                p.movement(
+                    "delivery", "grey_cloth", -ln["meters"], "m", than_id=t["id"], quality_id=t["quality_id"],
+                    grade=t["grade"], owner="client", owner_party_id=party["id"],
+                )  # fmt: skip
+            p.bill("job_work_delivery", "receivable", party["id"], bill_no=ctx.doc_no, due_date=due, total=amount)
+            p.ledger("conversion_bill", party["id"], debit=s(amount) or "0")
+            p.gatepass(
+                Gatepass(
+                    "outward", ctx.on, party_id=party["id"], source_type="job_work_delivery", source_id=ctx.doc_id,
+                    source_no=ctx.doc_no, items="Grey cloth", quantity=meters_total, unit="m",
+                    vehicle_no=out["vehicle_no"], returnable=False,
+                ),
+                number=out["gatepass_no"],
+            )  # fmt: skip
+
+        uses = [f"order:{order['id']}", *(f"than:{ln['than']['id']}" for ln in lines)]
+        return Built(out, post, party_id=party["id"], uses=uses)

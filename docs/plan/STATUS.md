@@ -1,7 +1,7 @@
-# StockFlow Status (updated 2026-12-18)
+# StockFlow Status (updated 2026-12-18, Phase 6)
 
 ## Current phase
-**Phases 0 to 4 complete** (17/17, 19/19, 18/18, 15/15, 19/19) and **Phase 5 42 of 43** in code and tests; P5-43 (delivered meters) waits for Job Work Delivery (P7-18). Overall: 135/302 done (45%). No step is BLOCKED.
+**Phases 0 to 5 complete.** Phase 6 is **21 of 22** in code and tests; P6-22 (opening stock and opening worker advances) is not built. P7-17 and P7-18 (Job Work Delivery data and service) were brought forward to close P5-43. Overall: 160/303 done (53%). No step is BLOCKED.
 
 ## In progress
 None.
@@ -9,17 +9,17 @@ None.
 ## Last 5 completed
 | ID | Date | Evidence |
 | --- | --- | --- |
-| P5-42 | 2026-12-18 | `services/ops/sizing.py`; `tests/test_operation_pages.py` |
-| P5-41 | 2026-12-18 | `tests/test_ops_production.py`, `tests/test_ops_rules.py` |
-| P5-36 | 2026-12-18 | `tests/test_ops_rules.py`; `ui/pages/loom_board.py` |
-| P5-33 | 2026-12-18 | `ui/label.py`; `tests/test_operation_pages.py` |
-| P8-09 | 2026-12-18 | `ui/pages/operations.py`; `tests/test_operation_pages.py` |
+| P7-18 | 2026-12-18 | `services/ops/inventory.py` JobWorkDelivery; `tests/test_ops_delivery.py` |
+| P5-43 | 2026-12-18 | `queries.job_reconciliation`; `tests/test_ops_delivery.py` |
+| P6-20 | 2026-12-18 | `StockAdjustmentPage`; `tests/test_inventory_pages.py` |
+| P6-14 | 2026-12-18 | `WasteSale`; `tests/test_ops_inventory.py`; parity test |
+| P6-01 | 2026-12-18 | `services/inventory/stock.py`; `tests/test_inventory.py` |
 
 ## NEXT STEP
-**P6-01** Stock Summary: query and service.
+**P6-22** Opening stock and opening worker advances (Owner only).
 
 ## Development server (`stockflowdev`)
-Migrations to 20270101 (**not** 20270102 to 20270111), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
+Migrations to 20270101 (**not** 20270102 to 20270114), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
 
 ## Blocked
 No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmation and are built with the defaults in ROADMAP "Flexible options".
@@ -28,10 +28,10 @@ No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmati
 Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every push (test, server-sql, edge-functions); build the Windows installer with `gh workflow run ci.yml`.
 
 ## Last check results (2026-12-18)
-pytest 549 passed, 1 skipped without `.env`; ruff, mypy, validate_pack and server SQL (PostgreSQL 17) passed. Staging test, Linux package and Deno tests not re-run.
+pytest 588 passed, 1 skipped without `.env`; ruff, mypy, validate_pack and server SQL (PostgreSQL 16) passed. Staging test, Linux package and Deno tests not re-run.
 
 ## Known broken or risky
-- Until migrations 20270102 to 20270111 are applied to `stockflowdev`, syncing there reports "Could not download changes" and photos are not uploaded.
+- Until migrations 20270102 to 20270114 are applied to `stockflowdev`, syncing there reports "Could not download changes" and photos are not uploaded.
 - No Settings screen yet (P12-01 to P12-03), so the PC code cannot be set from the app.
 - Without a PC code, two PCs offline at once can issue the same number; the server refuses the second, which then has to be settled in Sync Conflicts.
 - Shared PC: another person's queued entries wait until that person signs in; entries of a deactivated or unknown author wait for the Owner to approve or cancel.
@@ -46,7 +46,8 @@ pytest 549 passed, 1 skipped without `.env`; ruff, mypy, validate_pack and serve
 - No Phase 5 document has been saved against the real server; app and server are compared only on a local PostgreSQL (`zz_parity_test.sql`; rerun `tools/gen_parity_test.py` after changing either side).
 - There is no cheque register yet (P8), so a cheque payment reduces the supplier balance but never moves bank money.
 - Two PCs offline can each use the same supplier advance on a new bill; the server does not yet refuse the second.
-- Job work: nothing returns unwoven client yarn (PD-37), and delivered meters wait for P5-43.
+- Job work: nothing returns unwoven client yarn (PD-37). There is no Job Work Delivery screen yet (P7-19); the document type works.
+- Stock Value (Own) counts yarn only (PD-40); beam and cloth values wait for the Cost Sheet.
 - The than label has only been printed to PDF, not to a label printer.
 - A Manager cannot download the ledger by default, so an offline credit check on a Manager's PC has no balances (affects P7-09).
 - Reconciliation does not yet compare stock with beam, sizing or job-work totals (INV-R2, R4, R7).

@@ -126,6 +126,16 @@ def _scenario(conn):
         cancel(finish)
         step(w.save("beam_finish", {"date": date(2026, 12, 21), "load_id": load}))
 
+        # Part 7 §4.3: the client's cloth is woven on its own beam and delivered, with the conversion bill
+        step(w.save("beam_loading", {"date": date(2026, 12, 21), "loom_id": w.loom, "beam_id": w.beam("CB-1")}))
+        step(w.production(date=date(2026, 12, 21), bana_lot_id=w.lot("C-9"), meters="30", bana_lbs="7"))
+        cloth = step(w.save("doffing", {"date": date(2026, 12, 21), "loom_id": w.loom, "meters": "30", "grade": "A"}))
+        delivery = step(w.save("job_work_delivery", {"date": date(2026, 12, 22), "order_id": order,
+                                                     "lines": [{"than_id": cloth}], "vehicle_no": "LEB-77"}))  # fmt: skip
+        cancel(delivery)
+        step(w.save("job_work_delivery", {"date": date(2026, 12, 22), "order_id": order,
+                                          "lines": [{"than_id": cloth}]}))  # fmt: skip
+
         # Part 6: waste sold (with and without Paid Now), counting differences in every store
         from ops_support import party
 
