@@ -64,6 +64,7 @@ Three groups:
 | PD-36 | A ready beam received from a job-work client has no number series of its own. | Part 5 §2.8 | Numbered in the Sizing Output series (`SO-`) |
 | PD-37 | The yarn reconciliation has "Yarn Returned", but no screen returns unwoven client yarn. | Part 5 §2.8 | Shows 0 until a return document is specified |
 | PD-38 | Editing or cancelling an entry whose yarn, beam or cloth a later entry already uses is not described. | Part 12 §9.2 | Blocked; cancel the later entry first |
+| PD-39 | Which fields of an operations document count as cost, to be kept off the PCs of roles without "See costs and profit". The PRD names the flag but not the fields. | Part 12 §9.2; PERM-E3 | The list in Settings `cost_fields` (rates, amounts, bill totals, Paid Now); the server removes them before sending |
 
 ## EQ: engineering decisions that need client sign-off
 

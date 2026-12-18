@@ -20,7 +20,7 @@ The single source of progress from the starter to a production release. Requirem
 | 2 | Sync completion | 18 | 18 | 0 | 0 | 100% |
 | 3 | Shared books and shared services | 15 | 15 | 0 | 0 | 100% |
 | 4 | Masters (PRD Part 10) | 19 | 19 | 0 | 0 | 100% |
-| 5 | Operations (PRD Part 5) | 42 | 43 | 0 | 0 | 98% |
+| 5 | Operations (PRD Part 5) | 43 | 44 | 0 | 0 | 98% |
 | 6 | Inventory (PRD Part 6) | 0 | 22 | 0 | 0 | 0% |
 | 7 | Sales (PRD Part 7) | 0 | 23 | 0 | 0 | 0% |
 | 8 | Finance (PRD Part 8) | 5 | 60 | 0 | 0 | 8% |
@@ -30,7 +30,7 @@ The single source of progress from the starter to a production release. Requirem
 | 12 | Admin: Settings and Audit (PRD Part 12) | 0 | 7 | 0 | 0 | 0% |
 | 13 | Golden scenario (PRD Part 13) | 0 | 6 | 0 | 0 | 0% |
 | 14 | Packaging and release | 0 | 16 | 0 | 0 | 0% |
-| | **Overall** | **135** | **302** | **0** | **0** | **45%** |
+| | **Overall** | **136** | **303** | **0** | **0** | **45%** |
 
 The release step (P14) requires every step DONE or deferred in writing by the client.
 
@@ -113,6 +113,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | PD-36 | Numbering of beams received ready from a client | Sizing Output series (`SO-`) | A series of their own (new work) | `services/ops/sizing.py` | P5-42 |
 | PD-37 | Client yarn sent back before it is woven | No screen; "Yarn Returned" on the order is 0 | A return document (new work) | Operations | P5-41 |
 | PD-38 | Editing an entry whose yarn, beam or cloth another entry uses | Blocked until the later entry is cancelled | Re-post the later entries too (new work) | `services/ops/service.py` | P5-05 to P5-40 |
+| PD-39 | Which document fields are cost (hidden from roles without view_costs_profit) | Setting `cost_fields`: rates, amounts, bill totals, Paid Now | Any list, even empty (show all) | Settings: cost fields | P5-44 |
 
 ## Phase 0: Foundation in the starter
 
@@ -273,6 +274,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P5-40 | Job Work Orders: edit and cancel by reversal (service, RPC, buttons) | Part 5 §2.8 | BR-06, PERM-05, PERM-06, INV-E3, FIN-E2 | P5-39 | TI, SE, FB, QA | Tests: cancel nets every book to zero; edit keeps both versions in audit; reason required; Manager refused; server RPC refuses the same cases | DONE | `services/ops/service.py`; `tests/test_ops_rules.py`::test_edit_and_cancel_rules; `tests/test_operation_pages.py`; `zz_parity_test.sql` |
 | P5-41 | Optional job work order field on Bora Entry and beams; yarn reconciliation | Part 5 §2.8 | F-35, INV-R7 | P5-39 | TI, DE | 660 lbs example reconciles and flags over 3%; entries without an order still save (PD-25) | DONE | `tests/test_ops_production.py`; `tests/test_ops_rules.py`::test_job_order_shows_progress_and_entries_without_an_order_still_save |
 | P5-42 | Receive ready beams from a job work client | Part 5 §2.8 | BR-30 | P5-39 | FB, TI | Beams enter stock with owner = client, no sizing bill, optional order (PD-15) | DONE | `services/ops/sizing.py`; `tests/test_operation_pages.py`::test_client_beams_tab; `tests/test_ops_rules.py` |
+| P5-44 | Cost fields kept off the PCs of roles without view_costs_profit (added after review; Phase 6 values build on it) | Part 12 §9.2 | PERM-02, PERM-E3 | P5-03 | SE, TI, QA | Test: the server pull removes the `cost_fields` keys at every depth for a Manager and not for Owner or Accountant; the table cannot be read directly; the Owner edits the list; a Sizing Output still saves on a PC that has no order rate (PD-39) | DONE | `20270112000000_cost_privacy.sql`; `supabase/tests/zz_cost_privacy_test.sql`; `tests/test_cost_privacy.py`; setting `cost_fields` in `domain/settings.py` |
 | P5-43 | Job Work Orders: delivered meters and the Partly delivered status, from Job Work Delivery | Part 5 §2.8 | BR-30 | P7-18 | FB, TI, QA | Test: a delivery raises the order's delivered meters and status; yarn in delivered cloth shows in the reconciliation | TODO |  |
 
 ## Phase 6: Inventory (PRD Part 6)
@@ -291,12 +293,12 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P6-10 | Stock Movement History: page + UI test | Part 6 §3.7 | PERM-01 | P6-09 | DA, FB, QA | pytest-qt test passes: reference opens the source entry | TODO |  |
 | P6-11 | Waste Stock by source: query and service | Part 6 §3.5 | INV-R6 | P5-14 | DA, FB, QA | Tests pass: sizing waste 13.2 listed | TODO |  |
 | P6-12 | Waste Stock by source: page + UI test | Part 6 §3.5 | PERM-01 | P6-11 | DA, FB, QA | pytest-qt test passes: lbs by source | TODO |  |
-| P6-13 | Waste Sale (stock out, ledger Debit, gatepass out): local migration, server migration with RLS + RPC + pull | Part 6 §3.5 | BR-42, FIN-E1 | P6-12, P4-04 | FB, TI, OS, SE, QA | Waste sale table. `tests/test_database.py` passes; `rpc_test.sql` has allowed, denied and duplicate cases and passes | TODO |  |
+| P6-13 | Waste Sale (stock out, ledger Debit, gatepass out): local migration, server migration with RLS + RPC + pull | Part 6 §3.5 | BR-42, FIN-E1 | P6-12, P4-04 | FB, TI, OS, SE, QA | Document type `waste_sale` (ADR-0003, no table of its own): `private.doc_waste_sale` and its branch in `private.apply_document`; `zz_parity_test.sql` has allowed, denied and duplicate cases and passes | TODO |  |
 | P6-14 | Waste Sale (stock out, ledger Debit, gatepass out): service (one-transaction save + outbox + audit), applier, pull | Part 6 §3.5 | BR-42, FIN-E1 | P6-13 | FB, TI, OS, SE, QA | Service and fake-server sync tests pass: 23 lbs x 40 = 920 debit; block over waste balance; a failed save leaves no rows | TODO |  |
 | P6-15 | Waste Sale (stock out, ledger Debit, gatepass out): page + UI test | Part 6 §3.5 | PERM-01, SYNC-16 | P6-14 | FB, DA, QA | pytest-qt test passes: sale saved and listed; disallowed buttons hidden; unsynced state shown | TODO |  |
 | P6-16 | Waste Sale: edit and cancel by reversal (service, RPC, buttons) | Part 6 §3.5 | BR-06, PERM-05, PERM-06, INV-E3, FIN-E2 | P6-15 | TI, SE, FB, QA | Tests: cancel nets every book to zero; edit keeps both versions in audit; reason required; Manager refused; server RPC refuses the same cases | TODO |  |
 | P6-17 | Waste Sale: optional Paid Now and account | Part 6 §3.5 | BR-42 | P6-15 | FB, TI | Blank = ledger Debit only; amount = cash in (PD-24) | TODO |  |
-| P6-18 | Stock Adjustment (Owner only, reason required): local migration, server migration with RLS + RPC + pull | Part 6 §3.6 | BR-41, INV-06, PERM-08 | P6-08, P6-04 | FB, TI, SE, QA | Adjustment table. `tests/test_database.py` passes; `rpc_test.sql` has allowed, denied and duplicate cases and passes | TODO |  |
+| P6-18 | Stock Adjustment (Owner only, reason required): local migration, server migration with RLS + RPC + pull | Part 6 §3.6 | BR-41, INV-06, PERM-08 | P6-08, P6-04 | FB, TI, SE, QA | Document type `stock_adjustment` (ADR-0003, no table of its own): `private.doc_stock_adjustment` and its branch in `private.apply_document`; `zz_parity_test.sql` has allowed, denied and duplicate cases and passes | TODO |  |
 | P6-19 | Stock Adjustment (Owner only, reason required): service (one-transaction save + outbox + audit), applier, pull | Part 6 §3.6 | BR-41, INV-06, PERM-08 | P6-18 | FB, TI, SE, QA | Service and fake-server sync tests pass: 292 vs 295 writes -3; non-Owner refused by RPC; a failed save leaves no rows | TODO |  |
 | P6-20 | Stock Adjustment (Owner only, reason required): page + UI test | Part 6 §3.6 | PERM-01, SYNC-16 | P6-19 | FB, DA, QA | pytest-qt test passes: system quantity shown; reason required; disallowed buttons hidden; unsynced state shown | TODO |  |
 | P6-21 | Stock Adjustment: edit and cancel by reversal (service, RPC, buttons) | Part 6 §3.6 | BR-06, PERM-05, PERM-06, INV-E3, FIN-E2 | P6-20 | TI, SE, FB, QA | Tests: cancel nets every book to zero; edit keeps both versions in audit; reason required; Manager refused; server RPC refuses the same cases | TODO |  |
@@ -322,7 +324,7 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | P7-14 | Sales Return (thans back to stock, ledger Credit, gatepass in): page + UI test | Part 7 §4.2 | PERM-01, SYNC-16 | P7-13 | FB, DA, QA | pytest-qt test passes: only thans of the chosen invoice listed; disallowed buttons hidden; unsynced state shown | TODO |  |
 | P7-15 | Sales Return: edit and cancel by reversal (service, RPC, buttons) | Part 7 §4.2 | BR-06, PERM-05, PERM-06, INV-E3, FIN-E2 | P7-14 | TI, SE, FB, QA | Tests: cancel nets every book to zero; edit keeps both versions in audit; reason required; Manager refused; server RPC refuses the same cases | TODO |  |
 | P7-16 | Sales Return against a paid invoice | Part 7 §4.2 | BR-53, FIN-07 | P7-14 | TI | Excess kept as advance (default) or refunded by payment (PD-14) | TODO |  |
-| P7-17 | Job Work Delivery and Conversion Bill: local migration, server migration with RLS + RPC + pull | Part 7 §4.3 | BR-54, F-21 | P5-39, P3-06 | FB, TI, OS, SE, QA | Delivery tables. `tests/test_database.py` passes; `rpc_test.sql` has allowed, denied and duplicate cases and passes | TODO |  |
+| P7-17 | Job Work Delivery and Conversion Bill: local migration, server migration with RLS + RPC + pull | Part 7 §4.3 | BR-54, F-21 | P5-39, P3-06 | FB, TI, OS, SE, QA | Document type `job_delivery` (ADR-0003, no table of its own): `private.doc_job_delivery` and its branch in `private.apply_document`; `zz_parity_test.sql` has allowed, denied and duplicate cases and passes. **Brought forward** to close P5-43; its page (P7-19) stays in Phase 7 | TODO |  |
 | P7-18 | Job Work Delivery and Conversion Bill: service (one-transaction save + outbox + audit), applier, pull | Part 7 §4.3 | BR-54, F-21 | P7-17 | FB, TI, OS, SE, QA | Service and fake-server sync tests pass: 1,000 m gives 20,400; only that client's thans; per meter and per yard (OQ-02); a failed save leaves no rows | TODO |  |
 | P7-19 | Job Work Delivery and Conversion Bill: page + UI test | Part 7 §4.3 | PERM-01, SYNC-16 | P7-18 | FB, DA, QA | pytest-qt test passes: thans of the client listed; disallowed buttons hidden; unsynced state shown | TODO |  |
 | P7-20 | Job Work Delivery: edit and cancel by reversal (service, RPC, buttons) | Part 7 §4.3 | BR-06, PERM-05, PERM-06, INV-E3, FIN-E2 | P7-19 | TI, SE, FB, QA | Tests: cancel nets every book to zero; edit keeps both versions in audit; reason required; Manager refused; server RPC refuses the same cases | TODO |  |

@@ -11,8 +11,8 @@ insert into public.app_user (user_id, full_name, role) values
 do $$
 declare r jsonb; d jsonb; k text;
 begin
-    assert (select count(*) from public.app_setting) = 31, 'defaults not seeded once';
-    assert (select count(*) from public.app_setting where version = 1 and change_id > 0) = 31, 'seed versions';
+    assert (select count(*) from public.app_setting) = 32, 'defaults not seeded once';
+    assert (select count(*) from public.app_setting where version = 1 and change_id > 0) = 32, 'seed versions';
 
     -- every seeded value passes its own check
     for k, d in select s.key, s.value from public.app_setting s loop
@@ -21,7 +21,7 @@ begin
 
     perform set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-0000000000b1', true);
     set local role authenticated;
-    assert (select count(*) from public.sf_pull_settings(0)) = 31, 'a Manager cannot read settings';
+    assert (select count(*) from public.sf_pull_settings(0)) = 32, 'a Manager cannot read settings';
     r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'wastage_pct',
         'value', '4', 'base_version', 1));
     assert r ->> 'status' = 'rejected', 'a Manager changed a setting: ' || r::text;

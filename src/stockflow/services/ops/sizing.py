@@ -191,13 +191,17 @@ class SizingOutput(DocType):
         wastage_pct = q6(wastage / sent * 100)
         if wastage_pct > Decimal(read(conn, "sizing_wastage_alert_pct")):
             ctx.warnings.append(f"sizing wastage is {display(wastage_pct)}%")
-        rate = Decimal(order["rate"])
         basis = order["rate_basis"]
         charged = Decimal(len(beams)) if basis == "beam" else in_beams + returned + wastage
-        expected = q6(rate * charged)
-        bill = number(data, "bill", default=expected)
-        if bill != expected:
-            ctx.warnings.append(f"the bill differs from the expected {display(expected)}")
+        if order["rate"] is None:
+            # this PC was sent the order without its rate (PD-39): the server works out the bill when it receives this
+            expected = None
+            bill = number(data, "bill") if data.get("bill") not in (None, "") else None
+        else:
+            expected = q6(Decimal(order["rate"]) * charged)
+            bill = number(data, "bill", default=expected)
+            if bill != expected:
+                ctx.warnings.append(f"the bill differs from the expected {display(expected)}")
         due = as_date(data.get("due_date"), "due_date") if data.get("due_date") else None
         due = due or formulas.due_date(ctx.on, party["credit_days"])
         owner, owner_party = order["owner"], order["owner_party_id"]
@@ -243,7 +247,7 @@ class SizingOutput(DocType):
                 p.movement("sizing_out", "tana_store", returned, "lbs", lot_id=order["lot_id"], **who)
             if wastage:
                 p.movement("sizing_out", "waste", wastage, "lbs", lot_id=order["lot_id"], waste_source="sizing", **who)
-            if bill > 0:
+            if bill is not None and bill > 0:
                 bill_id = p.bill("sizing_out", "payable", party["id"], bill_no=ctx.doc_no, due_date=due, total=bill)
                 p.ledger("sizing_bill", party["id"], credit=s(bill) or "0")
                 advances.apply(p, party["id"], bill_id)

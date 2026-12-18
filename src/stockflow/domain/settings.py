@@ -74,6 +74,22 @@ DEFAULTS: dict[str, Any] = {
     "label_height_mm": "30",
     "over_limit_action": "warn",  # OQ-06: the value a new party starts with
     "loom_rpm_defaults": {"Normal Power Loom": "144", "Automatic Loom": "144"},  # BR-84; none given for Air Jet
+    # PD-39: keys removed from documents sent to a role without view_costs_profit (PERM-E3); the Owner may edit the list
+    "cost_fields": [
+        "rate",
+        "rate_per_lb",
+        "rate_per_10",
+        "amount",
+        "bill_total",
+        "paid_now",
+        "expected_bill",
+        "bill",
+        "cost",
+        "than_cost",
+        "beam_cost",
+        "value",
+        "conversion_amount",
+    ],
 }
 
 
@@ -163,6 +179,17 @@ def _rpms(key: str, value: Any) -> dict[str, str]:
     return {str(name): _number(key, rpm, top=2000, above_zero=True) for name, rpm in value.items()}
 
 
+_FIELD_NAME = re.compile(r"[a-z][a-z0-9_]{0,40}")
+
+
+def _cost_fields(key: str, value: Any) -> list[str]:
+    if not isinstance(value, list) or not all(isinstance(v, str) and _FIELD_NAME.fullmatch(v) for v in value):
+        raise ValidationError(key, "give field names in lower case, such as rate_per_lb")
+    if len(set(value)) != len(value):
+        raise ValidationError(key, "a field name is listed twice")
+    return list(value)
+
+
 _CHECKS: dict[str, Callable[[str, Any], Any]] = {
     "factory_name": _text,
     "factory_address": _text,
@@ -195,6 +222,7 @@ _CHECKS: dict[str, Callable[[str, Any], Any]] = {
     "label_width_mm": lambda k, v: _number(k, v, top=300, above_zero=True),
     "label_height_mm": lambda k, v: _number(k, v, top=300, above_zero=True),
     "loom_rpm_defaults": _rpms,
+    "cost_fields": _cost_fields,
 }
 _DECIMALS = {k for k, v in DEFAULTS.items() if isinstance(v, str) and _NUMBER.fullmatch(v)}
 
