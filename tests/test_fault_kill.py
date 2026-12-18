@@ -16,7 +16,7 @@ import json, os, sys
 from pathlib import Path
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
-from stockflow.services import party_service
+from stockflow.services import masters, party_service
 from stockflow.sync.engine import SyncEngine
 
 conn = connect(Path(sys.argv[1]))
@@ -66,8 +66,8 @@ def stored(db_path):
 def test_killed_in_the_middle_of_a_save_leaves_nothing(db_path):
     fresh(db_path)
     die_after_outbox = """
-        real = party_service.audit
-        party_service.audit = lambda *a, **k: os._exit(9)  # the party and outbox rows are written, not committed
+        real = masters.audit
+        masters.audit = lambda *a, **k: os._exit(9)  # the party and outbox rows are written, not committed
         service.create(party)
     """
     assert run(die_after_outbox, db_path) == 9

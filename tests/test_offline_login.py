@@ -6,8 +6,10 @@ import pytest
 from test_auth_service import FakeAuth, profile
 
 from stockflow.domain.errors import SignInError, WrongPassword
+from stockflow.domain.session import Session
 from stockflow.services.auth_service import AuthService
 from stockflow.services.offline_login import OfflineLogin
+from stockflow.services.settings_service import SettingsService
 
 NOW = datetime(2026, 12, 17, 9, 0, tzinfo=UTC)
 
@@ -70,7 +72,7 @@ def test_expires_after_the_day_limit_and_a_clock_set_back_is_refused(setup, conn
     clock.now = NOW - timedelta(days=1)
     with pytest.raises(SignInError, match="date"):
         service.sign_in("owner@x.pk", "pw")
-    conn.execute("INSERT INTO app_setting (key, value) VALUES ('offline_login_days', '10')")
+    SettingsService(conn, Session.builtin("owner", "u1")).set("offline_login_days", 10)
     clock.now = NOW + timedelta(days=9)
     assert service.sign_in("owner@x.pk", "pw").offline
 

@@ -56,6 +56,14 @@ Three groups:
 | PD-28 | Weaver Wages has a "B-Grade Deduction (if enabled)", but no setting enables it and no field holds the penalty per meter. | Part 8 §5.10; Part 12 §9.4 | No B-grade deduction until the fields are specified |
 | PD-29 | The permission table has special flags (override_credit_limit, view_costs_profit, view_salaries, approve_large_expense, lock_month) but does not say who holds each by default. | Part 12 §9.2; PERM-07, PERM-09 | Owner holds all; Accountant sees costs, profit and salaries; Manager and Viewer hold none. The Owner can change them per role |
 | PD-30 | "Admin: Users, Roles, Settings" is Owner only in the table, and custom roles can tick any permission. May a custom role manage users or roles? | Part 12 §9.1, §9.2; PERM-03 | No: the server allows user and role changes to the Owner role only, and the Owner role cannot be edited |
+| PD-31 | The number series list in Settings has no prefix for Waste Sale or Stock Adjustment, but their field tables show WS-004 and ADJ-003. | Part 12 §9.4; Part 6 §3.5, §3.6 | Both are included, as `WS-` and `ADJ-`, and can be changed like the other prefixes |
+| PD-32 | Salary and wage sheet numbers are shown as SAL-2026-12 and WG-2026-12-A. What is the last letter, and how is a second sheet of one month numbered? | Part 8 §5.9, §5.10 | The letter counts the sheets of that month (A, B, C). The first salary sheet has none, a second is SAL-2026-12-B |
+| PD-33 | Who may set a party's Opening Balance on the Parties screen, and what date does its ledger entry carry? | Part 10 §7.1; Part 8 §5.5; FIN-17 | Needs the manual-ledger permission; typed date, today if blank; changing it needs a reason |
+| PD-34 | RPM defaults are given as 144 / 144–210 / up to 1,000. What is the default for Automatic and Air Jet looms? | Part 10 §7.3; BR-84 | Automatic 144, none for Air Jet; changeable in Settings |
+| PD-35 | A Manager adds Daily Expenses (Paid From is an account) but has no permission to view Cash and Bank Accounts. | Part 8 §5.8; Part 12 §9.2 | No access for now; settle before the expenses screen |
+| PD-36 | A ready beam received from a job-work client has no number series of its own. | Part 5 §2.8 | Numbered in the Sizing Output series (`SO-`) |
+| PD-37 | The yarn reconciliation has "Yarn Returned", but no screen returns unwoven client yarn. | Part 5 §2.8 | Shows 0 until a return document is specified |
+| PD-38 | Editing or cancelling an entry whose yarn, beam or cloth a later entry already uses is not described. | Part 12 §9.2 | Blocked; cancel the later entry first |
 
 ## EQ: engineering decisions that need client sign-off
 

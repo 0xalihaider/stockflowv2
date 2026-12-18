@@ -38,7 +38,8 @@ class Server:
         return {"status": "applied", "version": row["version"], "party_code": row["party_code"]}
 
     def pull(self, rpc, params):
-        assert rpc == "sf_pull_parties"
+        if rpc != "sf_pull_parties":
+            return []
         newer = sorted(
             (r for r in self.parties.values() if r["change_id"] > params["since"]), key=lambda r: r["change_id"]
         )
