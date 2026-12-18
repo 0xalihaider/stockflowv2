@@ -114,6 +114,8 @@ The release step (P14) requires every step DONE or deferred in writing by the cl
 | PD-37 | Client yarn sent back before it is woven | No screen; "Yarn Returned" on the order is 0 | A return document (new work) | Operations | P5-41 |
 | PD-38 | Editing an entry whose yarn, beam or cloth another entry uses | Blocked until the later entry is cancelled | Re-post the later entries too (new work) | `services/ops/service.py` | P5-05 to P5-40 |
 | PD-39 | Which document fields are cost (hidden from roles without view_costs_profit) | Setting `cost_fields`: rates, amounts, bill totals, Paid Now | Any list, even empty (show all) | Settings: cost fields | P5-44 |
+| PD-40 | Stock Value (Own) beyond yarn | Yarn at lot rate, marked Partial | Beam and cloth value once the Cost Sheet exists | Stock Summary card | P6-01 |
+| PD-41 | Opening worker advances before the Advances module | Kept on the Opening Stock document and read as the advance balance | Moves to the Advances ledger at P8-40 | Opening Stock | P6-22 |
 
 ## Phase 0: Foundation in the starter
 

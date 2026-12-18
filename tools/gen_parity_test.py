@@ -26,8 +26,8 @@ STAMP = "2026-12-18T00:00:00.000+00:00"
 
 # table -> columns that must match the server line for line
 BOOKS = {
-    "stock_movement": "place quantity unit lot_id beam_id than_id quality_id grade loom_id owner source_type "
-    "source_id source_no move_date reverses_id",
+    "stock_movement": "place quantity unit lot_id beam_id than_id quality_id grade loom_id owner owner_party_id "
+    "waste_source source_type source_id source_no move_date reverses_id",
     "ledger_line": "party_id debit credit source_type source_id source_no entry_date reverses_id",
     "cash_line": "account_id money_in money_out source_type source_id entry_date reverses_id",
     "bill": "direction party_id bill_no total due_date source_id",
@@ -125,6 +125,36 @@ def _scenario(conn):
         finish = step(w.save("beam_finish", {"date": date(2026, 12, 20), "load_id": load}))
         cancel(finish)
         step(w.save("beam_finish", {"date": date(2026, 12, 21), "load_id": load}))
+
+        # Part 6: waste sold (with and without Paid Now), counting differences in every store
+        from ops_support import party
+
+        from stockflow.services.ops.inventory import waste_groups
+
+        buyer = party(conn, "Example Waste Dealer", "Waste Buyer", credit_days=30)
+        push()
+        in_stock = sum((g["lbs"] for g in waste_groups(conn)), Decimal(0))
+        first = (in_stock / 8).quantize(Decimal("0.001"))
+        sale = step(w.save("waste_sale", {"date": date(2026, 12, 22), "party_id": buyer, "weight": str(first),
+                                          "rate": "40", "received_now": "300", "received_into": w.account}))  # fmt: skip
+        edit(sale, "waste_sale", weight=str(first * 2))
+        cancel(sale)
+        step(w.save("waste_sale", {"date": date(2026, 12, 23), "party_id": buyer, "weight": str(first * 3),
+                                   "rate": "42.5", "vehicle_no": "LEA-123"}))  # fmt: skip
+        left = sum((g["lbs"] for g in waste_groups(conn, "sizing")), Decimal(0))
+        step(w.save("stock_adjustment", {"date": date(2026, 12, 24), "place": "waste", "waste_source": "sizing",
+                                         "counted": str(left + Decimal("0.5")), "adjust_reason": "Found a bag"}))  # fmt: skip
+        ends = sum((g["lbs"] for g in waste_groups(conn, "beam_ends")), Decimal(0))
+        step(w.save("stock_adjustment", {"date": date(2026, 12, 24), "place": "waste", "waste_source": "beam_ends",
+                                         "counted": str(ends - 5), "adjust_reason": "Sold by weight"}))  # fmt: skip
+        bana = w.stock("bana_store", lot_id=w.lot("B-032"))
+        adjustment = step(w.save("stock_adjustment", {"date": date(2026, 12, 24), "place": "bana_store",
+                                                      "lot_id": w.lot("B-032"), "counted": str(bana - 3),
+                                                      "adjust_reason": "Bag weight short"}))  # fmt: skip
+        edit(adjustment, "stock_adjustment", counted=str(bana - 4))
+        step(w.save("stock_adjustment", {"date": date(2026, 12, 24), "place": "grey_cloth", "than_id": than,
+                                         "counted": str(w.stock("grey_cloth", than_id=than) - Decimal("1.5")),
+                                         "adjust_reason": "Cut for a sample"}))  # fmt: skip
     return server.calls
 
 

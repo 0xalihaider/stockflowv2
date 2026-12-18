@@ -210,6 +210,12 @@ def choices(conn: sqlite3.Connection, key: str, keep: str | None = None) -> list
         looms = conn.execute("SELECT id, loom_no, active FROM loom ORDER BY loom_no").fetchall()
         wanted = key == "running_looms"
         return [(r["id"], r["loom_no"]) for r in looms if (r["active"] and (r["id"] in busy) == wanted) or r[0] == keep]
+    if key == "all_lots":  # Stock Adjustment: any lot, even one that is empty, may be counted
+        every = conn.execute("SELECT id, lot_no, use FROM yarn_lot ORDER BY lot_no").fetchall()
+        return [(r["id"], f"{r['lot_no']} ({r['use']})") for r in every]
+    if key == "all_thans":
+        cloth = conn.execute("SELECT id, than_no, meters, grade FROM than ORDER BY doc_date, than_no").fetchall()
+        return [(r["id"], f"{r['than_no']} ({display(Decimal(r['meters']))} m, grade {r['grade']})") for r in cloth]
     sql, label = _LISTS[key]
     return [(r[0], label(r)) for r in conn.execute(sql, {"keep": keep}).fetchall()]
 

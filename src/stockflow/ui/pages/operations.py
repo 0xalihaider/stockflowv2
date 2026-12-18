@@ -175,6 +175,39 @@ SPECS = {
             F("notes", "Notes"),
         ),
     ),
+    "waste_sale": Spec(
+        "waste_sale",
+        (
+            F("date", "Date", "date"),
+            F("party_id", "Buyer", "ref", "parties"),
+            F("weight", "Weight (lbs)", "number"),
+            F("rate", "Rate per lb", "number"),
+            F("credit_days", "Credit Days", "number"),
+            F("received_now", "Received Now", "number"),
+            F("received_into", "Received Into", "ref", "accounts"),
+            F("vehicle_no", "Vehicle No"),
+            F("notes", "Notes"),
+        ),
+        summary=(("amount", "Amount"), ("due_date", "Due Date"), ("gatepass_no", "Gatepass")),
+    ),
+    "stock_adjustment": Spec(
+        "stock_adjustment",
+        (
+            F("date", "Date", "date"),
+            F(
+                "place", "Stock Place", "choice", default="tana_store",
+                options=(("tana_store", "Tana store"), ("bana_store", "Bana store"),
+                         ("grey_cloth", "Grey cloth"), ("waste", "Waste")),
+            ),
+            F("lot_id", "Lot", "ref", "all_lots"),
+            F("than_id", "Than", "ref", "all_thans"),
+            F("waste_source", "Waste Source", "choice",
+              options=(("sizing", "Sizing"), ("bana", "Bana"), ("beam_ends", "Beam ends"))),
+            F("counted", "Counted Quantity", "number"),
+            F("adjust_reason", "Reason", "text"),
+        ),
+        summary=(("system", "System Quantity"), ("difference", "Difference")),
+    ),
     "payment": Spec(
         "payment",
         (
@@ -333,6 +366,24 @@ class JobOrderPage(DocumentPage):
         self.extra_info.setText("")
 
 
+class StockAdjustmentPage(DocumentPage):
+    """Only the item of the chosen place is asked for: a lot, a than or a waste source."""
+
+    def __init__(self, conn: sqlite3.Connection, session: Session, **kw: Any) -> None:
+        super().__init__(conn, session, SPECS["stock_adjustment"], **kw)
+        self._show_item()
+
+    def _show_item(self) -> None:
+        place = self.form.field("place").value()
+        for name, places in (("lot_id", ("tana_store", "bana_store")), ("than_id", ("grey_cloth",)),
+                             ("waste_source", ("waste",))):  # fmt: skip
+            self.form.set_visible(name, place in places)
+
+    def _preview(self) -> None:
+        self._show_item()
+        super()._preview()
+
+
 class PaymentPage(DocumentPage):
     """Bills are listed with the amount suggested oldest first (FIN-06); the person may change it."""
 
@@ -409,4 +460,5 @@ PAGES: dict[str, Callable[..., Any]] = {
     "operations.doffing": DoffingPage,
     "operations.job_work_orders": JobOrderPage,
     "finance.make_payment": PaymentPage,
+    "inventory.stock_adjustment": StockAdjustmentPage,
 }

@@ -1,8 +1,8 @@
 """Do the books agree (FIN-E4, INV-R)? Read only. Refused entries are left out, as in every total.
 
 INV-R1 to R6 are checked as far as movements alone allow: stock never negative, and each place is only changed
-by the documents that may change it. Comparing them with beam lengths, sizing weights and job-work orders
-(INV-R2, R4, R7) needs those documents' own tables, so their steps add those checks here.
+by the documents that may change it. INV-R4 (beams against their length) and INV-R5 (cloth in stock against the
+doffed thans) compare movements with the documents; INV-R2 and INV-R7 come with job work delivery.
 """
 
 from __future__ import annotations
@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from stockflow.services import books
+from stockflow.services.inventory.stock import than_status
 
 _YARN = {"bora", "sizing_in", "sizing_out", "production", "adjustment"}
 _SOURCES = {  # rule -> (place, documents allowed to change it)
@@ -108,5 +109,35 @@ def _money(conn: sqlite3.Connection) -> Iterator[Finding]:
             yield Finding("FIN-E4 account", row["name"])
 
 
+def _beams(conn: sqlite3.Connection) -> Iterator[Finding]:
+    """INV-R4: a beam is ready once or on a loom, and never holds more meters than it was made with."""
+    for beam in conn.execute("SELECT id, beam_no, length FROM beam"):
+        ready = books.stock_balance(conn, "beams_ready", beam_id=beam["id"])
+        meters = books.stock_balance(conn, "on_loom", beam_id=beam["id"])
+        if ready not in (0, 1):
+            yield Finding("INV-R4", f"beam {beam['beam_no']} is ready {ready} times")
+        elif ready == 1 and meters != 0:
+            yield Finding("INV-R4", f"beam {beam['beam_no']} is ready and on a loom")
+        if meters > Decimal(beam["length"]):
+            yield Finding("INV-R4", f"beam {beam['beam_no']} has {meters} m, more than its {beam['length']} m")
+    known = {r[0] for r in conn.execute("SELECT id FROM beam")}
+    for row in conn.execute(
+        "SELECT beam_id, dsum(quantity) AS total FROM stock_movement_live "
+        "WHERE place IN ('beams_ready','on_loom') GROUP BY beam_id"
+    ):
+        if row["beam_id"] not in known and Decimal(row["total"]) != 0:
+            yield Finding("INV-R4", f"beam {row['beam_id']} has stock but no Sizing Output")
+
+
+def _cloth(conn: sqlite3.Connection) -> Iterator[Finding]:
+    """INV-R5: the cloth in stock by quality and by than is the same meters, and every meter has a doffed than."""
+    by_than = Decimal(0)
+    for row in conn.execute("SELECT id FROM than"):
+        by_than += than_status(conn, row["id"])[1]
+    in_stock = books.stock_balance(conn, "grey_cloth")
+    if by_than != in_stock:
+        yield Finding("INV-R5", f"grey cloth is {in_stock} m by place but {by_than} m by than")
+
+
 def reconcile(conn: sqlite3.Connection) -> list[Finding]:
-    return [*_stock(conn), *_reversals(conn), *_money(conn)]
+    return [*_stock(conn), *_beams(conn), *_cloth(conn), *_reversals(conn), *_money(conn)]

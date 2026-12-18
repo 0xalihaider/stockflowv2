@@ -65,6 +65,8 @@ Three groups:
 | PD-37 | The yarn reconciliation has "Yarn Returned", but no screen returns unwoven client yarn. | Part 5 §2.8 | Shows 0 until a return document is specified |
 | PD-38 | Editing or cancelling an entry whose yarn, beam or cloth a later entry already uses is not described. | Part 12 §9.2 | Blocked; cancel the later entry first |
 | PD-39 | Which fields of an operations document count as cost, to be kept off the PCs of roles without "See costs and profit". The PRD names the flag but not the fields. | Part 12 §9.2; PERM-E3 | The list in Settings `cost_fields` (rates, amounts, bill totals, Paid Now); the server removes them before sending |
+| PD-40 | What makes up Stock Value (Own) beyond yarn at lot rate: beam cost (sizing charge, tana and bana yarn) and grey cloth value. These need the Cost Sheet (Phase 9). | Part 6 §3.1; F-30 | The card shows yarn at lot rate only and says "Partial"; beam and cloth values stay blank until the Cost Sheet exists |
+| PD-41 | Opening worker advances before the Advances module (P8-40 to P8-43) exists. | Part 6 §3.7 | Stored on the Opening Stock document; the Masters screen reads them as the advance balance until P8-40 |
 
 ## EQ: engineering decisions that need client sign-off
 

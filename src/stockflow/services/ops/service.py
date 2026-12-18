@@ -25,6 +25,7 @@ from stockflow.services.ops.base import (
     check_not_negative,
     child_post_id,
 )
+from stockflow.services.ops.inventory import StockAdjustment, WasteSale
 from stockflow.services.ops.purchase import BoraEntry, Payment
 from stockflow.services.ops.sizing import ClientBeams, SizingInput, SizingOutput
 from stockflow.services.ops.weaving import (
@@ -47,7 +48,7 @@ TYPES: dict[str, DocType] = {
     t.name: t
     for t in (
         BoraEntry(), SizingInput(), SizingOutput(), ClientBeams(), BeamLoading(), BeamFinish(), Production(),
-        Doffing(), LoomState(), JobOrder(), Payment(),
+        Doffing(), LoomState(), JobOrder(), Payment(), WasteSale(), StockAdjustment(),
     )
 }  # fmt: skip
 

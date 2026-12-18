@@ -22,18 +22,22 @@ from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
 from stockflow.services import masters
 from stockflow.services.conflict_service import ConflictService
+from stockflow.services.inventory import StockFilter
+from stockflow.services.ops import TYPES
 from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
+from stockflow.ui.pages import stock_page
 from stockflow.ui.pages.conflicts import ConflictsDialog
 from stockflow.ui.pages.document_page import DocumentPage
 from stockflow.ui.pages.loom_board import LoomBoardPage
 from stockflow.ui.pages.master_page import MasterPage
-from stockflow.ui.pages.operations import PAGES, PaymentPage
+from stockflow.ui.pages.operations import PAGES, SPECS, PaymentPage
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.payables import PayablesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
 from stockflow.ui.pages.production import ProductionPage
 from stockflow.ui.pages.roles import RolesPage
 from stockflow.ui.pages.sizing_output import SizingOutputTabs
+from stockflow.ui.pages.stock_page import StockPage, StockTabs, SummaryPage
 from stockflow.ui.pages.users import UsersPage
 
 _KEY = Qt.ItemDataRole.UserRole
@@ -125,11 +129,62 @@ class MainWindow(QMainWindow):
             payables = PayablesPage(conn, session)
             payables.pay_requested.connect(self._pay_bill)
             return payables
+        inventory = self._inventory_page(sub.key, conn, session)
+        if inventory is not None:
+            return inventory
         if sub.key == "admin.users":
             return UsersPage(UserAdminService(gateway))
         if sub.key == "admin.roles":
             return RolesPage(RoleAdminService(gateway))
         return PlaceholderPage(sub.label)
+
+    def _inventory_page(self, key: str, conn: sqlite3.Connection, session: Session) -> QWidget | None:
+        """The Inventory screens (Part 6) and the two links they share: drill to movements, open the source entry."""
+        page: QWidget
+        if key == "inventory.stock_summary":
+            page = SummaryPage(conn, session)
+        elif key == "inventory.grey_cloth_stock":
+            page = StockTabs(
+                ("By Quality", StockPage(conn, session, stock_page.CLOTH_BY_QUALITY)),
+                ("By Than", StockPage(conn, session, stock_page.CLOTH_BY_THAN)),
+            )
+        elif key == "inventory.waste":
+            page = StockTabs(
+                ("Waste Stock", StockPage(conn, session, stock_page.WASTE)),
+                ("Waste Sale", DocumentPage(conn, session, SPECS["waste_sale"], store=self.attachments)),
+            )
+        else:
+            view = {
+                "inventory.yarn_stock": stock_page.YARN,
+                "inventory.beam_stock": stock_page.BEAMS,
+                "inventory.movement_history": stock_page.MOVEMENTS,
+            }.get(key)
+            if view is None:
+                return None
+            page = StockPage(conn, session, view)
+        page.drill_requested.connect(self._show_movements)  # type: ignore[attr-defined]
+        if hasattr(page, "source_requested"):
+            page.source_requested.connect(self._open_source)
+        return page
+
+    @Slot(object)
+    def _show_movements(self, wanted: object) -> None:
+        page = self._pages.get("inventory.movement_history")
+        if isinstance(page, StockPage) and isinstance(wanted, StockFilter):
+            self.open_page("inventory.movement_history")
+            page.apply(wanted)
+
+    @Slot(str)
+    def _open_source(self, source_id: str) -> None:
+        """Stock Movement History: the Reference opens the entry that made the movement (§3.7)."""
+        row = self.conn.execute("SELECT doc_type FROM document WHERE id=?", (source_id,)).fetchone()
+        kind = TYPES.get(row[0]) if row else None
+        if kind is None or kind.menu not in self._pages:
+            return  # a movement of a role's own screen it may not open, or one without a document
+        self.open_page(kind.menu)
+        opener = getattr(self._pages[kind.menu], "load", None)
+        if callable(opener):
+            opener(source_id)
 
     def _add_page(self, key: str, item: QTreeWidgetItem, page: QWidget) -> None:
         item.setData(0, _KEY, key)
@@ -183,7 +238,10 @@ class MainWindow(QMainWindow):
         self._reload_masters()
 
     def _reload_masters(self) -> None:
-        kinds = (MasterPage, DocumentPage, SizingOutputTabs, ProductionPage, LoomBoardPage, PayablesPage)
+        kinds = (
+            MasterPage, DocumentPage, SizingOutputTabs, ProductionPage, LoomBoardPage, PayablesPage,
+            StockPage, StockTabs, SummaryPage,
+        )  # fmt: skip
         for page in self._pages.values():
             if isinstance(page, kinds):
                 page.reload()

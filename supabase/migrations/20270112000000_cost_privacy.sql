@@ -5,7 +5,7 @@
 -- directly any more: the only way to read documents is sf_pull_documents.
 
 insert into public.app_setting (key, value) values
-    ('cost_fields', '["rate", "rate_per_lb", "rate_per_10", "amount", "bill_total", "paid_now", "expected_bill", "bill", "cost", "than_cost", "beam_cost", "value", "conversion_amount"]');
+    ('cost_fields', '["rate", "rate_per_lb", "rate_per_10", "amount", "bill_total", "paid_now", "received_now", "expected_bill", "bill", "cost", "than_cost", "beam_cost", "value", "conversion_amount"]');
 
 alter function private.setting_ok(text, jsonb) rename to setting_ok_p5;
 create function private.setting_ok(k text, v jsonb) returns boolean

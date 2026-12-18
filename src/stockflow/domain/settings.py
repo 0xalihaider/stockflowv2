@@ -82,6 +82,7 @@ DEFAULTS: dict[str, Any] = {
         "amount",
         "bill_total",
         "paid_now",
+        "received_now",
         "expected_bill",
         "bill",
         "cost",

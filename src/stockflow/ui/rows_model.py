@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt
+from PySide6.QtGui import QBrush, QColor
 
 from stockflow.domain.money import display
 
@@ -17,10 +18,15 @@ class RowsModel(QAbstractTableModel):
     """Read-only grid model with Qt's fetch-more pattern; data() stays cheap."""
 
     def __init__(
-        self, columns: list[tuple[str, str]], fetch_page: Callable[[int, int], list[Any]], page_size: int = 200
+        self,
+        columns: list[tuple[str, str]],
+        fetch_page: Callable[[int, int], list[Any]],
+        page_size: int = 200,
+        shade: Callable[[Any], str | None] | None = None,
     ) -> None:
         super().__init__()
         self._cols, self._fetch, self._page = columns, fetch_page, page_size
+        self._shade = shade  # a colour name for a row, or None
         self._rows: list[Any] = []
         self._exhausted = False
 
@@ -48,6 +54,11 @@ class RowsModel(QAbstractTableModel):
             if isinstance(value, Decimal):
                 return display(value)
             return "" if value is None else str(value)
+        if role == Qt.ItemDataRole.BackgroundRole and self._shade is not None:
+            colour = self._shade(self._rows[index.row()])
+            return QBrush(QColor(colour)) if colour else None
+        if role == Qt.ItemDataRole.ForegroundRole and self._shade is not None and self._shade(self._rows[index.row()]):
+            return QBrush(QColor("#111111"))
         if role == Qt.ItemDataRole.TextAlignmentRole and isinstance(value, Decimal):
             return int(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         return None
