@@ -5,10 +5,11 @@ Checks:
   1. SKILL.md frontmatter (name = folder, description present, <= 1024 chars, no angle brackets)
   2. Required SKILL.md sections and size (< 500 lines)
   3. Every referenced file exists (references/*, scripts/*, root docs)
-  4. Formula coverage: F-01..F-35 in FORMULAS_REFERENCE.md and in the oracle
-  5. Every rule ID cited anywhere is defined in a rule file
+  4. Formula coverage: F-01..F-50 (PRD v3 Part 16) in FORMULAS_REFERENCE.md and in the oracle
+  5. Every rule ID cited anywhere is defined in a rule file (CC-xx corner cases: in PRD v3 Part 17)
   6. Eval files: >= 5 scenarios per skill, rule_refs defined, oracle_checks pass
-  7. PRD fidelity: permission table and Part 16 questions copied verbatim
+  7. PRD fidelity: permission table (Part 14 sec 10.2) and Part 20 questions copied verbatim;
+     no file outside docs/ points at the archived PRD v2 as the current PRD
   8. Contradiction probes: settings values consistent, forbidden statements absent
 Exit code 0 = all checks passed.
 """
@@ -23,7 +24,9 @@ from pathlib import Path
 
 ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent
 SKILLS = ROOT / ".claude" / "skills"
-PRD = ROOT / "docs" / "prd" / "StockFlow-PRD-v2.md"
+PRD = ROOT / "docs" / "prd" / "StockFlow-PRD-v3.md"  # PRD v3 (21 Dec 2026); v2 is in docs/prd/archive/
+FORMULA_COUNT = 50  # F-01 .. F-50 (PRD v3 Part 16)
+PART20_QUESTIONS = 19  # PRD v3 Part 20: 10 still open from v2 + 9 new
 EXPECTED_SKILLS = [
     "stockflow-domain-expert",
     "stockflow-transaction-integrity",
@@ -75,7 +78,7 @@ RULE_FILES = [
     "FORMULAS_REFERENCE.md",
 ]
 ID_RE = re.compile(
-    r"\b(BR-\d{2}|INV-(?:R|E)?\d{1,2}|FIN-E?\d{1,2}|SYNC-\d{2}|PERM-E?\d{1,2}|OQ-\d{2}|PD-\d{2}|EQ-\d{2}|F-\d{2})\b"
+    r"\b(BR-\d{2}|INV-(?:R|E)?\d{1,2}|FIN-E?\d{1,2}|SYNC-\d{2}|PERM-E?\d{1,2}|OQ-\d{2}|PD-\d{2}|EQ-\d{2}|F-\d{2}|CC-\d{2})\b"
 )
 
 results = []
@@ -134,7 +137,7 @@ formulas = (ROOT / "FORMULAS_REFERENCE.md").read_text(encoding="utf-8")
 oracle_path = SKILLS / "stockflow-domain-expert" / "scripts" / "formula_oracle.py"
 oracle_src = oracle_path.read_text(encoding="utf-8")
 prd_text = PRD.read_text(encoding="utf-8")
-for n in range(1, 36):
+for n in range(1, FORMULA_COUNT + 1):
     fid = f"F-{n:02d}"
     check(f"{fid} in PRD", fid in prd_text)
     check(f"{fid} in FORMULAS_REFERENCE", f"| {fid} |" in formulas)
@@ -154,8 +157,11 @@ for rf in RULE_FILES:
     t = (ROOT / rf).read_text(encoding="utf-8")
     for m in re.finditer(r"^\|\s*(?:\*\*)?([A-Z]+-(?:[A-Z])?\d{1,2})(?:\*\*)?\s*(?:\*\*\[ENG\]\*\*)?\s*\|", t, re.M):
         defined.add(m.group(1))
-for n in range(1, 36):
+for n in range(1, FORMULA_COUNT + 1):
     defined.add(f"F-{n:02d}")
+# Corner cases CC-01.. are defined by the PRD itself (Part 17 tables), not by a rule file.
+defined.update(re.findall(r"^\| (CC-\d{2}) \|", prd_text, re.M))
+check("PRD Part 17 defines CC-01..CC-74", all(f"CC-{n:02d}" in defined for n in range(1, 75)))
 cited = {}
 for p in all_text_files():
     if any(f"/skills/{g}/" in p.as_posix() for g in GENERIC_SKILLS):
@@ -164,8 +170,8 @@ for p in all_text_files():
         cited.setdefault(m.group(1), set()).add(p.relative_to(ROOT).as_posix())
 undefined = {k: sorted(v) for k, v in cited.items() if k not in defined}
 check("every cited rule ID is defined", not undefined, json.dumps(undefined)[:800])
-prd_oq = re.findall(r"^\d\. (.+)$", prd_text.split("# Part 16.")[1].split("---")[0], re.M)
-check("Part 16 has 9 questions", len(prd_oq) == 9, str(len(prd_oq)))
+prd_oq = re.findall(r"^\d{1,2}\. (.+)$", prd_text.split("# Part 20.")[1].split("---")[0], re.M)
+check(f"Part 20 has {PART20_QUESTIONS} questions", len(prd_oq) == PART20_QUESTIONS, str(len(prd_oq)))
 
 
 # 6 evals
@@ -218,7 +224,7 @@ def table_rows(text, start_marker, end_marker):
     return [l.strip() for l in seg.splitlines() if l.startswith("|")]
 
 
-prd_perm = table_rows(prd_text, "### Permission table", "**Custom roles.**")
+prd_perm = table_rows(prd_text, "A = Add · V = View", "**Custom roles:**")
 ref_perm = table_rows(
     (ROOT / "PERMISSIONS_REFERENCE.md").read_text(encoding="utf-8"), "## 2. Permission table", "## 3."
 )
@@ -230,17 +236,27 @@ check(
 oq_text = (ROOT / "OPEN_QUESTIONS.md").read_text(encoding="utf-8")
 
 
-def norm(s):
-    return re.sub(r"[*`]", "", s).strip().rstrip("?").strip()
+def question(q):
+    """The question as asked: text up to and including the first '?', markup removed."""
+    plain = re.sub(r"[*`]", "", q).strip()
+    return plain[: plain.index("?") + 1] if "?" in plain else plain
 
 
+oq_plain = re.sub(r"\s+", " ", re.sub(r"[*`]", "", oq_text))
 for i, q in enumerate(prd_oq, 1):
-    row = re.search(rf"^\| OQ-{i:02d} \| (.+?) \|", oq_text, re.M)
-    check(
-        f"OQ-{i:02d} matches PRD Part 16 Q{i}",
-        bool(row) and norm(row.group(1)).startswith(norm(q)[:60]),
-        (row.group(1)[:60] if row else "missing"),
-    )
+    asked = re.sub(r"\s+", " ", question(q))
+    check(f"Part 20 Q{i} copied into OPEN_QUESTIONS.md", asked in oq_plain, asked[:70])
+
+# 7a the archived PRD v2 is history, not a source: only docs/ and CLAUDE.md history lines may name it
+stale = []
+for p in all_text_files():
+    rel = p.relative_to(ROOT).as_posix()
+    if rel.startswith("docs/") or p.name in ("validate_pack.py", "EVAL_RESULTS.md"):
+        continue
+    for line in p.read_text(encoding="utf-8").splitlines():
+        if "StockFlow-PRD-v2" in line and "archive" not in line:
+            stale.append(f"{rel}: {line.strip()[:100]}")
+check("no file cites docs/prd/StockFlow-PRD-v2.md as the current PRD", not stale, "; ".join(stale[:5]))
 
 # 7b generic skills: frontmatter and referenced files
 for g in GENERIC_SKILLS:

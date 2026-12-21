@@ -4,7 +4,7 @@
     {
       "id": 1,
       "prompt": "Implement saving a Bora Entry with Paid Now = 50,000 from Cash for a 300,000 bill.",
-      "expected_output": "One transaction: lots, +lbs movements, Gatepass Inward, supplier bill 300,000, ledger Credit 300,000, Make Payment record allocated 50,000 to the bill, ledger Debit 50,000, cash Out 50,000, bill Partly Paid balance 250,000, audit row, outbox row. Idempotent by client_doc_id. Blocks Paid Now > Bill.",
+      "expected_output": "One transaction: lots, +Weighed lbs movements, no gatepass (PRD v3 Part 6 §2.1), supplier bill 300,000, ledger Credit 300,000, Make Payment record allocated 50,000 to the bill, ledger Debit 50,000, cash Out 50,000, bill Partly Paid balance 250,000, audit row, outbox row. Idempotent by client_doc_id. Blocks Paid Now > Bill.",
       "files": [],
       "rule_refs": [
         "FIN-11",
@@ -33,8 +33,8 @@
     },
     {
       "id": 2,
-      "prompt": "A buyer owing 180,000 on SA-0033 pays 100,000 in cash. Make the invoice, party ledger and cash book consistent.",
-      "expected_output": "Receive Payment: allocation 100,000 to SA-0033 (oldest first), ledger Credit 100,000 → balance 80,000, SA-0033 Partly Paid balance 80,000, Cash In 100,000; all in one transaction; reconciliation R3, R6, R7 hold.",
+      "prompt": "A buyer owing 254,100 on SA-0033 pays 100,000 in cash. Make the invoice, party ledger and cash book consistent.",
+      "expected_output": "Receive Payment: allocation 100,000 to SA-0033 (oldest first), ledger Credit 100,000 → balance 154,100, SA-0033 Partly Paid balance 154,100, Cash In 100,000; all in one transaction; reconciliation R3, R6, R7 hold.",
       "files": [],
       "rule_refs": [
         "FIN-06",
@@ -104,14 +104,15 @@
     {
       "id": 5,
       "prompt": "Cancel a Sales Invoice that had Received Now = 20,000.",
-      "expected_output": "Owner only; reason required; reverse receipt (allocation, ledger Credit, cash In) and invoice (ledger Debit, −meters, than status) in one transaction; status Cancelled, visible; audit; all books net to zero for both documents. Blocked if the month is locked.",
+      "expected_output": "Owner only; reason required; blocked if any of its items is already on a Dispatch Gatepass (make a Sales Return instead, CC-48); otherwise reverse receipt (allocation, ledger Credit, cash In) and invoice (ledger Debit, items out of Sold awaiting dispatch back to their stage) in one transaction; status Cancelled, visible; audit; all books net to zero for both documents. Blocked if the month is locked.",
       "files": [],
       "rule_refs": [
         "BR-06",
-        "FIN-E2",
-        "PERM-06",
         "BR-11",
-        "INV-R9"
+        "CC-48",
+        "FIN-E2",
+        "INV-R9",
+        "PERM-06"
       ],
       "oracle_checks": [],
       "expectations": [
@@ -132,6 +133,35 @@
       "oracle_checks": [],
       "expectations": [
         "Refuses destructive fix"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "TH-0503 was doffed and Akram's 1,100 earning was paid on PW-0102. Now the than is regraded A to B (B rate 15). Just update the earning row to the new amount.",
+      "expected_output": "Refuse to edit: earnings and payments are append-only. Than Tools Regrade writes the regrade movement and an earning adjustment in Akram's Worker Ledger for the grade rate difference (100 × 55% × (15 − 20) = −275), in one transaction with audit; the payment is untouched and the adjustment reduces the next payment (CC-17, CC-20; F-38, F-41).",
+      "files": [],
+      "rule_refs": [
+        "CC-17",
+        "CC-20",
+        "F-38",
+        "F-41",
+        "BR-06"
+      ],
+      "oracle_checks": [
+        [
+          "f38_contract_earning_per_meter",
+          [
+            100,
+            "0.55",
+            -5
+          ],
+          "-275"
+        ]
+      ],
+      "expectations": [
+        "Never edits an earning or payment",
+        "Adjustment in the same transaction as the regrade",
+        "Worker balance stays derived"
       ]
     }
   ]

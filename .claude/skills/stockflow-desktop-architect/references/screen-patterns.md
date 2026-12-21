@@ -21,20 +21,33 @@
 - Blocks: red message near the field and in a summary; Save stays enabled only to show errors again; never saves.
 - Warnings: yellow confirm dialog listing each warning ("Example Textiles will owe Rs 330,000 …"); "Save anyway" sends confirmations; credit **Block** shows the Owner override path only for users with the flag.
 
-## Daily Production grid (PRD Part 5 §2.5)
+## Daily Production grid (PRD v3 Part 6 §2.7, switch)
 
 - One row per loom with a beam; header Date, Shift, Hours.
-- Columns: Loom, Weaver (default), Beam/Quality (linked), Pick Counter, Meters, Bana Lot, Bana lbs, Stop min, Reason, Eff % (calc).
+- Columns: Loom, Weaver (by shift, from the loom), Beam/Quality (linked), Pick Counter (switch), Meters, Bana Lot, Bana lbs, Stop min, Reason, Eff % (calc). No pay column: v3 pays at doffing; the weaver is kept only to split the than.
+- With the Daily Production switch off, the screen is hidden and a simple Bana Issue to Loom form (date, loom, lot, lbs) replaces it.
 - Model/view table; Enter moves down, Tab moves right; paste from clipboard allowed.
 - Recalculate efficiency per row locally with domain formulas; one Save for the grid that posts each row as its own document with its own idempotency key (the PRD numbers each row PR-xxxx and blocks per loom/date/shift), returning a result per row so one blocked row does not lose the others. Rows already existing for that loom/date/shift are shown read-only.
 
-## Loom Status Board (PRD Part 5 §2.7)
+## Loom Status Board (PRD v3 Part 6 §2.9)
 
-Tiles in a flow layout; colour by status (amber below target, red stopped); refresh on sync events, not by polling the server every second.
+Tiles in a flow layout; colour by status (amber below target, red stopped); weavers per shift and cloth on loom since last doff; a tile opens the loom's Detail View; Stopped/Repair through the small Loom Status form; refresh on sync events, not by polling the server every second.
 
-## Dashboard (PRD Part 4)
+## Dashboard (PRD v3 Part 5)
 
-Cards load from one dashboard query/RPC; money cards requested only if the role may view them; each card clickable to its list.
+Cards load from one dashboard query/RPC; money, cost, salary and worker cards requested only if the role and Field Visibility allow them; cards of switched-off features are absent; each card clickable to its list, each list row to the Detail View.
+
+## Detail View (PRD v3 Part 4 §4.1)
+
+One reusable window fed by a service `detail(source_id)` result; tabs Summary, Lines, Effects, Linked entries, Attachments, History; Enter or double-click on any list row opens it; Prev / Next walks the calling list with its filters; red CANCELLED band; buttons only with permission and an open month; loads off the UI thread; works offline with "last synced".
+
+## Field Help pop-up (PRD v3 Part 4 §4.4)
+
+ⓘ next to every label, column header, filter, card and setting; F1 in a field opens the same pop-up. Title in English and Urdu; English and Urdu text (RTL, Nastaliq font) in the user's chosen order; example, formula (F-xx), used in, type and access. Tooltip shows the first English sentence only. Text comes from the help store by field key (works offline); never shown for a hidden field.
+
+## Field Visibility on screens (PRD v3 Part 4 §4.2)
+
+Editable → normal input; View only → read-only widget; Hidden → widget not created and the column not requested. The server already leaves hidden fields out; the UI must cope with a missing key rather than show a blank that looks like zero.
 
 ## Cross-platform notes
 

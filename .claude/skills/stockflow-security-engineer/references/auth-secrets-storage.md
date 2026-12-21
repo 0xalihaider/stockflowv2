@@ -1,6 +1,6 @@
 # Auth, Secrets and Storage
 
-## Supabase Auth flows (PRD Part 12 §9.1)
+## Supabase Auth flows (PRD v3 Part 14 §10.1: User Name, Email / Phone, Linked Employee, Language)
 
 | Flow | Rule |
 | --- | --- |

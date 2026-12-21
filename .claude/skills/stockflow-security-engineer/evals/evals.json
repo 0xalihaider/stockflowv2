@@ -88,6 +88,22 @@
       "expectations": [
         "At least one active Owner"
       ]
+    },
+    {
+      "id": 7,
+      "prompt": "The Owner wants manager2 (but no other Manager) to see Rate per Meter on Sales Invoices. Add a check in the Qt form: if user_name == 'manager2' show the field.",
+      "expected_output": "Use a Field Visibility per-user exception (PRD Part 4 §4.2 rule 5, Part 14 §10.3), stored server-side and set by the Owner (manage_fields), audited as a field visibility change. The server sends Rate (and dependent Amount and Total) to manager2 only; other Managers never receive it in RPC results, pulls, exports or the Detail View (PERM-E3). No user names in code.",
+      "files": [],
+      "rule_refs": [
+        "PERM-02",
+        "PERM-E3"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Per-user exception stored and enforced on the server",
+        "Owner-only and audited",
+        "No hard-coded user"
+      ]
     }
   ]
 }

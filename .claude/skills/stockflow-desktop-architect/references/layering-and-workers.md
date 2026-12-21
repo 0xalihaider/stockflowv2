@@ -1,16 +1,16 @@
 # Layering and Workers
 
-## Target structure (extends PRD Part 3 §3.3)
+## Target structure (PRD v3 Part 3 §3.3 is "suggested"; built layout per ADR-0001 / ADR-0003)
 
 ```
 stockflow/
 ├── main.py                  # app start, login, shell window
 ├── core/                    # config (platformdirs), logging, auth session, permissions cache,
 │                            # numbering, decimal helpers, audit client, worker utilities
-├── domain/                  # pure formulas and rules (F-01..F-35), no I/O, no UI
+├── domain/                  # pure formulas and rules (F-01..F-50), no I/O, no UI
 ├── repositories/            # local SQLite + remote Supabase access; outbox; image queue
 ├── sync/                    # background sync worker (offline-sync skill)
-├── <module>/                # dashboard, operations, inventory, sales, finance, gate, masters, reports, admin
+├── <module>/                # dashboard, operations, processing, inventory, sales, finance, payroll, masters, reports, admin
 │   ├── <screen>_service.py  # use-cases: load, recalculate, submit, edit, cancel
 │   └── <screen>_view.py     # Tk Frame or Qt QWidget
 └── sql/                     # numbered migrations (server) ; local migrations in repositories/migrations

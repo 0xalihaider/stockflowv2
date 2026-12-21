@@ -12,8 +12,13 @@
 | allocations | (bill_id) ; (payment_id) | bill Paid, payment detail |
 | bills / invoices | (party_id, status, due_date) | Payables/Receivables, Due This Week, aging |
 | production | UNIQUE (loom_id, prod_date, shift) | BR-27 block + monthly sums |
-| production | (prod_date) ; (weaver_id, prod_date) ; (beam_id) | Meters This Month, wages, beam meters left |
-| thans | (status, quality_id, grade, owner_id) | Sales Invoice than picker, Grey Cloth Stock |
+| production | (loom_id, prod_date, shift) ; (beam_id) | doffing earning split (shift meters since last doff), beam meters left |
+| thans (doffing) | (doff_date) ; (loom_id, doff_date) | Meters This Month (v3: doffed meters), cost sheet labour by doffing date |
+| worker_ledger | (worker_id, entry_date, id) ; (source_type, source_id) | Worker Ledger, Pay Worker net payable, Owed to Workers card |
+| rate_card | (job, quality_id, grade, loom_type, effective_from) | rate valid on the doffing date |
+| process issues / receipts | (party_id, status) ; (issue_id) | Stock at Processors, At Processor Too Long, close loss |
+| dispatch items | (invoice_id) ; (gatepass_id) | Awaiting Dispatch, sold-vs-dispatched check |
+| thans | (status, quality_id, grade, owner_id) | Sales Invoice item picker, Cloth Stock by stage |
 | documents | UNIQUE (client_doc_id) | idempotency |
 | audit_log | (doc_type, doc_id) ; (created_at) | history |
 

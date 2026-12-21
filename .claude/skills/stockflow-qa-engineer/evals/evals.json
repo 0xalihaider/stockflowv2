@@ -4,14 +4,15 @@
     {
       "id": 1,
       "prompt": "Write tests proving that saving a Bora Entry produces correct yarn stock and supplier bill.",
-      "expected_output": "Posting test on fresh DB: Tana T-031 +500, Bana B-032 +500, bill 300,000 Unpaid due 31-12-2026, ledger −300,000, GP-IN, audit; blocks (Rate 0 Own, Bags ≤ 0, duplicate lot, Paid Now > Bill); idempotency; expected values from oracle.",
+      "expected_output": "Posting test on fresh DB: Tana T-031 +500, Bana B-032 +500 at Weighed lbs (F-36 = 0), bill 300,000 on Bill lbs Unpaid due 31-12-2026, ledger −300,000, audit; no gatepass (PRD v3 Part 6 §2.1); blocks (Rate 0 Own, Bags ≤ 0, duplicate lot, Paid Now > Bill); warn when weighed differs from bill by more than the Settings tolerance (CC-01); idempotency; expected values from oracle.",
       "files": [],
       "rule_refs": [
         "BR-21",
-        "BR-22",
         "F-11",
         "F-12",
-        "F-23"
+        "F-23",
+        "F-36",
+        "CC-01"
       ],
       "oracle_checks": [
         [
@@ -47,13 +48,15 @@
     {
       "id": 3,
       "prompt": "Test that production deducts the correct Bana and Tana quantities.",
-      "expected_output": "After PR rows totalling 1,000 m with 205 lbs bana: B-032 balance 295, BM-0101 meters left 0 (1,080 − 1,000 × 1.08); per-row tana 32.4 m for 30 m; block bana > lot balance and duplicate loom/date/shift.",
+      "expected_output": "After PR rows totalling 1,000 m with 205 lbs bana: B-032 store balance 295 and Bana on loom +205 (v3: bana leaves the loom only at doffing into cloth or at Beam Finished as wastage, CC-11); BM-0101 meters left 0 (1,080 − 1,000 × 1.08); per-row tana 32.4 m for 30 m; no wage created; block bana > lot balance and duplicate loom/date/shift. At Beam Finished: bana wastage 9.8 lbs = 4.8% (F-18).",
       "files": [],
       "rule_refs": [
         "BR-27",
         "F-17",
+        "F-18",
         "INV-R3",
-        "INV-R4"
+        "INV-R4",
+        "CC-11"
       ],
       "oracle_checks": [
         [
@@ -67,7 +70,9 @@
         ]
       ],
       "expectations": [
-        "Tana in meters, bana in lbs"
+        "Tana in meters, bana in lbs",
+        "Bana moves to On loom, not out of stock",
+        "No pay from Daily Production"
       ]
     },
     {

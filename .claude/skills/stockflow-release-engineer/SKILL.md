@@ -38,6 +38,9 @@ A release reaches a factory office PC that may have no Python, a slow connection
 10. **Rollback = reinstall previous version + restore backup taken before upgrade**; server-side rollback is a forward-fix migration or a restore, never a destructive down-migration on financial tables.
 11. **Version everything together**: app version, local schema version (`PRAGMA user_version`), minimum server schema version; the app refuses to run against an incompatible server schema with a clear message.
 12. **Release notes are written for the client** in plain words, including any open question that affects them.
+13. **Field Help is complete before release** (PRD v3 Part 4 §4.4 rule 1, Part 14 §10.5, CC-73): the build fails if any field key lacks English **or** Urdu help text; the Field Help "Missing help" filter must be empty (`RELEASE_CHECKLIST.md`).
+14. **v3 schema changes are additive** (ADR-0004): new stock places, source types, pay types, waste types and number prefixes widen CHECKs in new migrations; retired v2 features are switched off, their tables and saved rows kept.
+15. **Owner-controlled admin data survives upgrades and is in backups**: Settings, feature switches, Field Visibility rules (role and per-user), edited Field Help text with its versions, rate cards and approval requests. An upgrade never resets them to shipped defaults; new shipped help text fills only fields still at "Default".
 
 ## Procedure: cutting a release
 
@@ -60,6 +63,9 @@ A release reaches a factory office PC that may have no Python, a slow connection
 - [ ] Restore from backup reconciles (INV-R, FIN-E4).
 - [ ] No secrets in artifacts.
 - [ ] Previous version installer available for rollback.
+- [ ] Missing-help check passes (English and Urdu for every field key).
+- [ ] Switches, field rules and edited help identical before and after upgrade.
+- [ ] Part 15 golden scenario and Part 18 Integrity Check pass after upgrade.
 
 ## Failure prevention
 
@@ -78,4 +84,4 @@ A release reaches a factory office PC that may have no Python, a slow connection
 
 ## PRD and brief references
 
-PRD Part 3 §3.3 (folders incl. `sql/001_schema.sql`, `002_finance.sql`, `003_users_roles.sql`), Part 12 §9.4 (Settings that must survive upgrades), Part 13 (post-upgrade smoke numbers). Project brief §2.1 (Supabase project, keys, `.env`), §2.3 (requirements), §4 rule 7 (numbered SQL files), §3 security note.
+PRD v3: Part 3 §3.3 (suggested folders incl. `sql/`), Part 4 §4.3–4.4 (switches, Field Help release check), Part 14 §10.3–10.5 and §10.8 (field rules, switches, help text and Settings that must survive upgrades), Part 15 (post-upgrade smoke numbers), Part 17 CC-73, Part 18 (Integrity Check after restore). Project brief §2.1 (Supabase project, keys, `.env`), §2.3 (requirements), §4 rule 7 (numbered SQL files), §3 security note.

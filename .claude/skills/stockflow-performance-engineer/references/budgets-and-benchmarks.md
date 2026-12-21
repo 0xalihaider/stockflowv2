@@ -9,12 +9,14 @@ The PRD sets no performance numbers. These are proposals for sign-off, not requi
 | Cold start to login window | ≤ 3 s |
 | Login to dashboard visible | ≤ 2 s (local data) |
 | Open any entry screen | ≤ 500 ms |
+| Open a Detail View (all tabs' first data) | ≤ 500 ms (same as an entry screen) |
 | Recalculate Calc fields on input | ≤ 50 ms |
 | Save a document (local commit) | ≤ 300 ms |
 | Daily Production grid save, 40 looms | ≤ 2 s local |
 | Party Ledger, 1 year, first page | ≤ 1 s |
 | Stock Summary | ≤ 1 s |
 | Monthly Cost Sheet build | ≤ 3 s |
+| Integrity Check (Part 18), on demand | on a worker; no UI stall; record the time on the synthetic year |
 | UI stall (event-loop lag) | none > 200 ms during any action |
 | Receipt photo processing (12 MP) | ≤ 1.5 s on worker, UI responsive |
 | Sync 500 queued documents on 4G | ≤ 5 min |

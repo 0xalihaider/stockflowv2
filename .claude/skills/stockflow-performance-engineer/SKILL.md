@@ -38,6 +38,8 @@ StockFlow runs on ordinary office PCs in a factory, often with slow or unstable 
 9. **Startup does the minimum**: lazy-import heavy modules (report/PDF/Excel libraries, Pillow, pandas if any), open the shell and login first, load modules on first use, start sync after the first paint.
 10. **Durability is not traded for speed** without a power-loss test (SYNC-02).
 11. **Exactness is not traded for speed**: no float shortcuts for money or stock.
+12. **Per-field checks are cached per session**: Field Visibility, feature switches and help text are loaded once at sign-in/sync and looked up in memory, never queried per widget or per row.
+13. **Integrity Check and Detail View chains run on a worker** (Part 18 equations over a year of data; linked-entry walks across documents), with indexes on source document and item keys.
 
 ## Procedure: fixing a slowness report
 
@@ -74,4 +76,4 @@ StockFlow runs on ordinary office PCs in a factory, often with slow or unstable 
 
 ## PRD and brief references
 
-PRD Part 4 (dashboard cards = aggregate queries), Part 5 §2.5 (shift grid for all looms), §2.7 (live board), Part 6 (sums of movements, drill-down), Part 8 §5.5 (party ledger statements), §5.12 (cost sheet aggregation), Part 11 (reports with date ranges, export). Project brief §5.5 (image shrinking), §5.6 (`get_stock` per line, multi-request saves).
+PRD v3: Part 4 §4.1 (Detail View: effects and linked entries per record), §4.5 (every list paged, totals, export), Part 5 (dashboard cards = aggregate queries, incl. Cloth Where-Is, Owed to Workers, Awaiting Dispatch), Part 6 §2.7 (shift grid for all looms), §2.9 (live board), Part 8 (sums of movements by stage, drill-down), Part 10 §6.5 (party ledger statements), §6.9 (cost sheet aggregation with processing section), Part 11 §7.9 (worker ledger), Part 13 (reports with date ranges, export), Part 14 §10.7 (Integrity Check nightly and on demand, Part 18). Project brief §5.5 (image shrinking), §5.6 (`get_stock` per line, multi-request saves).

@@ -42,8 +42,9 @@ StockFlow is a Python desktop application built with **PySide6 (Qt Widgets) + lo
 6. **Calc and Linked fields are read-only** in the UI and recomputed by the service; the UI never sends them as truth (PRD field types).
 7. **Permission-driven UI**: menus hidden, buttons absent, sensitive columns not requested (PERM-01, PERM-E3), using the user's permission set loaded at login/sync.
 8. **Every screen has `refresh()`** (brief rule 2) and reacts to sync updates without full reloads.
-9. **Module folders follow the PRD** (`operations/`, `inventory/`, `sales/`, `finance/`, `gate/`, `masters/`, `reports/`, `admin/`, `dashboard/`, `core/`; PRD Part 3 §3.3).
-10. **Cross-platform by default**: `pathlib`, `platformdirs` for data/config, no hard-coded drive letters or `\\`, UTF-8 everywhere, fonts that render Urdu names, DPI-aware layouts.
+9. **Module structure follows the PRD v3 menu** (ten modules: dashboard, operations, processing, inventory, sales, finance, payroll, masters, reports, admin; PRD Part 3 §3.1). The PRD's suggested folders (Part 3 §3.3: `app/`, `core/`, one package per module, features registering with the core) are "suggested": the built layout is `domain/ services/ ui/` (ADR-0001, ADR-0003). Do not move code into a feature-registry layout without an ADR (`docs/prd/V3_DELTA.md` row 3); mirror the module names inside `services/` and `ui/pages/` instead.
+9a. **Shared platform widgets, not per-screen copies** (PRD Part 4): one Detail View window (tabs Summary, Lines, Effects, Linked entries, Attachments, History; Prev/Next over the source list; CANCELLED band; "last synced"), one ⓘ help button + F1 pop-up (English and Urdu, RTL, Nastaliq, tooltip = first English sentence), one list toolbar (search, date range, filters, column chooser, totals, Excel/PDF export, print, paged loading), all driven by field keys and the user's field rules and feature switches.
+10. **Cross-platform by default**: `pathlib`, `platformdirs` for data/config, no hard-coded drive letters or `\\`, UTF-8 everywhere, fonts that render Urdu (labels and help can be Urdu or both per user, PRD Part 14 §10.1), right-to-left layout for Urdu text (`Qt.RightToLeft` on those widgets), DPI-aware layouts.
 11. **Large lists use models/virtualisation** (QAbstractTableModel / Treeview with paging), never thousands of widgets.
 12. **No business rule changes** while refactoring UI. Behaviour parity is tested before and after.
 
@@ -83,4 +84,4 @@ StockFlow is a Python desktop application built with **PySide6 (Qt Widgets) + lo
 
 ## PRD and brief references
 
-PRD Part 3 (§3.1 menu tree, §3.3 code folders, §3.4 three engines), "How to read the field tables" (field types), Part 4 (dashboard), Part 5 §2.5 (Daily Production grid), §2.7 (Loom Status Board), Part 12 §9.2 (on-screen permission behaviour). Project brief §2.2 (folders), §4 (rules 1–8, screen template), §5.5 (Pillow).
+PRD v3: Part 3 (§3.1 menu tree, §3.3 suggested code folders, §3.4 four books), "How to read the field tables" (field types), Part 4 (§4.1 Detail View, §4.2 Field Visibility, §4.3 switches, §4.4 Field Help, §4.5 lists), Part 5 (dashboard), Part 6 §2.7 (Daily Production grid), §2.9 (Loom Status Board), Part 14 §10.1–10.5 (users' language, permissions, admin screens). Project brief §2.2 (folders), §4 (rules 1–8, screen template), §5.5 (Pillow).

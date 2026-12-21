@@ -15,7 +15,7 @@
 | Lists | Largest Treeview row counts in real data | counts |
 | Tests | Any tests? Which layers? | `pytest --collect-only` |
 | Packaging | How is it shipped today? | scripts |
-| Data | Supabase schema vs PRD v2 tables | schema dump |
+| Data | Supabase schema vs PRD v3 tables (`docs/prd/V3_DELTA.md` for v2-built differences) | schema dump |
 
 ## Decision options
 

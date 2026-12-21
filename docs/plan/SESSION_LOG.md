@@ -1,5 +1,13 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-21: re-plan for PRD v3
+- **Steps:** none closed. ROADMAP rebuilt for PRD v3: 465 rows in 22 phases, 160 DONE (IDs, status and evidence unchanged), 29 Superseded by v3 (P6-22, P8-40 to P8-53, P8-56, P9-01 to P9-11, P10-05, P10-06), 276 TODO. New phases 6R, PF, MS, PY, OP, PC, IV; Sales, Finance, Dashboard, Reports, Admin, Golden and Packaging re-scoped to v3.
+- **Changed:** `docs/plan/ROADMAP.md` (CC column, menu and V3_DELTA coverage tables, "How to run a step with Sonnet", Flexible options with OQ-10 to OQ-19, PD-42 to PD-81, EQ-13, "Answered by PRD v3"), `docs/plan/STATUS.md`, `SKILLS_README.md` (four new skill reference files). Earlier in the session: PRD v3 and Field Guide Markdown copies, V3_DELTA, ADR-0004, rule files, OPEN_QUESTIONS, skills and `tools/validate_pack.py`.
+- **Tests:** no app code changed. Roadmap checked by script: summary totals equal row counts; every dependency exists, none cyclic, no TODO depends on a superseded step; every TODO has v3 §, Depends, Skills and Done when; all 72 sub-menus of Part 3 §3.1 and every non-"keep" V3_DELTA row mapped; CC-01 to CC-74 each assigned; NEXT STEP and Next 5 have all dependencies DONE. `pytest` fails one permission test (known, P6R-01).
+- **Decisions:** Payroll phase placed before Operations and Processing (Doffing and In-house Packing post contract earnings); Dispatch Gatepass built on the existing gatepass tables plus a new migration; nothing committed.
+- **Server:** nothing applied to `stockflowdev`.
+- **Next session first:** P6R-01 with a Sonnet subagent, then P6R-04 to P6R-07.
+
 ## 2026-12-18: Phase 6 (Inventory), Phase 5 closed
 - **Steps:** P5-44 (cost fields kept off roles without view_costs_profit), P6-01 to P6-21, P7-17, P7-18 and P5-43 done. P6-22 not started.
 - **Changed:** `services/inventory/` (filters, stock), `services/ops/inventory.py` (WasteSale, StockAdjustment, JobWorkDelivery), `services/reconciliation.py` (INV-R4, R5), `ui/pages/stock_page.py`, `ui/pages/operations.py`, `ui/main_window.py`; server migrations 20270112 (cost privacy), 20270113 (inventory), 20270114 (job delivery); parity scenario; OPEN_QUESTIONS PD-39 to PD-41.

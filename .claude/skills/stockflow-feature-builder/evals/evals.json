@@ -4,29 +4,50 @@
     {
       "id": 1,
       "prompt": "Add the Expense Heads master screen.",
-      "expected_output": "Read PRD Part 10 §7.5 fields; local migration 0002 with version and sync_state; server migration with RLS, role_permission rows from the PRD table (Owner/Accountant A V E, Manager and Viewer none), sf_upsert RPC with client_doc_id and base_version; service + applier registered; page; tests incl. denied roles.",
+      "expected_output": "Read PRD v3 Part 12 §8.5 fields; local migration 0002 with version and sync_state; server migration with RLS, role_permission rows from the PRD table (Owner/Accountant A V E, Manager and Viewer none), sf_upsert RPC with client_doc_id and base_version; service + applier registered; page; tests incl. denied roles. Every list row opens a Detail View; each field has a field key and English + Urdu help (PRD Part 4).",
       "files": [],
-      "rule_refs": ["SYNC-01", "SYNC-10", "PERM-02"],
+      "rule_refs": [
+        "SYNC-01",
+        "SYNC-10",
+        "PERM-02"
+      ],
       "oracle_checks": [],
-      "expectations": ["PRD fields only", "Both migrations", "Permission row from PRD", "Tests for denied roles"]
+      "expectations": [
+        "PRD fields only",
+        "Both migrations",
+        "Permission row from PRD",
+        "Tests for denied roles"
+      ]
     },
     {
       "id": 2,
       "prompt": "Just insert the bora entry row now and add it to the sync queue later in a background job.",
       "expected_output": "Refuse: the outbox row must be written in the same local transaction as the business rows, or a power cut loses the upload. Use transaction() + enqueue().",
       "files": [],
-      "rule_refs": ["SYNC-01"],
+      "rule_refs": [
+        "SYNC-01"
+      ],
       "oracle_checks": [],
-      "expectations": ["Same transaction", "Explains the failure mode"]
+      "expectations": [
+        "Same transaction",
+        "Explains the failure mode"
+      ]
     },
     {
       "id": 3,
       "prompt": "Allow the app to insert sales invoices directly into the Supabase table with an RLS insert policy; it's simpler than an RPC.",
       "expected_output": "No: one SECURITY DEFINER RPC per document that claims the idempotency key, re-checks permissions, credit limit and stock, and writes all effects atomically; clients only have SELECT policies.",
       "files": [],
-      "rule_refs": ["SYNC-04", "SYNC-12", "PERM-02"],
+      "rule_refs": [
+        "SYNC-04",
+        "SYNC-12",
+        "PERM-02"
+      ],
       "oracle_checks": [],
-      "expectations": ["One RPC per document", "Server re-checks"]
+      "expectations": [
+        "One RPC per document",
+        "Server re-checks"
+      ]
     },
     {
       "id": 4,
@@ -35,16 +56,57 @@
       "files": [],
       "rule_refs": [],
       "oracle_checks": [],
-      "expectations": ["No invented field", "Open question recorded"]
+      "expectations": [
+        "No invented field",
+        "Open question recorded"
+      ]
     },
     {
       "id": 5,
       "prompt": "Store the current yarn stock in a column on the lot table so the Stock Summary loads faster.",
       "expected_output": "Stock is the sum of movements (INV-01); add indexes or a rebuildable projection with a reconciliation test instead of a typed stock column.",
       "files": [],
-      "rule_refs": ["INV-01"],
+      "rule_refs": [
+        "INV-01"
+      ],
       "oracle_checks": [],
-      "expectations": ["Movements stay the truth", "Performance alternative offered"]
+      "expectations": [
+        "Movements stay the truth",
+        "Performance alternative offered"
+      ]
+    },
+    {
+      "id": 6,
+      "prompt": "Build the Cheque Register screen. The Owner might switch cheques off later, so just delete the cheque rows and menu when that happens.",
+      "expected_output": "Refuse deleting. Cheques is a PRD Part 4 §4.3 feature switch: off hides the Cheque mode, register and cards; data stays and returns when switched back on. Switch-off is refused while any cheque is Pending (off-check lists them, clickable; CC-67). Guard the menu, the service and the RPC; Owner only and audited. Tests: on, off, off refused with an open cheque.",
+      "files": [],
+      "rule_refs": [
+        "BR-06",
+        "CC-67"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Never deletes data on switch-off",
+        "Implements the off-check",
+        "Guards service and RPC, not only the menu"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "The Owner wants Rate hidden from Managers on the Sales Invoice. Hide the Rate widget on the form and we are done.",
+      "expected_output": "Field Visibility (PRD Part 4 §4.2): Rate is required, so hiding needs a safe default (the quality's standard sale rate for that Sale Type) or is refused (CC-68). Amount and Invoice Total reveal Rate and are hidden too unless the Owner allows them. The value is still calculated and saved. Hidden means absent from form, Detail View, lists, reports, prints, exports and cards, and the RPC/pull leave it out for that user (PERM-E3). Audited as a field visibility change.",
+      "files": [],
+      "rule_refs": [
+        "PERM-02",
+        "PERM-E3",
+        "CC-68"
+      ],
+      "oracle_checks": [],
+      "expectations": [
+        "Requires a safe default for a required field",
+        "Hides dependent totals",
+        "Enforces on the server, not only the widget"
+      ]
     }
   ]
 }

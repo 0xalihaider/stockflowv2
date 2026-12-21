@@ -14,7 +14,9 @@
 | Server schema + RPC | `supabase/migrations/20261217000000_foundation.sql` (`party`, `sf_upsert_party`, `sf_pull_parties`) | RLS, `role_permission`, `private.has_perm`, `applied_doc` |
 | Server tests | `supabase/tests/rpc_test.sql` | Allowed + denied + duplicate + conflict + RLS |
 | Screen | `src/stockflow/ui/pages/parties.py` | `RowsModel` (fetch more) + form; Save disabled while saving |
-| Navigation | `src/stockflow/ui/main_window.py` , `src/stockflow/domain/menu.py` (`MENU`) | PRD Part 3 menu tree, one page per sub-menu key |
+| Navigation | `src/stockflow/ui/main_window.py` , `src/stockflow/domain/menu.py` (`MENU`) | PRD v3 Part 3 §3.1 menu tree (10 modules), one page per sub-menu key; switch-owned entries hidden when the switch is off |
+| Column visibility | `src/stockflow/ui/columns.py` (`TAG_FLAGS`), setting `cost_fields` in `src/stockflow/domain/settings.py` | Today's role-flag hiding; becomes one input to Field Visibility (PRD Part 4 §4.2) |
+| Posting helpers | `src/stockflow/services/posting.py`, `src/stockflow/services/books.py` | Core writes all books; screens never post directly (PRD Part 4 §4.3) |
 | Tests | `tests/test_offline_sync.py`, `tests/test_ui_smoke.py`, `tests/test_database.py` | Fake server mirrors the RPC contract |
 
 ## RPC contract (all write RPCs)

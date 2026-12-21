@@ -5,7 +5,7 @@ description: Local-first SQLite storage, durable outbox, retries, idempotent Sup
 
 # StockFlow Offline Sync
 
-A weaving factory in Pakistan loses power and internet regularly. StockFlow must keep recording yarn, production, gatepasses and payments locally and upload them later **without losing or duplicating anything**. Supabase PostgreSQL stays the authority; local SQLite is a replica plus a durable outbox.
+A weaving factory in Pakistan loses power and internet regularly. StockFlow must keep recording yarn, production, doffing and contract earnings, processing, sales, dispatch gatepasses, payments and worker payments locally and upload them later **without losing or duplicating anything**. Supabase PostgreSQL stays the authority; local SQLite is a replica plus a durable outbox.
 
 ## Important context
 
@@ -43,6 +43,11 @@ A weaving factory in Pakistan loses power and internet regularly. StockFlow must
 11. **Images are processed offline and queued separately** (SYNC-14, SYNC-15). A document never waits for its photo; a local photo is deleted only after storage upload and DB path update are both confirmed.
 12. **Paper numbers never change after printing** (SYNC-13). Offline numbering is EQ-02: until it is decided, either restrict offline writing to one device or use online numbering.
 13. **Do not sync or migrate over an unbacked-up outbox** (SYNC-17).
+14. **Offline numbers are reserved per device; stock never goes negative on sync without an alert** (PRD v3 Part 17 CC-70; EQ-02, EQ-03). Two devices that both spend the same than, lot, beam or advance: the server takes the first, the second goes to Sync Conflicts.
+15. **Second edit of the same entry is refused** with "changed by X at time" (CC-69): edits and cancels carry the version they were based on.
+16. **Switches, field rules and help text are server-owned masters** (versioned, pulled, never last-write-wins). A pulled tightening of Field Visibility must remove newly hidden values from the local copy, not only hide them (PRD Part 4 §4.2 rule 6). Field Help text is stored with the app and in the database so the pop-up works offline (Part 4 §4.4 rule 4).
+17. **The Detail View works offline** from the local copy and shows "last synced" (Part 4 §4.1).
+18. **A document whose feature was switched off on the server** while it waited in the outbox is rejected (`FEATURE_OFF`) to Sync Conflicts, never dropped (SYNC-08).
 
 ## Procedure: making a screen work offline
 
@@ -51,7 +56,7 @@ A weaving factory in Pakistan loses power and internet regularly. StockFlow must
 3. Writes: build the payload with `client_doc_id`; call the local posting function (transaction-integrity pattern) which also writes the outbox row.
 4. Reads: serve from SQLite; mark rows "Not yet synced" where applicable.
 5. Server: make sure an idempotent RPC exists for this document type with the same validations as local posting plus cross-device checks (SYNC-12).
-6. Add dependency metadata (e.g. Sizing Output depends on its Sizing Input's `client_doc_id`).
+6. Add dependency metadata (e.g. Sizing Output depends on its Sizing Input's `client_doc_id`; a Dispatch Gatepass on its invoices; a Process Receipt on its Process Issue; Pay Worker on the earnings and advances it settles).
 7. Add the document's conflict types to the conflict catalogue and the conflict inbox UI.
 8. Images: route through the image queue.
 9. Tests (QA skill): restart survival, network-drop at each step, duplicate upload, rejection to inbox, dependency blocking, pull of a server-side change.
@@ -91,4 +96,4 @@ A weaving factory in Pakistan loses power and internet regularly. StockFlow must
 
 ## PRD and brief references
 
-PRD Part 3 §3.4 (three books), Part 5–8 (documents that must sync), Part 12 §9.2–9.3 (permissions and audit, re-checked at sync), Part 13 (chain links that define dependencies). Project brief: `image_utils.py` (shrink to 1600 px, JPEG 80, EXIF transpose), private `receipts` bucket, "Level-up task" (move saves into PostgreSQL functions).
+PRD v3: Part 3 §3.4 (four books), Part 4 §4.1 (Detail View offline), §4.2 (Field Visibility enforced in the database), §4.4 (help offline), Parts 6–11 (documents that must sync), Part 14 §10.2–10.6 (permissions, switches, audit, re-checked at sync), Part 15 (chain links that define dependencies), Part 17 CC-69, CC-70. Project brief: `image_utils.py` (shrink to 1600 px, JPEG 80, EXIF transpose), private `receipts` bucket, "Level-up task" (move saves into PostgreSQL functions).

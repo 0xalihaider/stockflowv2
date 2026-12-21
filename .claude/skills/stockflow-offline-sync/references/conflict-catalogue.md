@@ -16,6 +16,13 @@ Conflicts arise when two devices (or one device and a server-side change) act on
 | C-10 | Master edited on two devices | stale version | Owner chooses fields; saved as new version | SYNC-10 |
 | C-11 | Party deactivated meanwhile | inactive party | Owner reactivates or edits entry | BR-07 |
 | C-12 | Offline document number clash | depends on EQ-02 | depends on EQ-02 | SYNC-13 |
+| C-13 | Same item put on two Dispatch Gatepasses, or a gatepass for items whose invoice was cancelled | item not Sold awaiting dispatch | cancel one gatepass | PRD Part 9 §5.2, CC-41 |
+| C-14 | Doffing whose rate-card row was changed or whose worker was deactivated meanwhile | missing rate on the doffing date (CC-55) | Owner adds the rate or sets the share to 0 with reason | PRD Part 6 §2.8 |
+| C-15 | Two receipts close or over-receive the same processing issue | still at processor / over-receipt % | Owner approves or edits one receipt | PRD Part 7 §3.2, CC-25 |
+| C-16 | Same worker advance recovered on two pay entries | advance outstanding < recovery | edit one pay entry; extra becomes advance | PRD Part 11 §7.8, F-43 |
+| C-17 | Document of a feature switched off meanwhile | switch off | Owner switches it back on or cancels the entry | PRD Part 4 §4.3 |
+| C-18 | Second edit of the same entry from another device | version check (CC-69) | reload and retry | SYNC-03, SYNC-12 |
+| C-19 | Field hidden for the author meanwhile, value typed offline | field rule | server keeps the default / stored value; Owner reviews | PRD Part 4 §4.2 |
 
 ## Resolution rules
 

@@ -1,7 +1,7 @@
-# StockFlow Status (updated 2026-12-18, Phase 6)
+# StockFlow Status (updated 2026-12-21, re-planned for PRD v3)
 
 ## Current phase
-**Phases 0 to 5 complete.** Phase 6 is **21 of 22** in code and tests; P6-22 (opening stock and opening worker advances) is not built. P7-17 and P7-18 (Job Work Delivery data and service) were brought forward to close P5-43. Overall: 160/303 done (53%). No step is BLOCKED.
+**Re-planned for PRD v3** (21 Dec 2026; ADR-0004, `docs/prd/V3_DELTA.md`). Phases 0 to 5 complete; Phase 6 is 21 of 22 with P6-22 superseded by the v3 Opening wizard (IV-16 to IV-18). Overall: **160 of 436 active steps done (37%)**; 465 rows, 29 marked Superseded by v3. Next work: Phase 6R (rework of built work), then Platform (PF). No step is BLOCKED.
 
 ## In progress
 None.
@@ -16,7 +16,7 @@ None.
 | P6-01 | 2026-12-18 | `services/inventory/stock.py`; `tests/test_inventory.py` |
 
 ## NEXT STEP
-**P6-22** Opening stock and opening worker advances (Owner only).
+**P6R-01** Menu tree and permission table to v3 in code (10 modules, v3 permission rows, four new flags). It makes `uv run pytest -q` green again. Run it as ROADMAP "How to run a step with Sonnet" describes.
 
 ## Development server (`stockflowdev`)
 Migrations to 20270101 (**not** 20270102 to 20270114), `admin-users` and `name-sign-in` are applied and deployed; one Owner exists. To try the app, the owner adds `STOCKFLOW_SUPABASE_URL` and `STOCKFLOW_SUPABASE_PUBLISHABLE_KEY` to `.env` and runs `uv run --env-file .env stockflow`.
@@ -27,10 +27,12 @@ No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmati
 ## Repository
 Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every push (test, server-sql, edge-functions); build the Windows installer with `gh workflow run ci.yml`.
 
-## Last check results (2026-12-18)
-pytest 588 passed, 1 skipped without `.env`; ruff, mypy, validate_pack and server SQL (PostgreSQL 16) passed. Staging test, Linux package and Deno tests not re-run.
+## Last check results (2026-12-21)
+Docs-only session (no app code changed). `uv run pytest -q tests/test_permissions.py`: 1 failed, 14 passed (see Known broken). validate_pack: see SESSION_LOG 2026-12-21. Last full run (2026-12-18): pytest 588 passed, 1 skipped; ruff, mypy and server SQL (PostgreSQL 16) passed.
 
 ## Known broken or risky
+- **`uv run pytest -q` fails one test**: `tests/test_permissions.py::test_code_table_is_the_prd_table_verbatim`. `PERMISSIONS_REFERENCE.md` now holds the v3 permission table, while `src/stockflow/domain/permissions.py` still has v2. Fixed by P6R-01 (the next step).
+- Built code still follows PRD v2 where V3_DELTA §E says it differs (inward and sizing gatepasses, Waste Sale, production-based bana warning, v2 menu tree, `cost_fields` column hiding) until its Phase 6R / PF step is done.
 - Until migrations 20270102 to 20270114 are applied to `stockflowdev`, syncing there reports "Could not download changes" and photos are not uploaded.
 - No Settings screen yet (P12-01 to P12-03), so the PC code cannot be set from the app.
 - Without a PC code, two PCs offline at once can issue the same number; the server refuses the second, which then has to be settled in Sync Conflicts.

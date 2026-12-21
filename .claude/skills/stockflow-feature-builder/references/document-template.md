@@ -1,6 +1,6 @@
 # Template: a transactional document (header + lines + effects)
 
-Use for Bora Entry, Sizing Input/Output, Daily Production, Doffing, Sales Invoice, Payments, Gatepasses, Expenses. Replace `<doc>` and fields with the PRD section. Effects (stock movements, ledger lines, cash lines) are rows in their own tables, written in the same transaction (stockflow-transaction-integrity).
+Use for Bora Entry, Sizing Input/Output, Doffing, Send / Receive Processing, Sales Invoice, Dispatch Gatepass, Payments, Expenses, Advances, Pay Worker. Replace `<doc>` and fields with the PRD v3 section. Effects (stock movements, party ledger lines, cash lines and, since v3, worker ledger lines) are rows in their own tables, written in the same transaction (stockflow-transaction-integrity). The worker ledger table does not exist yet (`docs/prd/V3_DELTA.md` row 2); add it once, in its own migration, like the other shared books. Platform wiring (Detail View, Field Visibility, switch, Field Help) is in `platform-rules-v3.md`.
 
 ## 1. Local migration `NNNN_<doc>.sql`
 
@@ -75,4 +75,6 @@ end $$;
 - Service: posts all effects; rollback leaves nothing; permission per role; Decimal totals vs oracle.
 - Sync: applied, duplicate after lost response, rejected kept with reason, retry with backoff.
 - Server SQL: each role allowed/denied; duplicate key; negative stock refused; RLS blocks direct insert.
-- UI: page opens, Save disabled during save, error text on invalid field.
+- UI: page opens, Save disabled during save, error text on invalid field; row opens the Detail View.
+- Platform: switch off hides the screen and refuses new saves (service and RPC); off-check lists open records; a hidden field is absent from the form, Detail View, export and RPC output; every field key has English and Urdu help.
+- Corner cases: one test per CC-xx the PRD lists for this document, named with the ID.

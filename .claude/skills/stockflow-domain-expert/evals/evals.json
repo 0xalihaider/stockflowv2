@@ -3,15 +3,15 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "A Bora Entry has two lines from Example Cotton Mills, Owner Own: Cotton 30s Tana lot T-031, 5 bags, and Cotton 30s Bana lot B-032, 5 bags, rate Rs 3,000 per 10 lbs. What stock and supplier bill must the save produce?",
-      "expected_output": "Tana store T-031 +500 lbs, Bana store B-032 +500 lbs (F-11, 100 lbs/bag from Settings); each line Rs 150,000 (F-12); supplier bill Rs 300,000, due 31-12-2026 with 30 credit days (F-23); ledger Credit 300,000; Gatepass Inward.",
+      "prompt": "A Bora Entry has two lines from Example Cotton Mills, Owner Own: Cotton 30s Tana lot T-031, 5 bags, and Cotton 30s Bana lot B-032, 5 bags, rate Rs 3,000 per 10 lbs. Our scale shows 500 lbs for each line. What stock and supplier bill must the save produce?",
+      "expected_output": "Bill lbs 500 per line (F-11, 100 lbs/bag from Settings); Weighed lbs 500, so short/excess 0 (F-36); Tana store T-031 +500 lbs and Bana store B-032 +500 lbs at Weighed lbs; each line Rs 150,000 on Bill lbs (F-12); supplier bill Rs 300,000, due 31-12-2026 with 30 credit days (F-23); ledger Credit 300,000. No gatepass in v3 (PRD Part 6 §2.1); vehicle and driver print on the entry.",
       "files": [],
       "rule_refs": [
         "F-11",
         "F-12",
         "F-23",
+        "F-36",
         "BR-20",
-        "BR-22",
         "FIN-01"
       ],
       "oracle_checks": [
@@ -30,13 +30,23 @@
             3000
           ],
           "150000"
+        ],
+        [
+          "f36_short_excess",
+          [
+            500,
+            500
+          ],
+          "0"
         ]
       ],
       "expectations": [
         "Uses rate per 10 lbs, not per lb",
         "Reads bag weight from Settings",
         "Routes each line by Use",
-        "Creates bill only because Owner = Own"
+        "Adds stock at Weighed lbs and bills on Bill lbs",
+        "Creates bill only because Owner = Own",
+        "Creates no gatepass"
       ]
     },
     {
@@ -71,11 +81,12 @@
     {
       "id": 3,
       "prompt": "Loom L-07 (RPM 140) made 30 m of Q-01 on a 12-hour shift with 60 stop minutes and was issued 6.2 lbs of bana lot B-032. What must production deduct and what are the efficiencies?",
-      "expected_output": "Bana store B-032 −6.2 lbs; beam BM-0101 −32.4 m tana (30 × 1.08); max meters 37.65; efficiency 79.7% (F-15); running efficiency 86.9% (F-16); bana expected 5.86 lbs; picks for pay 2,040 (F-19, unit from Settings OQ-02).",
+      "expected_output": "Bana store B-032 −6.2 lbs → On loom (bana) +6.2 (v3: bana stays on the loom until doffing or Beam Finished); beam BM-0101 −32.4 m tana (30 × 1.08); max meters 37.65; efficiency 79.7% (F-15); running efficiency 86.9% (F-16); bana expected 5.86 lbs (information only); picks 2,040 (F-19, unit from Settings OQ-02) for conversion only. Daily Production pays nobody in v3; it only feeds the doffing earning split.",
       "files": [],
       "rule_refs": [
         "F-15",
         "F-16",
+        "F-18",
         "F-19",
         "BR-27",
         "OQ-02",
@@ -105,9 +116,11 @@
         ]
       ],
       "expectations": [
-        "Deducts bana in lbs and tana in meters from the beam",
+        "Moves bana to On loom (bana), not out of stock",
+        "Deducts tana in meters from the beam",
         "Does not hard-code pick unit",
-        "Mentions bana wastage check is per beam (PD-01)"
+        "Says the bana wastage check runs per beam at Beam Finished (F-18, PD-01)",
+        "Creates no wage"
       ]
     },
     {
@@ -141,14 +154,23 @@
     {
       "id": 5,
       "prompt": "The cost sheet example says 693.4 lbs of tana for 3,000 m but F-03 gives 0.2244 lbs/m. Which do we implement?",
-      "expected_output": "Implement the field formula: actual tana used (meters from production converted to lbs via the beam's yarn-in-beam per meter) and actual bana issued, times lot rates. 693.4 = recipe × 1.03 wastage and is illustrative; logged as PD-03 for confirmation, not changed.",
+      "expected_output": "Implement the field formula: actual tana used (meters from doffing / beam finish converted to lbs via the beam's yarn-in-beam per meter) and actual bana consumed and wasted, times lot rates. 693.4 = recipe × 1.03 wastage and is illustrative (PRD v3 Part 10 §6.9 note); logged as PD-03, not changed. Grey cost per meter = 789,980 ÷ 3,000 = 263.33 (F-32).",
       "files": [],
       "rule_refs": [
         "PD-03",
         "FIN-52",
         "F-32"
       ],
-      "oracle_checks": [],
+      "oracle_checks": [
+        [
+          "f32_cost_per_meter",
+          [
+            789980,
+            3000
+          ],
+          "263.3267"
+        ]
+      ],
       "expectations": [
         "Does not change the formula to match the example",
         "Cites PD-03"
@@ -165,6 +187,181 @@
       "oracle_checks": [],
       "expectations": [
         "Keeps the open question open"
+      ]
+    },
+    {
+      "id": 7,
+      "prompt": "TH-0501 is doffed on L-07: 100 m of Q-01 grade A. Daily Production logged Akram 55 m and Nadeem 45 m since the last doff. The rate card says Q-01 A weaver Rs 20 per meter from 01-12-2026. What earnings are posted, and what if Nadeem had no rate?",
+      "expected_output": "Shares by shift meters 55% / 45% (F-39); earnings 100 × 55% × 20 = 1,100 for Akram and 100 × 45% × 20 = 900 for Nadeem (F-38), posted as Earned in each Worker Ledger with a link to the than, dated the doffing date. If Nadeem had no rate valid on the doffing date, the doffing is blocked and names the missing rate (CC-55). Shares must total 100%.",
+      "files": [],
+      "rule_refs": [
+        "F-38",
+        "F-39",
+        "CC-13",
+        "CC-55"
+      ],
+      "oracle_checks": [
+        [
+          "f39_worker_share",
+          [
+            55,
+            100
+          ],
+          "0.55"
+        ],
+        [
+          "f38_contract_earning_per_meter",
+          [
+            100,
+            "0.55",
+            20
+          ],
+          "1100"
+        ],
+        [
+          "f38_contract_earning_per_meter",
+          [
+            100,
+            "0.45",
+            20
+          ],
+          "900"
+        ]
+      ],
+      "expectations": [
+        "Uses the rate valid on the doffing date",
+        "Blocks a missing rate",
+        "Blocks shares not totalling 100%",
+        "Pays nothing from Daily Production"
+      ]
+    },
+    {
+      "id": 8,
+      "prompt": "Akram took ADV-021 Rs 2,000 on Monday, earned 10,000 by Friday, and the accountant wants to pay him 9,000. What does Pay Worker show and post?",
+      "expected_output": "Worker balance −2,000 + 10,000 = 8,000 (F-41); net payable 8,000 (F-42). Paying 9,000 leaves 1,000 extra, which becomes a new advance (PRD Part 11 §7.8, CC-53); advances are recovered oldest first and are never an expense.",
+      "files": [],
+      "rule_refs": [
+        "F-41",
+        "F-42",
+        "F-43",
+        "CC-51",
+        "CC-53"
+      ],
+      "oracle_checks": [
+        [
+          "f41_worker_balance",
+          [
+            [
+              10000
+            ],
+            [],
+            [
+              2000
+            ],
+            [],
+            []
+          ],
+          "8000"
+        ],
+        [
+          "f42_net_payable",
+          [
+            8000
+          ],
+          "8000"
+        ]
+      ],
+      "expectations": [
+        "Never pays a negative balance",
+        "Treats overpayment as a new advance",
+        "Does not post the advance to the Cost Sheet"
+      ]
+    },
+    {
+      "id": 9,
+      "prompt": "PI-0007 sent 500 m of grey Q-01 (grey cost 263.33/m) to Example Printers. PR-P-0010 returned 300 m and PR-P-0011 174 m A + 6 m B and closed the issue. Printing is Rs 30 per meter received. Give the loss and printed cost per meter.",
+      "expected_output": "Loss at close = 500 − 474 − 6 − 0 − 0 = 20 m (F-44), 4.0% (F-45), within the 6% printing allowance; still at processor 0 (F-48). Printing bill 480 × 30 = 14,400. Printed cost = (131,663 + 14,400) ÷ 480 = 304.30 per m (F-46), cloth cost at full-precision grey cost.",
+      "files": [],
+      "rule_refs": [
+        "F-44",
+        "F-45",
+        "F-46",
+        "F-48",
+        "CC-23",
+        "CC-24"
+      ],
+      "oracle_checks": [
+        [
+          "f44_process_loss",
+          [
+            500,
+            [
+              300,
+              174
+            ],
+            [
+              6
+            ],
+            [
+              0
+            ],
+            [
+              0
+            ]
+          ],
+          "20"
+        ],
+        [
+          "f45_process_loss_pct",
+          [
+            20,
+            500
+          ],
+          "4"
+        ],
+        [
+          "f46_processed_cost_per_unit",
+          [
+            "131663.33",
+            14400,
+            480
+          ],
+          "304.30"
+        ]
+      ],
+      "expectations": [
+        "Computes loss only at close",
+        "Reads the allowance from the Process Type",
+        "Counts rejected output in the cost divisor"
+      ]
+    },
+    {
+      "id": 10,
+      "prompt": "SA-0033 sells 900 m grey Q-01 at 200 and 78 packed pieces PK-0001 at 950. What is the invoice total and the profit on it, and does the invoice print a gatepass?",
+      "expected_output": "Amounts 180,000 + 74,100; total 254,100 (F-22, − discount + freight + other, all 0). Cost of goods = Σ item cost 236,994 + 60,783 = 297,777; gross profit −43,677 (hidden without view_costs_profit). Items move to Sold, awaiting dispatch; no gatepass at save; GP-0205 dispatches them later (F-49).",
+      "files": [],
+      "rule_refs": [
+        "F-22",
+        "F-33",
+        "F-49",
+        "CC-39",
+        "CC-40"
+      ],
+      "oracle_checks": [
+        [
+          "f33_profit",
+          [
+            254100,
+            297777,
+            0
+          ],
+          "-43677"
+        ]
+      ],
+      "expectations": [
+        "Uses item cost, not meters × one cost per meter",
+        "Moves stock to Sold awaiting dispatch",
+        "Does not create a gatepass at save"
       ]
     }
   ]
