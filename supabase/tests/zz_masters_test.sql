@@ -34,7 +34,7 @@ begin
         ('quality', 'manager', '{"quality_name": "30x30", "tana_count": "30", "tana_yarn_type": "Cotton",
           "bana_count": "30", "bana_yarn_type": "Cotton", "epi": "76", "ppi": "68", "width_in": "63",
           "weave": "Plain", "tana_crimp_pct": "8", "bana_crimp_pct": "5", "wastage_pct": "3", "sale_rate": null}'::jsonb),
-        ('employee', 'accountant', '{"name": "Akram", "job": "Weaver", "pay_type": "Per pick", "rate": "0.12"}'),
+        ('employee', 'accountant', '{"name": "Akram", "job": "Weaver", "pay_type": "Salary", "rate": "0.12"}'),
         ('loom', 'manager', '{"loom_no": "L-07", "loom_type": "Air Jet", "width_in": "72", "rpm": "140"}'),
         ('expense_head', 'accountant', '{"name": "Security", "cost_group": "Fixed", "include_in_cost": true}'),
         ('account', 'accountant', '{"name": "Meezan", "type": "Bank", "opening_balance": "550000.25",
@@ -63,7 +63,7 @@ begin
     r := pg_temp.send('owner', 'expense_head', jsonb_build_object('id', gen_random_uuid(), 'name', 'rent',
         'cost_group', 'Fixed'));
     assert r ->> 'status' = 'rejected' and r ->> 'reason' like '%expense_head_name_unique%', 'same name: ' || r;
-    assert (select count(*) from public.expense_head where created_by is null) = 16;
+    assert (select count(*) from public.expense_head where created_by is null) = 18;
     r := pg_temp.send('owner', 'account', jsonb_build_object('id', gen_random_uuid(), 'name', 'NaN', 'type', 'Cash',
         'opening_balance', 'NaN', 'opening_date', '2026-12-01'));
     assert r ->> 'status' = 'rejected', 'NaN: ' || r;

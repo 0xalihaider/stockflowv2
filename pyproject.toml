@@ -11,6 +11,7 @@ dependencies = [
     "keyring>=25.7",               # session tokens in Windows Credential Manager / Secret Service
     "platformdirs>=4.15",          # per-user data, config, log folders
     "pillow>=12",                  # images -> WebP before storage and upload
+    "openpyxl>=3.1.5",
 ]
 
 [project.gui-scripts]

@@ -23,8 +23,13 @@ from PySide6.QtWidgets import (
 )
 
 from stockflow.services.user_admin_service import OFFLINE, UserAdminService
+from stockflow.ui.list_view import ListView
 from stockflow.ui.rows_model import RowsModel
 from stockflow.ui.workers import Task, run_in_background
+
+# None = follow the Setting
+LANGUAGES = ((None, "Default (Settings)"), ("en", "English"), ("ur", "Urdu"), ("both", "English and Urdu"))
+HELP_ORDERS = ((None, "Default (Settings)"), ("en_first", "English first"), ("ur_first", "Urdu first"))
 
 
 def _when(value: str | None) -> str:
@@ -39,6 +44,8 @@ class UsersPage(QWidget):
         ("role", "Role"),
         ("active", "Active"),
         ("last_login", "Last Login"),
+        ("employee", "Linked Employee"),
+        ("language", "Language"),
     ]
 
     def __init__(self, service: UserAdminService) -> None:
@@ -57,6 +64,7 @@ class UsersPage(QWidget):
         self.table.setSelectionMode(QTableView.SelectionMode.SingleSelection)
         self.table.horizontalHeader().setStretchLastSection(True)
         self.table.selectionModel().selectionChanged.connect(self._selection_changed)
+        self.list_view = ListView(self.table, title="Users", filters=[k for k, _ in self.COLUMNS if k == "active"])
 
         self.role = QComboBox()
         self.reason = QLineEdit()
@@ -75,6 +83,13 @@ class UsersPage(QWidget):
         self.message = QLabel()
         self.message.setWordWrap(True)
 
+        self.employee, self.language, self.help_order = QComboBox(), QComboBox(), QComboBox()
+        for box, choices in ((self.language, LANGUAGES), (self.help_order, HELP_ORDERS)):
+            for value, text in choices:
+                box.addItem(text, value)
+        self.profile_btn = QPushButton("Save employee and language")
+        self.profile_btn.clicked.connect(self._save_profile)
+
         self.new_email, self.new_full_name = QLineEdit(), QLineEdit()
         self.new_user_name, self.new_phone, self.new_password = QLineEdit(), QLineEdit(), QLineEdit()
         self.new_password.setEchoMode(QLineEdit.EchoMode.Password)
@@ -82,6 +97,7 @@ class UsersPage(QWidget):
         self.existing = QCheckBox("The sign-in already exists (made in the Supabase dashboard)")
         self.existing.toggled.connect(lambda on: self.new_password.setEnabled(not on))
         self.add_btn = QPushButton("Add user")
+        self.add_btn.setProperty("primary", True)
         self.add_btn.clicked.connect(self._add_user)
         form = QFormLayout()
         rows: tuple[tuple[str, QWidget], ...] = (
@@ -103,8 +119,15 @@ class UsersPage(QWidget):
         for widget in (self.role, self.role_btn, self.active_btn, self.reason, self.refresh_btn):
             actions.addWidget(widget, 1 if widget is self.reason else 0)
         layout = QVBoxLayout(self)
-        layout.addWidget(self.table)
+        layout.addWidget(self.list_view)
         layout.addLayout(actions)
+        profile = QHBoxLayout()
+        for label, box in (("Linked Employee", self.employee), ("Labels", self.language), ("Help", self.help_order)):
+            profile.addWidget(QLabel(label))
+            profile.addWidget(box)
+        profile.addWidget(self.profile_btn)
+        profile.addStretch()
+        layout.addLayout(profile)
         reset = QHBoxLayout()
         reset.addWidget(self.reset_password)
         reset.addWidget(self.reset_btn)
@@ -144,12 +167,20 @@ class UsersPage(QWidget):
             self.role.addItem(name, role)
             self.new_role.addItem(name, role)
         self.new_role.setCurrentIndex(max(self.new_role.findData(chosen or "viewer"), 0))
+        employees = {e["id"]: f"{e['code']} {e['name']}" for e in result.get("employees", ())}
+        self.employee.clear()
+        self.employee.addItem("(none)", None)
+        for employee_id, text in employees.items():
+            self.employee.addItem(text, employee_id)
+        languages = dict(LANGUAGES)
         self._rows = [
             {
                 **u,
                 "role": names.get(u["role"], u["role"]),
                 "active": "Yes" if u["active"] else "No",
                 "last_login": _when(u["last_login_at"]),
+                "employee": employees.get(u.get("linked_employee"), ""),
+                "language": languages[u.get("label_language")],
             }
             for u in self._users
         ]
@@ -167,12 +198,22 @@ class UsersPage(QWidget):
 
     def selected(self) -> dict[str, Any] | None:
         rows = self.table.selectionModel().selectedRows()
-        return self._users[rows[0].row()] if rows else None
+        if not rows:
+            return None
+        wanted = self.model.row(rows[0].row())["user_id"]  # the list may be searched or sorted
+        return next((u for u in self._users if u["user_id"] == wanted), None)
 
     def _change_role(self) -> None:
         user, role, reason = self.selected(), self.role.currentData(), self.reason.text()
         if user is not None:
             self._run(lambda: self.service.set_role(user["user_id"], role, reason), self._saved)
+
+    def _save_profile(self) -> None:
+        user, reason = self.selected(), self.reason.text()
+        employee, language = self.employee.currentData(), self.language.currentData()
+        order = self.help_order.currentData()
+        if user is not None:
+            self._run(lambda: self.service.set_profile(user["user_id"], employee, language, order, reason), self._saved)
 
     def _toggle_active(self) -> None:
         user, reason = self.selected(), self.reason.text()
@@ -231,7 +272,14 @@ class UsersPage(QWidget):
         ready = user is not None and not self._busy
         self.role_btn.setEnabled(ready)
         self.active_btn.setEnabled(ready)
+        self.profile_btn.setEnabled(ready and self._online)
         self.reset_btn.setEnabled(ready and self._online)
         if user is not None:
             self.active_btn.setText("Deactivate" if user["active"] else "Activate")
             self.role.setCurrentIndex(self.role.findData(user["role"]))
+            for box, key in (
+                (self.employee, "linked_employee"),
+                (self.language, "label_language"),
+                (self.help_order, "help_order"),
+            ):
+                box.setCurrentIndex(max(box.findData(user.get(key)), 0))

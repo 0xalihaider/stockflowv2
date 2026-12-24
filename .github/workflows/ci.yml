@@ -25,6 +25,8 @@ jobs:
       - run: uv run ruff format --check src tests
       - run: uv run mypy
       - run: uv run pytest -q
+      - name: Field Help release check (CC-73)
+        run: uv run python -I tools/check_help_text.py
       - name: Skills pack and domain checks
         run: |
           uv run python -I tools/validate_pack.py
@@ -52,6 +54,7 @@ jobs:
             | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
           supabase/tests/pull_cursor_check.sh psql -h localhost -U postgres
           supabase/tests/allocation_lock_check.sh psql -h localhost -U postgres
+          supabase/tests/stock_upgrade_check.sh psql -h localhost -U postgres
 
   edge-functions:
     runs-on: ubuntu-latest

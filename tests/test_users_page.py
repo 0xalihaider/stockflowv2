@@ -113,7 +113,7 @@ def test_hidden_for_other_roles(qtbot, conn):
     for role in ("manager", "accountant", "viewer"):
         window = MainWindow(conn, Session.builtin(role, "u9"), gateway=FakeAdmin())
         qtbot.addWidget(window)
-        assert "admin.users" not in window._pages
+        assert "admin.users" not in window._items
 
 
 def fill_new_user(page, email="new@x.pk", password="temp-pass"):

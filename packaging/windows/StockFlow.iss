@@ -13,6 +13,8 @@ AppId={{6F1C2B7E-3D4A-4E59-9B8C-5A2E7D1F0C34}
 AppName=StockFlow
 AppVersion={#AppVersion}
 AppPublisher=StockFlow
+SetupIconFile=stockflow.ico
+VersionInfoVersion={#AppVersion}
 DefaultDirName={autopf}\StockFlow
 DefaultGroupName=StockFlow
 PrivilegesRequired=lowest
@@ -25,7 +27,7 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 CloseApplications=yes
-; SignTool=... add code signing here once a certificate is available
+; Code signing (P14-13) is done by build.ps1 when a certificate is given
 
 [Files]
 Source: "..\..\dist\StockFlow\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

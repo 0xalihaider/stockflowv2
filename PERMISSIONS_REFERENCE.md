@@ -52,13 +52,16 @@ v3 says "as v2" for five Finance rows (PD-51). Until the PRD owner confirms, the
 | v2 row | Owner | Manager | Accountant | Viewer |
 | --- | --- | --- | --- | --- |
 | Finance: Cheque Register status | A V E | V | A V E | V |
-| Finance: Cash and Bank Book | V | — | V | — |
+| Finance: Cash and Bank Book | A V E C | — | A V E C | — |
 | Finance: Daily Expenses | A V E C | A V | A V E | V |
-| Finance: Monthly Cost Sheet | V, Lock | — | V | — |
+| Finance: Monthly Cost Sheet | A V | — | V | — |
+| Finance: Purchase Bill | A V E C | — | A V E C | — |
 | Finance: Manual ledger entry | A V E C | — | A V | — |
 | Masters: Expense Heads, Accounts (dropped from v3) | A V E | — | A V E | — |
 
-No row in either table for: Lists, Packing Specs, Gatepass Register, Attendance, Earning Adjustment (Part 11 §7.4: Owner or Accountant only), approval requests, Purchase Bill / Account Transfer / Daily Cash Closing (PD-26). Which "rates" the "credit limits, rates" row covers is PD-52. Built defaults are listed in ROADMAP "Flexible options".
+Changed from the v2 values by Phase 8 (23 Dec, PD-26 default "Owner and Accountant"): Cash and Bank Book gained A, E, C; Purchase Bill is a new row that adds to the Payables view row; the Cost Sheet "Lock" is the Owner's A (plus the month-lock flag).
+
+No row in either table for: Lists, Packing Specs, Gatepass Register, Attendance, Earning Adjustment (Part 11 §7.4: Owner or Accountant only), approval requests, Account Transfer / Daily Cash Closing (they use the Cash and Bank Book row, PD-26). Which "rates" the "credit limits, rates" row covers is PD-52. Built defaults are listed in ROADMAP "Flexible options".
 
 ## 4. Storage model (PRD Part 14 §10.2, §10.3)
 

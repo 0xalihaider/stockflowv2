@@ -5,12 +5,22 @@ from decimal import Decimal
 
 from stockflow.domain.session import Session
 from stockflow.services import books, masters
+from stockflow.services.feature_service import apply_server_row
 from stockflow.services.masters import MasterService
 from stockflow.services.ops import DocumentService
 from stockflow.services.party_service import PartyService
 
 OWNER = Session.builtin("owner", "u1")
 D = Decimal
+
+
+def legacy_gatepasses(conn, on=True, version=2):
+    """The v2 operations gatepasses (P6R-08), as if the switch arrived from another PC."""
+    apply_server_row(conn, {"key": "legacy_gatepasses", "enabled": on, "version": version})
+
+
+def legacy_waste_sale(conn, on=True, version=2):
+    apply_server_row(conn, {"key": "legacy_waste_sale", "enabled": on, "version": version})
 
 
 def master(conn, entity, data):
@@ -36,8 +46,10 @@ class World:
             "epi": "76", "ppi": "68", "width_in": "63", "weave": "Plain"})  # fmt: skip
         self.loom = master(conn, "loom", {
             "loom_no": "L-07", "loom_type": "Normal Power Loom", "width_in": "72", "rpm": "140"})  # fmt: skip
-        self.weaver = master(conn, "employee", {"name": "Akram", "job": "Weaver", "pay_type": "Per pick",
-                                                "rate": "0.12"})  # fmt: skip
+        self.weaver = master(conn, "employee", {"name": "Akram", "job": "Weaver", "pay_type": "Contract"})
+        # PY-05: a contract weaver's than cannot be doffed without a rate
+        master(conn, "rate_card", {"job": "Weaver", "basis": "meter", "rate": "0.12",
+                                   "effective_from": date(2026, 1, 1)})  # fmt: skip
         self.account = master(conn, "account", {"name": "Meezan", "type": "Bank", "opening_balance": "550000",
                                                 "opening_date": date(2026, 12, 1)})  # fmt: skip
 

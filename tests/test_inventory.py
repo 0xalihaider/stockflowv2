@@ -60,7 +60,7 @@ def test_stock_value_needs_view_costs_profit(w):
     own = stock.summary(w.conn, OWNER)
     value = card(own, "value")
     assert value["value"] == D("300000")  # 1000 lbs at Rs 300 per lb; beam and cloth cost wait for the Cost Sheet
-    assert value["partial"] is True
+    assert value["partial"] is False  # no cloth or beams in stock that are still without a cost
     assert all(c["key"] != "value" for c in stock.summary(w.conn, MANAGER))
 
 
@@ -115,6 +115,7 @@ def test_beam_stock_statuses_and_meters_left(w):
     assert on["expected_cloth"].quantize(D("0.1")) == (D("1047.6") / D("1.08")).quantize(D("0.1"))
     ready = rows["BM-0102"]
     assert ready["status"] == "Ready" and ready["meters_left"] == 1080 and ready["length"] == 1080
+    w.save("doffing", {"date": date(2026, 12, 11), "loom_id": w.loom, "meters": "30", "grade": "A"})  # P6R-16
     w.save("beam_finish", {"date": date(2026, 12, 20), "load_id": load})
     assert {r["beam_no"]: r["status"] for r in stock.beam_stock(w.conn, OWNER)}["BM-0101"] == "Finished"
 

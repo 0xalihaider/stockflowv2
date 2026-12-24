@@ -15,6 +15,9 @@ from stockflow.services.user_admin_service import AdminGateway, RoleAdminService
 from stockflow.ui.workers import Task, run_in_background
 
 _BOOKS = ("finance.payables", "finance.receivables", "finance.party_ledger")
+_PAY = tuple(
+    f"payroll.{p}" for p in ("earnings", "advances", "salary_sheet", "contract_sheet", "pay_worker", "worker_ledger")
+)
 # (question, role, permission keys, actions granted when ticked)
 QUESTIONS: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     (
@@ -25,6 +28,8 @@ QUESTIONS: tuple[tuple[str, str, tuple[str, ...], tuple[str, ...]], ...] = (
     ),
     ("A Manager may see payables, receivables and the party ledger", "manager", _BOOKS, ("view",)),
     ("A Viewer may see payables, receivables and the party ledger", "viewer", _BOOKS, ("view",)),
+    ("A Manager may see the money cards on the Dashboard", "manager", ("dashboard.money_cards",), ("view",)),
+    ("A Manager may see worker earnings, advances, pay sheets and ledgers", "manager", _PAY, ("view",)),
     ("A Viewer may see the money cards on the Dashboard", "viewer", ("dashboard.money_cards",), ("view",)),
     ("A Manager may see finance reports", "manager", ("reports.finance",), ("view",)),
     ("A Viewer may see finance reports", "viewer", ("reports.finance",), ("view",)),
@@ -43,6 +48,7 @@ class SetupDialog(QDialog):
         for box in self.boxes:
             layout.addWidget(box)
         self.save_btn = QPushButton("Save choices")
+        self.save_btn.setProperty("primary", True)
         self.save_btn.clicked.connect(self.save)
         layout.addWidget(self.save_btn)
         self.message = QLabel()

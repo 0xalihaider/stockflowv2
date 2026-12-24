@@ -12,7 +12,9 @@ GUARD = Session(
     "g1",
     "Guard",
     "guard",
-    perms.Permissions.of([(f"gate.{d}", a) for d in ("inward", "outward") for a in ("view", "add")]),
+    perms.Permissions.of(
+        [(f"sales.{d}", a) for d in ("dispatch_gatepass", "gatepass_register") for a in ("view", "add")]
+    ),
 )
 
 
@@ -46,14 +48,14 @@ def test_what_each_role_does_not_see(qtbot, conn):
         seen[role] = visible(window)
     assert "Users" in seen["owner"]["Admin"]
     assert "Admin" not in seen["manager"] and "Admin" not in seen["viewer"]
-    assert seen["accountant"]["Admin"] == ["Audit Log"]
+    assert seen["accountant"]["Admin"] == ["Audit Log", "Integrity Check"]
     assert "Cash and Bank Book" not in seen["manager"]["Finance"]
     assert "Make Payment" not in seen["viewer"]["Finance"]
-    assert "Employees" not in seen["viewer"]["Masters"]
+    assert "Employees" not in seen["viewer"].get("Workers and Payroll", [])
     guard = MainWindow(conn, GUARD)
     qtbot.addWidget(guard)
-    assert visible(guard) == {"Gate": ["Gatepass Inward", "Gatepass Outward"]}
-    assert guard.current_key() == "gate.inward"
+    assert visible(guard) == {"Sales": ["Dispatch Gatepass", "Gatepass Register"]}
+    assert guard.current_key() == "sales.dispatch_gatepass"
 
 
 def test_a_role_with_nothing_still_opens(qtbot, conn):

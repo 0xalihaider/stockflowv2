@@ -44,6 +44,7 @@ STREAMS = (
     _stream("stock_movement"),
     _stream("ledger_line"),
     _stream("cash_line"),
+    _stream("worker_line"),
     _stream("bill"),
     _stream("bill_void"),
     _stream("bill_allocation"),

@@ -12,6 +12,8 @@ DEFAULTS = {
              "source_no": "PB-0001", "created_at": NOW},
     "bill_allocation": {"bill_id": "b1", "amount": "0", "entry_date": "2026-12-18", "source_type": "payment",
                         "source_id": "d2", "source_no": "PAY-0001", "created_at": NOW},
+    "worker_line": {"entry_date": "2026-12-18", "employee_id": "w1", "kind": "earned", "amount": "1",
+                    "source_type": "manual", "source_id": "d1", "source_no": "W-1", "created_at": NOW},
 }  # fmt: skip
 
 

@@ -1,4 +1,4 @@
-"""Factory settings (PRD Part 12 §9.4). Code reads them with `read` and never uses literals (BR-14).
+"""Factory settings (PRD Part 14 §10.8). Code reads them with `read` and never uses literals (BR-14).
 
 Only the Owner changes them. The server checks this again in sf_upsert_setting (PERM-02).
 """
@@ -21,7 +21,12 @@ SEEDED_VERSION = 1  # every setting exists on the server at this version until s
 
 def _stored(conn: sqlite3.Connection, key: str) -> tuple[Any, int]:
     row = conn.execute("SELECT value, version FROM setting WHERE key=?", (key,)).fetchone()
-    return (json.loads(row["value"]), row["version"]) if row else (DEFAULTS[key], SEEDED_VERSION)
+    if not row:
+        return DEFAULTS[key], SEEDED_VERSION
+    value = json.loads(row["value"])
+    if key == "number_prefixes":  # a row saved before a series existed takes that series' default
+        value = DEFAULTS[key] | value
+    return value, row["version"]
 
 
 def read(conn: sqlite3.Connection, key: str) -> Any:
@@ -40,6 +45,10 @@ def _write(conn: sqlite3.Connection, key: str, value: Any, version: int, sync_st
 class SettingsService:
     def __init__(self, conn: sqlite3.Connection, session: Session) -> None:
         self.conn, self.session = conn, session
+
+    def stored(self, key: str) -> Any:
+        """The value as it is kept (decimals as text), for the Settings screen."""
+        return _stored(self.conn, key)[0]
 
     def set(self, key: str, value: Any) -> None:
         if self.session.role != "owner":
@@ -63,7 +72,10 @@ class SettingsService:
                 action="update",
                 entity="setting",
                 entity_id=key,
-                detail={"old": old, "new": new},
+                # the logo itself would bloat the log
+                detail={"old": "(image)" if old else "", "new": "(image)" if new else ""}
+                if key == "factory_logo"
+                else {"old": old, "new": new},
             )
 
 

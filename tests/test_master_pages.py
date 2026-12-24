@@ -73,6 +73,7 @@ def test_a_clicked_row_is_loaded_into_the_form(qtbot, conn):
     MasterService(conn, OWNER, masters.EXPENSE_HEAD).create({"name": "AAA", "cost_group": "Fixed"})
     page = open_page(qtbot, conn, "masters.expense_heads")
     page.table.clicked.emit(page.model.index(0, 0))
+    page.detail.edit_btn.click()  # the row opens the Detail View first (Part 4 §4.1)
     assert page.form.field("name").value() == "AAA"
 
 
@@ -85,6 +86,7 @@ def test_parties_for_a_manager(qtbot, conn):
     page.save()
     assert page.model.rowCount() == 1
     page.table.clicked.emit(page.model.index(0, 0))
+    assert not page.detail.edit_btn.isVisible()
     assert page.form.field("party_name").value() == ""  # a manager cannot edit
 
 
@@ -136,11 +138,11 @@ def test_loom_defaults_follow_type_and_settings(qtbot, conn):
 
 def test_employees_hide_pay_from_a_manager(qtbot, conn):
     page = open_page(qtbot, conn, "masters.employees", "accountant")
-    fill(page, name="Akram", job="Weaver", pay_type="Per pick", rate="0.12", joining_date=date(2026, 12, 1))
+    fill(page, name="Akram", job="Weaver", pay_type="Salary", rate="0.12", joining_date=date(2026, 12, 1))
     page.save()
-    assert cells(page)["Rate or Salary"] == "0.12" and cells(page)["Advance Balance"] == "0.00"
+    assert cells(page)["Monthly Salary"] == "0.12" and cells(page)["Current Balance"] == "0.00"
     manager = open_page(qtbot, conn, "masters.employees", "manager")
-    assert not {"Rate or Salary", "Advance Balance"} & set(cells_headers(manager))
+    assert not {"Monthly Salary", "Current Balance"} & set(cells_headers(manager))
     assert "rate" not in manager.form.values() and not manager.form_box.isVisible()
 
 
@@ -150,16 +152,15 @@ def test_a_new_weaver_appears_in_the_loom_screen(qtbot, conn):
     window.show()
     window.open_page("masters.employees")
     employees = window.page("masters.employees")
-    fill(employees, name="Akram", job="Weaver", pay_type="Per pick")
+    fill(employees, name="Akram", job="Weaver", pay_type="Salary")
     employees.save()
     window.open_page("masters.looms")
-    editor = window.page("masters.looms").form.field("default_weaver_id").editor
-    assert [editor.itemText(i) for i in range(editor.count())] == ["", "Akram"]
+    assert window.page("masters.looms").form.field("weavers").labels("Morning") == ["Akram"]
 
 
 def test_expense_heads_add_and_deactivate(qtbot, conn):
     page = open_page(qtbot, conn, "masters.expense_heads")
-    assert page.model.rowCount() == 16
+    assert page.model.rowCount() == 18
     fill(page, name="Security", cost_group="Fixed", include_in_cost=False)
     page.save()
     rid = next(h["id"] for h in page.service.list_page(limit=50) if h["name"] == "Security")

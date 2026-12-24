@@ -21,6 +21,15 @@ def party_balance(conn: sqlite3.Connection, party_id: str) -> Decimal:
     return _sum(conn, sql, party_id) - _sum(conn, credit, party_id)
 
 
+def cloth_held(conn: sqlite3.Connection, party_id: str) -> Decimal:
+    """Meters of our or client cloth now at this processor (§8.1): the sum of its movements (INV-01)."""
+    return _sum(
+        conn,
+        "SELECT dsum(quantity) FROM stock_movement_live WHERE place='at_processor' AND processor_party_id=?",
+        party_id,
+    )
+
+
 def account_balance(conn: sqlite3.Connection, account_id: str) -> Decimal:
     opening = conn.execute("SELECT opening_balance FROM account WHERE id=?", (account_id,)).fetchone()
     money_in = _sum(conn, "SELECT dsum(money_in) FROM cash_line_live WHERE account_id=?", account_id)
@@ -28,8 +37,15 @@ def account_balance(conn: sqlite3.Connection, account_id: str) -> Decimal:
     return (opening[0] if opening else ZERO) + money_in - money_out
 
 
+def worker_balance(conn: sqlite3.Connection, employee_id: str) -> Decimal:
+    """F-41: earned + adjustments - advances - paid - deductions. Positive = we owe the worker (PD-47)."""
+    return _sum(conn, "SELECT dsum(amount) FROM worker_line_live WHERE employee_id=?", employee_id)
+
+
 STOCK_KEYS = ("lot_id", "beam_id", "than_id", "quality_id", "grade", "loom_id", "sizing_party_id",
-              "sizing_input_id", "waste_source", "owner", "owner_party_id", "unit")  # fmt: skip
+              "sizing_input_id", "waste_source", "owner", "owner_party_id", "unit",
+              "printed_lot_id", "packed_lot_id", "fent_lot_id", "design_id", "processor_party_id", "issue_id",
+              "input_stage", "sale_id")  # fmt: skip
 
 
 def stock_balance(conn: sqlite3.Connection, place: str, **keys: str) -> Decimal:

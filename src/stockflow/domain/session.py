@@ -15,6 +15,8 @@ class Session:
     permissions: Permissions
     must_change_password: bool = False
     offline: bool = False  # signed in without the server (EQ-06)
+    label_language: str = "en"  # en, ur or both (BR-18)
+    help_order: str = "en_first"  # or ur_first
 
     @classmethod
     def builtin(cls, role: str, user_id: str | None = None) -> Session:

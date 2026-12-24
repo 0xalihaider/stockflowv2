@@ -30,7 +30,27 @@ def to_decimal(value: object, field: str = "value") -> Decimal:
     return result
 
 
-def display(value: Decimal, places: int = 2) -> str:
-    """Display only. Rounding mode for stored totals is EQ-01 (open)."""
+PLACES = {"money": 2, "lbs": 2, "meters": 1, "pieces": 0}  # the `rounding` setting; set by the window
+_PIECES = frozenset({"thans", "pieces", "entries", "receipts", "items", "packages", "days", "minutes"})
+
+
+def set_places(places: dict[str, int]) -> None:
+    PLACES.update(places)
+
+
+def places_of(column: str) -> int:
+    """Decimal places of a list column, by what its name says it holds."""
+    if column in _PIECES:
+        return PLACES["pieces"]
+    if "lbs" in column or "weight" in column:
+        return PLACES["lbs"]
+    if "meters" in column or column.endswith("_m") or column in ("length", "woven", "cloth_expected", "meters_left"):
+        return PLACES["meters"]
+    return PLACES["money"]
+
+
+def display(value: Decimal, places: int | None = None) -> str:
+    """Display only: stored values keep full precision. Rounding mode for stored totals is EQ-01 (open)."""
+    places = PLACES["money"] if places is None else places
     q = Decimal(1).scaleb(-places)
     return f"{value.quantize(q, rounding=ROUND_HALF_UP):,}"

@@ -40,9 +40,37 @@ begin
     assert r ->> 'status' = 'applied', r::text;
     perform set_config('request.jwt.claim.sub', staff, true);
     assert private.has_perm('finance.make_payment', 'add') and private.has_flag('view_salaries');
+    assert not private.has_flag('manage_fields');
+    perform set_config('request.jwt.claim.sub', boss, true);
+    assert public.sf_admin_set_permissions('manager', '[]', '{"manage_fields": true}', 'x') ->> 'status' = 'applied';
+    perform set_config('request.jwt.claim.sub', staff, true);
+    assert private.has_flag('manage_fields') and public.sf_my_profile() -> 'flags' ? 'manage_fields';
     reset role;
+    update public.role_flag set manage_fields = false where role = 'manager';  -- permission table tests expect Off
     assert (select detail -> 'old' -> 0 ->> 'can_add' from public.audit_log
-            where action = 'Permission change' and entity = 'app_role' and entity_id = 'manager') = 'false';
+            where action = 'Permission change' and entity = 'app_role' and entity_id = 'manager'
+              and detail -> 'old' -> 0 is not null) = 'false';
+
+    -- P6R-03: a copied role takes v3 rows and a new flag; audited with the reason; Owner only
+    perform set_config('request.jwt.claim.sub', boss, true);
+    set local role authenticated;
+    r := public.sf_admin_set_permissions('gate_guard_2',
+        '[{"sub_menu": "processing.process_issue", "can_view": true, "can_add": true, "can_edit": false, "can_cancel": false},
+          {"sub_menu": "payroll.pay_worker", "can_view": true, "can_add": true, "can_edit": false, "can_cancel": false},
+          {"sub_menu": "sales.dispatch_gatepass", "can_view": true, "can_add": true, "can_edit": false, "can_cancel": false}]',
+        '{"approve_advance": true}', 'floor lead duties');
+    assert r ->> 'status' = 'applied', r::text;
+    perform set_config('request.jwt.claim.sub', staff, true);
+    assert public.sf_admin_set_permissions('gate_guard_2', '[]', '{"approve_advance": false}', 'x') ->> 'status' = 'rejected';
+    reset role;
+    assert (select count(*) from public.role_permission where role = 'gate_guard_2' and can_add
+            and sub_menu in ('processing.process_issue', 'payroll.pay_worker', 'sales.dispatch_gatepass')) = 3;
+    assert (select approve_advance from public.role_flag where role = 'gate_guard_2');
+    assert exists (select 1 from public.audit_log
+                   where action = 'Permission change' and entity = 'app_role' and entity_id = 'gate_guard_2'
+                     and user_id = boss::uuid and detail ->> 'reason' = 'floor lead duties'
+                     and jsonb_array_length(detail -> 'new') = 3 and detail -> 'new_flags' ? 'approve_advance'
+                     and detail -> 'old_flags' ->> 'approve_advance' = 'false');
 
     perform set_config('request.jwt.claim.sub', boss, true);
     set local role authenticated;

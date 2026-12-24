@@ -78,7 +78,9 @@ begin
     reset role;
 
     r := pg_temp.pull('e0000000-0000-0000-0000-0000000000b2');
-    assert r #>> '{data,bill_total}' = '300000' and not (r #> '{data,lines,0}' ? 'amount'),
+    -- the amount would be worked out from the bill total, so that goes with it (PF-06, PERM-15)
+    assert r #>> '{data,paid_now}' = '1000' and r #>> '{data,lines,0,rate_per_lb}' = '300'
+       and not (r -> 'data' ? 'bill_total') and not (r #> '{data,lines,0}' ? 'amount'),
         'the manager follows the new list: ' || r::text;
 
     perform set_config('request.jwt.claim.sub', 'e0000000-0000-0000-0000-0000000000b2', true);

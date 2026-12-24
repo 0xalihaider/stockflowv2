@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from ops_support import OWNER, World
+from ops_support import OWNER, World, legacy_gatepasses
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.session import Session
@@ -31,6 +31,7 @@ def counts(conn):
 
 
 def test_the_prd_example(w):
+    legacy_gatepasses(w.conn)
     doc = w.bora()
     assert w.stock("tana_store", lot_id=w.lot("T-031")) == 500
     assert w.stock("bana_store", lot_id=w.lot("B-032")) == 500
@@ -89,7 +90,7 @@ def test_the_same_form_saved_twice_is_one_entry(w):
 def test_edit_reverses_and_posts_again(w):
     doc = w.bora()
     lines = w.svc.get(doc)["data"]["lines"]
-    lines[0]["bags"], lines[0]["total_lbs"] = "4", None
+    lines[0]["bags"], lines[0]["weighed_lbs"] = "4", None
     with pytest.raises(ValidationError, match="reason"):
         w.save("bora_entry", w.svc.get(doc)["data"] | {"lines": lines}, doc_id=doc)
     w.save("bora_entry", w.svc.get(doc)["data"] | {"lines": lines}, doc_id=doc, reason="wrong bags")

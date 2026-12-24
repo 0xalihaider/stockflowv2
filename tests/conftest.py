@@ -5,11 +5,27 @@ from pathlib import Path
 
 import keyring
 import pytest
+from PySide6.QtCore import QEvent
+from PySide6.QtWidgets import QApplication
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")  # UI tests run headless in CI
 
 from stockflow.infrastructure.db.connection import connect  # noqa: E402
 from stockflow.infrastructure.db.migrations import migrate  # noqa: E402
+
+
+@pytest.hookimpl(wrapper=True)
+def pytest_runtest_teardown(item):
+    """Destroy this test's widgets now.
+
+    pytest-qt closes them and calls deleteLater, but processEvents() does not run deferred deletes outside an event
+    loop. They piled up (260,000 widgets) until some later test first waited, which then spent over 30 s destroying
+    them and timed out before its background result was handled.
+    """
+    result = yield
+    if app := QApplication.instance():
+        app.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    return result
 
 
 @pytest.fixture

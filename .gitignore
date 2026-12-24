@@ -22,3 +22,8 @@ config.toml
 *.sqlite3-shm
 *.log
 supabase/.temp/
+
+# local tool install
+.claude/token-savior/
+# written by release builds (tools/release_config.py)
+src/stockflow/release.toml

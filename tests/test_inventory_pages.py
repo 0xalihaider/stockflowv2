@@ -79,7 +79,7 @@ def test_yarn_stock_page_shades_negative_rows_and_filters(qtbot, w):
     page = win.page("inventory.yarn_stock")
     page.reload()
     by_lot = {r[0]: r for r in grid(page)}
-    assert set(by_lot) == {"T-031", "B-032"} and by_lot["T-031"][10] == "38.00"
+    assert set(by_lot) == {"T-031", "B-032"} and by_lot["T-031"][12] == "38.00"
     negative = [n for n, r in enumerate(grid(page)) if r[0] == "B-032"][0]
     assert page.model.index(negative, 0).data(Qt.ItemDataRole.BackgroundRole) is not None
     page.bar.lot.set_value(w.lot("T-031"))
@@ -89,10 +89,11 @@ def test_yarn_stock_page_shades_negative_rows_and_filters(qtbot, w):
 def test_beam_and_cloth_pages(qtbot, w):
     win = window(qtbot, w.conn)
     beams = page_rows(win, "inventory.beam_stock")
-    assert {r[0]: r[6] for r in beams} == {"BM-0101": "On loom L-07", "BM-0102": "Ready"}
+    assert {r[0]: r[7] for r in beams} == {"BM-0101": "On loom L-07", "BM-0102": "Ready"}
     cloth = win.page("inventory.grey_cloth_stock")
     cloth.reload()
-    by_quality, by_than = cloth.widget(0), cloth.widget(1)
+    grey = cloth.widget(0)  # one tab per stage, then Where-Is
+    by_quality, by_than = grey.widget(0), grey.widget(1)
     assert [r[1:5] for r in grid(by_quality)] == [["A", "Own", "1", "100.00"]]
     assert grid(by_than)[0][0].startswith("TH") and grid(by_than)[0][-1] == "In stock"
 
@@ -110,7 +111,7 @@ def test_waste_page_lists_waste_by_source(qtbot, w):
     stock_tab = win.page("inventory.waste").widget(0)
     stock_tab.reload()
     rows = {r[0]: r for r in grid(stock_tab)}
-    assert set(rows) == {"Sizing", "Bana", "Beam ends"} and rows["Sizing"][4] == "13.19"
+    assert {"Sizing", "Bana", "Beam ends"} <= set(rows) and rows["Sizing"][5] == "13.19"
 
 
 def test_the_reference_in_movement_history_opens_the_entry(qtbot, w):
@@ -121,17 +122,22 @@ def test_the_reference_in_movement_history_opens_the_entry(qtbot, w):
     assert isinstance(history, StockPage) and history.model.rowCount() > 5
     first_doffing = [n for n, r in enumerate(grid(history)) if r[7] == "Doffing"][0]
     history.table.doubleClicked.emit(history.model.index(first_doffing, 8))
+    view = history.detail  # the Detail View, not the entry form (Part 4 §4.1)
+    assert view.data.title.startswith("TH-") or "Doffing" in view.data.title
+    assert win.current_key() == "inventory.movement_history"
+    view.edit_btn.click()
     assert win.current_key() == "operations.doffing"
 
 
 def test_waste_sale_and_adjustment_screens(qtbot, w):
-    from ops_support import party
+    from ops_support import legacy_waste_sale, party
 
     buyer = party(w.conn, "Example Waste Dealer", "Waste Buyer", credit_days=30)
+    legacy_waste_sale(w.conn)
     win = window(qtbot, w.conn)
     win.open_page("inventory.waste")
     tabs = win.page("inventory.waste")
-    sale = tabs.widget(1)
+    sale = tabs.widget(2)  # after Waste Stock and Disposal
     sale.confirm = lambda warnings: True
     sale.form.field("date").set_value(date(2026, 12, 12))
     sale.form.field("party_id").set_value(buyer)

@@ -24,6 +24,7 @@ class SignInDialog(QDialog):
         self.password = QLineEdit()
         self.password.setEchoMode(QLineEdit.EchoMode.Password)
         self.sign_in_btn = QPushButton("Sign in")
+        self.sign_in_btn.setProperty("primary", True)
         self.sign_in_btn.setDefault(True)
         self.sign_in_btn.clicked.connect(self.submit)
         self.message = QLabel("The first sign-in on this PC needs internet.")

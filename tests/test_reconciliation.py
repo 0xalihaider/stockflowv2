@@ -36,7 +36,7 @@ def bill_of(conn):
 BREAKS = {
     "INV-05": lambda c: movement(c, "b", "-501"),
     "INV-R9": lambda c: movement(c, "b", "-1", reverses_id=c.execute("SELECT id FROM stock_movement").fetchone()[0]),
-    "INV-R1": lambda c: movement(c, "b", "5", source_type="sale"),
+    "INV-R1": lambda c: movement(c, "b", "5", source_type="dispatch"),
     "INV-R8": lambda c: [
         movement(
             c,

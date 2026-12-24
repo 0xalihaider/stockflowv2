@@ -15,7 +15,14 @@ from typing import Any
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
-from stockflow.services import masters, party_service, settings_service
+from stockflow.services import (
+    feature_service,
+    field_help_service,
+    field_service,
+    masters,
+    party_service,
+    settings_service,
+)
 from stockflow.services.ops import service as documents
 from stockflow.sync.outbox import audit, enqueue, utc_now
 
@@ -25,6 +32,9 @@ HANDLERS: dict[str, tuple[Callable[..., None], Callable[..., None]]] = {
     "party": (party_service.on_party_resend, party_service.on_party_cancel),
     **{entity: (masters.on_resend(m), masters.on_cancel(m)) for entity, m in masters.MASTERS.items()},
     "setting": (settings_service.on_resend, settings_service.on_cancel),
+    "feature_switch": (feature_service.on_resend, feature_service.on_cancel),
+    "field_rule": (field_service.on_resend, field_service.on_cancel),
+    "field_help": (field_help_service.on_resend, field_help_service.on_cancel),
     "document": (documents.on_resend, documents.on_cancel),
 }
 

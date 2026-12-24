@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from ops_support import OWNER, World
+from ops_support import OWNER, World, legacy_gatepasses
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.permissions import Permissions, builtin
@@ -43,7 +43,7 @@ def build(w, kind):
     if kind == "job_order":
         return {"date": day, "party_id": w.client, "quality_id": w.quality, "meters": "1000", "rate": "0.3"}
     if kind == "loom_state":
-        return {"date": day, "loom_id": w.loom, "state": "Repair"}
+        return {"date": day, "time": "08:00", "loom_id": w.loom, "state": "Repair", "stop_reason": "Mechanical"}
     if kind == "payment":
         return {"date": day, "party_id": w.supplier, "account_id": w.account, "amount": "100000"}
     w.sizing_output(w.sizing_input())
@@ -126,14 +126,6 @@ def test_a_failed_save_leaves_no_rows(w, kind, monkeypatch):
     assert {t: w.conn.execute(f"SELECT count(*) FROM {t}").fetchone()[0] for t in TABLES} == before
 
 
-def test_bana_over_use_is_judged_over_the_whole_beam(w):  # PD-01
-    w.chain_to_loom()
-    w.production(bana_lbs="5")  # 5.86 expected: under
-    w.production(shift="Night", bana_lbs="6.2", accept_warnings=False)  # over on its own, not over the beam
-    with pytest.raises(NeedsConfirmation, match="this beam"):
-        w.production(date=date(2026, 12, 11), bana_lbs="7.5", accept_warnings=False)
-
-
 def test_supplier_limit_zero_means_no_check_and_the_early_warning_is_optional(w):  # P5-07
     data = {"date": date(2026, 12, 1), "party_id": w.supplier, "lines": [w.line("T-1", "Tana")]}
     w.svc.save("bora_entry", data)  # limit 0
@@ -175,9 +167,12 @@ def test_job_order_shows_progress_and_entries_without_an_order_still_save(w):
     w.production(bana_lot_id=w.lot("C-B"))
     woven = queries.job_reconciliation(w.conn, order)
     assert woven["woven_meters"] == 30  # §2.8: from production, before anything is doffed
-    w.save("doffing", {"date": date(2026, 12, 11), "loom_id": w.loom, "meters": "30"})
+    than = w.save("doffing", {"date": date(2026, 12, 11), "loom_id": w.loom, "meters": "30"})
     assert queries.job_reconciliation(w.conn, order)["woven_meters"] == 30
     assert w.svc.entries("job_order")[0]["status_text"] == "Open"
+    load = w.conn.execute("SELECT id FROM beam_load").fetchone()[0]  # BR-30: nothing held before closing
+    w.save("beam_finish", {"date": date(2026, 12, 12), "load_id": load})
+    w.save("job_work_delivery", {"date": date(2026, 12, 12), "order_id": order, "lines": [{"than_id": than}]})
     w.save("job_order", w.svc.get(order)["data"] | {"meters": "1200", "closed": True}, doc_id=order, reason="done")
     assert w.svc.entries("job_order")[0]["status_text"].startswith("Closed")
     with pytest.raises(ValidationError, match="used by"):
@@ -185,6 +180,7 @@ def test_job_order_shows_progress_and_entries_without_an_order_still_save(w):
 
 
 def test_two_partial_receipts_close_the_order(w):  # P5-16
+    legacy_gatepasses(w.conn)
     w.bora()
     order = w.sizing_input()
     for beam, close, returned in (("BM-1", False, "0"), ("BM-2", True, "38")):
@@ -219,7 +215,7 @@ def test_a_manager_finishes_beams_and_sets_looms_and_a_viewer_cannot(w):  # P5-2
     w.chain_to_loom()
     load = w.conn.execute("SELECT id FROM beam_load").fetchone()[0]
     finish = {"date": date(2026, 12, 12), "load_id": load}
-    stop = {"date": date(2026, 12, 12), "loom_id": w.loom, "state": "Repair"}
+    stop = {"date": date(2026, 12, 12), "time": "08:00", "loom_id": w.loom, "state": "Repair", "stop_reason": "Other"}
     viewer = DocumentService(w.conn, Session.builtin("viewer", "u9"))
     for kind, data in (("beam_finish", finish), ("loom_state", stop)):
         with pytest.raises(PermissionDenied):

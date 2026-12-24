@@ -45,7 +45,7 @@ class _AdminCalls:
 
 class UserAdminService(_AdminCalls):
     def list_users(self) -> dict[str, Any]:
-        """{"users": [...], "roles": [{"role", "name"}]}"""
+        """{"users": [...], "roles": [{"role", "name"}], "employees": [{"id", "code", "name"}]}"""
         return self._call("sf_admin_list_users")
 
     def set_role(self, user_id: str, role: str, reason: str) -> None:
@@ -53,6 +53,16 @@ class UserAdminService(_AdminCalls):
 
     def set_active(self, user_id: str, active: bool, reason: str) -> None:
         self._call("sf_admin_set_user_active", p_user_id=user_id, p_active=active, p_reason=reason.strip())
+
+    def set_profile(
+        self, user_id: str, employee_id: str | None, language: str | None, help_order: str | None, reason: str
+    ) -> None:
+        """Linked Employee and Language. None = no link, or follow the Setting (BR-18)."""
+        self._call(
+            "sf_admin_set_user_profile",
+            p_user_id=user_id, p_linked_employee=employee_id, p_label_language=language, p_help_order=help_order,
+            p_reason=reason.strip(),
+        )  # fmt: skip
 
     def add_user(self, *, email: str, password: str, full_name: str, user_name: str, phone: str, role: str) -> None:
         """A new sign-in and StockFlow user. The person changes the password at first login (PERM-04)."""

@@ -41,7 +41,7 @@ begin
     assert a.user_id::text = boss and a.detail ->> 'approved_by_name' = 'Boss' and a.detail ->> 'author_name' = 'Left',
         a.detail::text;
     assert (select count(*) from public.audit_log where action = 'Approve entry') = 1, 'the resend was audited twice';
-    select * into a from public.audit_log where action = 'Cancel entry' and detail ->> 'client_doc_id' = doc::text;
+    select * into a from public.audit_log where action = 'Rejected' and detail ->> 'client_doc_id' = doc::text;
     assert a.user_id::text = boss and a.detail ->> 'author_name' = 'Left' and a.detail ->> 'reason' = 'not wanted',
         a.detail::text;
     raise notice 'Approval checks passed';

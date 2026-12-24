@@ -1,27 +1,33 @@
 """Inventory screens (PRD Part 6): Stock Summary tiles and one filtered, read-only list for the other views.
 
-Nothing is typed here. A double click opens the movements behind a row or card (INV-09); in Stock Movement History
-the Reference opens the entry that made the movement.
+Nothing is typed here. A lot, beam or than row opens its own Detail View (Part 4 §4.1). A double click on a total (a
+tile, a quality, a waste source) opens the movements behind it (INV-09). In Stock Movement History a row opens the
+entry that made the movement.
 """
 
 from __future__ import annotations
 
 import sqlite3
+import sys
 from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
-from PySide6.QtGui import QBrush, QColor, QShowEvent
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QListView, QTableView, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QShowEvent
+from PySide6.QtWidgets import QHBoxLayout, QLabel, QListView, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
-from stockflow.services.inventory import StockFilter, stock
+from stockflow.services.detail_service import ITEMS, Ref
+from stockflow.services.field_service import hidden
+from stockflow.services.inventory import StockFilter, cloth, stock
 from stockflow.services.ops import queries
-from stockflow.ui.columns import visible_columns
+from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.forms import DropdownField, OptionalDateField
+from stockflow.ui.list_view import ListView
+from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
 from stockflow.ui.rows_model import RowsModel
 
 _Index = QModelIndex | QPersistentModelIndex
@@ -40,6 +46,9 @@ class View:
     drill: Callable[[dict[str, Any]], StockFilter | None] = lambda row: None
     shade: Callable[[dict[str, Any]], str | None] = lambda row: None
     paged: bool = False
+    opens: str = ""  # a row is this record: it opens its Detail View, not the movements
+    title: str = ""
+    totals: tuple[str, ...] = ()
 
 
 def _all(fn: Callable[..., list[dict[str, Any]]]) -> Callable[..., list[dict[str, Any]]]:
@@ -62,22 +71,28 @@ YARN = View(
     "inventory.yarn_stock",
     (("lot_no", "Lot No"), ("owner", "Owner"), ("yarn_type", "Yarn Type"), ("count", "Count"), ("use", "Use"),
      ("received", "Received lbs"), ("sent", "Sent to Sizing"), ("returned", "Returned"),
-     ("issued", "Issued to Looms"), ("adjusted", "Adjusted"), ("balance", "Balance lbs"),
+     ("issued", "Issued to Looms"), ("purchase_return", "Purchase Return"), ("use_change", "Use Change"),
+     ("adjusted", "Adjusted"),
+     ("balance", "Balance lbs"),
      ("rate_per_lb", "Rate per lb", "cost"), ("value", "Value", "cost"), ("days", "Days in Stock")),
     _all(lambda conn, session, f: stock.yarn_stock(conn, session, f)),
     ("owner", "lot", "count", "date_to"),
-    drill=lambda row: StockFilter(lot_id=row["lot_id"], places=("tana_store", "bana_store")),
+    opens="yarn_lot",
     shade=_red_when_negative,
+    title="Yarn Stock",
+    totals=("received", "sent", "returned", "issued", "adjusted", "balance", "value"),
 )  # fmt: skip
 BEAMS = View(
     "inventory.beam_stock",
     (("beam_no", "Beam No"), ("owner", "Owner"), ("quality", "Quality"), ("lot_no", "Lot"),
-     ("sizing_output", "Sizing Output"), ("length", "Beam Length"), ("status", "Status"),
+     ("source", "Source"), ("sizing_output", "Entry"), ("length", "Beam Length"), ("status", "Status"),
      ("meters_left", "Meters of Tana Left"), ("expected_cloth", "Expected Cloth Left"),
      ("beam_cost", "Beam Cost", "cost")),
     _all(lambda conn, session, f: stock.beam_stock(conn, session, f)),
     ("owner", "lot", "quality", "count"),
-    drill=lambda row: StockFilter(beam_id=row["beam_id"]),
+    opens="beam",
+    title="Beam Stock",
+    totals=("length", "meters_left", "expected_cloth", "beam_cost"),
 )  # fmt: skip
 CLOTH_BY_QUALITY = View(
     "inventory.grey_cloth_stock",
@@ -86,6 +101,8 @@ CLOTH_BY_QUALITY = View(
     _all(lambda conn, session, f: stock.grey_cloth_by_quality(conn, session, f)),
     ("owner", "quality", "date_to"),
     drill=lambda row: StockFilter(quality_id=row["quality_id"], places=("grey_cloth",)),
+    title="Grey Cloth by Quality",
+    totals=("thans", "meters", "value"),
 )  # fmt: skip
 CLOTH_BY_THAN = View(
     "inventory.grey_cloth_stock",
@@ -95,15 +112,62 @@ CLOTH_BY_THAN = View(
     _all(lambda conn, session, f: [
         {**r, "doffed_on": _dmy(r["doffed_on"])} for r in stock.grey_cloth_by_than(conn, session, f)]),
     ("owner", "quality", "date_to"),
-    drill=lambda row: StockFilter(than_id=row["than_id"]),
+    opens="than",
+    title="Grey Cloth by Than",
+    totals=("meters",),
+)  # fmt: skip
+
+
+def _lot_views(stage: str, title: str) -> tuple[View, View]:
+    """The by-quality and by-lot views of one processed stage (Part 8 §4.4)."""
+    quality = View(
+        "inventory.grey_cloth_stock",
+        (("quality", "Quality"), ("design", "Design"), ("grade", "Grade"), ("owner", "Owner"), ("lots", "Lots"),
+         ("quantity", "Quantity"), ("unit", "Unit"), ("value", "Value", "cost")),
+        _all(lambda conn, session, f: cloth.by_quality(conn, session, stage, f)),
+        ("owner", "quality", "date_to"),
+        drill=lambda row: StockFilter(quality_id=row["quality_id"], places=(cloth.STAGES[stage][0],)),
+        title=f"{title} by Quality",
+        totals=("lots", "quantity", "value"),
+    )  # fmt: skip
+    item = View(
+        "inventory.grey_cloth_stock",
+        (("item_no", "Lot No"), ("quality", "Quality"), ("design", "Design"), ("grade", "Grade"), ("owner", "Owner"),
+         ("quantity", "Quantity"), ("unit", "Unit"), ("source", "Source"), ("made_on", "Made On"),
+         ("days", "Days in Stock"), ("status", "Status")),
+        _all(lambda conn, session, f: [
+            {**r, "made_on": _dmy(r["made_on"])} for r in cloth.by_item(conn, session, stage, f)]),
+        ("owner", "quality", "date_to"),
+        title=f"{title} by Lot",
+        totals=("quantity",),
+    )  # fmt: skip
+    return quality, item
+
+
+PRINTED_VIEWS = _lot_views("printed", "Printed Cloth")
+PACKED_VIEWS = _lot_views("packed", "Packed Goods")
+FENT_VIEWS = _lot_views("fents", "Fents")
+WHERE_IS = View(
+    "inventory.grey_cloth_stock",
+    (("quality", "Quality"), ("owner", "Owner"), ("grey", "Grey in Factory"), ("grey_out", "Grey at Printers"),
+     ("printed", "Printed in Factory"), ("printed_out", "Printed at Packers"), ("packed", "Packed (pcs)"),
+     ("fents", "Fents"), ("sold", "Sold Awaiting Dispatch")),
+    _all(lambda conn, session, f: cloth.where_is(conn, session, f)),
+    ("owner", "quality", "date_to"),
+    drill=lambda row: StockFilter(quality_id=row["quality_id"]),
+    title="Where-Is",
+    totals=("grey", "grey_out", "printed", "printed_out", "packed", "fents", "sold"),
 )  # fmt: skip
 WASTE = View(
     "inventory.waste",
-    (("label", "Source"), ("in_lbs", "Received lbs"), ("sold", "Sold lbs"), ("adjusted", "Adjusted"),
+    (("label", "Source"), ("in_lbs", "Received lbs"), ("sold", "Sold lbs"), ("disposed", "Disposed lbs"),
+     ("adjusted", "Adjusted"),
      ("balance", "Balance lbs")),
     _all(lambda conn, session, f: stock.waste_by_source(conn, session, f)),
     ("owner", "date_to"),
     drill=lambda row: StockFilter(places=("waste",)),
+    title="Waste Stock",
+    totals=("in_lbs", "sold", "disposed", "adjusted", "balance"),
 )  # fmt: skip
 MOVEMENTS = View(
     "inventory.movement_history",
@@ -113,14 +177,23 @@ MOVEMENTS = View(
     _movements,
     ("owner", "lot", "quality", "count", "date_from", "date_to"),
     paged=True,
+    title="Stock Movement History",
+    totals=("quantity",),
 )  # fmt: skip
 
 
 class FilterBar(QHBoxLayout):
     """The shared filters of Part 6. Each page shows the ones it can use."""
 
-    def __init__(self, conn: sqlite3.Connection, wanted: tuple[str, ...], changed: Callable[[], None]) -> None:
+    def __init__(
+        self,
+        conn: sqlite3.Connection,
+        wanted: tuple[str, ...],
+        changed: Callable[[], None],
+        help: ScreenHelp | None = None,
+    ) -> None:
         super().__init__()
+        self.help_buttons: dict[str, QToolButton] = {}
         self.conn, self.wanted = conn, wanted
         self.owner = DropdownField([])
         self.lot = DropdownField([])
@@ -137,8 +210,15 @@ class FilterBar(QHBoxLayout):
         }
         titles = {"owner": "Owner", "lot": "Lot", "quality": "Quality", "count": "Count", "date_from": "From",
                   "date_to": "Up to"}  # fmt: skip
+        registered = {"lot": "lot_no", "date_from": "date", "date_to": "date"}
         for key in wanted:
-            self.addWidget(QLabel(titles[key]))
+            if help:
+                box, button = help.labelled(registered.get(key, key), titles[key], self.fields[key])
+                self.addWidget(box)
+                if button:
+                    self.help_buttons[key] = button
+            else:
+                self.addWidget(QLabel(titles[key]))
             self.addWidget(self.fields[key])
         self.addStretch(1)
         self.refresh_options()
@@ -180,7 +260,7 @@ class FilterBar(QHBoxLayout):
 
 
 class StockPage(QWidget):
-    """One list of Part 6 with its filters. Double click = the movements behind the row."""
+    """One list of Part 6 with its filters."""
 
     drill_requested = Signal(object)  # a StockFilter for Stock Movement History
     source_requested = Signal(str)  # the id of the entry that made a movement
@@ -189,19 +269,44 @@ class StockPage(QWidget):
         super().__init__()
         self.conn, self.session, self.view = conn, session, view
         self.extra = StockFilter()  # set by a drill: places, a than, a beam
-        self.bar = FilterBar(conn, view.filters, self._filters_changed)
+        screen = view.key.split(".")[1]
+        screen = "waste_stock" if screen == "waste" else screen
+        help = ScreenHelp(conn, session, screen)
+        self.bar = FilterBar(conn, view.filters, self._filters_changed, help)
         self.note = QLabel()
-        columns = [c for c in visible_columns(view.columns, session.permissions)]
-        self.model = RowsModel(columns, self._fetch, page_size=200 if view.paged else 100_000, shade=view.shade)
+        gone = hidden(conn, session, screen)
+        columns = [(c[0], c[1]) for c in view.columns if c[0] not in gone]
+        self._all_rows: list[dict[str, Any]] = []  # a view read in one go, handed out in pages
+        self.model = RowsModel(columns, self._fetch, page_size=500, shade=view.shade)
         self.table = QTableView()
         self.table.setModel(self.model)
         self.table.setSelectionBehavior(QTableView.SelectionBehavior.SelectRows)
         self.table.horizontalHeader().setStretchLastSection(True)
-        self.table.doubleClicked.connect(self._double_clicked)
+        HelpHeader(self.table, help, [key for key, _ in columns])
+        self.list_view = ListView(
+            self.table,
+            title=view.title,
+            gone=lambda: hidden(conn, session, screen),
+            totals=view.totals,
+            unit_key="unit" if view is MOVEMENTS else "",
+        )
+        self.detail: DetailView | None = None
+        if view.opens:  # the record's Detail View on a click or Enter (Part 4 §4.1)
+            self.table.clicked.connect(self._open)
+            self.table.activated.connect(self._open)
+        else:
+            self.table.doubleClicked.connect(self._double_clicked)
+        if view is MOVEMENTS:  # the row's entry opens on a click or Enter too
+            self.table.clicked.connect(self._double_clicked)
+            self.table.activated.connect(self._double_clicked)
+        elif not view.opens:
+            QShortcut(
+                QKeySequence(Qt.Key.Key_Return), self.table, context=Qt.ShortcutContext.WidgetShortcut
+            ).activated.connect(lambda: self._double_clicked(self.table.currentIndex()))
         layout = QVBoxLayout(self)
         layout.addLayout(self.bar)
         layout.addWidget(self.note)
-        layout.addWidget(self.table)
+        layout.addWidget(self.list_view)
         self.model.reload()
 
     def current_filter(self) -> StockFilter:
@@ -221,17 +326,29 @@ class StockPage(QWidget):
         self.model.reload()
 
     def _fetch(self, offset: int, limit: int) -> list[dict[str, Any]]:
-        f = self.current_filter()
-        rows = self.view.load(self.conn, self.session, f, offset, limit)
         if self.view.paged:
-            self.note.setText(f"{stock.movements(self.conn, self.session, f, 0, 1)[1]:,} movements")
-        elif rows and "meters" in rows[0]:
-            self.note.setText(f"Total {display(sum((r['meters'] for r in rows), stock.ZERO))} m")
-        return rows
+            f = self.current_filter()
+            if not offset:
+                self.note.setText(f"{stock.movements(self.conn, self.session, f, 0, 1)[1]:,} movements")
+            return self.view.load(self.conn, self.session, f, offset, limit)
+        if not offset:
+            rows = self.view.load(self.conn, self.session, self.current_filter(), 0, sys.maxsize)
+            self._all_rows = rows
+            if rows and "meters" in rows[0]:  # not there when Field Visibility hides it
+                self.note.setText(f"Total {display(sum((r['meters'] for r in rows), stock.ZERO))} m")
+        return self._all_rows[offset : offset + limit]
+
+    def _open(self, index: QModelIndex) -> None:
+        kind = self.view.opens
+        at = rows_of(self.model, lambda row: Ref(kind, row[ITEMS[kind].column]))
+        show_detail(self, self.conn, self.session, at, index.row())
 
     def _double_clicked(self, index: QModelIndex) -> None:
+        if not index.isValid():
+            return
         row = self.model.row(index.row())
         if self.view is MOVEMENTS:
+            self.table.setCurrentIndex(index)
             self.source_requested.emit(row["source_id"])
             return
         wanted = self.view.drill(row)
@@ -337,7 +454,7 @@ class StockTabs(QTabWidget):
         super().__init__()
         for title, page in tabs:
             self.addTab(page, title)
-            if isinstance(page, StockPage):
+            if isinstance(page, StockPage | StockTabs):
                 page.drill_requested.connect(self.drill_requested)
                 page.source_requested.connect(self.source_requested)
 

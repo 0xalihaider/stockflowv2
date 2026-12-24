@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from decimal import Decimal
 from typing import Any
@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display, to_decimal
+from stockflow.ui.field_help import HelpHeader, ScreenHelp
 
 _Index = QModelIndex | QPersistentModelIndex
 
@@ -31,10 +32,11 @@ _Index = QModelIndex | QPersistentModelIndex
 class Column:
     name: str
     label: str
-    kind: str = "text"  # text, number, dropdown, calc, linked
+    kind: str = "text"  # text, number, dropdown, calc, linked, linked_text
     options: list[tuple[str, str]] = field(default_factory=list)
     calc: Callable[[dict[str, Any]], Any] | None = None
     total: bool = False
+    row_options: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None  # a dropdown that differs by row
 
 
 class LineModel(QAbstractTableModel):
@@ -44,6 +46,7 @@ class LineModel(QAbstractTableModel):
         super().__init__()
         self.columns = columns
         self.rows: list[dict[str, Any]] = []
+        self.locked: frozenset[str] = frozenset()  # columns a field rule makes View only
 
     def add_line(self, values: dict[str, Any] | None = None) -> None:
         row = {c.name: None for c in self.columns} | (values or {})
@@ -105,7 +108,8 @@ class LineModel(QAbstractTableModel):
 
     def flags(self, index: _Index) -> Qt.ItemFlag:
         flags = super().flags(index)
-        if index.isValid() and self.columns[index.column()].kind in ("text", "number", "dropdown"):
+        column = self.columns[index.column()] if index.isValid() else None
+        if column and column.name not in self.locked and column.kind in ("text", "number", "dropdown"):
             flags |= Qt.ItemFlag.ItemIsEditable
         return flags
 
@@ -119,7 +123,11 @@ class LineModel(QAbstractTableModel):
                 row[column.name] = to_decimal(text)
             except ValidationError:
                 return False  # the cell keeps what it had
-        elif column.kind == "dropdown" and text and text not in dict(column.options):
+        elif (
+            column.kind == "dropdown"
+            and text
+            and text not in dict(column.row_options(row) if column.row_options else column.options)
+        ):
             return False
         else:
             row[column.name] = text or None
@@ -130,13 +138,15 @@ class LineModel(QAbstractTableModel):
 
 
 class _Choices(QStyledItemDelegate):
-    def __init__(self, options: list[tuple[str, str]], parent: QWidget) -> None:
+    def __init__(self, column: Column, model: LineModel, parent: QWidget) -> None:
         super().__init__(parent)
-        self.options = options
+        self.column, self.model = column, model
+        self.options = column.options
 
     def createEditor(self, parent: QWidget, option: QStyleOptionViewItem, index: _Index) -> QWidget:
         box = QComboBox(parent)
-        for key, label in self.options:
+        narrow = self.column.row_options
+        for key, label in narrow(self.model.rows[index.row()]) if narrow else self.options:
             box.addItem(label, key)
         return box
 
@@ -160,7 +170,7 @@ class LineGrid(QWidget):
         self.view.horizontalHeader().setStretchLastSection(True)
         for number, column in enumerate(columns):
             if column.kind == "dropdown":
-                self.view.setItemDelegateForColumn(number, _Choices(column.options, self.view))
+                self.view.setItemDelegateForColumn(number, _Choices(column, self.model, self.view))
         self.totals = QLabel()
         add, remove = QPushButton("Add line"), QPushButton("Remove line")
         add.clicked.connect(lambda: self.add_line())
@@ -173,7 +183,23 @@ class LineGrid(QWidget):
         layout = QVBoxLayout(self)
         layout.addWidget(self.view)
         layout.addLayout(bar)
+        self._hidden: frozenset[str] = frozenset()
+        self._header: HelpHeader | None = None
         self.model.totals_changed.connect(self._show_totals)
+
+    def lock(self, levels: Mapping[str, str]) -> None:
+        """Field rules (Part 4 §4.2): a hidden column is not shown or totalled; a View only one cannot be typed."""
+        self._hidden = frozenset(n for n, level in levels.items() if level == "hidden")
+        self.model.locked = frozenset(n for n, level in levels.items() if level == "view")
+        for number, column in enumerate(self.model.columns):
+            self.view.setColumnHidden(number, column.name in self._hidden)
+        if self._header:
+            self._header.refresh()
+        self._show_totals()
+
+    def set_help(self, help: ScreenHelp) -> None:
+        """The ⓘ on the column headers."""
+        self._header = HelpHeader(self.view, help, [c.name for c in self.model.columns])
 
     def add_line(self, values: dict[str, Any] | None = None) -> None:
         self.model.add_line(values)
@@ -190,5 +216,9 @@ class LineGrid(QWidget):
 
     def _show_totals(self) -> None:
         self.totals.setText(
-            "   ".join(f"{c.label}: {display(self.total(c.name))}" for c in self.model.columns if c.total)
+            "   ".join(
+                f"{c.label}: {display(self.total(c.name))}"
+                for c in self.model.columns
+                if c.total and c.name not in self._hidden
+            )
         )

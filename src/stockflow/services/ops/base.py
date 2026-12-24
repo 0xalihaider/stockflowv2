@@ -13,6 +13,7 @@ from typing import Any
 from stockflow.domain.errors import DomainError, ValidationError
 from stockflow.domain.money import to_decimal
 from stockflow.domain.session import Session
+from stockflow.services.feature_service import is_on
 from stockflow.services.number_series import LocalSeries
 from stockflow.services.posting import Posting, line_id
 
@@ -41,6 +42,17 @@ class Context:
     warnings: list[str] = field(default_factory=list)
 
 
+def gatepass_no(ctx: Context, direction: str) -> str | None:
+    """The number for the gatepass an operations entry writes, or None while legacy_gatepasses is off (BR-71).
+
+    An edit keeps the number it had. With the switch off the reversal voids the old pass and no new one is made.
+    """
+    if not is_on(ctx.conn, "legacy_gatepasses"):
+        return None
+    old = (ctx.old or {}).get("data", {}).get("gatepass_no")
+    return str(old or LocalSeries().next(ctx.conn, direction, ctx.on))
+
+
 @dataclass(frozen=True)
 class Built:
     data: dict[str, Any]  # normalised inputs plus calculated values; decimals and dates as text
@@ -56,12 +68,18 @@ class DocType:
     menu = ""  # permission key
     series = ""  # number series; "" = the type gives its own number
     editable_when_used = False
+    editable = True  # False: cancel and enter again, never edit
+    child_only = False  # made by another entry, never on its own
 
     def number(self, ctx: Context, data: dict[str, Any]) -> str:
         return LocalSeries().next(ctx.conn, self.series, ctx.on)
 
     def build(self, ctx: Context, data: dict[str, Any]) -> Built:
         raise NotImplementedError
+
+    def approval(self, ctx: Context, data: dict[str, Any]) -> str:
+        """The kind of request this entry has to be, or "" to post it now (approvals.py)."""
+        return ""
 
     def status_text(self, conn: sqlite3.Connection, row: dict[str, Any]) -> str:
         return "Saved"
@@ -146,13 +164,23 @@ def document_data(conn: sqlite3.Connection, doc_id: str) -> dict[str, Any]:
     return json.loads(row[0]) if row else {}
 
 
-def child_post_id(post_id: str) -> str:
-    return line_id(post_id, "child", 1)
+def need_open_order(conn: sqlite3.Connection, order_id: Any, name: str = "order_id") -> dict[str, Any]:
+    """A Job Work Order something may still be recorded on (BR-30: a closed one takes nothing more)."""
+    order = need(conn, "job_order", order_id, name)
+    if document_data(conn, order["id"]).get("closed"):
+        raise ValidationError(name, f"{order['doc_no']} is closed")
+    return order
+
+
+def child_post_id(post_id: str, number: int = 1) -> str:
+    """1 = the Paid Now payment, 2 = the debit note; the server uses the same."""
+    return line_id(post_id, "child", number)
 
 
 def check_not_negative(conn: sqlite3.Connection, source_id: str) -> None:
     """INV-05 backstop: no document may leave any stock it touched below zero. Cloth on a loom may overrun."""
-    keys = ("place", "lot_id", "beam_id", "than_id", "sizing_input_id", "waste_source", "owner", "unit")
+    keys = ("place", "lot_id", "beam_id", "than_id", "sizing_input_id", "waste_source", "owner", "unit",
+            "printed_lot_id", "packed_lot_id", "fent_lot_id", "issue_id", "sale_id")  # fmt: skip
     touched = conn.execute(
         f"SELECT DISTINCT {', '.join(keys)} FROM stock_movement WHERE source_id=? AND place <> 'on_loom'",  # noqa: S608
         (source_id,),

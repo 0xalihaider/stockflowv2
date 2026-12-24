@@ -13,7 +13,9 @@ def test_main_window_shows_prd_modules(qtbot, conn):
     w.show()
     tree = w.nav
     assert [tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())] == [m.label for m in MENU]
-    assert len(MENU) == 9
+    assert len(MENU) == 10
+    labels = [m.label for m in MENU]
+    assert "Processing" in labels and "Workers and Payroll" in labels and "Gate" not in labels
     w.on_sync_status({"online": False, "pending": 3, "rejected": 1, "conflict": 0, "message": "retry"})
     assert "Offline" in w.sync_label.text() and "3" in w.sync_label.text()
 
@@ -51,7 +53,7 @@ def test_every_prd_sub_menu_has_its_own_page(qtbot, conn):
     w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     keys = [sub.key for module in MENU for sub in module.subs]
-    assert len(keys) == len(set(keys)) == 48
+    assert len(keys) == len(set(keys)) == 71
     opened = []
     for key in keys:
         w.open_page(key)

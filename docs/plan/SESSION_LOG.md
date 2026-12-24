@@ -1,5 +1,86 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-24: acceptance tests for every phase
+- **Steps:** MS, PF, PY, OP, PC, IV, 7, 8, 10, 11, 12 DONE; P13-01 to 04, 06 to 08 and P14-07, 09, 10, 11, 14 DONE.
+- **Changed:** `tests/test_accept_*.py`, `tools/gen_parity_test.py` (now also compares the two Integrity Checks), server 20270181 to 20270192 (applied to `stockflowdev` the same day), app fixes listed in STATUS, PD-97.
+- **Checks:** pytest 1877 passed, 101 skipped; server SQL passed; ruff, mypy clean; validate_pack 676/676; Linux package built.
+- **Next session first:** check screens by eye; push when the owner confirms.
+
+## 2026-12-24: testing pass
+Ran the whole suite and fixed every failure (first run: 37 failed, 27 errors). Added migrations 20270179 and 20270180 (not applied to stockflowdev), a Detail View fixture with every document type, broken-row tests for all 21 integrity checks, and `tests/test_every_screen.py`. Final: 1609 passed, 101 skipped, then 9 more in the new file; server SQL passed. No ROADMAP status changed. Nothing committed.
+Later: applied 20270179 and 20270180 to stockflowdev, built pages on first open (start-up 29 s to 1.3 s), fixed the dashboard card overlap, ran Deno tests, benchmark, a live download and a Linux build.
+
+## 2026-12-23: coding gaps closed, no tests
+- **Steps:** evidence updated for P8-59, P7-02, P7-10, P7-21, P7-25, IV-13, IV-18, MS-04, P13-04, P14-14 (all still CODED (untested)).
+- **Changed:** `ops/final_cost.py`, sales, job work delivery, Received Now receipt, challans, Sales Invoice page, Detail View, opening steps, server 20270176 to 20270178.
+- **Checks:** ruff, mypy, help texts 1138/1138, validate_pack 676/676. No tests run.
+- **Next session first:** the testing pass.
+
+## 2026-12-23: IV-10, P7-23, Phases 13 and 14 coded without tests
+- **Steps:** IV-10, P7-23, P13-01 to P13-08, P14-01 to 03, 07 to 11, 13, 14: CODED (untested). P14-04, 05, 06, 12, 15, 16: TODO (manual).
+- **Changed:** waste sale (`ops/waste.py`, `ops/service.py`, server 20270175), sales tax hidden when off, `services/backup.py`, Settings Backup tab, release settings, icon, build scripts, benchmark, `docs/ROLLBACK.md`, `CHANGELOG.md`, `tests/test_golden.py`, `tests/test_release.py`.
+- **Checks:** ruff and mypy on src, validate_pack 676/676. No tests run (user). `tools/make_icon.py` was run.
+- **Next session first:** the testing pass.
+
+## 2026-12-23: Phase 12 coded without tests
+- **Steps:** P12-01 to P12-07: CODED (untested).
+- **Changed:** `ui/pages/settings.py`, `ui/pages/audit_log.py`, `services/audit_log.py`, `services/letterhead.py`, printouts and report headers, `domain/money.py` rounding, Dashboard awaiting-dispatch alert, server migration 20270174, `tests/test_permission_matrix.py`, `supabase/tests/zz_permission_matrix_test.sql`.
+- **Checks:** ruff, format, mypy. No tests run (user). Server SQL never executed. Neither page opened.
+- **Choices:** logo stored inside the setting; rounding applies to lists, totals, PDF and print; offline Audit Log shows this PC only.
+- **Next session first:** Phase 13, or the testing pass.
+
+## 2026-12-23: Phase 11 coded without tests
+- **Steps:** P11-01 to P11-22: CODED (untested).
+- **Changed:** new `services/reports/` (44 reports), `ui/pages/reports.py`, `ui/main_window.py`. No migration.
+- **Checks:** ruff, format, mypy, report field keys exist. No tests run (user). No report page opened.
+- **Choices:** Gate reports under Reports > Stock; aging basis picked on screen; Profit by Sale Type shares an invoice's cost over its lines by amount.
+- **Partial:** report columns have no field help.
+- **Next session first:** Phase 12, or the testing pass.
+
+## 2026-12-23: Phase 10 coded without tests
+- **Steps:** P10-01 to P10-04, P10-07 to P10-13: CODED (untested).
+- **Changed:** `services/dashboard.py`, `ui/pages/dashboard.py`, server migration 20270173, card field keys and help, settings `unsold_stock_days` and `dashboard_pending_exits`.
+- **Checks:** ruff, format, mypy, help-text check, validate_pack. No tests run (owner). Server SQL never executed.
+- **Partial:** Integrity Alerts reads the newest server run only; first load time not measured.
+- **Next session first:** Phase 11, or the testing pass.
+
+## 2026-12-23: Phase 8 coded without tests
+- **Steps:** P8-03 to P8-06, P8-10 to P8-39, P8-54, P8-55, P8-57 to P8-64: CODED (untested).
+- **Changed:** `services/ops/finance.py`, `finance_queries.py`, `ui/pages/finance.py`, server migration 20270172, finance field keys and help, two integrity checks. No local migration.
+- **Checks:** ruff, format, mypy, help-text check, validate_pack 676/676. No tests run (owner). Server SQL never executed.
+- **Partial:** P8-59 does not rewrite processed-lot costs or mark invoices provisional; the Cost Sheet page has no notes or last-month figures.
+- **Next session first:** Phase 10, or the testing pass.
+
+## 2026-12-23: Phase PF coded; tests postponed
+- **Steps:** DONE: PF-03, PF-06, PF-07, PF-08, PF-09, PF-14, PF-15, PF-16, PF-17. CODED (untested): PF-10, PF-11, PF-12, PF-18, PF-19, PF-20, PF-21, PF-22. MS-01 and MS-02 in progress. Overall 197 DONE and 8 CODED of 436 active steps (45% done).
+- **Decision (owner):** skip tests for now, write the code of the phases first, then one testing pass of 1 to 2 days. Steps coded this way are "CODED (untested)": they count as a met dependency but are not DONE.
+- **Changed:** local migrations 0031 to 0036; server migrations 20270137 to 20270143; Feature Control, Field Visibility, Field Help, Integrity Check and Approvals screens; shared list component with Excel and PDF export (`openpyxl` added); Detail View for every built document and master; `tools/check_help_text.py` (CI and `RELEASE_CHECKLIST.md`); `tests/conftest.py` (cause of the two intermittent page tests fixed); `OPEN_QUESTIONS.md` (PD-91 to PD-96); `docs/plan/`.
+- **Tests:** last full run, at the end of PF-17: pytest 1111 passed, 1 skipped (no staging Supabase); server SQL passed. After that, for PF-19 only: its 16 tests and the server SQL checks passed; the full pytest was stopped. The other seven CODED steps have no tests. ruff, format and mypy clean after each.
+- **Never run by any test:** local migrations 0034, 0035, 0036; server migrations 20270141, 20270142, 20270143.
+- **Server:** nothing applied to `stockflowdev`. Nothing committed; all work is in the working tree of `phase-3-6`.
+- **Next session first:** finish MS-01 and MS-02, then MS-03. In the testing pass, run the server SQL checks and the full pytest before writing new tests.
+
+## 2026-12-22: Phase 6R complete
+- **Steps:** P6R-02 to P6R-19 done (Phase 6R 19/19). Also PF-01, PF-02, PF-04, PF-05, PF-13, MS-05, MS-06, MS-07 and OP-13. Overall 188 of 436 active steps (43%).
+- **Changed:** local migrations 0020 to 0030; server migrations 20270115 to 20270136; `services/feature_service.py`, `field_service.py`, `detail_service.py`, `services/ops/` (`board.py`, `debit_note.py` new); `ui/challan.py`, `ui/pages/detail_view.py`, `loom_status.py`, Lists page; `tools/gen_parity_test.py`, `tools/test_server_sql.sh`, `ci.yml` (stock upgrade check); tests; `OPEN_QUESTIONS.md` (PD-82 to PD-90); `docs/plan/`.
+- **Tests:** pytest 960 passed, 1 skipped (no staging Supabase); ruff, format, mypy and validate_pack 676/676 clean; server SQL passed on PostgreSQL 17. Staging, Linux package and Deno tests not run.
+- **Decisions:** the PF, MS and OP steps above were brought forward because Phase 6R steps needed them. Choices made on open points are in ROADMAP "Flexible options"; none is a client answer.
+- **Server:** nothing applied to `stockflowdev`. Nothing committed; all work is in the working tree of `phase-3-6`.
+- **Next session first:** PF-03. Ask the client PD-82 (double-beam loom) and PD-83 (finishing a beam).
+
+## 2026-12-21: P6R-02 (in progress)
+- **Steps:** P6R-02 written, not closed (no PostgreSQL on this PC).
+- **Changed:** migration `20270115000000_permissions_v3.sql`, `tests/test_permission_migration.py`, `supabase/tests/roles_test.sql`, `setperm_test.sql`.
+- **Tests:** pytest 605 passed, 1 skipped; ruff, mypy, validate_pack clean. Server SQL not run.
+- **Next session first:** `tools/test_server_sql.sh`, then close P6R-02.
+
+## 2026-12-21: P6R-01
+- **Steps:** P6R-01 done (Sonnet subagent, reviewed).
+- **Changed:** `domain/menu.py`, `domain/permissions.py`, `ui/pages/roles.py`, `ui/setup_dialog.py`, permission and UI tests, `supabase/tests/permissions_test.sql`.
+- **Tests:** pytest 603 passed, 1 skipped; ruff, format, mypy, validate_pack 676/676. Server SQL not run.
+- **Decisions:** Gatepass Register, Attendance and Lists are Owner only (PD-51). Code not committed.
+- **Next session first:** P6R-02.
+
 ## 2026-12-21: re-plan for PRD v3
 - **Steps:** none closed. ROADMAP rebuilt for PRD v3: 465 rows in 22 phases, 160 DONE (IDs, status and evidence unchanged), 29 Superseded by v3 (P6-22, P8-40 to P8-53, P8-56, P9-01 to P9-11, P10-05, P10-06), 276 TODO. New phases 6R, PF, MS, PY, OP, PC, IV; Sales, Finance, Dashboard, Reports, Admin, Golden and Packaging re-scoped to v3.
 - **Changed:** `docs/plan/ROADMAP.md` (CC column, menu and V3_DELTA coverage tables, "How to run a step with Sonnet", Flexible options with OQ-10 to OQ-19, PD-42 to PD-81, EQ-13, "Answered by PRD v3"), `docs/plan/STATUS.md`, `SKILLS_README.md` (four new skill reference files). Earlier in the session: PRD v3 and Field Guide Markdown copies, V3_DELTA, ADR-0004, rule files, OPEN_QUESTIONS, skills and `tools/validate_pack.py`.

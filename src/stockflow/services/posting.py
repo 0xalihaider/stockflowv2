@@ -1,4 +1,4 @@
-"""Writing a document's effects on the three books (BR-01, INV-E1, FIN-E1), inside its one transaction.
+"""Writing a document's effects on the four books (BR-01, INV-E1, FIN-E1), inside its one transaction.
 
 A document service does: `with transaction(conn)`, return if `already_saved`, then a `Posting`, then `enqueue`
 with `client_doc_id=post_id` and `post_id` in the payload. The server posts the same lines in the same order
@@ -21,6 +21,22 @@ from stockflow.domain.money import to_decimal
 from stockflow.services import books, gatepass
 from stockflow.services.month_lock import check_month_open
 from stockflow.sync.outbox import utc_now
+
+# Worker Ledger types (PRD Part 11 §7.9) and their effect on what we owe the worker; 0 = the caller signs it (F-41)
+WORKER_KINDS = {
+    "opening": 0,
+    "earned": 1,
+    "adjustment": 0,
+    "advance": -1,
+    "loan": -1,
+    "paid": -1,
+    "deduction": -1,
+    "write_off": 1,  # proposed sign, PD-80
+}
+
+
+# lines a document earns: never reversed, a change is settled by an adjustment (FIN-64, earnings.settle)
+EARNING_SOURCES = ("doffing", "beam_loading", "production", "inhouse_packing", "unpack", "than_tool")
 
 
 def line_id(post_id: str, book: str, number: int | str) -> str:
@@ -54,6 +70,7 @@ class Posting:
     on: date
     user_id: str | None
     version: int = 1
+    doc: str = ""  # the save these lines belong to, when a child entry posts them
     _count: dict[str, int] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
@@ -95,6 +112,22 @@ class Posting:
         }
         return self._add("ledger_line", source_type, row)
 
+    def write_off(self, number: int, quantity: Decimal, keys: Mapping[str, str]) -> None:
+        """An automatic waste write-off line (BR-44). Its id has its own count: the server gives the same."""
+        row = {
+            "id": line_id(self.post_id, "waste_off", number),
+            "move_date": self.on.isoformat(),
+            "place": "waste",
+            "quantity": quantity,
+            "unit": "lbs",
+            **keys,
+            "source_type": "waste_disposal",
+            "source_id": self.source_id,
+            "source_no": self.source_no,
+            "source_version": self.version,
+        }
+        _insert(self.conn, "stock_movement", {**row, **self._common()})
+
     def cash(
         self,
         source_type: str,
@@ -112,6 +145,36 @@ class Posting:
             "party_id": party_id,
         }
         return self._add("cash_line", source_type, row)
+
+    def worker(
+        self,
+        source_type: str,
+        employee_id: str,
+        kind: str,
+        amount: Decimal | str,
+        *,
+        quantity: Decimal | None = None,
+        rate: Decimal | None = None,
+        on: str | None = None,
+        of: tuple[str, str] | None = None,
+    ) -> str:
+        """A Worker Ledger line (FIN-60). `amount` is positive; only opening and adjustment take a sign."""
+        if kind not in WORKER_KINDS:
+            raise ValidationError("kind", f"not a worker ledger type: {kind}")
+        sign, value = WORKER_KINDS[kind], to_decimal(amount, "amount")
+        if value == 0 or (sign and value < 0):
+            raise ValidationError("amount", "more than nothing" if sign else "not nothing")
+        if on:
+            check_month_open(self.conn, on)
+        row = {
+            "entry_date": on or self.on.isoformat(),
+            "employee_id": employee_id,
+            "kind": kind,
+            "amount": value * (sign or 1),
+            "quantity": quantity,
+            "rate": rate,
+        }
+        return self._add("worker_line", source_type, row, of)
 
     def bill(
         self,
@@ -144,13 +207,28 @@ class Posting:
         row = {"bill_id": bill_id, "amount": value, "entry_date": self.on.isoformat()}
         return self._add("bill_allocation", source_type, row, source)
 
+    def release(self, source_type: str, source_id: str) -> None:
+        """Take back what a payment or receipt put on bills: its cheque bounced (FIN-E7).
+
+        The lines belong to this entry, so cancelling it puts the allocations back."""
+        rows = self.conn.execute(
+            "SELECT bill_id, dsum(amount) AS total FROM bill_allocation_live WHERE source_id=? "
+            "GROUP BY bill_id ORDER BY bill_id",
+            (source_id,),
+        ).fetchall()
+        for row in rows:
+            value = Decimal(row["total"])
+            if value:
+                entry = {"bill_id": row["bill_id"], "amount": -value, "entry_date": self.on.isoformat()}
+                self._add("bill_allocation", source_type, entry)
+
     def gatepass(self, data: gatepass.Gatepass, *, number: str | None = None) -> str:
         return gatepass.create(
             self.conn,
             data,
             user_id=self.user_id,
             pass_id=self._next("gatepass"),
-            client_doc_id=self.post_id,
+            client_doc_id=self.doc or self.post_id,
             number=number,
         )
 
@@ -160,7 +238,7 @@ class Posting:
             pass_id,
             source_id=self.source_id,
             user_id=self.user_id,
-            client_doc_id=self.post_id,
+            client_doc_id=self.doc or self.post_id,
             event_id=self._next("gatepass_event"),
         )
 
@@ -172,6 +250,11 @@ class Posting:
         undone = self._reverse_lines("stock_movement", lambda r: {"quantity": -r["quantity"]})
         undone += self._reverse_lines("ledger_line", lambda r: {"debit": r["credit"], "credit": r["debit"]})
         undone += self._reverse_lines("cash_line", lambda r: {"money_in": r["money_out"], "money_out": r["money_in"]})
+        undone += self._reverse_lines(
+            "worker_line",
+            lambda r: {"amount": -r["amount"]},
+            f"AND t.source_type NOT IN ({', '.join(repr(x) for x in EARNING_SOURCES)})",
+        )
         undone += self._reverse_lines("bill_allocation", lambda r: {"amount": -r["amount"]})
         undone += self._void_bills(reason.strip()) + self._void_gatepasses(reason.strip())
         if required and not undone:
@@ -183,7 +266,7 @@ class Posting:
         return line_id(self.post_id, book, self._count[book])
 
     def _common(self) -> dict[str, object]:
-        return {"created_by": self.user_id, "created_at": utc_now(), "client_doc_id": self.post_id}
+        return {"created_by": self.user_id, "created_at": utc_now(), "client_doc_id": self.doc or self.post_id}
 
     def _add(self, table: str, source_type: str, row: Mapping[str, object], of: tuple[str, str] | None = None) -> str:
         new_id = self._next(table)
@@ -196,10 +279,10 @@ class Posting:
         _insert(self.conn, table, {"id": new_id, **row, **source, **self._common()})
         return new_id
 
-    def _reverse_lines(self, table: str, flip) -> int:  # type: ignore[no-untyped-def]
+    def _reverse_lines(self, table: str, flip, only: str = "") -> int:  # type: ignore[no-untyped-def]
         rows = self.conn.execute(
             f"SELECT * FROM {table}_live AS t WHERE source_id=? AND reverses_id IS NULL AND NOT EXISTS "  # noqa: S608
-            f"(SELECT 1 FROM {table}_live AS r WHERE r.reverses_id = t.id) ORDER BY id",
+            f"(SELECT 1 FROM {table}_live AS r WHERE r.reverses_id = t.id) {only} ORDER BY id",
             (self.source_id,),
         ).fetchall()
         for row in rows:

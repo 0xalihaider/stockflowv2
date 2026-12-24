@@ -37,7 +37,7 @@ def pull_all(conn, server):
 def test_every_book_has_a_stream():
     assert {s.rpc.removeprefix("sf_pull_") for s in STREAMS} == {
         "accounts", "month_locks", "stock_movements", "ledger_lines", "cash_lines", "bills", "bill_voids",
-        "bill_allocations", "gatepasses", "gatepass_events",
+        "bill_allocations", "gatepasses", "gatepass_events", "worker_lines",
     }  # fmt: skip
 
 

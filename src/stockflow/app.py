@@ -4,23 +4,30 @@ from __future__ import annotations
 
 import logging
 import os
+import sqlite3
 import sys
+import threading
+import zipfile
 from pathlib import Path
 
+from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stockflow import APP_NAME, __version__
 from stockflow.config import AppConfig, AppPaths, ConfigError
+from stockflow.domain.errors import DomainError
 from stockflow.domain.permissions import ROLES
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.logging_setup import setup_logging
+from stockflow.services import backup
 from stockflow.services.auth_service import AuthService
 from stockflow.services.offline_login import OfflineLogin
-from stockflow.services.reconciliation import reconcile
+from stockflow.services.reconciliation import run_checks
 from stockflow.sync.runner import SyncRunner
 from stockflow.sync.worker import SyncWorker
+from stockflow.ui import theme
 from stockflow.ui.controller import Controller
 from stockflow.ui.main_window import MainWindow
 
@@ -39,16 +46,61 @@ def dev_session() -> Session | None:
 
 
 def check_books(db_path: Path) -> int:
-    """`stockflow --check-books`: compare the books on this PC (FIN-E4, INV-R). 0 = no differences."""
+    """`stockflow --check-books`: the Integrity Check on this PC's books (BR-93). 0 = no differences.
+
+    Nobody is signed in here, so records are named but no quantity or amount is printed.
+    """
     conn = connect(db_path)
     try:
-        findings = reconcile(conn)
+        report = run_checks(conn, None)
     finally:
         conn.close()
-    for finding in findings:
-        print(f"{finding.rule}: {finding.detail}")
-    print(f"{len(findings)} difference(s) found" if findings else "The books agree")
-    return 1 if findings else 0
+    print(f"Integrity Check ({report.source}: may include entries not yet uploaded)")
+    count = 0
+    for result in report.results:
+        print(f"{'PASS' if result.passed else 'FAIL'}  {result.title}")
+        for finding in result.findings:
+            records = ", ".join(r.label for r in finding.records)
+            print(f"      {finding.rule}: {finding.subject}" + (f" [{records}]" if records else ""))
+        count += len(result.findings)
+    print(f"{count} difference(s) found" if count else "The books agree")
+    return 1 if count else 0
+
+
+def backup_command(paths: AppPaths, argv: list[str]) -> int:
+    """`--backup` writes a backup now; `--restore FILE [--force]` puts one back (the app must be closed)."""
+    try:
+        if "--restore" in argv:
+            source = Path(argv[argv.index("--restore") + 1])
+            safety = backup.restore(
+                source, paths.db_path, paths.attachments_dir, paths.backup_dir, force="--force" in argv
+            )
+            print(f"Restored {source}" + (f"; the old database is in {safety}" if safety else ""))
+            return 0
+        conn = connect(paths.db_path)
+        migrate(conn, paths.backup_dir)
+        folder, _ = backup.settings(conn, paths.backup_dir)
+        print(backup.make(conn, folder, paths.attachments_dir))
+        conn.close()
+        return 0
+    except (IndexError, OSError, zipfile.BadZipFile, DomainError) as exc:
+        print(f"Failed: {exc}")
+        return 1
+
+
+def daily_backup(paths: AppPaths) -> None:
+    """On its own thread and connection, so the screen never waits (P14-11)."""
+
+    def work() -> None:
+        conn = connect(paths.db_path)
+        try:
+            backup.run_daily(conn, paths.backup_dir, paths.attachments_dir)
+        except OSError, sqlite3.Error, RuntimeError:
+            log.exception("daily backup failed")
+        finally:
+            conn.close()
+
+    threading.Thread(target=work, name="backup", daemon=True).start()
 
 
 def run(argv: list[str]) -> int:
@@ -59,10 +111,13 @@ def run(argv: list[str]) -> int:
         migrate(conn, paths.backup_dir)
         conn.close()
         return check_books(paths.db_path)
+    if "--backup" in argv or "--restore" in argv:
+        return backup_command(paths, argv)
     setup_logging(paths.log_dir, debug="--debug" in argv)
     log.info("%s %s starting; data=%s", APP_NAME, __version__, paths.data_dir)
 
     app = QApplication(argv)
+    theme.apply(app)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
     try:
@@ -92,6 +147,11 @@ def run(argv: list[str]) -> int:
         sync.worker.status.connect(window.on_sync_status)  # queued: delivered on the GUI thread
         sync.start()
         window.show()
+
+    timer = QTimer()
+    timer.timeout.connect(lambda: daily_backup(paths))
+    timer.start(60 * 60 * 1000)  # every hour: makes today's backup if there is none yet
+    daily_backup(paths)
 
     def shutdown() -> None:
         sync.stop()

@@ -24,6 +24,7 @@ class ChangePasswordDialog(QDialog):
         for edit in (self.new_password, self.confirm):
             edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.save_btn = QPushButton("Change password")
+        self.save_btn.setProperty("primary", True)
         self.save_btn.setDefault(True)
         self.save_btn.clicked.connect(self.submit)
         self.message = QLabel("Choose your own password before you continue.")

@@ -11,8 +11,8 @@ insert into public.app_user (user_id, full_name, role) values
 do $$
 declare r jsonb; d jsonb; k text;
 begin
-    assert (select count(*) from public.app_setting) = 32, 'defaults not seeded once';
-    assert (select count(*) from public.app_setting where version = 1 and change_id > 0) = 32, 'seed versions';
+    assert (select count(*) from public.app_setting) = 59, 'defaults not seeded once';
+    assert (select count(*) from public.app_setting where version = 1 and change_id > 0) = 59, 'seed versions';
 
     -- every seeded value passes its own check
     for k, d in select s.key, s.value from public.app_setting s loop
@@ -21,7 +21,7 @@ begin
 
     perform set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-0000000000b1', true);
     set local role authenticated;
-    assert (select count(*) from public.sf_pull_settings(0)) = 32, 'a Manager cannot read settings';
+    assert (select count(*) from public.sf_pull_settings(0)) = 59, 'a Manager cannot read settings';
     r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'wastage_pct',
         'value', '4', 'base_version', 1));
     assert r ->> 'status' = 'rejected', 'a Manager changed a setting: ' || r::text;
@@ -52,6 +52,12 @@ begin
         '{"key": "shifts", "value": [{"name": "Day", "hours": "25"}]}',
         '{"key": "number_prefixes", "value": {"bora_entry": "BE-"}}',
         '{"key": "efficiency_targets", "value": {"Air Jet": "120"}}',
+        '{"key": "weight_tolerance_pct", "value": "101"}', '{"key": "sizing_open_alert_days", "value": "15"}',
+        '{"key": "earning_split_method", "value": "picks"}', '{"key": "earning_event", "value": "payroll"}',
+        '{"key": "overtime_rate_factor", "value": "0"}', '{"key": "processing_bill_per", "value": "month"}',
+        '{"key": "rounding", "value": {"money": 2}}',
+        '{"key": "rounding", "value": {"money": 2, "lbs": 2, "meters": 1, "pieces": -1}}',
+        '{"key": "label_language", "value": "fr"}', '{"key": "help_order", "value": "urdu"}',
         '{"key": "no_such_setting", "value": "1"}', '{"key": "wastage_pct"}',
         '{"key": "pc_duties_mode", "value": "sometimes"}', '{"key": "pc_duties", "value": {"nothing": "A"}}',
         '{"key": "pc_duties", "value": {"than": "1"}}']::jsonb[]
@@ -59,6 +65,26 @@ begin
         r := public.sf_upsert_setting(d || jsonb_build_object('client_doc_id', gen_random_uuid(), 'base_version', 2));
         assert r ->> 'status' = 'rejected', d::text || ' -> ' || r::text;
     end loop;
+
+    -- retired prefixes (PRD Part 14 §10.8): no new series takes one, and the retired series cannot give it up
+    select value into d from public.app_setting where key = 'number_prefixes';
+    assert d ->> 'process_receipt' = 'PR-P-' and d ->> 'production' = 'PR-', d::text;
+    foreach k in array array['WG-', 'GP-IN-', 'GP-OUT-', 'WS-'] loop
+        r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'number_prefixes',
+            'value', d || jsonb_build_object('other_sale', k), 'base_version', 1));
+        assert r ->> 'status' = 'rejected', k || ' taken: ' || r::text;
+    end loop;
+    r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'number_prefixes',
+        'value', d || '{"waste_sale": "ZZ-", "other_sale": "WS-"}'::jsonb, 'base_version', 1));
+    assert r ->> 'status' = 'rejected', 'retired series moved: ' || r::text;
+    perform set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-0000000000b1', true);
+    r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'number_prefixes',
+        'value', d || '{"other_sale": "OTH-"}'::jsonb, 'base_version', 1));
+    assert r ->> 'status' = 'rejected', 'a Manager changed a prefix: ' || r::text;
+    perform set_config('request.jwt.claim.sub', 'eeeeeeee-0000-0000-0000-0000000000a1', true);
+    r := public.sf_upsert_setting(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'number_prefixes',
+        'value', d || '{"other_sale": "OTH-"}'::jsonb, 'base_version', 1));
+    assert r ->> 'status' = 'applied', r::text;
 
     -- an orphaned entry goes up in the Owner's name
     r := public.sf_approve_entry('sf_upsert_setting', 'eeeeeeee-0000-0000-0000-0000000000b1', 'left the job',

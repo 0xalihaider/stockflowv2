@@ -10,10 +10,22 @@ from pathlib import Path
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
 
 from stockflow.infrastructure.db.connection import connect
-from stockflow.services import book_sync, masters, ops, party_service, settings_service
+from stockflow.services import (
+    book_sync,
+    feature_service,
+    field_help_service,
+    field_scrub,
+    field_service,
+    masters,
+    ops,
+    party_service,
+    reconciliation,
+    settings_service,
+)
+from stockflow.services.detail_service import LAST_SYNCED
 from stockflow.services.ops import service as documents
 from stockflow.sync.engine import Applier, AuthRequired, Gateway, PullRefused, SyncEngine, TransientError
-from stockflow.sync.outbox import counts
+from stockflow.sync.outbox import counts, utc_now
 from stockflow.sync.pull import pull_stream
 from stockflow.sync.uploads import upload_pending
 
@@ -22,16 +34,31 @@ APPLIERS: dict[str, Applier] = {  # register every synced entity here
     "party": party_service.apply_server_result,
     **{entity: masters.apply_result(m) for entity, m in masters.MASTERS.items()},
     "setting": settings_service.apply_server_result,
+    "feature_switch": feature_service.apply_server_result,
+    "field_rule": field_service.apply_server_result,
+    "field_help": field_help_service.apply_server_result,
     "document": documents.apply_server_result,
 }
 STREAMS = (  # ... and what is downloaded for them
     party_service.STREAM,
     settings_service.STREAM,
+    feature_service.STREAM,
+    field_service.STREAM,
+    field_help_service.STREAM,
     *(masters.stream_of(m) for m in masters.MASTERS.values()),
     masters.PAY_STREAM,
     ops.STREAM,
     *book_sync.STREAMS,
+    reconciliation.STREAM,
 )
+
+
+def mark_synced(conn: sqlite3.Connection) -> None:
+    """Every download finished: the Detail View says how old this copy is (Part 4 §4.1)."""
+    conn.execute(
+        "INSERT INTO app_setting (key, value) VALUES (?,?) ON CONFLICT (key) DO UPDATE SET value=excluded.value",
+        (LAST_SYNCED, utc_now()),
+    )
 
 
 class SyncWorker(QObject):
@@ -48,6 +75,11 @@ class SyncWorker(QObject):
         self._timer: QTimer | None = None
         self._engine: SyncEngine | None = None
         self._conn: sqlite3.Connection | None = None
+        self._reachable = False  # as of the last run
+
+    def _server_reachable(self) -> bool:
+        check = getattr(self.gateway, "reachable", None)
+        return check is None or bool(check())
 
     @Slot()
     def start(self) -> None:  # runs in the worker thread
@@ -68,6 +100,8 @@ class SyncWorker(QObject):
         pulled = 0
         if self._engine is not None:
             try:
+                if not self._reachable and self._server_reachable():  # it is back: send now, not after the backoff
+                    self._conn.execute("UPDATE outbox SET next_attempt_at=NULL WHERE status='retry'")
                 report = self._engine.run_once()
                 stopped = report.stopped_reason
                 if stopped is None and self.check_user is not None:
@@ -83,7 +117,9 @@ class SyncWorker(QObject):
                 elif stopped is None:  # upload first, then download what others changed
                     assert self.gateway is not None
                     try:
+                        field_scrub.refresh(self._conn, self.gateway)  # before the downloads: it restarts them
                         pulled = sum(pull_stream(self._conn, self.gateway, stream) for stream in STREAMS)
+                        mark_synced(self._conn)
                     except PullRefused:
                         log.warning("download refused", exc_info=True)
                         message = "Could not download changes (see log)"
@@ -98,11 +134,20 @@ class SyncWorker(QObject):
             except Exception:  # keep the worker alive; details go to the log
                 log.exception("sync run failed")
                 message = "Sync error (see log)"
+        # with no saved session nothing is sent at all, so "sign in" says nothing about the network
+        if message == "Sign in to sync" and not self._server_reachable():
+            online, message = False, "Server not reachable, will retry"
+        self._reachable = online is True
         c = counts(self._conn)
+        waiting = c["pending"] + c["retry"]
+        if waiting and message == "Synced":
+            message = f"{waiting} waiting to upload"
+        elif waiting and message == "Sign in to sync":
+            message = "Sign out and sign in again to upload"
         self.status.emit(
             {
                 "online": online,
-                "pending": c["pending"] + c["retry"],
+                "pending": waiting,
                 "rejected": c["rejected"],
                 "conflict": c["conflict"],
                 "message": message,

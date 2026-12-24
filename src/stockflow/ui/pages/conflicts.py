@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime
+from typing import Any
 
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import (
@@ -21,6 +22,7 @@ from PySide6.QtWidgets import (
 from stockflow.domain.errors import DomainError
 from stockflow.domain.session import Session
 from stockflow.services.conflict_service import REFUSED, ConflictService, Item
+from stockflow.ui.list_view import ListView
 from stockflow.ui.rows_model import RowsModel
 
 _HIDDEN = ("id", "client_doc_id", "base_version")
@@ -77,7 +79,7 @@ class ConflictsDialog(QDialog):
         self.resize(900, 520)
         self.service = ConflictService(conn, session)
         self._items: list[Item] = []
-        self._rows: list[dict[str, str]] = []
+        self._rows: list[dict[str, Any]] = []
         self._fields: list[dict[str, str]] = []
 
         self.model = RowsModel(
@@ -116,7 +118,7 @@ class ConflictsDialog(QDialog):
         buttons.addWidget(self.cancel_btn)
 
         layout = QVBoxLayout(self)
-        layout.addWidget(self.table, 1)
+        layout.addWidget(ListView(self.table, title="Sync conflicts", filters=("status", "author")), 1)
         layout.addWidget(self.detail, 1)
         layout.addLayout(buttons)
         layout.addWidget(self.message)
@@ -126,6 +128,7 @@ class ConflictsDialog(QDialog):
         self._items = self.service.list_open()
         self._rows = [
             {
+                "seq": item.seq,
                 "record": record_label(item),
                 "status": _status(item),
                 "reason": _reason(item),
@@ -142,7 +145,10 @@ class ConflictsDialog(QDialog):
 
     def selected(self) -> Item | None:
         rows = self.table.selectionModel().selectedRows()
-        return self._items[rows[0].row()] if rows and rows[0].row() < len(self._items) else None
+        if not rows or rows[0].row() >= self.model.rowCount():
+            return None
+        wanted = self.model.row(rows[0].row())["seq"]  # the list may be searched or sorted
+        return next((i for i in self._items if i.seq == wanted), None)
 
     def _show_selected(self) -> None:
         item = self.selected()

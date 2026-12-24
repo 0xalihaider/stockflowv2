@@ -13,7 +13,8 @@ Use this checklist for every build given to the client. Requirements come from P
   - Old records still open and print.
 - [ ] No secrets in the repo or build inputs: no `service_role` key, no `.env` with real values, no test passwords.
 - [ ] Dependencies pinned (lock file / hashes); licences of bundled libraries recorded (PySide6 is LGPL if used).
-- [ ] **Field Help check passes:** every field has English and Urdu help text, and the build fails if any is missing (PRD Part 4 §4.4 rule 1, §10.5, CC-73).
+- [ ] **Field Help check passes:** every field has English and Urdu help text, and the build fails if any is missing (PRD Part 4 §4.4 rule 1, §10.5, CC-73). Run `uv run python -I tools/check_help_text.py`; CI runs it too.
+- [ ] A translator has reviewed the shipped Urdu help texts (Admin → Field Help → Excel, then Import).
 - [ ] The Urdu font used for help and labels (Nastaliq) is bundled, and its licence is recorded.
 - [ ] Feature Control defaults for this client are written in the release notes: which of the 16 switches (PRD Part 4 §4.3) are on, and which retired v2 features, if any, are switched back on.
 

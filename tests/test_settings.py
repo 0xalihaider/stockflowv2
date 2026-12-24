@@ -10,7 +10,7 @@ from test_convergence import sync
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.session import Session
-from stockflow.domain.settings import DEFAULTS
+from stockflow.domain.settings import DEFAULTS, PREFIXES
 from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.services.conflict_service import ConflictService
@@ -19,7 +19,11 @@ from stockflow.ui.pages.conflicts import record_label
 
 OWNER = Session.builtin("owner", "u1")
 MIGRATIONS = Path(__file__).parents[1] / "supabase/migrations"
-SEED_BLOCK = re.compile(r"insert into public\.app_setting \(key, value\) values\n(.*?);\n", re.DOTALL)
+SEED_BLOCK = re.compile(r"insert into public\.app_setting \(key, value\) values\s+(.*?);\n", re.DOTALL)
+ADDED_PREFIXES = re.compile(
+    r"set value = (?:value \|\| )?'(\{[^']*\})'(?:::jsonb)?(?: \|\| value)?\s+where key = 'number_prefixes'"
+)
+ADDED_COST_FIELDS = re.compile(r"set value = value \|\| '(\[.*?\])'::jsonb\s+where key = 'cost_fields'", re.DOTALL)
 
 
 class Server:
@@ -63,10 +67,17 @@ def other(tmp_path):
 
 
 def test_server_seed_is_the_same_as_the_app_defaults():
-    blocks = [b for path in sorted(MIGRATIONS.glob("*.sql")) for b in SEED_BLOCK.findall(path.read_text())]
-    rows = re.findall(r"^\s*\('([a-z_]+)', '(.*?)'\),?$", "\n".join(blocks), re.MULTILINE)
+    texts = [path.read_text() for path in sorted(MIGRATIONS.glob("*.sql"))]
+    blocks = [b for text in texts for b in SEED_BLOCK.findall(text)]
+    rows = re.findall(r"\('([a-z_]+)', '(.*?)'\)", "\n".join(blocks))
     assert len(rows) == len(DEFAULTS)
-    assert {key: json.loads(text) for key, text in rows} == DEFAULTS
+    seeded = {key: json.loads(text) for key, text in rows}
+    for added in (a for text in texts for a in ADDED_PREFIXES.findall(text)):
+        seeded["number_prefixes"] = json.loads(added) | seeded["number_prefixes"]
+    for added in (a for text in texts for a in ADDED_COST_FIELDS.findall(text)):
+        seeded["cost_fields"] += json.loads(added)
+    assert set(seeded.pop("cost_fields")) == set(DEFAULTS["cost_fields"])
+    assert seeded == {key: value for key, value in DEFAULTS.items() if key != "cost_fields"}
 
 
 def test_a_new_pc_reads_the_prd_defaults_with_exact_types(conn):
@@ -174,3 +185,54 @@ def test_send_again_after_a_clash_uses_the_servers_version(qtbot, conn, db_path,
     service.resend(service.list_open()[0].seq, "mine is right")
     sync(qtbot, other_path, server)
     assert server.settings["wastage_pct"]["value"] == "5"
+
+
+def test_a_new_pc_reads_the_v3_defaults_without_a_row_per_setting(conn):
+    """PRD Part 14 §10.8."""
+    expected = {
+        "weight_tolerance_pct": Decimal("1"),
+        "sizing_open_alert_days": 15,
+        "earning_split_method": "shift_meters",
+        "earning_event": "doffing",
+        "minimum_wage_monthly": Decimal("40000"),
+        "advance_approval_above": Decimal("20000"),
+        "advance_limit_per_worker": Decimal("50000"),
+        "overtime_rate_factor": Decimal("1.0"),
+        "processing_alert_days": 15,
+        "over_receipt_allowance_pct": Decimal("3"),
+        "processing_bill_per": "issue",
+        "awaiting_dispatch_alert_days": 3,
+        "rounding": {"money": 2, "lbs": 2, "meters": 1, "pieces": 0},
+        "label_language": "en",
+        "help_order": "en_first",
+    }
+    assert {key: read(conn, key) for key in expected} == expected
+    assert conn.execute("SELECT count(*) FROM setting").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        ("weight_tolerance_pct", "101"),
+        ("sizing_open_alert_days", "15"),
+        ("earning_split_method", "picks"),
+        ("earning_event", "payroll"),
+        ("overtime_rate_factor", "0"),
+        ("over_receipt_allowance_pct", 3.5),  # float
+        ("processing_bill_per", "month"),
+        ("rounding", {"money": 2}),
+        ("rounding", {"money": 2, "lbs": 2, "meters": 1, "pieces": -1}),
+        ("label_language", "fr"),
+        ("help_order", "urdu"),
+    ],
+)
+def test_a_bad_v3_value_is_refused(conn, key, value):
+    with pytest.raises(ValidationError):
+        SettingsService(conn, OWNER).set(key, value)
+    assert conn.execute("SELECT count(*) FROM outbox").fetchone()[0] == 0
+
+
+@pytest.mark.parametrize("role", ["manager", "accountant", "viewer"])
+def test_only_the_owner_changes_prefixes(conn, role):
+    with pytest.raises(PermissionDenied):
+        SettingsService(conn, Session.builtin(role, "u2")).set("number_prefixes", PREFIXES)

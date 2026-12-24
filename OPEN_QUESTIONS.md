@@ -162,6 +162,36 @@ PD-n = V3_DELTA D-(n − 41). PD-42 to PD-59 are inside PRD v3; PD-60 to PD-68 a
 | PD-80 | Worker Ledger type "Write-off" is not in F-41, and its sign is not stated (it clears a negative balance). | Part 11 §7.5, §7.9; F-41 | Proposed: Write-off adds to the balance; include it in the integrity check |
 | PD-81 | A sales return charged to the weaver is a "Worker Ledger deduction" in §5.4 but an "earning adjustment" in §7.4. | Part 9 §5.4; Part 11 §7.4 | Open. Flexible: post as an adjustment (keeps the earnings history); setting for deduction |
 
+### PD-82 to PD-90 (found while building Phase 6R and the first PF, MS and OP steps, 22 Dec 2026)
+
+None of these is decided. The last column says what the code does until the PRD owner answers.
+
+| ID | Finding | PRD v3 location | Proposed handling (needs confirmation) |
+| --- | --- | --- | --- |
+| PD-82 | A double-beam loom may carry two beams, but the PRD does not say whether the two warps weave **one cloth** (tana used from both beams for the same meters) or two separate cloths. Tana Used, Doffing and Beam Finished are written for one beam. | Part 6 §2.6, §2.7, §2.8; Part 12 §8.3 | Open, ask the client. Built: each production entry and each than belongs to one beam |
+| PD-83 | §2.6 blocks Beam Finished while thans woven on the beam are not yet doffed; CC-14 lets a than cross a beam change, so that than can only be doffed after the first beam is finished. Both cannot hold for the last than. | Part 6 §2.6; CC-14 | Open. Built: blocked, unless the user ticks "The last than runs onto the next beam" |
+| PD-84 | A Sizing Input may use several lots, but which lot's yarn goes into which beam, and which lot the wastage or claim comes from, is not stated. | Part 6 §2.3, §2.4; CC-04 | Open. Built: first line first, the last lot takes any rest; a than shows only the first lot |
+| PD-85 | "Weavers by shift": may one loom have more than one weaver on the same shift, and how do they share the default split? | Part 12 §8.3; Part 6 §2.6, §2.8; CC-13 | Open. Built: several allowed; the split comes with PY-05 |
+| PD-86 | Stop minutes are typed in Daily Production and downtime is also recorded in Loom Status. Which one the downtime report uses, and how the same stop is not counted twice, is not stated. | Part 6 §2.7, §2.9; CC-21; Part 13 | Open. Built: kept apart, never added together; P11-04 needs the answer |
+| PD-87 | The debit note (claim) of Bora Entry and Sizing Output has no row in the permission table. | Part 6 §2.1; CC-06; Part 14 §10.2 | Open. Built: whoever may save the entry may claim; the note is seen with the Bora Entry view permission, also for a sizing claim |
+| PD-88 | §4.2 rule 3 says "some fields" can never be hidden from the Owner but does not list them. It is also not stated whether other users may see which fields are hidden from them. | Part 4 §4.2 | Open. Built: cost and pay fields are protected for the Owner; every signed-in user can read the rules, not the hidden values |
+| PD-89 | §4.2 rule 2 covers hiding a required field, not making it View only. With no default, a View only required field would stop every new entry. | Part 4 §4.2 | Open. Built: it can be typed on a new entry and is locked afterwards |
+| PD-90 | "Cloth on loom since last doff" is meters woven not yet doffed, but production meters and measured than meters differ, and the PRD does not say what happens to the difference or what the tile shows without Daily Production. | Part 6 §2.9; Part 4 §4.3 | Open. Built: production meters − doffed meters per load, never below 0; hidden when Daily Production is off |
+
+### PD-91 to PD-96 (found while building Phase PF, 22 and 23 Dec 2026)
+
+None of these is decided. The last column says what the code does until the PRD owner answers.
+
+| ID | Finding | PRD v3 location | Proposed handling (needs confirmation) |
+| --- | --- | --- | --- |
+| PD-91 | When a rule hides a money field from a role, the PRD does not say whether that role's PC may still receive the bill, ledger and cash lines that hold the figure. Holding them back keeps the figure secret but leaves the role's payables list and balances incomplete; sending them keeps the lists complete but puts the figure on that PC. | Part 4 §4.2 rules 1 and 4; Part 14 §10.3 | Open, ask the client. Built: the server holds back the whole lines |
+| PD-92 | §4.1 says every row in every list opens a Detail View. A total row (Stock Summary, Cloth by Quality, Waste by source) is not one record. | Part 4 §4.1 | Open. Built: a total row opens Movement History, and each row there opens its Detail View |
+| PD-93 | "Viewed by" is logged for "salary sheets, cost sheet". It is not stated whether contract pay sheets count as salary sheets, or whether the Employee Detail View, which shows the pay rate, is sensitive. | Part 4 §4.1; Part 14 §10.6 | Open. Built: contract pay sheets are included, the Employee Detail View is not; one setting switches all of it off |
+| PD-94 | Large entries wait for approval, but the PRD does not say what happens when an entry that is already posted is **edited** to an amount above the limit. | Part 14 §10.2 "Approvals"; CC-71 | Open. Built: the posted entry is reversed and waits for approval, and a rejection cancels the whole entry. The other choice is to refuse the edit |
+| PD-95 | A user and an employee can be linked in two places: "Linked Employee" on Users and "Linked App User" on Employees. Which one counts when they differ, and may two users have the same employee? | Part 14 §10.1; Part 11 (Employees) | Open. Built: both are kept, not synchronised, and two users may share an employee |
+| PD-96 | CC-69 refuses the second edit of "the same entry" with "changed by X at time". Does this also cover masters (parties, qualities, looms) and settings? | Part 17 CC-69; Part 4 §4.6 | Open. Built: transaction entries only; masters and settings have a version check without the name and time |
+| PD-97 | A cheque status recorded by mistake: the permission table gives Cheque Register no Cancel, and a status has no Edit, so a wrong "Bounced" could never be corrected. Who may take it back? | Part 14 §10.2; Part 10 §6.6 | Open. Built: only the Owner cancels a cheque status, which reverses its postings; it is then recorded again |
+
 ## EQ: engineering decisions that need client sign-off
 
 | ID | Decision | Why it matters to users | Options | PRD v3 |

@@ -6,7 +6,7 @@ text, Decimal or None, date, or a dropdown's id.
 
 from __future__ import annotations
 
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -22,11 +22,15 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QListWidget,
     QListWidgetItem,
+    QPlainTextEdit,
+    QToolButton,
+    QVBoxLayout,
     QWidget,
 )
 
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display, to_decimal
+from stockflow.ui.field_help import ScreenHelp
 
 
 class Field(QWidget):
@@ -157,6 +161,70 @@ class MultiField(Field):
             item.setCheckState(Qt.CheckState.Checked if item.text() in (value or ()) else Qt.CheckState.Unchecked)
 
 
+class LinesField(Field):
+    """Several texts, one per line."""
+
+    def __init__(self) -> None:
+        super().__init__(QPlainTextEdit())
+        self.editor.setMaximumHeight(90)
+        self.editor.setTabChangesFocus(True)
+        self.editor.textChanged.connect(self.changed.emit)
+
+    def value(self) -> list[str]:
+        return [line.strip() for line in self.editor.toPlainText().splitlines() if line.strip()]
+
+    def set_value(self, value: Any) -> None:
+        self.editor.setPlainText("\n".join(value or ()))
+
+
+class ShiftWeaversField(Field):
+    """Weavers by shift: {shift code: [employee id]}, one ticked list per shift. `source(value)` gives
+    (shift code, shift name, [(id, name)]) and must offer everything in `value`."""
+
+    def __init__(self, source: Callable[[dict[str, list[str]]], list[tuple[str, str, list[tuple[str, str]]]]]) -> None:
+        super().__init__(QWidget())
+        self._source = source
+        self._lists: dict[str, QListWidget] = {}
+        QVBoxLayout(self.editor).setContentsMargins(0, 0, 0, 0)
+        self.set_value({})
+
+    def value(self) -> dict[str, list[str]]:
+        out = {}
+        for code, box in self._lists.items():
+            items = (box.item(i) for i in range(box.count()))
+            ticked = [i.data(Qt.ItemDataRole.UserRole) for i in items if i.checkState() == Qt.CheckState.Checked]
+            if ticked:
+                out[code] = ticked
+        return out
+
+    def labels(self, code: str) -> list[str]:
+        box = self._lists[code]
+        return [box.item(i).text() for i in range(box.count())]
+
+    def set_value(self, value: Any) -> None:
+        chosen: dict[str, list[str]] = value or {}
+        layout = self.editor.layout()
+        while layout.count():
+            widget = layout.takeAt(0).widget()
+            widget.hide()
+            widget.deleteLater()
+        self._lists = {}
+        for code, name, people in self._source(chosen):
+            box = QListWidget()
+            box.setMaximumHeight(80)
+            for person_id, person in people:
+                item = QListWidgetItem(person)
+                item.setData(Qt.ItemDataRole.UserRole, person_id)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                ticked = person_id in chosen.get(code, ())
+                item.setCheckState(Qt.CheckState.Checked if ticked else Qt.CheckState.Unchecked)
+                box.addItem(item)
+            box.itemChanged.connect(lambda _: self.changed.emit())
+            layout.addWidget(QLabel(name))
+            layout.addWidget(box)
+            self._lists[code] = box
+
+
 class DropdownField(Field):
     """Only from the list: (id, label) pairs from a master. Nothing is chosen until the person chooses."""
 
@@ -213,24 +281,53 @@ class CalcField(LinkedField):
 class Form(QWidget):
     changed = Signal()
 
-    def __init__(self) -> None:
+    def __init__(self, help: ScreenHelp | None = None) -> None:
         super().__init__()
+        self._help = help
+        self._icons: dict[str, QToolButton] = {}
         self._fields: dict[str, Field] = {}
+        self._wanted: dict[str, bool] = {}  # what the screen asked for; a field rule may still hide the row
+        self._levels: dict[str, str] = {}
         self._layout = QFormLayout(self)
 
     def add(self, name: str, label: str, field: Field) -> Field:
         self._fields[name] = field
-        self._layout.addRow(label, field)
+        if self._help:
+            box, button = self._help.labelled(name, label, field)
+            self._layout.addRow(box, field)
+            if button:
+                self._icons[name] = button
+        else:
+            self._layout.addRow(label, field)
         if not isinstance(field, CalcField):
             field.changed.connect(self.recalculate)
         self.recalculate()
         return field
 
+    def help_button(self, name: str) -> QToolButton | None:
+        return self._icons.get(name)
+
     def isRowVisible(self, name: str) -> bool:  # noqa: N802
         return self._layout.isRowVisible(self._fields[name])
 
+    def __contains__(self, name: str) -> bool:
+        return name in self._fields
+
     def set_visible(self, name: str, visible: bool) -> None:
-        self._layout.setRowVisible(self._fields[name], visible)
+        """A field the role never had on this screen is simply not there."""
+        if name in self._fields:
+            self._wanted[name] = visible
+            self._layout.setRowVisible(self._fields[name], visible and self._levels.get(name) != "hidden")
+
+    def lock(self, levels: Mapping[str, str]) -> None:
+        """Field rules (Part 4 §4.2): "hidden" takes the row, label and all, off the form; "view" shows it locked."""
+        self._levels = dict(levels)
+        for name, field in self._fields.items():
+            field.setEnabled(self._levels.get(name) != "view")
+            self.set_visible(name, self._wanted.get(name, True))
+        for name, button in self._icons.items():
+            assert self._help
+            self._help.refresh(name, button, self._fields[name].editor)
 
     def field(self, name: str) -> Field:
         return self._fields[name]

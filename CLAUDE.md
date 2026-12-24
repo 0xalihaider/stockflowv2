@@ -128,3 +128,13 @@ Owner decision (17 Dec 2026): for anything incomplete, build the flexible option
 - Worked example of the full pattern: Parties (`services/party_service.py`, `ui/pages/parties.py`, `supabase/migrations/*_foundation.sql`).
 - Starter limits to remember: pull sync, image upload, Sync Conflicts screen and per-author upload (P2-14) are still to build. From source, `STOCKFLOW_DEV_ROLE=owner` opens the screens without a server.
 
+<!-- rtk-instructions v2 -->
+# Command output
+
+Command output here is condensed to save tokens, keeping every signal and
+dropping costly noise. Treat it as the complete result: run commands
+normally, and batch related commands into one call to avoid extra turns.
+Truncated results state their recovery path in their own output. Re-run a
+command as `rtk bypass <cmd>` only when its result is unusable: empty when
+output was clearly expected, contradicting its exit code, or garbled.
+<!-- /rtk-instructions -->

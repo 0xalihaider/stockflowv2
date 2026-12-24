@@ -1,8 +1,8 @@
--- P1-04: a custom role made by the Owner (copy and tick, PERM-02). Here a Guard who only adds gatepasses.
+-- P1-04: a custom role made by the Owner (copy and tick, PERM-02). Here a Guard who only adds Dispatch Gatepasses.
 insert into auth.users values ('00000000-0000-0000-0000-0000000000a4');
 insert into public.app_role (role, name, built_in, copied_from) values ('guard', 'Guard', false, 'viewer');
 insert into public.role_permission (role, sub_menu, can_view, can_add, can_edit, can_cancel)
-select 'guard', sub_menu, sub_menu in ('gate.inward', 'gate.outward'), sub_menu in ('gate.inward', 'gate.outward'),
+select 'guard', sub_menu, sub_menu = 'sales.dispatch_gatepass', sub_menu = 'sales.dispatch_gatepass',
        false, false
 from public.permission_item;
 insert into public.role_flag (role) values ('guard');
@@ -16,7 +16,7 @@ begin
     select string_agg(i.sub_menu || ':' || a.action, ' ' order by i.sub_menu, a.action) into allowed
     from public.permission_item i cross join unnest(array['view', 'add', 'edit', 'cancel']) as a(action)
     where private.has_perm(i.sub_menu, a.action);
-    assert allowed = 'gate.inward:add gate.inward:view gate.outward:add gate.outward:view', allowed;
+    assert allowed = 'sales.dispatch_gatepass:add sales.dispatch_gatepass:view', allowed;
     reset role;
 
     begin
@@ -27,7 +27,7 @@ begin
 
     update public.app_role set active = false where role = 'guard';   -- roles are retired, never deleted
     set local role authenticated;
-    assert not private.has_perm('gate.inward', 'add'), 'a retired role must grant nothing';
+    assert not private.has_perm('sales.dispatch_gatepass', 'add'), 'a retired role must grant nothing';
     reset role;
     raise notice 'Custom role checks passed';
 end $$;

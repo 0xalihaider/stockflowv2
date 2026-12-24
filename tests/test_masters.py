@@ -16,7 +16,7 @@ from stockflow.sync.pull import pull_stream
 OWNER = Session.builtin("owner", "u1")
 Q01 = {"tana_count": "30", "tana_yarn_type": "Cotton", "bana_count": "30", "bana_yarn_type": "Cotton", "epi": "76",
        "ppi": "68", "width_in": "63", "weave": "Plain"}  # fmt: skip
-AKRAM = {"name": "Akram", "job": "Weaver", "pay_type": "Per pick", "rate": "0.12"}
+AKRAM = {"name": "Akram", "job": "Weaver", "pay_type": "Salary", "rate": "0.12"}
 SAMPLES = {
     "quality": Q01,
     "loom": {"loom_no": "L-07", "loom_type": "Normal Power Loom", "width_in": "72", "rpm": "140"},
@@ -105,7 +105,7 @@ def test_loom_speeds(conn):
 
 def test_a_new_weaver_is_uploaded_before_the_loom_that_names_him_or_her(conn):
     weaver = service(conn, "employee").create(AKRAM)
-    service(conn, "loom").create(SAMPLES["loom"] | {"default_weaver_id": weaver})
+    service(conn, "loom").create(SAMPLES["loom"] | {"weavers": {"Morning": [weaver]}})
     first, second = conn.execute("SELECT client_doc_id, depends_on FROM outbox ORDER BY seq").fetchall()
     assert first["client_doc_id"] in second["depends_on"]
 
@@ -134,7 +134,7 @@ def test_pay_rows_are_downloaded(conn):
 def test_expense_heads_start_with_the_prd_list(conn):
     heads = service(conn, "expense_head")
     names = {h["name"] for h in heads.list_page(limit=50)}
-    assert len(names) == 16 and {"Electricity", "Rent", "Tea and mess", "Weaver wages", "Other"} <= names
+    assert len(names) == 18 and {"Electricity", "Rent", "Tea and mess", "Weaver wages", "Other"} <= names
     rid = heads.create(SAMPLES["expense_head"])
     row = heads.get(rid)
     assert (row["cost_group"], row["include_in_cost"]) == ("Fixed", 1)

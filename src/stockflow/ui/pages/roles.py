@@ -1,4 +1,4 @@
-"""Admin > Roles and Permissions: copy a role, tick and untick (PRD Part 12 §9.2). The Owner role is fixed."""
+"""Admin > Roles and Permissions: copy a role, tick and untick (PRD v3 Part 14 §10.2). The Owner role is fixed."""
 
 from __future__ import annotations
 
@@ -10,6 +10,7 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
+    QGridLayout,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -37,6 +38,10 @@ _FLAG_LABELS = {
     "view_salaries": "See salaries and pay rates",
     "approve_large_expense": "Approve large expenses",
     "lock_month": "Lock a month",
+    "approve_advance": "Approve large advances",
+    "manage_features": "Manage Feature Control",
+    "manage_fields": "Manage Field Visibility",
+    "edit_field_help": "Edit Field Help",
 }
 
 
@@ -77,12 +82,13 @@ class RolesPage(QWidget):
                 self._cells[row].append(tick)
 
         self.flags = {flag: QCheckBox(_FLAG_LABELS[flag]) for flag in FLAGS}
-        flag_row = QHBoxLayout()
-        for check in self.flags.values():
-            flag_row.addWidget(check)
+        flag_row = QGridLayout()
+        for i, check in enumerate(self.flags.values()):
+            flag_row.addWidget(check, i // 5, i % 5)
         self.reason = QLineEdit()
         self.reason.setPlaceholderText("Reason (required, recorded in the Audit Log)")
         self.save_btn = QPushButton("Save permissions")
+        self.save_btn.setProperty("primary", True)
         self.save_btn.clicked.connect(self._save)
         bottom = QHBoxLayout()
         bottom.addWidget(self.reason, 1)

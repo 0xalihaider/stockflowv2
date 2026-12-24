@@ -9,8 +9,7 @@ from pathlib import Path
 from PySide6.QtWidgets import QTabWidget, QVBoxLayout, QWidget
 
 from stockflow.domain.session import Session
-from stockflow.ui.pages.document_page import DocumentPage
-from stockflow.ui.pages.operations import SPECS, SizingOutputPage
+from stockflow.ui.pages.operations import SPECS, ClientBeamsPage, SizingOutputPage
 
 
 class SizingOutputTabs(QWidget):
@@ -24,7 +23,7 @@ class SizingOutputTabs(QWidget):
     ) -> None:
         super().__init__()
         self.received = SizingOutputPage(conn, session, SPECS["sizing_output"], store=store, changed=changed)
-        self.client = DocumentPage(conn, session, SPECS["client_beams"], changed=changed)
+        self.client = ClientBeamsPage(conn, session, changed=changed)
         tabs = QTabWidget()
         tabs.addTab(self.received, "From sizing")
         tabs.addTab(self.client, "Client beams")

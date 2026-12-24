@@ -4,7 +4,7 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from ops_support import World
+from ops_support import World, legacy_waste_sale
 from test_reconciliation import movement
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
@@ -19,6 +19,7 @@ MANAGER = Session.builtin("manager", "u2")
 
 @pytest.fixture
 def w(conn):
+    legacy_waste_sale(conn)
     world = World(conn)
     world.bora()
     world.sizing_output(world.sizing_input())

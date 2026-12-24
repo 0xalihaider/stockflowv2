@@ -39,6 +39,8 @@ def session_from_profile(profile: dict[str, Any]) -> Session:
         role=str(profile["role"]),
         permissions=Permissions.of(grants, profile["flags"]),
         must_change_password=bool(profile["must_change_password"]),
+        label_language=str(profile.get("label_language") or "en"),  # absent from an older server
+        help_order=str(profile.get("help_order") or "en_first"),
     )
 
 

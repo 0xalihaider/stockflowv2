@@ -45,7 +45,8 @@ def test_1000_meters_at_ppi_68_and_rate_030_bills_20400(w):
     bill = w.conn.execute("SELECT total, source_type FROM bill_live WHERE source_id=?", (doc,)).fetchone()
     assert (Decimal(bill[0]), bill[1]) == (Decimal("20400"), "job_work_delivery")
     assert books.party_balance(w.conn, w.client) == Decimal("20400")
-    assert w.conn.execute("SELECT count(*) FROM gatepass WHERE source_id=?", (doc,)).fetchone()[0] == 1
+    # with Dispatch Gatepass on, the gatepass is made there, not at save (P7-19)
+    assert w.conn.execute("SELECT count(*) FROM gatepass WHERE source_id=?", (doc,)).fetchone()[0] == 0
 
 
 def test_per_yard_changes_the_picks(w):

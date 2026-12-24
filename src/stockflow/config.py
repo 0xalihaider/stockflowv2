@@ -57,6 +57,11 @@ class AppPaths:
     def ensure(self) -> None:
         for p in (self.data_dir, self.config_dir, self.log_dir, self.backup_dir, self.attachments_dir):
             p.mkdir(parents=True, exist_ok=True)
+        # Only this OS user may read the data (P14-10, SYNC-20). Windows per-user folders already do that. The file
+        # itself is not encrypted (EQ-07); an encrypting connect() in infrastructure/db/connection.py is the switch.
+        if os.name == "posix":
+            for p in (self.data_dir, self.config_dir, self.log_dir):
+                p.chmod(0o700)
 
     def as_dict(self) -> dict[str, Path]:
         return {
@@ -67,6 +72,9 @@ class AppPaths:
             "config": self.config_file,
             "logs": self.log_dir,
         }
+
+
+RELEASE_FILE = Path(__file__).with_name("release.toml")
 
 
 def _jwt_role(key: str) -> str | None:
@@ -104,6 +112,9 @@ class AppConfig:
     @classmethod
     def load(cls, paths: AppPaths) -> AppConfig:
         values: dict[str, object] = {}
+        if RELEASE_FILE.exists():  # shipped by a release build (tools/release_config.py); the user's file wins
+            with RELEASE_FILE.open("rb") as fh:
+                values.update(tomllib.load(fh))
         if paths.config_file.exists():
             with paths.config_file.open("rb") as fh:
                 values.update(tomllib.load(fh))

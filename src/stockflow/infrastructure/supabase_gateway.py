@@ -314,6 +314,9 @@ class SupabaseGateway:
         try:
             data = self._execute(rpc, params)
         except APIError as exc:
+            if "document_number_idx" in str(exc.message):  # two PCs numbered entries while offline (EQ-02)
+                reason = "another PC already used this entry number. Give each PC its own PC code in Settings."
+                return {"status": "rejected", "reason": reason}
             return {"status": "rejected", "reason": f"{exc.code}: {exc.message}"}
         if not isinstance(data, dict):
             return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}

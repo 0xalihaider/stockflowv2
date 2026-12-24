@@ -3,7 +3,7 @@
 from datetime import date
 
 import pytest
-from ops_support import OWNER, World
+from ops_support import OWNER, World, legacy_gatepasses
 
 from stockflow.domain.errors import ValidationError
 from stockflow.infrastructure.db.connection import connect, transaction
@@ -103,7 +103,7 @@ def test_a_refused_edit_keeps_the_first_version_on_the_books(w):
     push(w.conn, server)
     server.answers = [{"status": "conflict", "version": 2}]
     lines = w.svc.get(doc)["data"]["lines"]
-    lines[0] |= {"bags": "1", "total_lbs": None}
+    lines[0] |= {"bags": "1", "weighed_lbs": None}
     w.save("bora_entry", w.svc.get(doc)["data"] | {"lines": lines}, doc_id=doc, reason="bags")
     assert w.stock("tana_store") == 100
     push(w.conn, server)
@@ -123,6 +123,7 @@ class Puller:
 
 
 def test_another_pc_downloads_documents_and_carries_on_the_numbers(w, tmp_path):
+    legacy_gatepasses(w.conn)
     w.bora()
     doc = w.svc.entries("bora_entry")[0]
     row = {k: doc[k] for k in ("id", "doc_type", "doc_no", "doc_date", "party_id", "data", "uses", "creates",

@@ -80,6 +80,22 @@ def test_bora_entry_screen(qtbot, w):
     assert w.stock("tana_store") == 0 and page.model.row(0)["status_text"] == "Cancelled"
 
 
+def test_cc01_short_weight_on_the_bora_screen(qtbot, w):
+    page = page_of(window(qtbot, w.conn), "operations.bora_entry")
+    page.confirm = lambda warnings: True
+    bora_form(w, page)
+    put(page, driver_name="Aslam", driver_phone="0300-1234567")
+    cell(page.grid.model, 0, "weighed_lbs", "492")
+    assert page.grid.model.rows[0]["bill_lbs"] == 500 and page.grid.model.rows[0]["short_excess_lbs"] == -8
+    assert page.summary_text("short_excess_lbs") == "-8.00" and "short 8" in page.message.text()
+    page.save()
+    assert page.message.text() == "Saved BE-0001" and w.stock("tana_store") == 492
+    page.load(page.model.row(0)["id"])
+    assert page.grid.model.rows[0]["weighed_lbs"] == 492
+    assert page.grid.model.rows[1]["weighed_lbs"] is None  # same as billed: stays blank, so it follows the bags
+    assert page.form.field("driver_phone").value() == "0300-1234567"
+
+
 def test_errors_show_on_the_screen_and_nothing_is_saved(qtbot, w):
     page = page_of(window(qtbot, w.conn), "operations.bora_entry")
     put(page, date=D1)
@@ -100,9 +116,9 @@ def test_sizing_screens(qtbot, w):
     w.bora()
     win = window(qtbot, w.conn)
     page = page_of(win, "operations.sizing_input")
-    lots = page.form.field("lot_id").editor
-    assert [lots.itemText(i) for i in range(lots.count())] == ["T-031 (500.00 lbs)"]
-    put(page, date=date(2026, 12, 3), party_id=w.sizer, lot_id=w.lot("T-031"), weight="500",
+    assert [label for _, label in page.grid.model.columns[0].options] == ["T-031 (500.00 lbs)"]
+    add_line(page.grid, lot_id=w.lot("T-031"), weight="500")
+    put(page, date=date(2026, 12, 3), party_id=w.sizer,
         quality_id=w.quality, beam_length="1080", beams="2", rate="20000")  # fmt: skip
     assert (page.summary_text("yarn_needed"), page.summary_text("spare")) == (
         "448.81",
@@ -136,14 +152,21 @@ def test_loading_finishing_and_the_status_board(qtbot, w):
     assert page.form.field("loom_id").editor.count() == 0  # the loom is busy
     beams = page.form.field("beam_id").editor
     assert [beams.itemText(i)[:7] for i in range(beams.count())] == ["BM-0102"]
-    board = page_of(win, "operations.loom_status")
+    tabs = page_of(win, "operations.loom_status")
+    board = tabs.board
     assert "L-07" in board.tile_text(0) and "Running" in board.tile_text(0)
     board.select(0)
     board.set_state("Stopped")
+    put(tabs.form, stop_reason="Power cut")
+    tabs.form.save()
+    board.reload()
     assert "Stopped" in board.tile_text(0)
+    board.select(0)
     board.set_state("Running")
+    tabs.form.save()
     page = page_of(win, "operations.beam_loading")
     page.load(page.model.row(0)["id"])
+    page.ask_beam_end = lambda: ("waste", False)
     page.finish_beam()
     board.reload()
     assert "Beam change" in board.tile_text(0), page.message.text()
@@ -191,7 +214,7 @@ def test_job_work_order_screen(qtbot, w):
 def test_payables_pay_button_and_allocation_grid(qtbot, w):
     w.bora()
     win = window(qtbot, w.conn)
-    payables = page_of(win, "finance.payables")
+    payables = page_of(win, "finance.payables").widget(0)
     assert payables.model.row(0)["balance"] == 300000
     assert "300,000.00" in payables.totals.text()
     payables.status.set_value("Paid")
@@ -212,7 +235,7 @@ def test_payables_pay_button_and_allocation_grid(qtbot, w):
     assert queries.payables(w.conn, OWNER)[1]["owed"] == 150000
     assert page.model.row(0)["sync_text"] == "Not yet synced"
     manager = window(qtbot, w.conn, Session.builtin("manager", "u2"))
-    assert "finance.payables" not in manager._pages and "finance.make_payment" not in manager._pages
+    assert "finance.payables" not in manager._items and "finance.make_payment" not in manager._items
 
 
 def test_client_beams_tab(qtbot, w):
@@ -254,7 +277,7 @@ def test_dates_filters_and_conflict_names_read_like_the_screen(qtbot, w):
     from stockflow.ui.pages.conflicts import record_label
 
     w.bora()
-    page = page_of(window(qtbot, w.conn), "finance.payables")
+    page = page_of(window(qtbot, w.conn), "finance.payables").widget(0)
     assert (page.model.row(0)["bill_date"], page.model.row(0)["due_date"]) == ("01-12-2026", "31-12-2026")
     assert page.party.editor.currentText() == "All parties" and page.status.editor.currentText() == "Any status"
     assert page.model.rowCount() == 1
@@ -283,14 +306,15 @@ def test_every_screen_hides_buttons_and_shows_unsynced_entries(qtbot, w, kind):
 
     def screen(session):
         win = window(qtbot, w.conn, session)
-        if key not in win._pages:
+        if key not in win._items:
             return None
         page = page_of(win, key)
         return getattr(page, part) if part else page
 
     owner = screen(OWNER)
     assert owner.model.row(0)["sync_text"] == "Not yet synced"
-    assert not owner.save_btn.isHidden() and owner.cancel_btn.isHidden()  # nothing chosen yet
+    assert owner.save_btn.isHidden() == (kind == "client_beams")  # legacy tab: read and cancel only (ADR-0004)
+    assert owner.cancel_btn.isHidden()  # nothing chosen yet
     owner.load(owner.model.row(0)["id"])
     assert not owner.cancel_btn.isHidden()
     viewer = screen(Session.builtin("viewer", "u9"))
@@ -317,3 +341,26 @@ def test_the_shift_grid_takes_every_loom(qtbot, w):
         cell(page.grid.model, row, "meters", "30")
     page.save_all()
     assert page.message.text() == "2 saved"
+
+
+def test_cc12_production_screens_offer_only_the_looms_bana(qtbot, w):
+    w.chain_to_loom()
+    w.bora(lines=[w.line("B-40", "Bana", count="40")])
+    page = page_of(window(qtbot, w.conn), "operations.daily_production")
+    page.date.set_value(date(2026, 12, 10))
+    page.shift.set_value("Morning")
+    page.load_looms()
+    column = [c.name for c in page.grid.model.columns].index("bana_lot_id")
+    index = page.grid.model.index(0, column)
+    editor = page.grid.view.itemDelegateForColumn(column).createEditor(page, None, index)
+    assert [editor.itemData(i) for i in range(editor.count())] == [w.lot("B-032")]
+    assert not page.grid.model.setData(index, w.lot("B-40"))
+    form = page.entries.form
+    form.field("loom_id").set_value(w.loom)
+    put(page.entries, meters="30")
+    box = form.field("bana_lot_id")
+    box.set_value(w.lot("B-40"))
+    assert box.value() != w.lot("B-40")
+    box.set_value(w.lot("B-032"))
+    assert box.value() == w.lot("B-032")
+    assert dict(page.entries.spec.summary)["picks"] == "Picks"

@@ -17,7 +17,7 @@ from typing import Protocol
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.session import Session
-from stockflow.domain.settings import DEVICE_CODE
+from stockflow.domain.settings import DEVICE_CODE, series_stem
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.services.settings_service import read
 from stockflow.sync.outbox import audit
@@ -45,6 +45,35 @@ FORMATS = {
     "gatepass_out": 3,
     "waste_sale": 3,
     "stock_adjustment": 3,
+    "yarn_return": 3,
+    "direct_beam": 3,
+    "process_issue": 4,
+    "process_receipt": 4,
+    "packing": 4,
+    "dispatch_gatepass": 4,
+    "other_sale": 3,
+    "waste_disposal": 3,
+    "contract_sheet": 4,
+    "pay_worker": 4,
+    "rate_card": 4,
+    "printed_lot": 4,
+    "packed_lot": 4,
+    "beam_transfer": 3,
+    "loom_status": 4,
+    "bana_issue": 4,
+    "yarn_use_change": 3,
+    "than_tool": 3,
+    "repack": 3,
+    "client_yarn_return": 3,
+    "earning_adjustment": 3,
+    "debit_note": 3,
+    "account_transfer": 3,
+    "cheque_status": 3,
+    "ledger_entry": 3,
+    "month_lock": 3,
+    "cash_closing": 3,
+    "final_settlement": 3,
+    "opening_stock": 3,
 }
 _BARE_FIRST = "salary_sheet"  # one sheet a month is normal: only a second one gets a letter
 
@@ -68,6 +97,9 @@ def set_device_code(conn: sqlite3.Connection, session: Session, code: str) -> No
     if code and not re.fullmatch(DEVICE_CODE, code):
         raise ValidationError("device_code", "1 to 4 letters or digits, starting with a letter, or blank")
     with transaction(conn):
+        prefixes = read(conn, "number_prefixes")
+        for doc_type in prefixes:
+            series_stem(prefixes, doc_type, code)
         old = device_code(conn)
         conn.execute(
             "INSERT INTO app_setting (key, value) VALUES ('device_code', ?) "
@@ -99,10 +131,6 @@ def _from_letters(text: str) -> int:
     return n
 
 
-def _prefix(conn: sqlite3.Connection, doc_type: str) -> str:
-    return str(read(conn, "number_prefixes")[doc_type])
-
-
 class LocalSeries:
     """Numbers counted on this PC."""
 
@@ -116,7 +144,7 @@ class LocalSeries:
             "ON CONFLICT (doc_type, code, period) DO UPDATE SET last = last + 1 RETURNING last",
             (doc_type, code, period),
         ).fetchall()[0][0]
-        stem = _prefix(conn, doc_type) + (f"{code}-" if code else "")
+        stem = series_stem(read(conn, "number_prefixes"), doc_type, code)
         if digits:
             return f"{stem}{last:0{digits}d}"
         bare = doc_type == _BARE_FIRST and last == 1
@@ -124,8 +152,12 @@ class LocalSeries:
 
     def seen(self, conn: sqlite3.Connection, doc_type: str, number: str) -> None:
         """Count past a number that is already on a document. Numbers of another shape are ignored."""
+        prefixes = read(conn, "number_prefixes")
+        own = prefixes[doc_type]
+        if any(p != own and p.startswith(own) and number.startswith(p) for p in prefixes.values()):
+            return  # PD-49: PR-P-0011 is a process receipt, not production by a PC coded P
         tail = r"([0-9]+)" if FORMATS[doc_type] else r"([0-9]{4}-[0-9]{2})(?:-([A-Z]+))?"
-        found = re.fullmatch(f"{re.escape(_prefix(conn, doc_type))}(?:({DEVICE_CODE})-)?{tail}", number)
+        found = re.fullmatch(f"{re.escape(own)}(?:({DEVICE_CODE})-)?{tail}", number)
         if found is None:
             return
         code = found[1] or ""

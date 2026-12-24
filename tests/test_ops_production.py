@@ -4,10 +4,11 @@ from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 
 import pytest
-from ops_support import OWNER, World
+from ops_support import OWNER, World, legacy_gatepasses
 
 from stockflow.domain.errors import ValidationError
 from stockflow.services import books, masters
+from stockflow.services.feature_service import apply_server_row
 from stockflow.services.masters import MasterService
 from stockflow.services.ops import NeedsConfirmation, queries
 from stockflow.services.settings_service import SettingsService
@@ -25,6 +26,7 @@ def q(value, places="0.1"):
 
 
 def test_sizing_input(w):
+    legacy_gatepasses(w.conn)
     w.bora()
     with pytest.raises(ValidationError, match="balance"):
         w.sizing_input(weight="501")
@@ -39,6 +41,7 @@ def test_sizing_input(w):
 
 
 def test_sizing_output_full_receipt(w):
+    legacy_gatepasses(w.conn)
     w.bora()
     si = w.sizing_input()
     so = w.sizing_output(si)
@@ -131,17 +134,13 @@ def test_bana_of_another_count_is_blocked(w):
                                                              ("beam_finished", "0", "0.1")])  # fmt: skip
 def test_bana_wastage_is_posted_once(w, timing, after_entry, after_finish):
     SettingsService(w.conn, OWNER).set("bana_wastage_posting", timing)
+    apply_server_row(w.conn, {"key": "legacy_bana_posting", "enabled": True, "version": 2})  # PD-06
     _, load = w.chain_to_loom()
     w.production()
     assert q(w.stock("waste", waste_source="bana")) == D(after_entry)
+    w.save("doffing", {"date": date(2026, 12, 11), "loom_id": w.loom, "meters": "30", "grade": "A"})  # P6R-16
     w.save("beam_finish", {"date": date(2026, 12, 20), "load_id": load})
     assert q(w.stock("waste", waste_source="bana")) == D(after_finish)
-
-
-def test_bana_over_use_warns(w):
-    w.chain_to_loom()
-    with pytest.raises(NeedsConfirmation, match="bana"):
-        w.production(bana_lbs="10", accept_warnings=False)
 
 
 def test_night_shift_date(w):
@@ -170,9 +169,18 @@ def test_doffing_and_status_board(w):
     assert tile["below_target"] is False
     SettingsService(w.conn, OWNER).set("efficiency_targets", {"Normal Power Loom": "85"})
     assert queries.loom_board(w.conn, date(2026, 12, 10))[0]["below_target"] is True
-    w.save("loom_state", {"date": date(2026, 12, 11), "loom_id": w.loom, "state": "Repair"})
+    w.save(
+        "loom_state",
+        {
+            "date": date(2026, 12, 11),
+            "loom_id": w.loom,
+            "state": "Repair",
+            "time": "08:00",
+            "stop_reason": "Mechanical",
+        },
+    )
     assert queries.loom_board(w.conn, date(2026, 12, 11))[0]["status"] == "Repair"
-    w.save("loom_state", {"date": date(2026, 12, 11), "loom_id": w.loom, "state": "Running"})
+    w.save("loom_state", {"date": date(2026, 12, 11), "loom_id": w.loom, "state": "Running", "time": "09:00"})
     assert queries.loom_board(w.conn, date(2026, 12, 11))[0]["status"] == "Running"
 
 
@@ -201,3 +209,12 @@ def test_jobwork_reconciliation_example():
 
     wasted, pct = jobwork_wastage(660, "419.6", 0, 220)
     assert (q(wasted), q(pct)) == (D("20.4"), D("4.6"))
+
+
+def test_doffing_takes_the_fent_grade_and_no_unknown_grade(w):  # Part 6 §2.8
+    w.chain_to_loom()
+    data = {"date": date(2026, 12, 11), "loom_id": w.loom, "meters": "10", "grade": "Fent"}
+    doc = w.save("doffing", dict(data))
+    assert w.conn.execute("SELECT grade FROM than WHERE id=?", (doc,)).fetchone()[0] == "Fent"
+    with pytest.raises(ValidationError):
+        w.save("doffing", data | {"grade": "C"})

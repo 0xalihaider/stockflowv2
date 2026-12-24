@@ -12,10 +12,12 @@ from typing import Any
 from stockflow.domain import formulas
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.money import display
+from stockflow.domain.session import Session
 from stockflow.services import books, duplicates
+from stockflow.services.feature_service import is_on
+from stockflow.services.field_service import hidden, without
 from stockflow.services.gatepass import Gatepass
 from stockflow.services.masters import YARN_TYPES
-from stockflow.services.number_series import LocalSeries
 from stockflow.services.ops import advances
 from stockflow.services.ops.base import (
     ZERO,
@@ -24,7 +26,9 @@ from stockflow.services.ops.base import (
     DocType,
     as_date,
     choice,
+    gatepass_no,
     need,
+    need_open_order,
     need_party,
     number,
     q6,
@@ -62,12 +66,22 @@ class BoraEntry(DocType):
         party = need_party(conn, data.get("party_id"), *roles)
         order_id = data.get("order_id") or None
         if order_id:
-            order = need(conn, "job_order", order_id, "order_id")
+            order = need_open_order(conn, order_id)
             if owner != "client" or order["party_id"] != party["id"]:
                 raise ValidationError("order_id", "is not this client's order")
         lines = self._lines(ctx, data.get("lines") or [], owner)
         total_lbs = sum((Decimal(x["total_lbs"]) for x in lines), ZERO)
+        short_lbs = sum((Decimal(x["short_excess_lbs"]) for x in lines), ZERO)
         bill = sum((Decimal(x["amount"]) for x in lines), ZERO)
+        claim_supplier = bool(data.get("claim_supplier"))
+        claim = sum(
+            (q6(-Decimal(x["short_excess_lbs"]) * Decimal(x["rate_per_10"]) / 10) for x in lines
+             if Decimal(x["short_excess_lbs"]) < 0),
+            ZERO,
+        )  # fmt: skip
+        if claim_supplier and claim == 0:
+            raise ValidationError("claim_supplier", "there is no short weight of our own yarn to claim")
+        claim = claim if claim_supplier else ZERO
         credit_days = int(number(data, "credit_days", default=party["credit_days"]))
         due = formulas.due_date(ctx.on, credit_days)
         paid = number(data, "paid_now", default="0")
@@ -89,17 +103,21 @@ class BoraEntry(DocType):
             "order_id": order_id,
             "invoice_no": text(data, "invoice_no"),
             "vehicle_no": text(data, "vehicle_no"),
+            "driver_name": text(data, "driver_name"),
+            "driver_phone": text(data, "driver_phone"),
             "notes": text(data, "notes"),
             "credit_days": credit_days,
             "due_date": due.isoformat(),
             "lines": lines,
             "total_bags": s(sum((Decimal(x["bags"]) for x in lines), ZERO)),
             "total_lbs": s(total_lbs),
+            "short_excess_lbs": s(short_lbs),
             "bill_total": s(bill),
+            "claim_supplier": claim_supplier,
+            "claim_amount": s(claim),
             "paid_now": s(paid),
             "paid_from": account_id if paid > 0 else None,
-            "gatepass_no": (ctx.old or {}).get("data", {}).get("gatepass_no")
-            or LocalSeries().next(conn, "gatepass_in", ctx.on),
+            "gatepass_no": gatepass_no(ctx, "gatepass_in"),
         }
 
         def post(p: Posting) -> None:
@@ -117,23 +135,24 @@ class BoraEntry(DocType):
                 bill_id = p.bill("bora", "payable", party["id"], bill_no=ctx.doc_no, due_date=due, total=bill)
                 p.ledger("bora", party["id"], credit=s(bill) or "0")
                 if paid == 0:
-                    advances.apply(p, party["id"], bill_id)
+                    advances.apply(p, party["id"], bill_id, keep=claim)
             items = "; ".join(f"{x['count']}s {x['yarn_type']} {x['use']} x {x['bags']} bags" for x in lines)
-            p.gatepass(
-                Gatepass(
-                    "inward",
-                    ctx.on,
-                    party_id=party["id"],
-                    source_type="bora_entry",
-                    source_id=ctx.doc_id,
-                    source_no=ctx.doc_no,
-                    items=items,
-                    quantity=total_lbs,
-                    unit="lbs",
-                    vehicle_no=out["vehicle_no"],
-                ),
-                number=out["gatepass_no"],
-            )
+            if out["gatepass_no"]:
+                p.gatepass(
+                    Gatepass(
+                        "inward",
+                        ctx.on,
+                        party_id=party["id"],
+                        source_type="bora_entry",
+                        source_id=ctx.doc_id,
+                        source_no=ctx.doc_no,
+                        items=items,
+                        quantity=total_lbs,
+                        unit="lbs",
+                        vehicle_no=out["vehicle_no"],
+                    ),
+                    number=out["gatepass_no"],
+                )
 
         return Built(
             out,
@@ -148,11 +167,19 @@ class BoraEntry(DocType):
             raise ValidationError("lines", "add at least one line")
         taken: set[str] = set()
         out = []
+        before = {x["id"]: x for x in (ctx.old or {}).get("data", {}).get("lines", [])}
+        tolerance = Decimal(read(ctx.conn, "weight_tolerance_pct"))
         for line in raw:
             use = choice(line, "use", USES)
             bags = number(line, "bags", positive=True)
             per_bag = number(line, "lbs_per_bag", default=read(ctx.conn, "weight_per_bag_lbs"), positive=True)
-            total = number(line, "total_lbs", default=formulas.bora_total_lbs(bags, per_bag), positive=True)
+            bill_lbs = q6(formulas.bora_bill_lbs(bags, per_bag))
+            old = before.get(line.get("id"))
+            if old and Decimal(old["bags"]) == bags and Decimal(old["lbs_per_bag"]) == per_bag:
+                bill_lbs = Decimal(old.get("bill_lbs") or old["total_lbs"])  # a v2 line billed its typed weight
+            given = "weighed_lbs" if "weighed_lbs" in line else "total_lbs"
+            weighed = number(line, given, default=bill_lbs, positive=True)
+            short = formulas.short_excess(weighed, bill_lbs)
             rate = number(line, "rate_per_10", default="0")
             if owner == "own" and rate == 0:
                 raise ValidationError("rate_per_10", "our own yarn needs a rate")
@@ -164,6 +191,12 @@ class BoraEntry(DocType):
                 raise ValidationError("lot_no", f"lot {lot_no} is already used")
             taken.add(lot_no)
             count = number(line, "count", positive=True)
+            if abs(short) * 100 > tolerance * bill_lbs:
+                word = "short" if short < 0 else "excess"
+                ctx.warnings.append(
+                    f"lot {lot_no}: weighed {s(weighed)} lbs against {s(bill_lbs)} billed, {word} {s(abs(short))} lbs"
+                )
+            amount = q6(formulas.bora_amount(bill_lbs, rate))
             out.append(
                 {
                     "id": line.get("id") or str(uuid.uuid4()),
@@ -173,10 +206,14 @@ class BoraEntry(DocType):
                     "lot_no": lot_no,
                     "bags": s(bags),
                     "lbs_per_bag": s(per_bag),
-                    "total_lbs": s(total),
+                    "bill_lbs": s(bill_lbs),
+                    "weighed_lbs": s(weighed),
+                    "total_lbs": s(weighed),  # the weight in stock
+                    "short_excess_lbs": s(short),
                     "rate_per_10": s(rate),
                     "rate_per_lb": s(rate / 10),
-                    "amount": s(q6(formulas.bora_amount(total, rate))),
+                    "cost_per_lb": s(q6(amount / weighed)),
+                    "amount": s(amount),
                 }
             )
         return out
@@ -193,10 +230,13 @@ class Payment(DocType):
         mode = choice(data, "mode", MODES, "Cash" if account["type"] == "Cash" else "Bank transfer")
         cheque_no = text(data, "cheque_no", required=mode == "Cheque")
         cheque_date = as_date(data.get("cheque_date") or ctx.on, "cheque_date") if mode == "Cheque" else None
+        if mode == "Cheque" and not is_on(conn, "cheques"):
+            raise ValidationError("mode", "Cheques are switched off in Feature Control")
         allocations = self._allocations(ctx, party["id"], amount, data.get("allocations"))
         owed = -books.party_balance(conn, party["id"])
         if amount > owed:
-            ctx.warnings.append(f"this is more than we owe ({display(max(owed, ZERO))}); the rest is an advance")
+            figure = "" if "balance" in hidden(conn, ctx.session, "payables") else f" ({display(max(owed, ZERO))})"
+            ctx.warnings.append(f"this is more than we owe{figure}; the rest is an advance")
         if mode != "Cheque" and books.account_balance(conn, account["id"]) < amount:
             ctx.warnings.append(f"{account['name']} would go below zero")
         ctx.warnings += [
@@ -226,7 +266,7 @@ class Payment(DocType):
             for bill_id, value in allocations:
                 p.allocate("payment", bill_id, value)
 
-        return Built(out, post, party_id=party["id"])
+        return Built(out, post, party_id=party["id"], creates=[f"cheque:{ctx.doc_id}"] if mode == "Cheque" else [])
 
     def _allocations(
         self, ctx: Context, party_id: str, amount: Decimal, given: list[dict[str, Any]] | None
@@ -255,16 +295,26 @@ class Payment(DocType):
         return out
 
 
-def open_bills(conn: sqlite3.Connection, party_id: str, today: date) -> list[dict[str, Any]]:
-    """Unpaid and partly paid payable bills of a party, oldest first."""
+def open_bills(
+    conn: sqlite3.Connection,
+    party_id: str,
+    today: date,
+    session: Session | None = None,
+    *,
+    direction: str = "payable",
+) -> list[dict[str, Any]]:
+    """Unpaid and partly paid bills of a party, oldest first."""
     rows = conn.execute(
-        "SELECT id, bill_no, bill_date, due_date FROM bill_live WHERE direction='payable' AND party_id=? "
+        "SELECT id, bill_no, bill_date, due_date FROM bill_live WHERE direction=? AND party_id=? "
         "ORDER BY bill_date, bill_no, id",
-        (party_id,),
+        (direction, party_id),
     ).fetchall()
     out = []
     for row in rows:
         state = books.bill_state(conn, row["id"], today)
         if state.balance > 0:
             out.append(dict(row) | {"total": state.total, "paid": state.paid, "balance": state.balance})
-    return out
+    if session is None:  # the posting's own checks need every figure
+        return out
+    names = hidden(conn, session, "payables" if direction == "payable" else "receivables")
+    return [without(row, names) for row in out]
