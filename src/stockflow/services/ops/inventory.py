@@ -29,6 +29,7 @@ from stockflow.services.ops.base import (
     s,
     text,
 )
+from stockflow.services.ops.receipt import issue_status
 from stockflow.services.ops.sales import dispatch_status
 from stockflow.services.ops.than_tools import used_as
 from stockflow.services.ops.unpack import meters_per_unit
@@ -187,6 +188,11 @@ class StockAdjustment(DocType):
             ).fetchone()
             if row is None:
                 raise ValidationError("item_id", "was not sent on that issue")
+            if issue_status(conn, row["issue_id"]) == "Closed":  # INV-R10: a closed issue holds no cloth
+                issue = one(conn, "SELECT doc_no FROM document_live WHERE id=?", row["issue_id"])
+                raise ValidationError(
+                    "issue_id", f"{(issue or {}).get('doc_no')} is closed; cancel the receipt that closed it first"
+                )
             key = "than_id" if row["than_id"] else "printed_lot_id"
             keys = {key: row[key], "issue_id": row["issue_id"], "quality_id": row["quality_id"], "grade": row["grade"],
                     "processor_party_id": row["processor_party_id"], "input_stage": row["input_stage"]}  # fmt: skip
