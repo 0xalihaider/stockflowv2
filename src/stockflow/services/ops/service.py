@@ -59,7 +59,7 @@ from stockflow.services.ops.pay_worker import PayWorker
 from stockflow.services.ops.processing import ProcessIssue
 from stockflow.services.ops.purchase import BoraEntry, Payment
 from stockflow.services.ops.purchase_return import YarnReturn
-from stockflow.services.ops.receipt import ProcessReceipt
+from stockflow.services.ops.receipt import ProcessReceipt, later_receipts
 from stockflow.services.ops.salary_sheet import SalarySheet
 from stockflow.services.ops.sales import (
     DispatchGatepass,
@@ -467,6 +467,11 @@ class DocumentService:
         if not self._allowed(old, action):
             raise PermissionDenied(f"Your role cannot {action} saved {kind.title}")
         check_owner_cancel(self.session, kind)
+        at_processor = old["doc_type"] == "stock_adjustment" and old["data"]["place"] == "at_processor"
+        if at_processor and (later := later_receipts(self.conn, old)):  # BR-06: they were worked out from it
+            raise ValidationError(
+                "entry", f"cannot change: already used by {', '.join(later)}; cancel that receipt first"
+            )
         if action == "edit" and kind.editable_when_used:
             return
         users = self.conn.execute(

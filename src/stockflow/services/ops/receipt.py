@@ -63,6 +63,21 @@ def earlier_receipts(conn: sqlite3.Connection, issue_id: str, doc_id: str = "") 
     return [json.loads(r["data"]) | {"doc_id": r["id"]} for r in rows]
 
 
+def later_receipts(conn: sqlite3.Connection, adjustment: dict[str, Any]) -> list[str]:
+    """Numbers of the receipts made after this at-processor stock adjustment, on the same issue (BR-06).
+
+    "After" is by posting order, so editing an earlier receipt does not move it past the adjustment. A close that took
+    nothing posts no movement; its entry time is used. Keep in step with private.adjustment_after_receipt.
+    """
+    rows = conn.execute(
+        "SELECT r.doc_no FROM document_live AS r WHERE r.doc_type='process_receipt' AND r.data ->> 'issue_id'=? "
+        "AND coalesce((SELECT min(rowid) FROM stock_movement WHERE source_id=r.id) "
+        "> (SELECT min(rowid) FROM stock_movement WHERE source_id=?), r.created_at > ?) ORDER BY r.doc_no",
+        (adjustment["data"]["issue_id"], adjustment["id"], adjustment["created_at"]),
+    )
+    return [r[0] for r in rows.fetchall()]
+
+
 def still_at_processor(conn: sqlite3.Connection, issue_id: str, line: dict[str, Any], owner: str) -> Decimal:
     key = _TOKEN[line["stage"]][0]
     return books.stock_balance(conn, "at_processor", issue_id=issue_id, owner=owner, **{key: line["item_id"]})
