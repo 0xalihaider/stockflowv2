@@ -13,7 +13,6 @@ from PySide6.QtCore import QModelIndex, Signal
 from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QComboBox,
-    QHBoxLayout,
     QLabel,
     QPushButton,
     QTableView,
@@ -39,6 +38,7 @@ from stockflow.ui.pages.detail_view import rows_of, show_detail
 from stockflow.ui.pages.document_page import DocumentPage, F, Spec
 from stockflow.ui.pages.operations import PaymentPage
 from stockflow.ui.pages.payables import PayablesPage
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.rows_model import RowsModel
 
 _MODES = tuple((m, m) for m in MODES)
@@ -217,19 +217,17 @@ class ReportList(QWidget):
         HelpHeader(self.table, help, [key for key, _ in columns])
         self.list_view = ListView(self.table, title=title, gone=lambda: hidden(conn, session, screen), totals=totals)
         self.table.doubleClicked.connect(self._open)
-        self.bar = QHBoxLayout()
+        self.bar = FlowLayout()
         for name, text, widget in filters:
-            self.bar.addWidget(help.labelled(name, text, widget)[0])
-            self.bar.addWidget(widget)
+            self.bar.addLabelled(help.labelled(name, text, widget)[0], widget)
             signal = getattr(widget, "changed", None)
             if signal is None:
                 signal = widget.currentTextChanged  # type: ignore[attr-defined]
             signal.connect(lambda *_: self.model.reload())
-        self.bar.addStretch(1)
         layout = QVBoxLayout(self)
         layout.addWidget(self.label)
         layout.addLayout(self.bar)
-        layout.addWidget(self.list_view)
+        layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
 
     def _fetch(self, offset: int, limit: int) -> list[dict[str, Any]]:
         if not offset:
@@ -418,15 +416,13 @@ class CostSheetPage(QWidget):
         help = ScreenHelp(conn, session, "cost_sheet")
         HelpHeader(self.table, help, [key for key, _ in columns])
         self.list_view = ListView(self.table, title="Monthly Cost Sheet")
-        bar = QHBoxLayout()
-        bar.addWidget(QLabel("Month"))
-        bar.addWidget(self.month)
-        bar.addStretch(1)
+        bar = FlowLayout()
+        bar.addLabelled(QLabel("Month"), self.month)
         bar.addWidget(self.lock_btn)
         layout = QVBoxLayout(self)
         layout.addLayout(bar)
         layout.addWidget(self.head)
-        layout.addWidget(self.list_view)
+        layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
         layout.addWidget(self.foot)
         self.month.currentIndexChanged.connect(lambda _: self.model.reload())
         self.reload()

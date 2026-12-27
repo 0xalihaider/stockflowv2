@@ -230,6 +230,8 @@ class DropdownField(Field):
 
     def __init__(self, options: list[tuple[str, str]], default: str | None = None) -> None:
         super().__init__(QComboBox())
+        self.editor.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self.editor.setMinimumContentsLength(12)  # a long name never widens the form
         self.set_options(options)
         self.set_value(default)
         self.editor.currentIndexChanged.connect(lambda _: self.changed.emit())
@@ -289,6 +291,7 @@ class Form(QWidget):
         self._wanted: dict[str, bool] = {}  # what the screen asked for; a field rule may still hide the row
         self._levels: dict[str, str] = {}
         self._layout = QFormLayout(self)
+        self._layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
 
     def add(self, name: str, label: str, field: Field) -> Field:
         self._fields[name] = field

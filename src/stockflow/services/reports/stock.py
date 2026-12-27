@@ -13,6 +13,7 @@ from stockflow.services.inventory import stock
 from stockflow.services.inventory.filters import StockFilter
 from stockflow.services.ops import sales
 from stockflow.services.ops.base import ZERO
+from stockflow.services.ops.finance import latest_cost
 from stockflow.services.reports.base import (
     AS_OF,
     MONEY,
@@ -57,7 +58,13 @@ def _cloth(r: Request) -> list[dict[str, Any]]:
     """Own and client cloth by stage and quality, from the movements up to the date."""
     qualities, parties = names(r.conn, "quality", "quality_name"), names(r.conn, "party", "party_name")
     costs = dict(r.conn.execute("SELECT id, cost_per_unit FROM processed_lot").fetchall())
-    thans = {t["id"]: (t["cost"], t["meters"]) for t in r.conn.execute("SELECT id, cost, meters FROM than")}
+    thans = {}
+    for t in r.conn.execute("SELECT id, cost, meters, doc_date FROM than").fetchall():
+        cost = t["cost"]
+        if cost is None:  # provisional until the month is locked (§2.8)
+            per_m = latest_cost(r.conn, t["doc_date"])
+            cost = None if per_m is None else str(per_m * dec(t["meters"]))
+        thans[t["id"]] = (cost, t["meters"])
     sql = (
         "SELECT place, unit, quality_id, grade, owner, owner_party_id, than_id, printed_lot_id, packed_lot_id, "
         "fent_lot_id, dsum(quantity) AS total FROM stock_movement_live "

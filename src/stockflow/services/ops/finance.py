@@ -421,6 +421,14 @@ class MonthLock(DocType):
         return Built(out, post)
 
 
+def latest_cost(conn: sqlite3.Connection, day: str) -> Decimal | None:
+    """The grey cost per meter of the latest locked month up to this day: the provisional cost (PD-04)."""
+    rows = conn.execute(
+        "SELECT month FROM month_lock WHERE locked=1 AND month<=? ORDER BY month DESC", (day[:7],)
+    ).fetchall()
+    return next((cost for r in rows if (cost := locked_cost(conn, r[0])) is not None), None)
+
+
 def locked_cost(conn: sqlite3.Connection, day: str) -> Decimal | None:
     """The final grey cost per meter of the day's month, once that month is locked (PD-04)."""
     month = day[:7]

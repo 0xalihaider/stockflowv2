@@ -172,6 +172,7 @@ class LineGrid(QWidget):
             if column.kind == "dropdown":
                 self.view.setItemDelegateForColumn(number, _Choices(column, self.model, self.view))
         self.totals = QLabel()
+        self.totals.setWordWrap(True)  # many totals must not push the form off a laptop screen
         add, remove = QPushButton("Add line"), QPushButton("Remove line")
         add.clicked.connect(lambda: self.add_line())
         remove.clicked.connect(lambda: self.remove_line(self.view.currentIndex().row()))
@@ -179,9 +180,9 @@ class LineGrid(QWidget):
         bar.addWidget(add)
         bar.addWidget(remove)
         bar.addStretch(1)
-        bar.addWidget(self.totals)
         layout = QVBoxLayout(self)
         layout.addWidget(self.view)
+        layout.addWidget(self.totals)
         layout.addLayout(bar)
         self._hidden: frozenset[str] = frozenset()
         self._header: HelpHeader | None = None

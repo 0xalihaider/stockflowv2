@@ -14,6 +14,7 @@ from stockflow.domain.session import Session
 from stockflow.services import detail_service, masters
 from stockflow.services.masters import LIST_ITEM, LOOM, MasterService, list_options
 from stockflow.ui.main_window import MainWindow
+from stockflow.ui.pages.document_page import DocumentPage
 
 D = date(2026, 12, 10)
 SERVICES = Path(masters.__file__).parent
@@ -117,7 +118,7 @@ def test_a_new_grade_and_shift_are_offered_and_saved(qtbot, conn, w):
     w.production(shift="Evening", meters="20")
 
 
-def test_a_deactivated_value_is_refused_on_new_entries_and_kept_on_saved_ones(qtbot, conn, w):
+def test_a_deactivated_value_is_refused_on_new_entries_and_kept_on_saved_ones(qtbot, conn, w, monkeypatch):
     w.chain_to_loom()
     doc = w.production(shift="Night")
     than = w.save("doffing", {"date": D, "loom_id": w.loom, "meters": "50", "grade": "B"})
@@ -130,6 +131,7 @@ def test_a_deactivated_value_is_refused_on_new_entries_and_kept_on_saved_ones(qt
     with pytest.raises(ValidationError, match="grade"):
         w.save("doffing", {"date": D, "loom_id": w.loom, "meters": "5", "grade": "B"})
 
+    monkeypatch.setattr(DocumentPage, "confirm", lambda *a: True)  # doffed more than logged: save anyway
     win = window(qtbot, conn)
     for key, doc_id, expected in (
         ("operations.daily_production", doc, {"shift": "Night", "stop_reason": "Power cut"}),

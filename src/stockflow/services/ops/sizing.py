@@ -15,7 +15,7 @@ from stockflow.services import books, masters
 from stockflow.services.field_service import hidden
 from stockflow.services.gatepass import Gatepass
 from stockflow.services.inventory.stock import lot_cost
-from stockflow.services.ops import advances
+from stockflow.services.ops import advances, weaving_checks
 from stockflow.services.ops.base import (
     ZERO,
     Built,
@@ -254,6 +254,7 @@ class SizingOutput(DocType):
         input_data = document_data(conn, order["id"])
         count = Decimal(input_data["count"])
         beams = beam_rows(ctx, data.get("beams_in") or [], order["ends"], count)
+        weaving_checks.sized_beams(ctx, beams, need(conn, "quality", input_data["quality_id"], "input_id"))
         returned = number(data, "returned", default="0")
         earlier = conn.execute(
             "SELECT id, data FROM document_live WHERE doc_type='sizing_output' AND data ->> 'input_id'=? ORDER BY id",
@@ -393,6 +394,7 @@ class ClientBeams(DocType):
         )
         if not beams:
             raise ValidationError("beams_in", "add a beam")
+        weaving_checks.sized_beams(ctx, beams, quality)
         out = {
             "date": ctx.on.isoformat(),
             "party_id": party["id"],

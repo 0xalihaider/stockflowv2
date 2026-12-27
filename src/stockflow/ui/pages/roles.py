@@ -10,7 +10,6 @@ from PySide6.QtGui import QShowEvent
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
-    QGridLayout,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -25,6 +24,7 @@ from PySide6.QtWidgets import (
 from stockflow.domain.menu import MENU
 from stockflow.domain.permissions import ACTIONS, ALL_KEYS, EXTRA_KEYS, FLAGS
 from stockflow.services.user_admin_service import OFFLINE, RoleAdminService
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.workers import Task, run_in_background
 
 _LABELS = {
@@ -61,7 +61,7 @@ class RolesPage(QWidget):
         self.new_name.setPlaceholderText("Name of the new role")
         self.copy_btn = QPushButton("Copy this role")
         self.copy_btn.clicked.connect(self._copy)
-        top = QHBoxLayout()
+        top = FlowLayout()
         for widget in (QLabel("Role"), self.roles, self.new_name, self.copy_btn):
             top.addWidget(widget)
 
@@ -82,9 +82,9 @@ class RolesPage(QWidget):
                 self._cells[row].append(tick)
 
         self.flags = {flag: QCheckBox(_FLAG_LABELS[flag]) for flag in FLAGS}
-        flag_row = QGridLayout()
-        for i, check in enumerate(self.flags.values()):
-            flag_row.addWidget(check, i // 5, i % 5)
+        flag_row = FlowLayout()
+        for check in self.flags.values():
+            flag_row.addWidget(check)
         self.reason = QLineEdit()
         self.reason.setPlaceholderText("Reason (required, recorded in the Audit Log)")
         self.save_btn = QPushButton("Save permissions")

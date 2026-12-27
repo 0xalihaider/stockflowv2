@@ -28,7 +28,7 @@ def version_file():
 a = Analysis(
     [str(SRC / "stockflow" / "__main__.py")],
     pathex=[str(SRC)],
-    datas=[(str(SRC / "stockflow" / "infrastructure" / "db" / "migrations"), "stockflow/infrastructure/db/migrations")]
+    datas=[(str(SRC / "stockflow" / "infrastructure" / "db" / "migrations"), "stockflow/infrastructure/db/migrations"), (str(ROOT / "public"), "public")]
     + ([(str(RELEASE), "stockflow")] if RELEASE.exists() else []),
     hiddenimports=["keyring.backends.Windows", "keyring.backends.SecretService"],
     excludes=["tkinter", "mypy", "pytest", "ruff", "pytestqt", "PySide6.QtWebEngineCore", "PySide6.QtWebEngineWidgets", "PySide6.Qt3DCore",

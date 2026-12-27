@@ -120,6 +120,8 @@ class SyncWorker(QObject):
                         field_scrub.refresh(self._conn, self.gateway)  # before the downloads: it restarts them
                         pulled = sum(pull_stream(self._conn, self.gateway, stream) for stream in STREAMS)
                         mark_synced(self._conn)
+                        if off := book_sync.differences(self._conn, getattr(self.gateway, "user_id", "") or ""):
+                            message = f"Synced. {off} line(s) on this PC were corrected from the server."
                     except PullRefused:
                         log.warning("download refused", exc_info=True)
                         message = "Could not download changes (see log)"

@@ -547,6 +547,10 @@ def _finish_quality(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
 
 def _decorate_quality(conn: sqlite3.Connection, session: Session, row: dict[str, Any]) -> None:
     row.update(quality_values(row))
+    if "latest_cost" not in hidden(conn, session, "quality"):
+        from stockflow.services.ops.finance import latest_cost  # ops imports this module
+
+        row["latest_cost"] = latest_cost(conn, date.today().isoformat())
     if "contract_rate" not in hidden(conn, session, "quality"):
         rows = conn.execute(
             "SELECT job, grade, rate FROM rate_card WHERE active=1 AND quality_id=:id AND effective_from<=:today "

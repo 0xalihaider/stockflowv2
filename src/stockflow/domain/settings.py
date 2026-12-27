@@ -110,6 +110,9 @@ DEFAULTS: dict[str, Any] = {
     "paid_now_needs_payment_permission": True,  # PD-07
     "supplier_limit_warn_at_pct": "",  # PD-13: warn earlier than the limit; blank = only over it
     "gsm_alert_pct": "5",  # PRD §2.6
+    "beam_pickup_alert_pct": "20",  # a sized beam this much heavier than its yarn is asked about
+    "beam_unwoven_alert_pct": "5",  # Beam Finished with this much of the beam unwoven is asked about
+    "pick_counter_tolerance_pct": "1",  # typed meters against the pick counter
     "doffing_over_length_pct": "3",  # CC-16: above the beam's cloth left
     "label_width_mm": "50",  # PD-23
     "label_height_mm": "30",
@@ -326,6 +329,9 @@ _CHECKS: dict[str, Callable[[str, Any], Any]] = {
     "paid_now_needs_payment_permission": _yes_no,
     "supplier_limit_warn_at_pct": lambda k, v: "" if v == "" else _number(k, v, top=100, above_zero=True),
     "gsm_alert_pct": _percent,
+    "beam_pickup_alert_pct": _percent,
+    "beam_unwoven_alert_pct": _percent,
+    "pick_counter_tolerance_pct": _percent,
     "doffing_over_length_pct": _percent,
     "label_width_mm": lambda k, v: _number(k, v, top=300, above_zero=True),
     "label_height_mm": lambda k, v: _number(k, v, top=300, above_zero=True),

@@ -37,6 +37,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from stockflow import branding
 from stockflow.domain.fields import FIELDS
 from stockflow.domain.session import Session
 from stockflow.domain.urdu_labels import localized
@@ -67,7 +68,9 @@ def urdu_font() -> QFont:
 
 
 class HelpPopup(QDialog):
-    def __init__(self, label: str, entry: HelpEntry, order: Sequence[str], parent: QWidget) -> None:
+    def __init__(
+        self, label: str, entry: HelpEntry, order: Sequence[str], parent: QWidget, *, urdu: bool = True
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(label)
         self.title = QLabel(f"{ICON} {label}")
@@ -84,6 +87,7 @@ class HelpPopup(QDialog):
         self.footer = self._text(f"Formula: {entry.formula or '—'} · Type: {entry.type or '—'} · Who can edit: {can}")
         layout = QVBoxLayout(self)
         layout.addWidget(self.title)
+        self.urdu.setVisible(urdu)
         for language in order:
             layout.addWidget(getattr(self, language))
         for extra in (self.example, self.used_in, self.footer):
@@ -140,7 +144,9 @@ class ScreenHelp:
         previous = getattr(window, "help_popup", None)
         if isinstance(previous, HelpPopup):
             previous.close()
-        popup = HelpPopup(self.label(name, label), entry, help_order(self.session), window)
+        # public/branding.json can hide Urdu for English users; a user set to Urdu or Both always gets it
+        urdu = branding.current.help_urdu or self.session.label_language != "en"
+        popup = HelpPopup(self.label(name, label), entry, help_order(self.session), window, urdu=urdu)
         window.help_popup = popup
         popup.show()
         return popup

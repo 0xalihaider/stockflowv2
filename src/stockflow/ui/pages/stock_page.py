@@ -16,7 +16,7 @@ from typing import Any
 
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QShowEvent
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QListView, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QListView, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
@@ -28,6 +28,7 @@ from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.forms import DropdownField, OptionalDateField
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.rows_model import RowsModel
 
 _Index = QModelIndex | QPersistentModelIndex
@@ -182,7 +183,7 @@ MOVEMENTS = View(
 )  # fmt: skip
 
 
-class FilterBar(QHBoxLayout):
+class FilterBar(FlowLayout):
     """The shared filters of Part 6. Each page shows the ones it can use."""
 
     def __init__(
@@ -212,15 +213,12 @@ class FilterBar(QHBoxLayout):
                   "date_to": "Up to"}  # fmt: skip
         registered = {"lot": "lot_no", "date_from": "date", "date_to": "date"}
         for key in wanted:
+            box: QWidget = QLabel(titles[key])
             if help:
                 box, button = help.labelled(registered.get(key, key), titles[key], self.fields[key])
-                self.addWidget(box)
                 if button:
                     self.help_buttons[key] = button
-            else:
-                self.addWidget(QLabel(titles[key]))
-            self.addWidget(self.fields[key])
-        self.addStretch(1)
+            self.addLabelled(box, self.fields[key])
         self.refresh_options()
         for key in wanted:
             self.fields[key].changed.connect(changed)
@@ -306,7 +304,7 @@ class StockPage(QWidget):
         layout = QVBoxLayout(self)
         layout.addLayout(self.bar)
         layout.addWidget(self.note)
-        layout.addWidget(self.list_view)
+        layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
         self.model.reload()
 
     def current_filter(self) -> StockFilter:

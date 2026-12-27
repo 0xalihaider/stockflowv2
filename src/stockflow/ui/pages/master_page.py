@@ -52,6 +52,7 @@ from stockflow.ui.forms import (
 from stockflow.ui.forms import Field as Widget
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
+from stockflow.ui.responsive import StackingSplitter
 from stockflow.ui.rows_model import RowsModel
 
 _PLACES = {"total_ends": 0, "picks_per_m": 0, "gsm": 0, "yarn_lbs_m": 4, "rpm": 0}  # other amounts show 2 places
@@ -165,11 +166,14 @@ class MasterPage(QWidget):
         self.form_box = QScrollArea()
         self.form_box.setWidget(box)
         self.form_box.setWidgetResizable(True)
-        self.form_box.setMinimumWidth(420)
+        self.form_box.setMinimumWidth(340)
 
-        layout = QHBoxLayout(self)
-        layout.addWidget(self.list_view, 1)
-        layout.addWidget(self.form_box)
+        split = StackingSplitter()
+        split.addWidget(self.list_view)
+        split.addWidget(self.form_box)
+        split.setStretchFactor(0, 1)
+        split.setSizes([640, 420])
+        QHBoxLayout(self).addWidget(split)
         if not (self.can_add or self.can_edit):  # buttons a role cannot use are not shown
             self.form_box.hide()
         self.new()

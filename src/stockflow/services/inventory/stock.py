@@ -443,7 +443,7 @@ def waste_by_source(conn: sqlite3.Connection, session: Session, f: StockFilter =
     rows = []
     for key, label in WASTE_SOURCES:
         m = moved.get(key, {})
-        sold = -m.get("waste_sale", ZERO)
+        sold = -(m.get("waste_sale", ZERO) + m.get("sale", ZERO))
         adjusted = m.get("adjustment", ZERO)
         disposed = -m.get("waste_disposal", ZERO)
         balance = sum(m.values(), ZERO)

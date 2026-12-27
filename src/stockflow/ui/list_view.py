@@ -18,7 +18,6 @@ from PySide6.QtPrintSupport import QPrintDialog, QPrinter
 from PySide6.QtWidgets import (
     QComboBox,
     QFileDialog,
-    QHBoxLayout,
     QLabel,
     QLineEdit,
     QMenu,
@@ -33,6 +32,7 @@ from stockflow.domain.money import display, places_of
 from stockflow.ui.field_help import HelpHeader
 from stockflow.ui.forms import OptionalDateField
 from stockflow.ui.list_export import paint_pages, write_excel
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.row_hover import polish_table
 from stockflow.ui.rows_model import RowsModel, date_of, number_of, text_of
 from stockflow.ui.workers import Task, run_in_background
@@ -73,17 +73,17 @@ class ListView(QWidget):
         self._task: Task | None = None
         self._busy = False
 
-        top, tools = QHBoxLayout(), QHBoxLayout()
+        top, tools = FlowLayout(), FlowLayout()
         self.search = QLineEdit()
         self.search.setPlaceholderText("Search")
         self.search.setClearButtonEnabled(True)
         self.search.textChanged.connect(model.set_search)
-        top.addWidget(self.search, 1)
+        self.search.setMinimumWidth(180)
+        top.addWidget(self.search)
         self.date_from, self.date_to = OptionalDateField(), OptionalDateField()
         if date_key:
             for text, field in (("From", self.date_from), ("To", self.date_to)):
-                top.addWidget(QLabel(text))
-                top.addWidget(field)
+                top.addLabelled(QLabel(text), field)
                 field.changed.connect(self._dates_changed)
         self.filter_boxes: dict[str, QComboBox] = {}
         titles = dict(model.columns)
@@ -91,11 +91,12 @@ class ListView(QWidget):
             if key not in titles:  # not a column for this user
                 continue
             box = QComboBox()
+            box.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            box.setMinimumContentsLength(14)
             box.addItem(f"{titles[key]}: all", "")
             box.currentIndexChanged.connect(lambda _, k=key, b=box: model.set_pick(k, b.currentData()))
             self.filter_boxes[key] = box
             tools.addWidget(box)
-        tools.addStretch(1)
         self.columns_btn = QPushButton("Columns")
         self.menu = QMenu(self)
         self.menu.aboutToShow.connect(self._fill_menu)
@@ -115,7 +116,7 @@ class ListView(QWidget):
         layout.setSpacing(8)
         layout.addLayout(top)
         layout.addLayout(tools)
-        layout.addWidget(table)
+        layout.addWidget(table, 1)
         layout.addWidget(self.totals_label)
 
         header = table.horizontalHeader()

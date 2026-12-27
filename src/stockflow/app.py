@@ -10,10 +10,10 @@ import threading
 import zipfile
 from pathlib import Path
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QThread, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
-from stockflow import APP_NAME, __version__
+from stockflow import APP_NAME, __version__, branding
 from stockflow.config import AppConfig, AppPaths, ConfigError
 from stockflow.domain.errors import DomainError
 from stockflow.domain.permissions import ROLES
@@ -27,7 +27,7 @@ from stockflow.services.offline_login import OfflineLogin
 from stockflow.services.reconciliation import run_checks
 from stockflow.sync.runner import SyncRunner
 from stockflow.sync.worker import SyncWorker
-from stockflow.ui import theme
+from stockflow.ui import brand, responsive, theme
 from stockflow.ui.controller import Controller
 from stockflow.ui.main_window import MainWindow
 
@@ -103,6 +103,19 @@ def daily_backup(paths: AppPaths) -> None:
     threading.Thread(target=work, name="backup", daemon=True).start()
 
 
+def show_unexpected_error(kind: type[BaseException], error: BaseException, trace: object) -> None:
+    """BUG-07: the packaged app has no console, so an unhandled error is logged and shown."""
+    log.error("unexpected error", exc_info=(kind, error, trace))  # type: ignore[arg-type]
+    app = QApplication.instance()
+    if app is not None and QThread.currentThread() == app.thread():
+        QMessageBox.critical(
+            None,
+            APP_NAME,
+            "Something went wrong and the last action may not be saved. Check the list before entering it again.\n\n"
+            f"Details are in the log file. ({kind.__name__})",
+        )
+
+
 def run(argv: list[str]) -> int:
     paths = AppPaths.default()
     paths.ensure()
@@ -117,7 +130,12 @@ def run(argv: list[str]) -> int:
     log.info("%s %s starting; data=%s", APP_NAME, __version__, paths.data_dir)
 
     app = QApplication(argv)
-    theme.apply(app)
+    sys.excepthook = show_unexpected_error
+    brand_config = branding.load()
+    theme.apply(app, brand_config.colors)
+    app.setWindowIcon(brand.icon())
+    fit_to_screen = responsive.FitToScreen(app)
+    app.installEventFilter(fit_to_screen)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
     try:

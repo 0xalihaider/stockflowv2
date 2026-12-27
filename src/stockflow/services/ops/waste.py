@@ -109,7 +109,8 @@ def write_off_new(p: Posting, doc_type: str) -> None:
     keys = ("waste_source", "lot_id", "beam_id", "owner", "owner_party_id")
     rows = p.conn.execute(
         f"SELECT {', '.join(keys)}, dsum(quantity) AS lbs FROM stock_movement WHERE source_id=? "  # noqa: S608
-        f"AND client_doc_id=? AND place='waste' GROUP BY {', '.join(keys)}",
+        f"AND client_doc_id=? AND place='waste' "
+        f"AND id NOT IN (SELECT id FROM superseded_line) GROUP BY {', '.join(keys)}",
         (p.source_id, p.doc or p.post_id),
     ).fetchall()
     number_ = 0

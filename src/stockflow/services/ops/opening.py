@@ -212,6 +212,8 @@ class OpeningWaste(_Opening):
     name, title = "opening_waste", "Opening Waste"
 
     def rows(self, ctx: Context, data: dict[str, Any], head: dict[str, Any]) -> Built:
+        if head["owner"] != "own":  # BUG-03: waste stock has no client owner, so it is never taken as ours
+            raise ValidationError("owner", "opening waste can only be our own")
         source = choice(data, "waste_source", ("sizing", "bana", "beam_ends"), "sizing")
         lbs = number(data, "lbs", positive=True)
 

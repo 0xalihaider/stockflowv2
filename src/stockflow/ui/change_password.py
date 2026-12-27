@@ -5,9 +5,9 @@ from __future__ import annotations
 from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import QDialog, QFormLayout, QLabel, QLineEdit, QPushButton
 
-from stockflow import APP_NAME
 from stockflow.domain.session import Session
 from stockflow.services.auth_service import AuthService
+from stockflow.ui import brand
 from stockflow.ui.workers import Task, run_in_background
 
 
@@ -18,7 +18,7 @@ class ChangePasswordDialog(QDialog):
         super().__init__()
         self.auth, self.session = auth, session
         self._task: Task | None = None
-        self.setWindowTitle(f"{APP_NAME}: choose your password")
+        self.setWindowTitle(brand.title(": choose your password"))
         self.setMinimumWidth(360)
         self.new_password, self.confirm = QLineEdit(), QLineEdit()
         for edit in (self.new_password, self.confirm):

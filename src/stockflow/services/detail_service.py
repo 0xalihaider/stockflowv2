@@ -107,6 +107,7 @@ _NAMED = (
     ("yarn_lot", "id", "lot_no"),
     ("beam", "id", "beam_no"),
     ("than", "id", "than_no"),
+    ("processed_lot", "id", "lot_no"),
     ("bill", "id", "bill_no"),
     ("document", "id", "doc_no"),
     ("session_profile", "user_id", "full_name"),

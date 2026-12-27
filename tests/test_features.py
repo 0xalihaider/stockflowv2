@@ -40,6 +40,8 @@ PRD_SWITCHES = {
     "minimum_wage_check",
     "multi_unit_packed",
 }
+# beyond the PRD: asks before saving when weaving entries disagree
+ADDED = {"weaving_checks"}
 LEGACY = {
     "legacy_gatepasses",
     "legacy_waste_sale",
@@ -106,7 +108,7 @@ def count(conn, table):
 
 
 def test_the_registry_has_the_16_prd_switches_and_the_legacy_ones():
-    assert {k for k, s in SWITCHES.items() if not s.legacy} == PRD_SWITCHES
+    assert {k for k, s in SWITCHES.items() if not s.legacy} == PRD_SWITCHES | ADDED
     assert {k for k, s in SWITCHES.items() if s.legacy} == LEGACY
     assert all(s.default is not s.legacy for s in SWITCHES.values())  # v3 behaviour: PRD on, legacy off
     assert {k: s.parent for k, s in SWITCHES.items() if s.parent} == {"in_house_packing": "processing"}

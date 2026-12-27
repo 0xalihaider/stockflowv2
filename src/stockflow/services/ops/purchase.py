@@ -95,6 +95,16 @@ class BoraEntry(DocType):
             ):
                 raise PermissionDenied("Your role cannot make payments; leave Paid Now empty")
         owner_party = party["id"] if owner == "client" else None
+        invoice = text(data, "invoice_no")
+        if invoice:  # BUG-01, SYNC-25: a warning, never a block
+            ctx.warnings += [
+                f"looks like a repeat: {r['doc_no']} already has invoice {invoice} from this party"
+                for r in conn.execute(
+                    "SELECT doc_no FROM document WHERE doc_type='bora_entry' AND status<>'cancelled' AND id<>? "
+                    "AND json_extract(data, '$.party_id')=? AND lower(trim(json_extract(data, '$.invoice_no')))=?",
+                    (ctx.doc_id, party["id"], invoice.strip().lower()),
+                )
+            ]
         out = {
             "date": ctx.on.isoformat(),
             "party_id": party["id"],

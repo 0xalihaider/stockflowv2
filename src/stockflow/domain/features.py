@@ -41,6 +41,7 @@ SWITCHES: dict[str, Switch] = {
     "month_lock": Switch("Month lock"),
     "minimum_wage_check": Switch("Minimum wage check"),
     "multi_unit_packed": Switch("Multi-unit packed goods"),
+    "weaving_checks": Switch("Weaving entry warnings"),
     "legacy_gatepasses": Switch("Inward, sizing and hand-made gatepasses", legacy=True),
     "legacy_waste_sale": Switch("Waste Sale", legacy=True),
     "legacy_production_pay": Switch("Weaver pay from Daily Production", legacy=True),
@@ -51,6 +52,12 @@ SWITCHES: dict[str, Switch] = {
 
 # What the Feature Control page shows (§10.4). Kept here so the page holds no help text of its own.
 _TEXT: dict[str, tuple[str, str, str]] = {
+    "weaving_checks": (
+        "Asks before saving when one weaving step does not agree with another: loom width, beam ends and weight, "
+        "weft yarn type, meters against stops, repairs or Daily Production, and unwoven beams.",
+        "بُنائی کا ایک اندراج دوسرے سے نہ ملے تو محفوظ کرنے سے پہلے پوچھا جاتا ہے۔",
+        "No question is asked.",
+    ),
     "waste_tracking": (
         "Waste goes into Waste Stock; you decide to sell, reuse, give away, write off or return it.",
         (

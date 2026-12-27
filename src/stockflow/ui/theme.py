@@ -5,14 +5,19 @@ Table cells are deliberately not styled with `::item`: that would override the r
 
 from __future__ import annotations
 
+from collections.abc import Mapping
+
 from PySide6.QtGui import QColor, QPalette
 from PySide6.QtWidgets import QApplication
 
 CANVAS, SURFACE, BORDER = "#F8FAFC", "#FFFFFF", "#E2E8F0"
 TEXT, MUTED = "#0F172A", "#475569"
 ACCENT, ACCENT_DARK, ACCENT_SOFT, HOVER = "#2563EB", "#1D4ED8", "#DBEAFE", "#F1F5F9"
+_NAMES = frozenset({"CANVAS", "SURFACE", "BORDER", "TEXT", "MUTED", "ACCENT", "ACCENT_DARK", "ACCENT_SOFT", "HOVER"})
 
-_QSS = f"""
+
+def _qss() -> str:
+    return f"""
 QToolTip {{ background: {TEXT}; color: {SURFACE}; border: 0; padding: 4px 6px; }}
 
 QLineEdit, QPlainTextEdit, QTextEdit {{
@@ -30,7 +35,7 @@ QPushButton:focus {{ border-color: {ACCENT}; }}
 QPushButton:disabled {{ color: #94A3B8; background: {CANVAS}; }}
 QPushButton[primary="true"] {{ background: {ACCENT}; border-color: {ACCENT}; color: {SURFACE}; font-weight: 600; }}
 QPushButton[primary="true"]:hover {{ background: {ACCENT_DARK}; }}
-QPushButton[primary="true"]:disabled {{ background: #93C5FD; border-color: #93C5FD; }}
+QPushButton[primary="true"]:disabled {{ background: {ACCENT_SOFT}; border-color: {ACCENT_SOFT}; color: {MUTED}; }}
 
 QTableView, QListView, QTreeView {{
     background: {SURFACE}; alternate-background-color: {CANVAS}; border: 1px solid {BORDER}; border-radius: 6px;
@@ -78,27 +83,35 @@ QStatusBar QLabel[state="offline"], QStatusBar QPushButton[state="warn"] {{
     background: #FEF3C7; border-color: #FDE68A; color: #92400E;
 }}
 
-QSplitter::handle {{ background: {BORDER}; width: 1px; }}
+QSplitter::handle {{ background: {BORDER}; width: 1px; height: 1px; }}
+QWidget#brand {{ background: {SURFACE}; border-bottom: 1px solid {BORDER}; }}
+QLabel#brandName {{ color: {ACCENT_DARK}; font-size: 12pt; font-weight: 700; }}
 """
 
-_PALETTE = {
-    QPalette.ColorRole.Window: CANVAS,
-    QPalette.ColorRole.Base: SURFACE,
-    QPalette.ColorRole.AlternateBase: CANVAS,
-    QPalette.ColorRole.Button: SURFACE,
-    QPalette.ColorRole.WindowText: TEXT,
-    QPalette.ColorRole.Text: TEXT,
-    QPalette.ColorRole.ButtonText: TEXT,
-    QPalette.ColorRole.PlaceholderText: "#94A3B8",
-    QPalette.ColorRole.Highlight: ACCENT,
-    QPalette.ColorRole.HighlightedText: SURFACE,
-}
+
+def _palette() -> dict[QPalette.ColorRole, str]:
+    return {
+        QPalette.ColorRole.Window: CANVAS,
+        QPalette.ColorRole.Base: SURFACE,
+        QPalette.ColorRole.AlternateBase: CANVAS,
+        QPalette.ColorRole.Button: SURFACE,
+        QPalette.ColorRole.WindowText: TEXT,
+        QPalette.ColorRole.Text: TEXT,
+        QPalette.ColorRole.ButtonText: TEXT,
+        QPalette.ColorRole.PlaceholderText: "#94A3B8",
+        QPalette.ColorRole.Highlight: ACCENT,
+        QPalette.ColorRole.HighlightedText: SURFACE,
+    }
 
 
-def apply(app: QApplication) -> None:
+def apply(app: QApplication, colors: Mapping[str, str] | None = None) -> None:
+    """`colors` are `public/branding.json` names (accent, surface, ...); each replaces the constant of that name."""
+    for name, value in (colors or {}).items():
+        if name.upper() in _NAMES:
+            globals()[name.upper()] = value
     app.setStyle("Fusion")
     palette = QPalette()  # also covers a dark desktop theme
-    for role, colour in _PALETTE.items():
+    for role, colour in _palette().items():
         palette.setColor(role, QColor(colour))
     app.setPalette(palette)
-    app.setStyleSheet(_QSS)
+    app.setStyleSheet(_qss())

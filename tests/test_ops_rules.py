@@ -224,4 +224,5 @@ def test_a_manager_finishes_beams_and_sets_looms_and_a_viewer_cannot(w):  # P5-2
     manager.save("loom_state", stop)
     manager.save("beam_finish", finish, accept_warnings=True)
     assert w.conn.execute("SELECT count(*) FROM audit_log WHERE user_id='u2'").fetchone()[0] >= 2
+    manager.save("loom_state", stop | {"date": date(2026, 12, 13), "state": "Running", "stop_reason": ""})  # §2.6
     w.save("beam_loading", {"date": date(2026, 12, 13), "loom_id": w.loom, "beam_id": w.beam("BM-0102")})

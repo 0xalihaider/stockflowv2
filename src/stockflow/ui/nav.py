@@ -57,7 +57,7 @@ def nav_tree() -> QTreeWidget:
     tree.setRootIsDecorated(False)
     tree.setIndentation(14)
     tree.setExpandsOnDoubleClick(False)
-    tree.setMinimumWidth(220)
+    tree.setMinimumWidth(180)
     tree.setMaximumWidth(300)
     tree.setItemDelegate(_NavDelegate(tree))
     tree.itemClicked.connect(_toggle)

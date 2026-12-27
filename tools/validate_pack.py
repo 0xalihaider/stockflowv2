@@ -93,7 +93,8 @@ def all_text_files():
         rel = p.relative_to(ROOT).parts
         if rel and rel[0] in {".venv", "build", "dist", ".git", ".pytest_cache", ".ruff_cache", ".mypy_cache"}:
             continue
-        if p.is_file() and p.suffix in {".md", ".json", ".py"} and "docs/prd" not in p.as_posix():
+        # the manuals quote test invoice numbers that look like inventory rule IDs
+        if p.is_file() and p.suffix in {".md", ".json", ".py"} and not any(d in p.as_posix() for d in ("docs/prd", "docs/manual")):
             yield p
 
 

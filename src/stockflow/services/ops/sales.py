@@ -89,6 +89,8 @@ def item_info(conn: sqlite3.Connection, kind: str, item: str) -> dict[str, Any]:
         cost = Decimal(than["cost"]) / Decimal(than["meters"]) if than.get("cost") else None
         final = finance.locked_cost(conn, str(than.get("doc_date") or ""))  # a locked month's cost is final
         cost = final if final is not None else cost
+        if cost is None:  # provisional until the month is locked (§2.8)
+            cost = finance.latest_cost(conn, str(than.get("doc_date") or ""))
         fixed = final_cost.than_per_m(conn, item) is not None
         return {"no": than["than_no"], "quality_id": than["quality_id"], "cost": cost, "final": fixed}
     if kind in ("printed", "packed", "fent"):

@@ -14,7 +14,7 @@ from stockflow.domain import formulas
 from stockflow.domain.errors import ValidationError
 from stockflow.services import masters
 from stockflow.services.feature_service import is_on
-from stockflow.services.ops import advances
+from stockflow.services.ops import advances, weaving_checks
 from stockflow.services.ops.base import Built, Context, DocType, choice, need, need_party, number, q6, s, text
 from stockflow.services.ops.sizing import _order, beam_rows
 from stockflow.services.posting import Posting
@@ -43,6 +43,7 @@ class DirectBeam(DocType):
         beams = beam_rows(ctx, data.get("beams_in") or [], ends, count, per_row_count=True)
         if not beams:
             raise ValidationError("beams_in", "add a beam")
+        weaving_checks.sized_beams(ctx, beams, quality)
         rate = number(data, "rate", default="0")
         expected = q6(rate * len(beams))
         amount = number(data, "amount", default=expected)

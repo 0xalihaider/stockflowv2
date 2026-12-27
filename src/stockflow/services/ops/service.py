@@ -313,6 +313,12 @@ class DocumentService:
             self._may_change(old, "cancel")
             if not reason.strip():
                 raise ValidationError("reason", "required")
+            if old["doc_type"] == "final_settlement":  # BUG-14: its cancel brings back a balance
+                worker = self.conn.execute(
+                    "SELECT name, active FROM employee WHERE id=?", (old["data"]["employee_id"],)
+                ).fetchone()
+                if worker is not None and not worker["active"]:
+                    raise ValidationError("entry", f"make {worker['name']} active again first")
             self._reverse(old, post_id, reason)
             if old["doc_type"] == "beam_transfer":
                 weaving.check_room(self.conn, old["data"]["loom_id"])

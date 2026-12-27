@@ -20,7 +20,7 @@ class QualityInfo(QGroupBox):
         self.quality_id: str | None = None
         self.values: dict[str, QLabel] = {}  # by field name
         self._layout = QFormLayout(self)
-        self.setMinimumWidth(240)
+        self.setMinimumWidth(200)
         self.hide()
 
     def show_quality(self, quality_id: str | None) -> None:

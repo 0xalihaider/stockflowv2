@@ -10,6 +10,8 @@ from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
 from stockflow.domain.errors import ValidationError
 
+_LIMIT = Decimal("1e18")
+
 
 def to_decimal(value: object, field: str = "value") -> Decimal:
     if isinstance(value, (bool, float)):
@@ -27,6 +29,8 @@ def to_decimal(value: object, field: str = "value") -> Decimal:
         raise ValidationError(field, f"unsupported type {type(value).__name__}")
     if not result.is_finite():
         raise ValidationError(field, "must be a finite number")
+    if abs(result) >= _LIMIT:  # BUG-06: a typing slip, and arithmetic on it would fail
+        raise ValidationError(field, "is too large")
     return result
 
 

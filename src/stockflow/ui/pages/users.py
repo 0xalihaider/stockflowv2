@@ -13,10 +13,10 @@ from PySide6.QtWidgets import (
     QComboBox,
     QFormLayout,
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QLineEdit,
     QPushButton,
+    QScrollArea,
     QTableView,
     QVBoxLayout,
     QWidget,
@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
 
 from stockflow.services.user_admin_service import OFFLINE, UserAdminService
 from stockflow.ui.list_view import ListView
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.rows_model import RowsModel
 from stockflow.ui.workers import Task, run_in_background
 
@@ -115,23 +116,26 @@ class UsersPage(QWidget):
         add_box = QGroupBox("New user")
         add_box.setLayout(form)
 
-        actions = QHBoxLayout()
+        actions = FlowLayout()
         for widget in (self.role, self.role_btn, self.active_btn, self.reason, self.refresh_btn):
-            actions.addWidget(widget, 1 if widget is self.reason else 0)
-        layout = QVBoxLayout(self)
-        layout.addWidget(self.list_view)
+            actions.addWidget(widget)
+        body = QWidget()
+        area = QScrollArea()  # a short laptop screen scrolls instead of cutting the form off
+        area.setWidget(body)
+        area.setWidgetResizable(True)
+        area.setFrameShape(QScrollArea.Shape.NoFrame)
+        QVBoxLayout(self).addWidget(area)
+        layout = QVBoxLayout(body)
+        layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
         layout.addLayout(actions)
-        profile = QHBoxLayout()
+        profile = FlowLayout()
         for label, box in (("Linked Employee", self.employee), ("Labels", self.language), ("Help", self.help_order)):
-            profile.addWidget(QLabel(label))
-            profile.addWidget(box)
+            profile.addLabelled(QLabel(label), box)
         profile.addWidget(self.profile_btn)
-        profile.addStretch()
         layout.addLayout(profile)
-        reset = QHBoxLayout()
+        reset = FlowLayout()
         reset.addWidget(self.reset_password)
         reset.addWidget(self.reset_btn)
-        reset.addStretch()
         layout.addLayout(reset)
         layout.addWidget(add_box)
         layout.addWidget(self.message)

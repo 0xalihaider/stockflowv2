@@ -5,9 +5,9 @@ from __future__ import annotations
 from PySide6.QtCore import Signal, Slot
 from PySide6.QtWidgets import QDialog, QFormLayout, QLabel, QLineEdit, QPushButton, QWidget
 
-from stockflow import APP_NAME
 from stockflow.domain.session import Session
 from stockflow.services.auth_service import AuthService
+from stockflow.ui import brand
 from stockflow.ui.workers import Task, run_in_background
 
 
@@ -18,7 +18,7 @@ class SignInDialog(QDialog):
         super().__init__(parent)
         self.auth = auth
         self._task: Task | None = None
-        self.setWindowTitle(f"{APP_NAME}: sign in")
+        self.setWindowTitle(brand.title(": sign in"))
         self.setMinimumWidth(360)
         self.identifier = QLineEdit()
         self.password = QLineEdit()
@@ -30,6 +30,9 @@ class SignInDialog(QDialog):
         self.message = QLabel("The first sign-in on this PC needs internet.")
         self.message.setWordWrap(True)
         form = QFormLayout(self)
+        head = brand.header(140)
+        if head:
+            form.addRow(head)
         form.addRow("User name or email", self.identifier)
         form.addRow("Password", self.password)
         form.addRow(self.sign_in_btn)

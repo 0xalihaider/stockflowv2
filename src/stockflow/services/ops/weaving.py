@@ -15,7 +15,7 @@ from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display
 from stockflow.services import books, feature_service, masters
 from stockflow.services.inventory.stock import lot_cost
-from stockflow.services.ops import earnings, queries
+from stockflow.services.ops import earnings, queries, weaving_checks
 from stockflow.services.ops.base import (
     ZERO,
     Built,
@@ -58,6 +58,12 @@ def _running(
     beam = need(ctx.conn, "beam", load["beam_id"], "loom_id")
     quality = need(ctx.conn, "quality", beam["quality_id"], "quality_id")
     return loom, load, beam, quality
+
+
+def _not_in_repair(ctx: Context, loom: dict[str, Any], name: str) -> None:
+    """§2.6: a beam goes on a loom that is Idle or in Beam change, not one in Repair."""
+    if queries.loom_state_on(ctx.conn, loom["id"], ctx.on) == "Repair":
+        raise ValidationError(name, f"{loom['loom_no']} is in Repair: mark it Running on Loom Status first")
 
 
 def _saved(ctx: Context, key: str) -> str | None:
@@ -113,6 +119,7 @@ def _bana_lot(
     balance = books.stock_balance(ctx.conn, "bana_store", lot_id=lot["id"])
     if lbs > balance:
         raise ValidationError("bana_lbs", f"more than the lot balance ({display(balance)} lbs)")
+    weaving_checks.weft_type(ctx, lot, quality)
     return lot
 
 
@@ -311,6 +318,7 @@ class BeamLoading(DocType):
         if len(queries.open_loads(conn, loom["id"])) >= takes:
             already = "two beams" if takes == 2 else "a beam"
             raise ValidationError("loom_id", f"this loom already has {already}")
+        _not_in_repair(ctx, loom, "loom_id")
         beam = need(conn, "beam", data.get("beam_id"), "beam_id")
         if beam["status"] != "Ready":
             raise ValidationError("beam_id", f"the beam is {beam['status'].lower()}, not ready")
@@ -322,6 +330,8 @@ class BeamLoading(DocType):
             weavers = masters.loom_weavers(conn, loom)
         masters.check_weavers(conn, weavers)
         quality = need(conn, "quality", beam["quality_id"], "quality_id")
+        weaving_checks.loom_fits(ctx, loom, quality)
+        weaving_checks.beam_received(ctx, beam)
         length = Decimal(beam["length"])
         cloth = formulas.cloth_from_beam(length, Decimal(quality["tana_crimp_pct"]) / 100)
         per_day = masters.loom_speed(conn, loom, quality["id"]).get("expected_m_day")
@@ -354,12 +364,14 @@ class BeamTransfer(DocType):
 
     def build(self, ctx: Context, data: dict[str, Any]) -> Built:
         conn = ctx.conn
-        loom, load, beam, _ = _running(ctx, data)
+        loom, load, beam, quality = _running(ctx, data)
         to = need(conn, "loom", data.get("to_loom_id"), "to_loom_id")
         if to["id"] == loom["id"]:
             raise ValidationError("to_loom_id", "the beam is already on this loom")
         if len(queries.open_loads(conn, to["id"])) >= (2 if to["double_beam"] else 1):
             raise ValidationError("to_loom_id", "this loom has no room for another beam")
+        _not_in_repair(ctx, to, "to_loom_id")
+        weaving_checks.loom_fits(ctx, to, quality)
         reason = text(data, "move_reason", required=True)
         later = conn.execute(
             "SELECT 1 FROM document_live WHERE doc_type IN ('production', 'bana_issue', 'doffing') "
@@ -460,6 +472,7 @@ class BeamFinish(DocType):
         length = Decimal(beam["length"])
         end_m = q6(max(length - cloth_m * (1 + crimp), ZERO))  # beam length = tana in the cloth + beam end
         end_lbs = q6(formulas.beam_end_yarn_lbs(end_m, beam["yarn_lbs"], length))  # F-50
+        weaving_checks.beam_end(ctx, beam, end_m)
         beam_end = choice(data, "beam_end", BEAM_END_CHOICES, "waste")
         lines = [_be_lot(ctx, beam, end_lbs)] if beam_end == "reuse" and end_lbs else []
 
@@ -537,8 +550,14 @@ class Production(DocType):
         weaver = data.get("weaver_id") or queries.load_weaver(conn, load["id"], loom, shift)
         if weaver:
             need(conn, "employee", weaver, "weaver_id")
-        meters = number(data, "meters")
         rpm, ppi = Decimal(loom["rpm"]), Decimal(quality["ppi"])
+        counter = number(data, "pick_counter", default="0")
+        counted = None
+        if counter and feature_service.is_on(conn, "pick_counter"):
+            counted = q6(counter / formulas.picks_per_meter(ppi))  # §2.7: picks of the shift / (PPI x 39.37)
+        meters = number(data, "meters", default=counted)
+        if counted is not None:
+            weaving_checks.counter(ctx, meters, counted)
         max_m = q6(formulas.max_meters_per_hour(rpm, ppi) * hours)
         if meters > max_m:
             raise ValidationError("meters", f"the loom cannot make more than {display(max_m)} meters in this shift")
@@ -546,7 +565,8 @@ class Production(DocType):
         if stop > hours * 60:
             raise ValidationError("stop_min", "is longer than the shift")
         reason = _listed(ctx, data, "stop_reason", "stop_reason") if stop else None
-        counter = number(data, "pick_counter", default="0")
+        state = queries.loom_state_on(conn, loom["id"], ctx.on)
+        weaving_checks.shift_output(ctx, loom, meters, stop, hours, state)
         values = masters.quality_values(quality)
         crimp = Decimal(quality["tana_crimp_pct"]) / 100
         tana_used = q6(meters * (1 + crimp))
@@ -642,6 +662,12 @@ class Doffing(DocType):
                 raise ValidationError("prev_meters", "must be less than the than's meters")
             parts = [(*crossed, before_m), (load, beam, meters - before_m)]
         beams, returned, be_lot = self._tana(ctx, parts, crimp)
+        if feature_service.is_on(conn, "daily_production"):
+            for part_load, part_beam, part_m in parts:
+                made = conn.execute("SELECT meters FROM production_row WHERE load_id=?", (part_load["id"],))
+                logged = sum((Decimal(r[0]) for r in made.fetchall()), ZERO)
+                before = _doffed(conn, part_load["id"], ctx.doc_id, crimp)[0]
+                weaving_checks.doffed_over_logged(ctx, part_beam, before + part_m, logged)
         check = feature_service.is_on(conn, "than_weight_check")
         saved = (ctx.old or {}).get("data", {})  # switched off: what was recorded stays (ADR-0004)
         weight = number(data if check else saved, "weight_kg", default="0")

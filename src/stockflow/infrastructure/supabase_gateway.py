@@ -25,6 +25,12 @@ from stockflow.sync.engine import AuthRequired, OtherUser, PullRefused, Transien
 log = logging.getLogger(__name__)
 KEYRING_SERVICE = "StockFlow"
 _TRANSIENT_PG_CODES = {"57014", "40001", "40P01", "53300", "57P01", "08006", "08001"}
+# PostgREST could not reach the database (HTTP 503 and 504) or the server lacks the function (a migration not yet
+# applied): the entry was never looked at, so it is kept and sent again
+_TRANSIENT_PG_CODES |= {"PGRST000", "PGRST001", "PGRST002", "PGRST003", "PGRST202"}
+
+# two PCs numbered entries while offline (EQ-02)
+_NUMBER_USED = "another PC already used this entry number. Give each PC its own PC code in Settings."
 
 
 class SupabaseGateway:
@@ -314,12 +320,13 @@ class SupabaseGateway:
         try:
             data = self._execute(rpc, params)
         except APIError as exc:
-            if "document_number_idx" in str(exc.message):  # two PCs numbered entries while offline (EQ-02)
-                reason = "another PC already used this entry number. Give each PC its own PC code in Settings."
-                return {"status": "rejected", "reason": reason}
+            if "document_number_idx" in str(exc.message):
+                return {"status": "rejected", "reason": _NUMBER_USED}
             return {"status": "rejected", "reason": f"{exc.code}: {exc.message}"}
         if not isinstance(data, dict):
             return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}
+        if "document_number_idx" in str(data.get("reason")):  # the server function catches it itself
+            data = data | {"reason": _NUMBER_USED}
         return data
 
     def _execute(self, rpc: str, params: dict[str, Any]) -> Any:

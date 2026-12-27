@@ -201,6 +201,12 @@ def _loom_events(conn: sqlite3.Connection, loom_id: str | None = None) -> list[d
     return sorted(out, key=lambda e: (e["loom_id"], e["start"], e["typed"]))
 
 
+def loom_state_on(conn: sqlite3.Connection, loom_id: str, day: date) -> str | None:
+    """The state the latest Loom Status record up to this day gives; None where there is none."""
+    events = [e for e in _loom_events(conn, loom_id) if e["start"].date() <= day]
+    return events[-1]["state"] if events else None
+
+
 def _minutes(start: datetime, end: datetime) -> int:
     return max(int((end - start).total_seconds() // 60), 0)
 
@@ -696,6 +702,9 @@ def choices(conn: sqlite3.Connection, key: str, keep: str | None = None) -> list
             on = busy.get(loom["id"], 0)
             return on > 0 if key == "running_looms" else on < (2 if loom["double_beam"] else 1)
 
+        if key == "free_looms":  # a loom in Repair takes no beam (§2.6)
+            today = date.today()
+            looms = [r for r in looms if r["id"] == keep or loom_state_on(conn, r["id"], today) != "Repair"]
         return [(r["id"], r["loom_no"]) for r in looms if (r["active"] and fits(r)) or r["id"] == keep]
     if key == "all_lots":  # Stock Adjustment: any lot, even one that is empty, may be counted
         every = conn.execute("SELECT id, lot_no, use FROM yarn_lot ORDER BY lot_no").fetchall()

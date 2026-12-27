@@ -25,7 +25,6 @@ from PySide6.QtWidgets import (
     QMessageBox,
     QPushButton,
     QScrollArea,
-    QSplitter,
     QTableView,
     QToolButton,
     QVBoxLayout,
@@ -58,6 +57,7 @@ from stockflow.ui.line_grid import Column, LineGrid
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
 from stockflow.ui.quality_info import QualityInfo
+from stockflow.ui.responsive import StackingSplitter
 from stockflow.ui.rows_model import RowsModel
 
 PAGE_SOURCES = (
@@ -218,8 +218,8 @@ class DocumentPage(QWidget):
         self.form_box = QScrollArea()
         self.form_box.setWidget(box)
         self.form_box.setWidgetResizable(True)
-        self.form_box.setMinimumWidth(520)
-        split = QSplitter()
+        self.form_box.setMinimumWidth(380)
+        split = StackingSplitter()
         split.addWidget(self.list_view)
         split.addWidget(self.form_box)
         self.quality_info = QualityInfo(conn, session)  # beside the form, once a quality is known (BR-83)

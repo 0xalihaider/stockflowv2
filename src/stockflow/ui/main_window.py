@@ -15,10 +15,11 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStackedWidget,
     QTreeWidgetItem,
+    QVBoxLayout,
     QWidget,
 )
 
-from stockflow import APP_NAME, __version__
+from stockflow import APP_NAME, __version__, branding
 from stockflow.domain import money
 from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
@@ -30,6 +31,7 @@ from stockflow.services.inventory import StockFilter
 from stockflow.services.ops import TYPES, DocumentService
 from stockflow.services.settings_service import read
 from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
+from stockflow.ui import brand
 from stockflow.ui.nav import nav_tree
 from stockflow.ui.pages import stock_page
 from stockflow.ui.pages.advances import AdvancesPage
@@ -92,8 +94,13 @@ class MainWindow(QMainWindow):
         super().__init__()
         self.attachments = attachments  # where photos wait for upload
         money.set_places(read(conn, "rounding"))
-        self.setWindowTitle(f"{APP_NAME} {__version__}")
+        product = f"{APP_NAME} " if branding.current.company_name else ""
+        divider = " | " if product else " "
+        self.setWindowTitle(brand.title(f"{divider}{product}{__version__}"))
         self.resize(1200, 760)
+        screen = self.screen().availableGeometry()
+        if screen.width() < 1280 or screen.height() < 800:  # a laptop: use all of it
+            self.setWindowState(Qt.WindowState.WindowMaximized)
         self.nav = nav_tree()
         self.pages = QStackedWidget()
         self._pages: dict[str, QWidget] = {}  # built on first use: see page()
@@ -119,10 +126,18 @@ class MainWindow(QMainWindow):
         self.nav.expandAll()
         self.nav.currentItemChanged.connect(self._show_item)
         split = QSplitter()
-        split.addWidget(self.nav)
+        side = QWidget()
+        column = QVBoxLayout(side)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(0)
+        head = brand.header(56)
+        if head:
+            column.addWidget(head)
+        column.addWidget(self.nav, 1)
+        split.addWidget(side)
         split.addWidget(self.pages)
         split.setStretchFactor(1, 1)
-        split.setSizes([250, 950])
+        split.setSizes([220, 980])
         split.setHandleWidth(1)
         split.setChildrenCollapsible(False)
         self.pages.setContentsMargins(12, 10, 12, 8)

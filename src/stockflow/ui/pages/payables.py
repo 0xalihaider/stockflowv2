@@ -8,7 +8,7 @@ from typing import Any
 
 from PySide6.QtCore import QModelIndex, Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut, QShowEvent
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QTableView, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QPushButton, QTableView, QVBoxLayout, QWidget
 
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
@@ -19,6 +19,7 @@ from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.forms import DropdownField, OptionalDateField
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
+from stockflow.ui.responsive import FlowLayout
 from stockflow.ui.rows_model import RowsModel
 
 _STATUSES = ("Unpaid", "Partly Paid", "Paid", "Overdue")
@@ -65,18 +66,16 @@ class PayablesPage(QWidget):
         self.pay_btn.setProperty("primary", True)
         self.pay_btn.clicked.connect(self.pay)
         self.pay_btn.setVisible(session.permissions.can("finance.make_payment", "add"))
-        bar = QHBoxLayout()
+        bar = FlowLayout()
         for name, text, widget in (("party_name", "Party", self.party), ("status", "Status", self.status),
                                    ("due_date", "Due from", self.due_from),
                                    ("due_date", "to", self.due_to)):  # fmt: skip
-            bar.addWidget(help.labelled(name, text, widget)[0])
-            bar.addWidget(widget)
-        bar.addStretch(1)
+            bar.addLabelled(help.labelled(name, text, widget)[0], widget)
         bar.addWidget(self.pay_btn)
         layout = QVBoxLayout(self)
         layout.addWidget(self.totals)
         layout.addLayout(bar)
-        layout.addWidget(self.list_view)
+        layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
         self.reload()
         for widget in (self.party, self.status, self.due_from, self.due_to):
             widget.changed.connect(self.model.reload)

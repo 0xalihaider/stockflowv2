@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 from datetime import date
 from decimal import Decimal
 
@@ -127,6 +129,10 @@ def test_excel_reopens_with_exact_values_and_the_same_totals(qtbot, tmp_path):
     assert rows[-1][0] == "Total" and Decimal(str(rows[-1][3])) == view.total("amount")
 
 
+@pytest.mark.skipif(
+    sys.platform == "win32" and os.environ.get("QT_QPA_PLATFORM") == "offscreen",
+    reason="BUG-18: the offscreen platform has no fonts on Windows",
+)
 def test_pdf_reopens_with_the_same_totals_and_print_uses_the_same_pages(qtbot, tmp_path):
     view = make(qtbot)
     text = pdf_text(export(qtbot, view, tmp_path, "pdf"))

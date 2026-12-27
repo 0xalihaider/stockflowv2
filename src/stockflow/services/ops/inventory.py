@@ -207,6 +207,12 @@ class StockAdjustment(DocType):
         difference = q6(counted - system)
         if difference == 0:
             raise ValidationError("counted", "is the same as the system quantity; nothing to adjust")
+        before = (ctx.old or {}).get("data", {})
+        if before and counted == Decimal(before["counted"]) and difference != Decimal(before["difference"]):
+            ctx.warnings.append(  # BUG-02: the counted figure is unchanged but the stock has moved since
+                f"the stock has changed since this count: saving changes the difference from "
+                f"{display(Decimal(before['difference']))} to {display(difference)}"
+            )
         out = {
             "date": ctx.on.isoformat(),
             "place": place,

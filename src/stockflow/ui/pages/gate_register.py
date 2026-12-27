@@ -11,7 +11,6 @@ from PySide6.QtPrintSupport import QPrintDialog
 from PySide6.QtWidgets import (
     QCheckBox,
     QHBoxLayout,
-    QHeaderView,
     QPushButton,
     QTableWidget,
     QTableWidgetItem,
@@ -51,7 +50,7 @@ class GateRegisterPage(QWidget):
         self.table = QTableWidget(0, len(_HEAD))
         self.table.setHorizontalHeaderLabels(list(_HEAD))
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self.table.horizontalHeader().setStretchLastSection(True)
         top = QHBoxLayout()
         for widget in (self.waiting, self.legacy, self.print_btn):
             top.addWidget(widget)

@@ -1,0 +1,16 @@
+{
+  "company_name": "Muawwiz Weaving",
+  "logo": "assets/muawwizweavingLogo.webp",
+  "help_urdu": false,
+  "colors": {
+    "accent": "#9A5230",
+    "accent_dark": "#7C3F22",
+    "accent_soft": "#F6E3D7",
+    "canvas": "#FAF8F6",
+    "surface": "#FFFFFF",
+    "border": "#E8E0DA",
+    "hover": "#F5F0EC",
+    "text": "#1C1410",
+    "muted": "#5C4F47"
+  }
+}
