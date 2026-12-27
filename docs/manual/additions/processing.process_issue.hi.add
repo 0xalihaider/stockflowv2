@@ -1,0 +1,75 @@
+=== 1
+##### Asal zindagi mein maqsad
+Grey kapra printer ya packer ke paas jata hai. Wahan hote hue bhi woh factory (ya client) ki malkiyat rehta hai.
+Record na ho to koi saabit nahi kar sakta ke processor ke paas kitna hai ya us ka bill kitna hona chahiye.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| Saved list | Issues, Open, Partly received ya Closed status ke saath |
+| Header | Process, processor, design, rate, dates, transport |
+| Cloth grid | Is lorry par thans ya printed lots |
+| Totals line aur calculated rows | Meters, cost sent, expected charge, grey stock pehle aur baad |
+=== 3
+##### Dhyan wale fields
+- **Process** pehle chunein: yeh tay karta hai kaunsa cloth stage chuna ja sakta hai aur allowed loss kitna hai.
+- **Rate** is processor aur process ke pichle rate se bharta hai. Check karein: receipt isi se bill banati hai.
+- **Charge Basis** tay karta hai rate kis se zarb ho: bheje meters, mile meters, pieces, ya ek lump sum.
+- Line ka **Meters** sab bhejne ke liye khali chhora ja sakta hai. Grey than hamesha poora jata hai.
+=== 4
+| Button | Natija |
+|---|---|
+| Pick cloth... | Ek saath kai items tick karein; OK se lines banti hain |
+| Add line / Remove line | Fi line ek cloth item |
+| Save | Kapra At processor mein |
+| Print challan | Delivery kaghaz, bina rate ya amount |
+| Cancel entry | Kapra wapas; receipt ban chuki ho to inkaar |
+=== 5
+##### Walk-through [R]
+1. New; Process, phir Processor chunein.
+2. **Pick cloth...**, paanch thans tick, OK.
+3. Rate 30 aur basis check; vehicle aur driver likhein.
+4. Meters Sent 500 aur Expected charge 14,100 se 15,000 parhein.
+5. Save, phir **Print challan**.
+
+Save ke baad: Grey cloth −500 m; At processor +500 m; issue status Open; abhi kuch dena nahi.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Meters Sent | Line meters ka jama |
+| Cost Sent | Lines ki cloth cost ka jama; koi cost na maloom ho to khali |
+| Expected charge to | Bina loss Rate × quantity |
+| Expected charge from | Allowed loss ke baad Rate × quantity |
+| Expected Back | Khali ho to Date + process ke normal din |
+
+##### Saare checks (source: `ProcessIssue.build`)
+| Check | Message |
+|---|---|
+| Design isi process ka | `design_id: is a design of another process` |
+| Dates | `expected_back: is before the date sent`; `date: is before <no> was made` |
+| Kapra chuna, ek baar | `lines: choose the cloth to send`; `item_id: is on the list twice` |
+| Stage allowed | `<no>: this process does not take <stage> cloth` |
+| Stock | `<no> is not in stock`; `meters: <no> has only <n> m` |
+| Grey than poora | `<no> is sent whole: split the than first (Than Tools)` |
+| Client ki ijazat | `<no>: its Job Work Order does not allow processing` |
+| Ek owner | `lines: one entry sends the cloth of one owner` |
+| Warning | `this processor still holds cloth older than <n> days: ...` |
+=== 8
+Har line ki do movements: Grey cloth ya Printed se bahar, At processor mein andar (processor aur issue ke tag ke
+saath). Na bill, na ledger line.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Printed lot ka hissa bhejna | Ijazat | [S] |
+| Ek owner ki mili-juli qualities | Ijazat; receipt poochhti hai kaunsi quality wapas aayi | [S] |
+| PC ko rate nahi mila | Receipt par bill server nikalta hai | [S] |
+=== 14
+Is screen mein koi defect nahi mila. Verify nahi: runtime par client cloth, kaghaz par printing.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Bhejna, inkaar, cancel inkaar, challan PDF [R] |
+| Server, doosre roles, asli printer | Verify nahi hua |
+| Fully Verified | **Nahi** |

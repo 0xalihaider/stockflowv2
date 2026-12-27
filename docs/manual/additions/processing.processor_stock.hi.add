@@ -1,0 +1,49 @@
+=== 1
+##### Asal zindagi mein maqsad
+Processor ko paisa dene se pehle, ya kapra late ho to, malik poochhta hai: humne kya bheja, kya wapas aaya, ab bhi
+wahan kya hai, aur kab se? Yeh view jawab deta hai aur processor ko dikhane ke liye statement print karta hai.
+=== 2
+##### Screen ke hisse
+Filter bar (processor, **Only cloth still out**, search), table, export aur print buttons, aur overdue ginti. Form
+nahi: yahan kuch likha nahi jata.
+=== 3
+##### Row kaise parhein
+Har row ek issue hai. Good se Still at Processor tak ki quantities ka jama Sent ke barabar hona chahiye. **Days
+out** issue date se ginta hai.
+=== 4
+| Control | Natija |
+|---|---|
+| Processor dropdown | Ek processor ki rows |
+| Only cloth still out | Khatam issues chhupata hai |
+| Print statement | Chune processor ka statement |
+| Search, Columns, Excel, PDF, Print | Aam list tools |
+| Double-click | Issue kholta hai |
+=== 5
+##### Walk-through [R]
+1. Stock at Processors kholein. 2. Processor chunein. 3. Overdue rows dekhein. 4. Double-click se issue check
+karein. 5. **Print statement** aur processor se milaan karein.
+=== 7
+| Value | Rule |
+|---|---|
+| Still at Processor | Sent − Good − Rejected − Returned − Fents − Loss |
+| Days out | Aaj − issue date |
+| Overdue | Ab bhi bahar aur din `processing_alert_days` setting se zyada |
+| Status | Closed, Partly received, Open |
+| Processor ke baghair print | `Choose a processor first` |
+=== 8
+Sirf parhta hai: na local likha jata hai, na queue, na server par jata hai.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Cancel hui receipt | Us ki quantities row se nikal jati hain | [S] |
+| Over-receipt | Still at Processor wohi jo movements dein | [NV] |
+| Approval pending receipt | Approve hone tak stock par asar nahi | [S] |
+=== 14
+Koi defect nahi mila. View sab kuch ek query mein parhta hai; bare data par speed nahi naapi.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Teen issues, statement PDF [R] |
+| Kaghaz ka layout, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

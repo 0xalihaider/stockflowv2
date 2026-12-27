@@ -1,0 +1,75 @@
+=== 1
+##### Real-world purpose
+Grey cloth goes out to a printer or a packer. It stays the factory's (or the client's) property while it is there.
+Without a record, nobody can prove how much a processor holds or what their bill should be.
+=== 2
+##### The screen in parts
+| Part | What it is for |
+|---|---|
+| Saved list | Issues with Open, Partly received or Closed status |
+| Header | Process, processor, design, rate, dates, transport |
+| Cloth grid | The thans or printed lots on this lorry |
+| Totals line and calculated rows | Meters, cost sent, expected charge, grey stock before and after |
+=== 3
+##### Fields that need care
+- **Process** must be chosen first: it limits which cloth stages can be picked and sets the allowed loss.
+- **Rate** is filled from the last rate of this processor and process. Check it: the receipt bills from it.
+- **Charge Basis** decides what the rate multiplies: meters sent, meters received, pieces, or a single lump sum.
+- **Meters** on a line may be left blank to send all. A grey than always goes whole.
+=== 4
+| Button | Result |
+|---|---|
+| Pick cloth... | Tick several items at once; OK adds them as lines |
+| Add line / Remove line | One cloth item per line |
+| Save | Cloth moves to At processor |
+| Print challan | Delivery paper without rate or amount |
+| Cancel entry | Cloth returns; refused once a receipt exists |
+=== 5
+##### Walk-through [R]
+1. New; choose Process, then Processor.
+2. **Pick cloth...**, tick five thans, OK.
+3. Check rate 30 and basis; add vehicle and driver.
+4. Read Meters Sent 500 and Expected charge 14,100 to 15,000.
+5. Save, then **Print challan**.
+
+After saving: Grey cloth −500 m; At processor +500 m; issue status Open; nothing owed yet.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Meters Sent | Sum of line meters |
+| Cost Sent | Sum of the cloth cost of the lines, blank when any cost is unknown |
+| Expected charge to | Rate × quantity with no loss |
+| Expected charge from | Rate × quantity after the allowed loss |
+| Expected Back | Date + process normal days, when blank |
+
+##### All checks (source: `ProcessIssue.build`)
+| Check | Message |
+|---|---|
+| Design of this process | `design_id: is a design of another process` |
+| Dates | `expected_back: is before the date sent`; `date: is before <no> was made` |
+| Cloth chosen, once | `lines: choose the cloth to send`; `item_id: is on the list twice` |
+| Stage allowed | `<no>: this process does not take <stage> cloth` |
+| Stock | `<no> is not in stock`; `meters: <no> has only <n> m` |
+| Grey than whole | `<no> is sent whole: split the than first (Than Tools)` |
+| Client permission | `<no>: its Job Work Order does not allow processing` |
+| One owner | `lines: one entry sends the cloth of one owner` |
+| Warning | `this processor still holds cloth older than <n> days: ...` |
+=== 8
+Per line, two movements: out of Grey cloth or Printed, into At processor tagged with processor and issue. No bill and
+no ledger line.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Printed lot sent in part | Allowed | [S] |
+| Mixed qualities of one owner | Allowed; the receipt asks which quality came back | [S] |
+| PC was not sent the rate | Bill is worked out on the server at receipt | [S] |
+=== 14
+No defect was found in this screen. Not verified: client cloth at runtime, paper printing.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Send, refusals, cancel refusal, challan PDF [R] |
+| Server, other roles, real printer | Not verified |
+| Fully Verified | **No** |

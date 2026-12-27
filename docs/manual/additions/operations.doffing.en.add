@@ -1,0 +1,66 @@
+=== 1
+##### Real-world purpose
+Doffing is the moment cloth becomes a countable thing. Before it, the factory has meters on a loom; after it, a
+numbered roll with a grade, an owner and the workers who made it. Sales, processing and wages all start from this
+record.
+=== 2
+##### The screen in parts
+List of thans; form with loom, meters, grade, weight and split; share grid (Manual % only); **Print label**.
+=== 3
+##### Fields that need care
+- **Meters**: the measured length of the roll, including any part woven from the previous beam.
+- **Grade** decides price and, with contract pay, the rate.
+- **Previous beam / Meters from previous beam**: only when the roll started on the beam that ran out.
+- **Split Method**: *By shift meters* (each weaver's share of logged meters since the last doff), *Equal*, or
+  *Manual %*. A weaver given 0% needs a reason.
+=== 4
+| Control | Result |
+|---|---|
+| Save | Creates the than, posts stock and earnings |
+| Print label | Label for the saved than |
+| Add line / Remove line | Manual % shares only |
+| Cancel entry | Removes the than; refused when it was used later |
+=== 5
+##### Walk-through [R]
+1. Choose the loom. 2. Type the measured meters (25). 3. Choose grade A. 4. Read the shares (Akram 100%). 5. Save and
+print the label.
+
+After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Measured GSM | Weight kg × 1000 ÷ (meters × width in inches × 0.0254) |
+| Bana leaving the loom | Meters of the current beam × bana lbs per meter |
+| Current beam meters | Meters − meters from previous beam |
+| Each share | By shift meters, equal, or typed percent (total 100) |
+
+##### All checks (source: `Doffing.build`, `_crossed_from`, `_tana`)
+| Check | Message |
+|---|---|
+| Previous meters smaller | `prev_meters: must be less than the than's meters` |
+| Previous beam is the one before | `is not the beam this loom ran just before` |
+| Same quality, owner, order | `has a different quality, owner or order: doff it as its own than` |
+| New beam has no than yet | `the new beam already has a than, so this one does not cross` |
+| Not more than the beam holds | only the Owner can confirm it |
+| Warnings | doffed above Daily Production; GSM off by more than `gsm_alert_pct`; `no weaver is recorded for this loom: nobody earns for this than` |
+=== 8
+Than (view `than`), Grey cloth +, On loom − (only what production did not post), On loom bana −, weft waste if set to
+be taken at doffing, weaver earnings.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Roll across two beams | Meters split between the two loads | [S] |
+| Weight check switched off | Old recorded weights are kept | [S] |
+| Production switched off | Doffing alone posts the warp used | [S] |
+| Meters already paid through production | Only the unpaid meters are paid | [S] |
+=== 14
+Three tests in `test_doffing_v3.py` failed on 27-12-2026 because of the new weaving warnings in uncommitted work; not
+fixed by this documentation task. Than cost stays empty until the Cost Sheet (PD-04).
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Single-weaver doff, warning, cancel refusal [R] |
+| Crossed beam, manual split, label printer, server | Not verified |
+| Fully Verified | **No** |

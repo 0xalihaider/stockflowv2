@@ -1,0 +1,30 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| By Quality meters | Sum of Grey cloth movements per quality, grade, owner |
+| Than count | Only thans with meters left |
+| Where-Is columns | Balance of each processing stage per quality and owner |
+=== 8
+| Step | What happens |
+|---|---|
+| 1. Choose tab and filter | Owner, Quality, Up to |
+| 2. Read | `stock.py` and `cloth.py` read thans, lots and movements |
+| 3. Show | Tables; double click opens history; no write |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Processed, split or fent than | Shows Adjusted out (F4) | [R] |
+| Sold waste | Row with blank quality in Where-Is (F5) | [R] |
+| Processing off | Only grey views | [S] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new movement that takes cloth | `than_status`, or the than shows Adjusted out |
+| Grades | By Quality grouping, sales pickers |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

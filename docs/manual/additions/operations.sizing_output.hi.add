@@ -1,0 +1,82 @@
+=== 1
+##### Asal zindagi mein maqsad
+Sizing unit beams wapas bhejta hai, aksar ek se zyada lorry mein, kuch bacha yarn aur bill ke saath. Factory ko
+jaanna hota hai kaunse beams aaye, kitna yarn gayab hua (wastage) aur kitna dena hai. Yeh entry Sizing Input ke
+order ka hisaab karti hai.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| Sizing Input dropdown | Jis open order ki receipt hai |
+| Header | Wapas yarn, close box, claim, bill aur due date |
+| Beam grid | Har physical beam ki ek row |
+| Form ke neeche alerts | Der se open orders |
+=== 3
+##### Dhyan wale fields
+- **Close Sizing Input?** Tick ho to jo na beam mein hai na wapas, woh wastage ban jata hai aur aur receipts qabool
+  nahi. Aaye beams order ki tadad tak pohanchen to app khud tick karti hai; aur yarn ya beams aane hon to badlein.
+- **Sizing Bill** expected amount se bharta hai. Unit ka asal figure likhein; farq par warning hoti hai, inkaar
+  nahi.
+- **Claim unreturned yarn** sirf band karne wali receipt par jahan wastage ho.
+- Beam ka **weight** aur **length** beam-mein-yarn ka figure banate hain, is liye beam ticket se parhein.
+=== 4
+| Control | Natija |
+|---|---|
+| Add line / Remove line | Har beam ki ek row |
+| Close box | Band karwata ya rokta hai |
+| Claim box aur Claim Amount | Sizing unit ke khilaf Debit Note |
+| Save / New / Cancel entry | Cancel beams hatata aur At sizing bahaal karta hai; beam istemal ho chuka ho to inkaar |
+=== 5
+##### Walk-through [R]
+**Maqsad:** 500 lbs wale order ke dono beams lena, 38 lbs yarn wapas.
+
+1. **New**; Sizing Input chunein.
+2. Do dafa **Add line**: beam number, ends, length, weight.
+3. Returned Yarn mein 38. 2 mein se 2 beams aa gaye is liye close box on hai.
+4. Wastage (13.19 lbs, 2.64%) aur bill (40,000) check karein.
+5. **Save**.
+
+Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs (sizing); unit ko 40,000 dena hai.
+
+**Part receipt:** abhi ek beam lein aur box off rakhein. Band karne wali receipt tak wastage post nahi hota.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Beam mein yarn | Ends × Length × 1.0936 ÷ (840 × Count) |
+| Size pickup % | (Beam wazan − beam mein yarn) ÷ beam mein yarn × 100 |
+| Wastage (close par) | Bheja − is aur pehli receipts ke saare beams mein yarn − saara wapas |
+| Wastage % | Wastage ÷ Bheja × 100 |
+| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per lb) |
+| Expected bill | Rate × charged quantity |
+| Claim amount (khali) | Wapas na aaye lbs × lot cost per lb |
+
+##### Saare checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
+| Check | Message |
+|---|---|
+| Order open ho | `input_id: <no> is closed: everything has been received` |
+| Beam ho ya close | `beams_in: add a beam, or close the order` |
+| Bheje se zyada nahi | `returned: yarn in beams and returned is more than was sent` |
+| Beam number naya ho | `beam_no: beam <no> is already used: add a suffix, such as <free>` |
+| Claim ke liye wastage | `claim_unreturned: there is no unreturned yarn to claim: close the order with wastage` |
+| Cost na maloom ho to amount | `claim_amount: type the amount to claim` |
+| Warnings | wastage `sizing_wastage_alert_pct` se upar; bill expected se alag; order `sizing_open_alert_days` se zyada open; beams par weaving checks |
+=== 8
+Movements (source `sizing_out`): At sizing −, har beam par Beams ready +1, Tana store + (wapas), Waste + (sizing).
+Bill aur supplier ledger credit; pehle ke advance lagte hain, claim rok kar. Views `beam` aur `sizing_order`.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Do units ka same beam number | Khali suffix bata kar inkaar | [S] |
+| PC ko rate nahi mila | Bill server par nikalta hai | [S] |
+| Order par kai lots | Istemal, wapas aur waste wazan lot ba lot, pehli line pehle | [S] |
+| Band karne wali receipt | Order ki pehli receipts lock | [S] |
+=== 14
+Koi defect nahi mila. Verify nahi: runtime par claim, alert list, server upload.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Poori receipt aur closed order [R] |
+| Server, printing, doosre roles | Verify nahi hua |
+| Fully Verified | **Nahi** |

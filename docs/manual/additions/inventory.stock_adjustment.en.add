@@ -1,0 +1,25 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Difference | Counted − system quantity |
+| System quantity | Balance of that item, place and owner, calculated at save time |
+| Waste shortage | Taken from the oldest waste first |
+| Checks | `adjust_reason: required`; `is the same as the system quantity`; `is not a lot of this store`; `was not sent on that issue` |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Editing an old entry | Difference is recalculated against today (F1, PD-99) | [R] |
+| Not the Owner | Refused | [R] |
+| Counted equals system | Refused | [R] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new stock place | Place list, system-quantity filters, server function |
+| Edit behaviour | Needs a business decision first (PD-99) |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

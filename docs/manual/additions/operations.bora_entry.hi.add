@@ -1,0 +1,188 @@
+=== 1
+##### Asal zindagi mein maqsad
+Gate par yarn ke bags aur supplier ka bill ya challan le kar lorry aati hai. Teen cheezen ek saath record karni
+hoti hain: **kya aaya** (lots aur wazan), **hum ne kitna dena hai** (bill) aur **kitna de chuke**. Ek Bora Entry
+teeno karti hai, is liye store ki book aur supplier ka khata alag alag nahi ho sakte.
+
+Job-work client ke liye wohi lorry aisa yarn laati hai jo **hamara nahi**: woh client ke naam stock hota hai aur
+koi bill nahi banta.
+
+##### Module mein jagah
+Bora Entry silsile ki shuruaat hai: **Bora Entry** → Sizing Input → Sizing Output → Beam Loading → Daily
+Production → Doffing. Is se side raaste: Yarn Purchase Return (yarn wapas bhejna), Bana Issue (loom ko weft), Yarn
+Use Change aur Waste reuse (Inventory).
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| List (bayen) | Har saved entry. Search, From, To, Party aur Status se chhoti hoti hai |
+| Header form (dayen, upar) | Poori delivery ki baatein: kaun, kab, kis ka yarn, transport, paisa |
+| Line grid | Har lot ki ek row |
+| Grid ke neeche totals aur summary rows | Khud calculate hote hain; kuch type nahi karna |
+| Photo | Supplier ke bill ya kante ki slip ki tasveer |
+| Buttons | Save, New, Cancel entry, Add line, Remove line |
+=== 3
+##### Har field ka matlab aur bharne ka tareeqa
+| Field | Kaise bharein | Kyun zaroori |
+|---|---|---|
+| Date | Jis din yarn aaya, type karne wala din nahi | Credit days aur lot ki umar yahin se shuru hoti hai |
+| Supplier | Party chunein. Na ho to pehle Masters > Parties mein banayein. Client yarn ke liye sirf Job Work Client qabool hai | Paisa aur malkiyat isi party se jurti hai |
+| Owner | Khareede yarn ke liye **Own** rehne dein. Yarn client ka rahe to **Client (job work)** | Ghalat chunao se factory ko aisa stock aur bill milta hai jo nahi hona chahiye |
+| Job Work Order | Sirf client yarn ke liye. Client ka open order chunein | Yarn ko order se jorta hai, reconciliation aur client return ke liye |
+| Invoice No | Supplier ka bill ya challan number bilkul waisa likhein | Supplier ke kaghaz se yahi ek rishta hai. App repeat **check nahi karti** (PD-98) |
+| Vehicle No, Driver Name, Driver Phone | Lorry se | Jhagre mein hawala |
+| Credit Days | Party ke din lagane ke liye khali chhorein | Due Date aur Payables isi se |
+| Paid Now | Sirf abhi haath mein diya paisa | Asli payment banti hai; wohi paisa Make Payment mein dobara na dalein |
+| Paid From | Istemal hua cash ya bank account | Us account ka balance kam hota hai |
+| Claim from supplier | Jab kam wazan supplier se katna ho to tick | Debit Note banta hai jo aap ka dena kam karta hai |
+| Notes | Jo yaad rakhne layaq ho | Free text |
+| Yarn Type, Count | Bag ke label se | Count tay karta hai lot kis sizing aur quality ke kaam ka hai |
+| Use | **Tana** (warp) ya **Bana** (weft) | Store tay hota hai, aur sirf Tana lots sizing ja sakte hain |
+| Lot No | Agla T-### ya B-### ke liye khali chhorein, ya apna likhein | Baad ki har entry lot ko isi number se chunti hai |
+| Bags, lbs/Bag | Aaye bags; ek bag ka wazan | Bill lbs banta hai, jis ke paise lagte hain |
+| Weighed lbs | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
+| Rate per 10 lbs | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
+=== 4
+##### Har control
+| Control | Kab | Natija |
+|---|---|---|
+| Add line | Har lot ke liye ek baar | Khali row; type karte hi totals badalte hain |
+| Remove line | Ghalti se bani row | Row sirf form se hat-ti hai |
+| Save | Form poora ho | Validation, warnings, phir ek transaction |
+| New | Agli delivery shuru karni ho | Form saaf; jo save nahi hua woh chala jata hai |
+| Cancel entry | Entry honi hi nahi chahiye thi | Stock, bill aur ledger ulta; record rehta hai; reason zaroori |
+| Dropdowns | Supplier, Owner, Job Work Order, Paid From, Yarn Type, Use | Sirf sahi records dikhte hain |
+| Claim from supplier | Kam wazan | Checkbox; kuch kam na ho to inkaar |
+| Photo | Bill lagana | Entry ke saath save |
+| List row click | Entry parhna | History aur Effects wala Detail View |
+
+##### Line level par behaviour
+- Bags, lbs/Bag ya Weighed lbs type karte hi Bill lbs aur Short / Excess dobara calculate hote hain.
+- Weighed lbs khali chhora jaye to Bill lbs ke barabar save hota hai. Entry dobara kholne par box phir khali
+  dikhta hai, is liye Bags badalne se wazan bhi badalta hai.
+- Do lines mein same yarn aur count ho sakta hai; phir bhi woh alag numbers wale alag lots hain.
+- Har line ka ek chhupa identifier hota hai. Edit wohi identifier rakhta hai, is liye baad ki entries lot se juri
+  rehti hain.
+=== 5
+##### Asli figures ke saath walk-through [R]
+**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 lbs par udhaar deta hai.
+
+1. **New** dabayein. Delivery date rakhein aur supplier chunein. Owner Own rahega.
+2. Pehle list mein Invoice No dhoondein, phir type karein.
+3. **Add line**: Cotton, count 30, Tana, 5 bags. lbs/Bag khali (100) ho to Bill lbs 500 dikhta hai.
+4. Rate 3000 type karein. Line amount 500 ÷ 10 × 3000 = 150,000.
+5. Bana ke liye inhi figures se dobara **Add line**.
+6. **Save** dabayein. Natija: do lots, Tana store +500 lbs, Bana store +500 lbs, supplier ko 300,000 dena hai.
+
+**Doosri soorat, kam wazan:** ek lot kante par 480 lbs nikla. Weighed lbs mein 480 likhein. Save par warning aati
+hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 lbs ×
+300 = 6,000 ka Debit Note DN-001 banta hai.
+
+**Doosri soorat, client yarn:** Owner = Client, client aur order chunein, rate 0 rehne dein. Stock client ke naam;
+na bill, na ledger line.
+
+##### Save ke baad
+List naya number dikhati hai. Payables mein bill due date ke saath. Yarn Stock mein lots. Entry upload queue mein
+online hone tak intezar karti hai.
+=== 6
+##### Rules aise kyun hain
+- Supplier ko **billed** wazan ke paise milte hain; store mein **tola hua** wazan hota hai. Dono rakhne se claim ho
+  sakta hai aur stock sachha rehta hai.
+- Client yarn ka rate nahi kyun ke factory us ke paise nahi deti; rate dalne se stock value aur qarz phool jate.
+- Advance sirf tab lagta hai jab abhi kuch na diya ho, aur claim ki raqam us se rok li jati hai.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Bill lbs | Bags × lbs/Bag |
+| Short / Excess | Weighed lbs − Bill lbs |
+| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
+| Rate per lb | Rate per 10 lbs ÷ 10 |
+| Lot ki cost per lb | Amount ÷ Weighed lbs |
+| Claim | Kam wali lines ka total: short lbs × Rate per 10 lbs ÷ 10 |
+| Due Date | Date + Credit Days |
+
+Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+
+##### Saare checks (source: `BoraEntry.build`)
+| Check | Message |
+|---|---|
+| Kam az kam ek line | `lines: add at least one line` |
+| Job Work Order client yarn se mile | `order_id: is not this client's order` |
+| Apne yarn ka rate ho | `rate_per_10: our own yarn needs a rate` |
+| Client yarn ka rate na ho | `rate_per_10: job work yarn has no rate` |
+| Lot number naya ho | `lot_no: lot <no> is already used` |
+| Paid Now bill se zyada na ho | `paid_now: cannot be more than the bill (<amount>)` |
+| Claim ke liye apna kam yarn chahiye | `claim_supplier: there is no short weight of our own yarn to claim` |
+| Setting on ho to payment ka haq | `Your role cannot make payments; leave Paid Now empty` |
+| Sirf warning: wazan ka farq tolerance se zyada | `lot <no>: weighed <w> lbs against <b> billed, short\|excess <d> lbs` |
+=== 8
+**Ek Save kya likhta hai** [S]
+| Record | Kab |
+|---|---|
+| `document` (lines `data` ke andar) | Hamesha |
+| `stock_movement`, har line ka ek | Hamesha |
+| `bill` aur `ledger_line` (supplier credit) | Bill 0 se upar |
+| Payment aur `cash_line` | Paid Now 0 se upar |
+| `bill_allocation` | Payment ya advance lage |
+| Debit Note | Claim tick ho |
+| `gatepass` | Sirf jab legacy gatepasses on hon |
+| `outbox`, audit log | Hamesha |
+
+**Aage kaun parhta hai:** view `yarn_lot` Sizing Input, Daily Production, Bana Issue, returns aur Yarn Stock ko
+data deta hai.
+=== 10
+##### Rishtey
+| Module | Rishta |
+|---|---|
+| Masters | Parties, accounts, settings (bag wazan, tolerance) |
+| Operations | Lots Sizing Input, Daily Production, Bana Issue mein; wapsi Yarn Purchase Return se |
+| Inventory | Yarn Stock, Use Change, Stock Adjustment |
+| Finance | Payables, Party Ledger, Cash and Bank |
+| Reports | Purchase aur stock ke figures |
+=== 11
+##### Fail hone par kya hota hai
+Refuse hua Save kuch nahi likhta. Message form ke neeche field ke naam ke saath aata hai. Warning **Save anyway?**
+kholti hai; No kehne par form waisa hi rehta hai. Baad mein server upload refuse kare to entry Sync Conflicts mein
+aati hai aur wahin hal hoti hai.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Save do dafa dabaya | Sirf ek entry: form ka ek hi `post_id` | [S] |
+| Tola Bill se zyada (excess) | Stock excess leta hai, bill wohi, tolerance se upar warning | [S] |
+| Wohi supplier invoice do dafa | Dono save; Known Issues dekhein | [R] |
+| Lot ka hissa istemal hone ke baad Bags edit | Baad ki entry bina stock reh jaye to inkaar | [S] |
+| Supplier ka advance ho | Paid Now 0 ho to naye bill par lag jata hai | [S] |
+| Offline | Local save, baad mein upload | [S] |
+| Bina PC code do PC offline | Same entry number mumkin; server doosre ko refuse karta hai | [S] |
+=== 13
+##### Aur scenarios
+| # | Kya karein | Kya ho |
+|---|---|---|
+| 7 | Bina lines Save | `lines: add at least one line` |
+| 8 | Do lines ka same Lot No | Doosri refuse |
+| 9 | Wohi Invoice No dobara | Save ho jata hai (maujooda behaviour, PD-98) |
+| 10 | Paid Now bill se zyada | Bill amount ke saath inkaar |
+=== 14
+| ID | Masla | Status |
+|---|---|---|
+| PD-98 | Dobara wohi supplier invoice par koi warning nahi | Open; behaviour nahi badla |
+
+Limitations: Bora challan print nahi hota; sirf lists print hoti hain; shared PC par doosre user ki queued entries
+us ke sign in tak intezar karti hain.
+=== 15
+##### Is screen ko badalne se pehle
+| Agar badlein | Yeh bhi dekhein |
+|---|---|
+| Line ki koi key | View `yarn_lot`, `private.doc_bora_entry`, `next_lot_no`, returns, purani entries |
+| Amount formula | Bill, ledger, claim, purchase return, sizing claim |
+| Tolerance rule | Warning text, tests, Settings help |
+| Duplicate rule lagana | Pehle business faisla chahiye; local service aur server ek jaise hon |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Haan, main aur error cases [R] |
+| Screen dekhi | Owner ke screenshots [U] |
+| Server, doosre roles, printing | Verify nahi hua |
+| Fully Verified | **Nahi** |

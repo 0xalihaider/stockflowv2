@@ -1,0 +1,22 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Limit | Not above the lot's balance in the from store |
+| From store | Always the other one than Move to |
+| Checks | `change_reason: required`; `lbs: only <n> lbs of this lot are in the <use> store` |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Client lot | Stays the client's | [S] |
+| Moved yarn already used | Cancel expected to be refused | [NV] |
+=== 15
+| If you change | Also check |
+|---|---|
+| Lot use rules (`used_as`) | Sizing lot list, bana lot list, waste reuse, adjustment |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

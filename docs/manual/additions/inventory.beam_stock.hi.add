@@ -1,0 +1,29 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Meters of Tana Left | Ready ki poori length; load ho to On loom movements ka jama |
+| Expected Cloth Left | Bache meters ÷ (1 + tana crimp) |
+=== 8
+| Qadam | Kya hota hai |
+|---|---|
+| 1. Filter | Owner, Lot, Quality, Count |
+| 2. Parhna | `stock.beam_stock()` `beam`, `beam_load` aur movements parhta hai |
+| 3. Dikhana | Har beam ki ek row; kuch likha nahi jata |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Finished beam | 0 m ke saath list mein | [R] |
+| Opening beam | Source Direct Receipt dikhta hai | [R] |
+| Quality ke baghair beam | Crimp Settings se | [S] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Quality ka tana crimp | Purane beams ka Expected Cloth Left badal jata hai |
+| Beam statuses | Loading, board aur yeh filter |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

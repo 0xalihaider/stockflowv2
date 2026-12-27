@@ -1,0 +1,58 @@
+=== 1
+##### Asal zindagi mein maqsad
+Bohat bunai doosron ke liye hoti hai: client yarn bhejta hai, factory fee par bunti hai. Order muahida hai aur woh
+folder jo client ka maal delivery ya wapsi tak hamare maal se alag rakhta hai.
+=== 2
+##### Screen ke hisse
+Status wali order list; order form; saved order par **Return yarn to client**.
+=== 3
+##### Dhyan wale fields
+- **Conversion Rate** aur **Basis** mil kar delivery bill tay karte hain. Per-pick rate quality ke PPI se zarb hota
+  hai; per-meter nahi.
+- **Allowed Wastage %** woh nuqsan hai jo client qabool karta hai.
+- Client ka kapra print ya pack bhejne se pehle **Processing by us allowed?** tick hona chahiye.
+- **Closed** sirf tab jab client ka kuch na bacha ho.
+=== 4
+| Control | Natija |
+|---|---|
+| Save | Order banata ya badalta hai (istemal mein hote hue bhi) |
+| Return yarn to client | Is order ka return form |
+| Cancel entry | Doosri entries order istemal kar lein to inkaar |
+| New | Khali form |
+=== 5
+##### Walk-through [R]
+**Maqsad:** client ke liye 0.45 par 1,000 m bunna.
+
+1. New; client aur quality, meters 1000, rate 0.45, basis. Save (JW-001).
+2. Yarn aane par: Owner = Client aur is order ke saath Bora Entry.
+3. Sizing ya beams, load, bunai, doff: sab client ka rehta hai.
+4. Bill Job Work Delivery (Sales) se.
+5. Bacha yarn wapas: order kholein, Return yarn to client, lot, lbs, reason (100 lbs se CYR-001 bana).
+6. Kuch na bache to **Closed** tick.
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Status | Closed; warna delivered meters order tak pohanchen to Delivered; Partly delivered; Open |
+| Wastage default | Setting `wastage_pct` |
+| Basis default | `pick_` + setting `pick_rate_unit` |
+| Istemal ke baad client fix | `party_id: yarn or cloth is already recorded on this order` |
+| Khali hone par hi band | `closed: the order still holds <n> lbs of the client's yarn and <m> m of cloth not delivered` |
+| Return | `lot_id: choose a yarn lot of this Job Work Order`; `lbs: only <n> lbs of lot <no> are in store`; reason zaroori |
+=== 8
+Order sirf apni `document` row save karta hai (view `job_order`). Return entry store se client ki malkiyat mein ek
+stock movement bahar post karti hai.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Processing allowed nahi | Is order ke kapre ka Process Issue refuse | [S] |
+| Job work off | Order offer nahi hota; data mehfooz | [S] |
+| Order closed | Baad ki entries jo is ka naam lein refuse | [S] |
+=== 14
+Koi defect nahi mila. Har basis ki delivery billing Sales module mein likhi jayegi, abhi nahi likhi.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Order, client yarn andar, close inkaar, return [R] |
+| Delivery ke status, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

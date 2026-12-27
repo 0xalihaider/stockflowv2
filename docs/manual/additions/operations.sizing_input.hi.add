@@ -1,0 +1,86 @@
+=== 1
+##### Asal zindagi mein maqsad
+Warp yarn seedha loom par nahi charh sakta. Sizing unit us par size lagata hai aur beams par lapet-ta hai. Yeh
+entry us unit ko factory ka order hai aur saboot ke store se kitna yarn gaya. Bahar hote hue bhi yarn hamara hai,
+is liye **At sizing** naam ki jagah mein rehta hai aur beams wapas aane par hisaab hota hai.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| Status wali list | Kaunse order open ya closed hain |
+| Order header | Unit, quality, ends, beam length, beams ki tadad, rate |
+| Lot grid | Kaunse tana lots aur kitna kitna store se jata hai |
+| Calculated rows | Zaroori yarn, faltu ya kami, expected cloth, expected bill |
+| Print challan | Yarn ke saath bhejne wala Sizing Challan |
+=== 3
+##### Dhyan wale fields
+- **Quality** default ends aur expected cloth wala crimp tay karti hai.
+- **Total Ends**, **Beam Length** aur **No. of Beams** mil kar order ka zaroori yarn batate hain. Lorry jane se
+  pehle "yarn needed" check karein.
+- **Sizing Rate** aur **Rate Basis** woh bill tay karte hain jis ki Sizing Output tawaqqo karega. Rate khali ho to
+  party ka default rate.
+- Lot line ka **Weight** poore bags bhejne ke liye khali chhora ja sakta hai.
+=== 4
+| Control | Natija |
+|---|---|
+| Add line / Remove line | Har tana lot ki ek row |
+| Lot dropdown | Books se tana lots, page khud bharta hai |
+| Print challan | Saved entry ka Sizing Challan |
+| Save / New / Cancel entry | Module introduction jaisa; Cancel yarn Tana store mein wapas karta hai |
+
+##### Line level par behaviour
+Saari lines ka count, yarn type aur owner ek hona chahiye, kyun ke woh beams ka ek set banti hain. Beams aur wapsi
+aane par pehle pehli line se liya jata hai; bacha hua aakhri line leti hai.
+=== 5
+##### Walk-through [R]
+**Maqsad:** count 30 warp ke 500 lbs se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
+
+**Shuru karne se pehle:** Sizing Unit Parties mein ho; lot mein stock ho; quality bani ho.
+
+1. **New**; sizing party aur quality chunein (ends quality se bharte hain).
+2. Beam length 1080, beams 2, rate 20000, basis Per beam.
+3. **Add line**, lot T-031 chunein, weight 500 likhein.
+4. Figures parhein: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+5. **Save**, phir **Print challan** aur yarn ke saath bhejein.
+
+Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order Sizing Output mein open dikhta hai.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
+| Spare | Bheja wazan − Yarn needed |
+| Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
+| Expected bill | Rate × beams (per beam) ya Rate × bheje lbs (per lb) |
+
+##### Saare checks (source: `SizingInput.build`, `_lots`, `_order`)
+| Check | Message |
+|---|---|
+| Party Sizing Unit ho | `party_id: choose a Sizing Unit` |
+| Kam az kam ek lot | `lot_id: add a yarn lot` |
+| Sirf warp lots | `lot_id: only tana yarn is sized` |
+| Koi lot do dafa nahi | `lot_id: lot <no> is entered twice` |
+| Count, type, owner ek | `lot_id: the lots must have the same count, yarn type and owner` |
+| Stock kaafi ho | `weight: more than the lot balance (<n> lbs)` |
+| Beams poora number | `beams: a whole number` |
+| Order yarn wale client ka ho | `order_id: is not this client's order` |
+| Warning: yarn kam | `the yarn sent is <n> lbs short of what is needed` |
+=== 8
+Har lot ki movements (source `sizing_in`): Tana store −, At sizing +, jis par sizing party aur is entry ka tag hota
+hai. View `sizing_order` order aur status dikhata hai. Bill ya ledger row nahi.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Zaroorat se kam yarn | Warning ke baad save | [S] |
+| Alag job orders ke lots | Koi order khud nahi chunta | [S] |
+| Client yarn | Beams aur wapsi client ki rehti hai | [S] |
+| Receipt ke baad cancel | Pehle receipt cancel karni hogi | [S] |
+=== 14
+Koi defect nahi mila. Verify nahi: challan print, server upload.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Main case aur balance se zyada [R] |
+| Server, printing, doosre roles | Verify nahi hua |
+| Fully Verified | **Nahi** |

@@ -1,0 +1,83 @@
+=== 1
+##### Asal zindagi mein maqsad
+Yarn aane ke baad kharab, ghalat count ka ya faltu nikle to gari par wapas jata hai. Ek hi entry mein store se
+wazan kam ho aur supplier ke khate se us ki value ghate, aur maal ke saath challan jaye.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| List | Saved returns, Search, date, party aur status filters ke saath |
+| Form | Teen jure dropdowns (Supplier → Bora Entry → Lot), phir quantity aur reason |
+| Calculated rows | Wapas wazan, rate, amount |
+| Print challan | Saved entry par aata hai |
+=== 3
+##### Jure hue fields ka behaviour
+Pehle **Supplier** chunein. Phir **Against Bora Entry** us supplier ki entries dikhata hai, aur **Lot** chuni hui
+entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: lbs
+Returned khali chhorein to lbs = bags × lot ka lbs/Bag. Adhe bags ke liye lbs seedha likhein.
+=== 4
+| Control | Natija |
+|---|---|
+| Print challan | Saved entry ka return challan print |
+| Save | Validation, warnings, posting |
+| Cancel entry | Yarn store mein wapas; ledger debit aur bill allocation ulta |
+| New | Khali form |
+
+Lines nahi hain. Ek entry ek lot se wapsi karti hai.
+=== 5
+##### Walk-through [R]
+**Maqsad:** weft lot B-032 ke 50 lbs wapas bhejna.
+
+**Shuru karne se pehle:** supplier, woh Bora Entry jis par yarn aaya, wazan aur wajah maloom ho.
+
+1. **New** dabayein, date rakhein, supplier chunein.
+2. Bora Entry chunein, phir lot B-032.
+3. lbs Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
+4. Reason likhein; challan ke liye vehicle aur driver dalein.
+5. **Save**, phir **Print challan**.
+
+Save ke baad: Bana store −50 lbs; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| lbs (khali ho to) | Bags × lot ka lbs/Bag |
+| Return Amount | lbs × billed rate per lb |
+| Bill ke khilaf lagna | Return Amount aur bill balance mein se chhota |
+
+##### Saare checks (source: `YarnReturn.build`)
+| Check | Message |
+|---|---|
+| Bora Entry chuni ho | `entry_id: choose a Bora Entry` |
+| Apna yarn ho | `entry_id: is client yarn: use the Job Work yarn return` |
+| Isi supplier ki ho | `entry_id: is not this supplier's entry` |
+| Lot usi entry ka ho | `lot_id: choose a lot of this Bora Entry` |
+| Wazan 0 se upar aur store mein ho | `lbs: only <n> lbs of lot <no> are in store` |
+| Reason likha ho | `return_reason: required` |
+| Warning: cost is PC par nahi | `the return amount is worked out on the server` |
+| Warning: baqaye se zyada | `this is more than the bill still has to be paid; the rest is a supplier advance` |
+=== 8
+Ek stock movement (source `purchase_return`, minus), aur amount 0 se upar ho to supplier ledger debit aur bill
+allocation. Cash nahi hilta: paise mein refund mile to woh alag finance entry hai [kaunsi screen, NV].
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Lot ka hissa sizing ja chuka | Sirf store mein bacha hua wapas ho sakta hai | [S] |
+| Bill poora ada ho chuka | Allocation nahi; poori raqam supplier ke paas advance | [S] |
+| Lot ka rate na ho | Paisa post nahi hota | [S] |
+| Cost ka haq na rakhne wala user | Amount server post karta hai, warning ke saath | [S] |
+=== 13
+| # | Kya karein | Kya ho |
+|---|---|---|
+| 1 | 2 bags wapas, lbs khali, 100 lbs/Bag | 200 lbs bahar |
+| 2 | Client ki entry chunein | Refuse |
+| 3 | Poori payment ke baad return | Warning; advance |
+=== 14
+Is screen mein koi defect nahi mila. Verify nahi: kaghaz par challan ka layout.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Main case aur stock limit [R] |
+| Server, printing, doosre roles | Verify nahi hua |
+| Fully Verified | **Nahi** |

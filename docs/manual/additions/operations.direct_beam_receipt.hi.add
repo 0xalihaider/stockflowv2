@@ -1,0 +1,67 @@
+=== 1
+##### Asal zindagi mein maqsad
+Har beam hamare sizing order se nahi aata. Factory tayyar beam khareed sakti hai, ya client bunwane ke liye apna
+warp bhej sakta hai. Dono Beam Stock mein aane chahiye taake load ho sakein, aur sirf khareede beams qarz banate
+hain.
+=== 2
+##### Screen ke hisse
+Header (party, owner, order, quality, paisa, transport), beam grid jis mein har beam ka apna count, aur saved
+entries ki list.
+=== 3
+##### Dhyan wale fields
+- **From Party** default **Owner** tay karta hai: job work on ho aur party Job Work Client ho to Client, warna Own.
+- **Quality** beams ke default ends aur count deti hai.
+- **Rate per beam** ya **Amount**: khareede beam ke liye ek dein. Client beams ke liye dono khali.
+=== 4
+| Control | Natija |
+|---|---|
+| Add line / Remove line | Har beam ki ek row |
+| Save | Beams Beams ready mein; amount ho to bill |
+| Cancel entry | Beams aur bill ulta; beam load ho chuka ho to inkaar |
+| New | Khali form |
+=== 5
+##### Walk-through [R]
+**Maqsad:** 25,000 ka ek khareeda beam record karna.
+
+1. **New**; supplier aur quality chunein. Owner Own dikhta hai.
+2. **Add line**: beam number DB-1, ends, length, weight, count.
+3. Rate per beam 25000. Amount khud.
+4. **Save**.
+
+Save ke baad: Beams ready +1, supplier credit 25,000, party ke credit days baad due.
+
+**Client beams:** client chunein, paisa khali, Save: sirf stock.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Amount (khali) | Rate per beam × beams ki tadad |
+| Due Date | Date + party ke credit days |
+
+##### Saare checks (source: `DirectBeam.build`)
+| Check | Message |
+|---|---|
+| Client owner ko client party chahiye | `owner: the party is not a Job Work Client` |
+| Apne beams ko bechne wala chahiye | `party_id: choose a Supplier or Sizing Unit to buy beams from` |
+| Kam az kam ek beam | `beams_in: add a beam` |
+| Client beams par paisa nahi | `amount: a client's beams have no supplier bill` |
+| Beam number naya ho | `beam_no: beam <no> is already used: add a suffix, such as <free>` |
+| Warnings | `no rate or amount: no supplier bill is made`; `the amount is not the rate times the number of beams`; weaving checks |
+=== 8
+Har beam ki ek movement (source `beam_receipt`); khareede beams ke liye purchase `bill`, ledger credit aur advance
+ka istemal. View `beam`.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Amount rate × beams se alag | Warning ke baad save | [S] |
+| Party client bhi aur supplier bhi | Owner default Client; khareed ho to badlein | [S] |
+| Job work off | Owner default Own | [S] |
+=== 14
+Koi defect nahi mila. Verify nahi: client wali receipt runtime par.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Khareeda beam aur duplicate number [R] |
+| Server, doosre roles | Verify nahi hua |
+| Fully Verified | **Nahi** |

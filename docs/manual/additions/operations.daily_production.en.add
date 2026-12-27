@@ -1,0 +1,72 @@
+=== 1
+##### Real-world purpose
+At the end of every shift someone writes down what each loom wove, how much weft it used and how long it stood. That
+record drives loom efficiency, warp and weft consumption, wastage and weaver earnings.
+=== 2
+##### Two ways to enter
+| Way | Use |
+|---|---|
+| Shift grid | All loaded looms of one date and shift at once |
+| Entries tab / single form | One loom; correcting or cancelling; pick counter |
+
+![Entries](screenshots/daily_production_entries.png)
+=== 3
+##### Fields that need care
+- **Shift** must be right: one entry per loom, date and shift.
+- **Meters** is cloth woven in this shift only, not a running total.
+- **Bana Issued (lbs)** is weft taken from the store to the loom now, with its **Bana Lot**.
+- **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
+=== 4
+| Control | Result |
+|---|---|
+| Save shift | Each row with meters is saved as its own entry; rows with errors stay with the reason |
+| Save (single form) | One entry |
+| Cancel entry | Meters, weft and earnings reversed |
+
+The grid has no Add line: its rows are the looms that hold a beam.
+=== 5
+##### Walk-through [R]
+1. Open Daily Production; set Date and Shift.
+2. For each loom type Meters (30), Bana (6 lbs), Stop Min (60) and the reason.
+3. **Save shift**. Read any row that stayed and fix it.
+4. Result for that row: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Meters from pick counter | Pick counter ÷ (PPI × 39.37) |
+| Max meters | RPM × 60 ÷ (PPI × 39.37) × shift hours |
+| Efficiency % | Meters ÷ Max meters × 100 |
+| Running efficiency % | Same, over shift minutes − stop minutes |
+| Tana used | Meters × (1 + tana crimp) |
+| Bana expected | Meters × bana lbs per meter of the quality |
+| Picks | Meters × PPI (× 1.0936 when the pick rate is per yard) |
+
+##### All checks (source: `Production.build`)
+| Check | Message |
+|---|---|
+| Loom has a beam | `loom_id: there is no beam on this loom` |
+| One per shift | `shift: <loom> already has an entry for this date and shift` |
+| Within capacity | `meters: the loom cannot make more than <n> meters in this shift` |
+| Stop time | `stop_min: is longer than the shift` |
+| Weft lot | bana yarn, beam's count, beam's owner, within balance |
+| Warnings | more meters than the beam has left; whole shift stopped with meters; loom in Repair; pick counter differs; weft yarn type differs |
+=== 8
+Tana: On loom −. Weft: Bana store −, On loom bana +. Waste rows when weft wastage is set to be taken at entry. Weaver
+earnings (day rate, and meter rate where the pay event is production). View `production_row`.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Row without meters | Skipped | [S] |
+| Double-beam loom | One entry per beam | [S] |
+| Edit that changes the weaver or date | The old worker's day is covered again | [S] |
+| Stopped whole shift | No running efficiency | [S] |
+=== 14
+No defect was found. With the `daily_production` switch off, weft is recorded by Bana Issue instead.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Single entry figures [R] |
+| Grid partial-failure on screen, earnings amounts, server | Not verified |
+| Fully Verified | **No** |

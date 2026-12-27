@@ -1,0 +1,71 @@
+=== 1
+##### Asal zindagi mein maqsad
+Factory ke apne packing wale kapre ko tay lambai ke pieces mein kaat-te hain. Yeh entry meters wale rolls ko pieces
+mein gine jane wala stock banati hai aur wages ke liye har packer ka kaam likhti hai.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| Header | Date, packing spec, piece length, pieces, unit, fents, material |
+| Cloth grid | Liye gaye thans ya printed lots |
+| Packer grid | Kis ne kitne pieces pack kiye |
+| Calculated rows | Liye aur istemal hue meters, loss, costs |
+=== 3
+##### Dhyan wale fields
+- **Piece Length** tay karti hai pieces ko kitna kapra chahiye. Spec se bharti hai.
+- **Pieces Packed** pieces ki kul ginti hai, chahe lot cartons mein gina jaye.
+- **Fents** kaam ke chhote sire hain; baqi jo kam ho woh loss.
+- **Packer lines** sirf wages tay karti hain; stock nahi badaltin.
+=== 4
+| Button | Natija |
+|---|---|
+| Add line / Remove line (cloth) | Fi line ek cloth item |
+| Add line / Remove line (packers) | Fi line ek worker |
+| Save | Kapra bahar, packed lot aur fents andar, earnings |
+| Cancel entry | Sab ulta, jab tak lot istemal na hua ho |
+=== 5
+##### Walk-through [R]
+1. New; packing spec chunein (piece 2.5 m).
+2. Printed lot ke 200 m ki cloth line.
+3. Pieces 78, fents 4.
+4. Packers aur un ke pieces.
+5. Save karein. Printed −200; Packed +78 pieces; Fents +4; loss 1 m.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Meters Used | Pieces × piece length + fents |
+| Loss | Liye meters − istemal meters |
+| Lot cost per meter | (Cloth cost + material) ÷ istemal meters |
+| Lot cost per piece | Lot cost per meter × piece length |
+| Packer earning | Pieces × piece rate |
+
+##### Saare checks (source: `InhousePacking.build`)
+| Check | Message |
+|---|---|
+| Poore number | `pieces: whole numbers only`; `packers: whole numbers only` |
+| Poore units | `do not make whole <unit>: <n> pieces each` |
+| Kuch pack hua | `pieces: enter the pieces packed or the fents` |
+| Kapra kaafi | `the pieces and fents need more than the <n> m taken` |
+| Unit | `output_unit: choose pieces, packs, cartons or bales`; multi-unit off; spec mein packs per carton ho |
+| Cloth lines | chuni hui, do dafa nahi, stock mein, balance ke andar, grey than poora, client ki ijazat, ek quality, owner, design aur colour way |
+| Packers | `a worker is listed twice`; pack se zyada pieces; `no rate for <name> ... add a rate in Contract Rate Card` |
+| Warning | `<n> pieces are not given to any packer` |
+=== 8
+Grey ya Printed se kapra bahar, packed lot `PK-` aur fents lot `-F` andar, loss movement, packer earnings. Bill
+nahi.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Sirf fents, pieces nahi | Ijazat | [S] |
+| Contract pay off | Na earnings, na rate ki zaroorat | [S] |
+| Salary wala packer | Piece rate zaroori nahi | [NV] |
+=== 14
+Koi defect nahi mila. Verify nahi: runtime par multi-unit packing aur earning amounts.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Fents ke saath packing, inkaar [R] |
+| Multi-unit, earning amounts, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

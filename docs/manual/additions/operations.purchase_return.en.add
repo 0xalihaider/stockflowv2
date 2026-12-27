@@ -1,0 +1,84 @@
+=== 1
+##### Real-world purpose
+Yarn is found defective, of the wrong count or surplus after it was received. It goes back on a vehicle. The store
+must lose the weight and the supplier's account must be reduced by its value, in one entry, with a challan to travel
+with the goods.
+=== 2
+##### The screen in parts
+| Part | What it is for |
+|---|---|
+| List | Saved returns, with Search, date, party and status filters |
+| Form | Three linked dropdowns (Supplier → Bora Entry → Lot), then quantity and reason |
+| Calculated rows | Weight returned, rate, amount |
+| Print challan | Appears on a saved entry |
+=== 3
+##### How the linked fields behave
+Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
+the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
+leave lbs Returned blank, lbs = bags × the lot's lbs/Bag. Type lbs directly for part bags.
+=== 4
+| Control | Result |
+|---|---|
+| Print challan | Prints the return challan of the saved entry |
+| Save | Validation, warnings, posting |
+| Cancel entry | Yarn comes back to the store; the ledger debit and bill allocation are reversed |
+| New | Empty form |
+
+There are no lines. One entry returns from one lot.
+=== 5
+##### Walk-through [R]
+**Goal:** send 50 lbs of weft lot B-032 back.
+
+**Before you start:** know the supplier, the Bora Entry it arrived on, the weight and why.
+
+1. Press **New**, set the date, choose the supplier.
+2. Choose the Bora Entry, then lot B-032.
+3. Type 50 in lbs Returned. The rate (300) and amount (15,000) are worked out.
+4. Type the reason; add vehicle and driver for the challan.
+5. **Save**, then **Print challan**.
+
+After saving: Bana store −50 lbs; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| lbs (when blank) | Bags × lbs/Bag of the lot |
+| Return Amount | lbs × rate per lb as billed |
+| Set against the bill | The smaller of Return Amount and the bill balance |
+
+##### All checks (source: `YarnReturn.build`)
+| Check | Message |
+|---|---|
+| A Bora Entry is chosen | `entry_id: choose a Bora Entry` |
+| It is own yarn | `entry_id: is client yarn: use the Job Work yarn return` |
+| It is this supplier's | `entry_id: is not this supplier's entry` |
+| Lot belongs to it | `lot_id: choose a lot of this Bora Entry` |
+| Weight above 0 and in store | `lbs: only <n> lbs of lot <no> are in store` |
+| Reason given | `return_reason: required` |
+| Warning: cost not on this PC | `the return amount is worked out on the server` |
+| Warning: more than unpaid | `this is more than the bill still has to be paid; the rest is a supplier advance` |
+=== 8
+One stock movement (source `purchase_return`, negative), and, when the amount is above 0, one supplier ledger debit
+and a bill allocation. No cash moves: a refund received in money is a separate finance entry [NV for the screen used].
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Lot partly sent to sizing | Only what is still in the store can return | [S] |
+| Bill already fully paid | No allocation; the whole amount is an advance with the supplier | [S] |
+| Lot without a rate | No money is posted | [S] |
+| User without cost rights | Amount is posted by the server, with a warning | [S] |
+=== 13
+| # | Do | Expect |
+|---|---|---|
+| 1 | Return 2 bags, lbs blank, 100 lbs/Bag | 200 lbs out |
+| 2 | Choose a client's entry | Refused |
+| 3 | Return after full payment | Warning; advance |
+=== 14
+No defect was found in this screen. Not verified: challan layout on paper.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Main case and stock limit [R] |
+| Server, printing, other roles | Not verified |
+| Fully Verified | **No** |

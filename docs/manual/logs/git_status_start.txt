@@ -1,0 +1,67 @@
+ M OPEN_QUESTIONS.md
+ M docs/plan/ROADMAP.md
+ M docs/plan/SESSION_LOG.md
+ M packaging/linux/build.sh
+ M packaging/pyinstaller/stockflow.spec
+ M src/stockflow/app.py
+ M src/stockflow/domain/features.py
+ M src/stockflow/domain/settings.py
+ M src/stockflow/services/letterhead.py
+ M src/stockflow/services/masters.py
+ M src/stockflow/services/ops/direct_beam.py
+ M src/stockflow/services/ops/finance.py
+ M src/stockflow/services/ops/queries.py
+ M src/stockflow/services/ops/sales.py
+ M src/stockflow/services/ops/sizing.py
+ M src/stockflow/services/ops/weaving.py
+ M src/stockflow/services/reports/stock.py
+ M src/stockflow/ui/change_password.py
+ M src/stockflow/ui/field_help.py
+ M src/stockflow/ui/forms.py
+ M src/stockflow/ui/line_grid.py
+ M src/stockflow/ui/list_view.py
+ M src/stockflow/ui/main_window.py
+ M src/stockflow/ui/nav.py
+ M src/stockflow/ui/pages/document_page.py
+ M src/stockflow/ui/pages/finance.py
+ M src/stockflow/ui/pages/gate_register.py
+ M src/stockflow/ui/pages/master_page.py
+ M src/stockflow/ui/pages/payables.py
+ M src/stockflow/ui/pages/roles.py
+ M src/stockflow/ui/pages/settings.py
+ M src/stockflow/ui/pages/stock_page.py
+ M src/stockflow/ui/pages/users.py
+ M src/stockflow/ui/quality_info.py
+ M src/stockflow/ui/sign_in.py
+ M src/stockflow/ui/theme.py
+ M supabase/tests/allocation_lock_check.sh
+ M supabase/tests/feature_test.sql
+ M supabase/tests/pull_cursor_check.sh
+ M supabase/tests/settings_test.sql
+ M supabase/tests/stock_upgrade_check.sh
+ M tests/test_features.py
+ M tools/server_backup.sh
+ M tools/test_server_sql.sh
+?? .rtk/
+?? docs/manual/
+?? public/
+?? src/stockflow/branding.py
+?? src/stockflow/services/ops/weaving_checks.py
+?? src/stockflow/ui/brand.py
+?? src/stockflow/ui/responsive.py
+?? supabase/migrations/20270193000000_weaving_checks.sql
+?? supabase/tests/zz_weaving_checks_test.sql
+?? tests/test_branding.py
+?? tests/test_weaving_bridges.py
+?? tools/docs_capture_gaps.py
+?? tools/docs_capture_prompt.py
+?? tools/docs_compose.py
+?? tools/docs_hinglish.tsv
+?? tools/docs_inventory.py
+?? tools/docs_mapping.py
+?? tools/docs_probe_mapping.py
+?? tools/docs_processing.py
+?? tools/docs_scenarios.py
+?? tools/docs_support/
+?? tools/docs_sweep_raw_ids.py
+?? tools/gen_docs.py

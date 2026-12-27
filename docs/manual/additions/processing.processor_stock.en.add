@@ -1,0 +1,49 @@
+=== 1
+##### Real-world purpose
+Before paying a processor, or when cloth is late, the owner asks: what did we send, what came back, what is still
+there, and since when? This view answers it and prints a statement to show the processor.
+=== 2
+##### The screen in parts
+Filter bar (processor, **Only cloth still out**, search), the table, export and print buttons, and an overdue count.
+It has no form: nothing is entered here.
+=== 3
+##### How to read a row
+Each row is one issue. The quantities from Good to Still at Processor must add up to Sent. **Days out** counts from
+the issue date.
+=== 4
+| Control | Result |
+|---|---|
+| Processor dropdown | Limits rows to one processor |
+| Only cloth still out | Hides finished issues |
+| Print statement | Statement of the chosen processor |
+| Search, Columns, Excel, PDF, Print | Standard list tools |
+| Double-click | Opens the issue |
+=== 5
+##### Walk-through [R]
+1. Open Stock at Processors. 2. Choose a processor. 3. Look at rows counted as overdue. 4. Double-click to check the
+issue. 5. **Print statement** and reconcile with the processor.
+=== 7
+| Value | Rule |
+|---|---|
+| Still at Processor | Sent − Good − Rejected − Returned − Fents − Loss |
+| Days out | Today − issue date |
+| Overdue | Still out and days above setting `processing_alert_days` |
+| Status | Closed, Partly received, Open |
+| Print without a processor | `Choose a processor first` |
+=== 8
+Read only: nothing is written locally, queued or sent to the server.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Cancelled receipt | Its quantities leave the row | [S] |
+| Over-receipt | Still at Processor shows what the movements give | [NV] |
+| Receipt pending approval | No stock effect until approved | [S] |
+=== 14
+No defect was found. The view reads everything in one query; speed on large data is not measured.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Three issues, statement PDF [R] |
+| Paper layout, large data | Not verified |
+| Fully Verified | **No** |

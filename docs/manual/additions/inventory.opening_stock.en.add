@@ -1,0 +1,26 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Who | `Only the Owner enters opening stock` |
+| When | No month locked and `opening_stock_closed` off |
+| Numbers | Lot, beam and than numbers must be unused |
+| Lines | `add at least one line` |
+| Cost 0 | Means unknown; not valued |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Opening waste with Owner = Client | Booked as Own (F6) | [R] |
+| Beam already on a loom | Enter here, then Beam Loading | [S] |
+| Wrong entry already used | Cancel expected to be refused | [NV] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new field on lots, beams or thans | The matching opening tab and server function |
+| Closing rules | Month Lock and Settings |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

@@ -1,0 +1,81 @@
+=== 1
+##### Asal zindagi mein maqsad
+Sized beam tab tak bekaar hai jab tak loom par joora na jaye. Us waqt se loom woh warp "pakre" hota hai: production,
+doffing aur mazdoori sab load record par tiki hain. Yeh screen loom par beam ki poori zindagi sambhalti hai:
+**load**, **move**, **weft dena**, aur **finish**.
+=== 2
+##### Ek screen mein chaar forms
+| Form | Kaise khulta hai | Kya record karta hai |
+|---|---|---|
+| Beam Loading | Screen khud | Kaunsa beam kis loom par, fitter, weavers |
+| Beam Transfer | Saved load ka button, ya Loom Status Board | Adha buna beam doosre loom par |
+| Bana Issue to Loom | Button (sirf Daily Production off ho), ya board | Loom ko diya weft |
+| Beam Finished | Saved load ka button | Beam ka khatma, bacha warp aur weft wastage |
+=== 3
+##### Dhyan wale fields
+- **Loom**: double-beam loom do loads leta hai; phir har baad ki entry **Beam** poochhti hai.
+- **Weavers** loom master se aate hain. Yeh beam koi aur bune to yahan badlein: kamai inhi ki hoti hai.
+- **Yarn left on the beam**: *Waste* sira waste stock mein bhejta hai; *Reusable beam-end yarn* naya Tana lot banata
+  hai.
+- **The last than runs onto the next beam**: tab tick karein jab kapra loom par hai aur agle beam ke saath katega.
+=== 4
+| Button | Kab | Asar |
+|---|---|---|
+| Save | Loading | Beam Ready se On loom |
+| Beam Finished | Beam khatam | Dialog; load band |
+| Beam Transfer | Loom kharab ya plan badla | Meters aur weft doosre loom par |
+| Bana Issue to Loom | Production log nahi ho rahi | Weft store se loom par |
+| Cancel entry | Ghalat load ya finish | Ulta; baad ki entries depend karein, ya loom par ab doosra beam ho to inkaar |
+=== 5
+##### Walk-through [R]
+**Load:** New → khali loom chunein → Ready beam chunein → fitter aur weavers check → Save. Beams ready −1, On loom
++1,080 m; Expected Finish dikhta hai.
+
+**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 lbs weft gaya.
+
+**Finish:** pehle aakhri than doff karein (ya cross wala box tick) → load kholein → **Beam Finished** → bache yarn ka
+faisla → OK. Run mein: On loom −1,047.6 m, 217.67 lbs waste (beam end) aur 10.14 lbs weft waste.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Beam par kapra | Beam length ÷ (1 + tana crimp) |
+| Expected Finish | Load date + kapra ÷ rozana expected meters, upar round |
+| Doff nahi hua | Daily Production meters − doffed meters |
+| Beam end meters | Beam length − buna kapra × (1 + crimp), 0 se kam nahi |
+| Beam end lbs | End meters ke tanasub se beam yarn lbs (F-50) |
+
+##### Saare checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
+| Check | Message |
+|---|---|
+| Loom mein jagah | `loom_id: this loom already has a beam` / `two beams` |
+| Loom Repair mein na ho | `<loom> is in Repair: mark it Running on Loom Status first` |
+| Beam Ready ho | `beam_id: the beam is <status>, not ready` |
+| Loom par beam ho | `loom_id: there is no beam on this loom`; `beam_id: this loom has two beams; choose one` |
+| Date ki tarteeb | `date: is before the beam was on this loom`; `is before entries already made on this beam` |
+| Transfer ka nishana | `the beam is already on this loom`; `this loom has no room for another beam` |
+| Bana lot | `is not bana yarn`; ghalat count; alag owner; `more than the lot balance (<n> lbs)` |
+| Finish ek baar | `this beam is already finished` |
+| Pehle doff | `<m> m woven on beam <no> is not doffed: doff the last than first` |
+| Cancel | `cannot cancel: <loom> has another beam on it now` |
+| Warnings (`weaving_checks`) | reed width loom se zyada; beam load date ke baad aaya; finish par bohat warp bina buna; bana wastage `bana_wastage_alert_pct` se upar |
+=== 8
+Load: do beam movements (Beams ready −1, On loom +length) aur contract pay on ho to fitter earning. Finish: On loom
+aur On loom bana saaf, beam end Waste ya naye Tana lot mein, faltu weft Waste mein.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Double-beam loom | Do open loads; entries beam poochhti hain | [S] |
+| Over-length tolerance ke andar undoffed kapre ke saath finish | Ijazat | [S] |
+| 0 lbs reusable beam end | Naya lot nahi | [S] |
+| Contract pay on magar user pay nahi dekh sakta | Earning server par chhori jati hai | [S] |
+=== 14
+Koi defect nahi mila. Open question: double-beam loom do warps se ek kapra bunta hai ya nahi (PD-82). Weaving checks
+ki server copy ek aise migration mein hai jo commit nahi hua (`20270193000000`).
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Load, transfer, finish, inkaar [R] |
+| Reuse option, production off par Bana Issue, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

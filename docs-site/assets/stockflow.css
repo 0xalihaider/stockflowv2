@@ -1,0 +1,75 @@
+/* Colours follow public/branding.json of the app. */
+:root {
+  --md-text-font: "Segoe UI", system-ui, -apple-system, Roboto, Ubuntu, sans-serif;
+  --md-code-font: "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace;
+}
+[data-md-color-scheme="default"] {
+  --md-primary-fg-color: #7c3f22;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: #9a5230;
+  --md-typeset-a-color: #9a5230;
+}
+[data-md-color-scheme="slate"] {
+  --md-primary-fg-color: #3a2318;
+  --md-primary-bg-color: #fff;
+  --md-accent-fg-color: #e0a07f;
+  --md-typeset-a-color: #e0a07f;
+}
+
+.md-grid { max-width: 90rem; }
+.md-typeset { line-height: 1.65; }
+.md-typeset p, .md-typeset > ul, .md-typeset > ol { max-width: 52rem; }
+.md-typeset h2 { border-bottom: 1px solid var(--md-default-fg-color--lightest); padding-bottom: .3em; }
+
+/* Large field tables: own scroll box, header stays visible */
+.md-typeset .md-typeset__scrollwrap { overflow: visible; }
+.md-typeset .md-typeset__table {
+  display: block;
+  max-height: 75vh;
+  overflow: auto;
+  margin-bottom: 0;
+  padding: 0 .8rem;
+}
+.md-typeset .md-typeset__table table:not([class]) { display: table; overflow: visible; font-size: .68rem; }
+.md-typeset .md-typeset__table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  min-width: 4rem;
+  background: var(--md-default-bg-color);
+  box-shadow: inset 0 -2px 0 var(--md-accent-fg-color);
+}
+.md-typeset .md-typeset__table td { min-width: 6rem; overflow-wrap: break-word; }
+.md-typeset .md-typeset__table tbody tr:nth-child(even) { background: var(--md-default-fg-color--lightest); }
+
+.md-typeset img { border: 1px solid var(--md-default-fg-color--lightest); border-radius: .3rem; height: auto; }
+
+/* Status labels */
+.sf-badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  padding: 0 .5em;
+  font-size: .9em;
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.5;
+}
+.sf-full { color: #2e7d32; }
+.sf-runtime { color: #00796b; }
+.sf-source { color: #1565c0; }
+.sf-progress { color: #6a4fb3; }
+.sf-need { color: var(--md-default-fg-color--light); border-style: dashed; font-weight: 400; }
+.sf-approval { color: #9a6700; }
+.sf-defect { color: #c62828; }
+[data-md-color-scheme="slate"] .sf-full { color: #81c784; }
+[data-md-color-scheme="slate"] .sf-runtime { color: #4db6ac; }
+[data-md-color-scheme="slate"] .sf-source { color: #90caf9; }
+[data-md-color-scheme="slate"] .sf-progress { color: #b39ddb; }
+[data-md-color-scheme="slate"] .sf-approval { color: #e3b341; }
+[data-md-color-scheme="slate"] .sf-defect { color: #ef9a9a; }
+
+/* "14. Known Issues" in every screen chapter, and the defect register */
+.md-typeset h2[id*="known-issues"] { border-left: .2rem solid #c62828; padding-left: .5rem; }
+
+@media print { .md-typeset .md-typeset__table { max-height: none; } }

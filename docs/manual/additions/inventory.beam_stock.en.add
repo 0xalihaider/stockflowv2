@@ -1,0 +1,29 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Meters of Tana Left | Full length for Ready; sum of On loom movements when loaded |
+| Expected Cloth Left | Meters left ÷ (1 + tana crimp) |
+=== 8
+| Step | What happens |
+|---|---|
+| 1. Filter | Owner, Lot, Quality, Count |
+| 2. Read | `stock.beam_stock()` reads `beam`, `beam_load` and movements |
+| 3. Show | One row per beam; no write |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Finished beam | Stays in the list with 0 m | [R] |
+| Opening beam | Source shows Direct Receipt | [R] |
+| Beam without quality | Crimp taken from Settings | [S] |
+=== 15
+| If you change | Also check |
+|---|---|
+| Tana crimp in a quality | Expected Cloth Left of existing beams changes |
+| Beam statuses | Loading, board and this filter |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

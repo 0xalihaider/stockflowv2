@@ -1,0 +1,30 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| By Quality meters | Quality, grade, owner ke hisaab se Grey cloth movements ka jama |
+| Than ki ginti | Sirf meters wale thans |
+| Where-Is columns | Har quality aur owner ke har processing stage ka balance |
+=== 8
+| Qadam | Kya hota hai |
+|---|---|
+| 1. Tab aur filter | Owner, Quality, Up to |
+| 2. Parhna | `stock.py` aur `cloth.py` thans, lots aur movements parhte hain |
+| 3. Dikhana | Tables; double click se history; kuch likha nahi jata |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Process, split ya fent hua than | Adjusted out dikhta hai (F4) | [R] |
+| Bika hua waste | Where-Is mein bina quality ki row (F5) | [R] |
+| Processing off | Sirf grey views | [S] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Kapra lene wali nayi movement | `than_status`, warna than Adjusted out dikhega |
+| Grades | By Quality grouping, sales pickers |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

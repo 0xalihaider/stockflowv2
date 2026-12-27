@@ -1,0 +1,66 @@
+=== 1
+##### Asal zindagi mein maqsad
+Doffing woh lamha hai jab kapra gine jane wali cheez banta hai. Is se pehle factory ke paas loom par meters hote
+hain; is ke baad number wala roll, jis ka grade, owner aur banane wale workers hote hain. Sales, processing aur
+mazdoori sab isi record se shuru hoti hain.
+=== 2
+##### Screen ke hisse
+Thans ki list; loom, meters, grade, weight aur split wala form; share grid (sirf Manual %); **Print label**.
+=== 3
+##### Dhyan wale fields
+- **Meters**: roll ki napi hui lambai, pichle beam se buna hissa samet.
+- **Grade** qeemat tay karta hai aur contract pay ho to rate bhi.
+- **Previous beam / Meters from previous beam**: sirf jab roll khatam hue beam par shuru hua ho.
+- **Split Method**: *By shift meters* (pichle doff ke baad likhe meters mein har weaver ka hissa), *Equal*, ya
+  *Manual %*. 0% wale weaver ke liye reason chahiye.
+=== 4
+| Control | Natija |
+|---|---|
+| Save | Than banta hai, stock aur earnings post |
+| Print label | Saved than ka label |
+| Add line / Remove line | Sirf Manual % shares |
+| Cancel entry | Than hata deta hai; baad mein istemal hua ho to inkaar |
+=== 5
+##### Walk-through [R]
+1. Loom chunein. 2. Napay hue meters (25) likhein. 3. Grade A. 4. Shares parhein (Akram 100%). 5. Save karein aur
+label print karein.
+
+Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 lbs.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Measured GSM | Weight kg × 1000 ÷ (meters × width inches × 0.0254) |
+| Loom se nikla bana | Maujooda beam ke meters × fi meter bana lbs |
+| Maujooda beam ke meters | Meters − pichle beam ke meters |
+| Har share | Shift meters se, barabar, ya likha percent (total 100) |
+
+##### Saare checks (source: `Doffing.build`, `_crossed_from`, `_tana`)
+| Check | Message |
+|---|---|
+| Pichle meters chhote hon | `prev_meters: must be less than the than's meters` |
+| Pichla beam wohi ho jo pehle tha | `is not the beam this loom ran just before` |
+| Quality, owner, order ek | `has a different quality, owner or order: doff it as its own than` |
+| Naye beam par abhi than na ho | `the new beam already has a than, so this one does not cross` |
+| Beam mein jitna hai us se zyada nahi | sirf Owner confirm kar sakta hai |
+| Warnings | Daily Production se zyada doff; GSM `gsm_alert_pct` se zyada alag; `no weaver is recorded for this loom: nobody earns for this than` |
+=== 8
+Than (view `than`), Grey cloth +, On loom − (sirf jo production ne post nahi kiya), On loom bana −, doffing par lene
+ki setting ho to weft waste, weaver earnings.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Roll do beams par | Meters dono loads mein bantte hain | [S] |
+| Weight check off | Pehle ke weights mehfooz rehte hain | [S] |
+| Production off | Lagay warp ko sirf Doffing post karta hai | [S] |
+| Meters production se pehle hi paid | Sirf unpaid meters ki pay | [S] |
+=== 14
+`test_doffing_v3.py` ke teen tests 27-12-2026 ko uncommitted kaam ki nayi weaving warnings ki wajah se fail hue; is
+documentation kaam mein theek nahi kiye. Than cost Cost Sheet tak khali rehti hai (PD-04).
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Ek weaver wala doff, warning, cancel inkaar [R] |
+| Crossed beam, manual split, label printer, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

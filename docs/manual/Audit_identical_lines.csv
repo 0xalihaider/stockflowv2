@@ -1,0 +1,339 @@
+﻿chapter,section,class,line
+inventory.beam_stock,9,identifier/code/number,"`stock_page.BEAMS`, `services/inventory/stock.py` (`beam_stock`), tables `beam`, `beam_load`, `quality`, `yarn_lot`, `loom`, `document`. Permission `inventory.beam_stock`."
+inventory.movement_history,9,identifier/code/number,"`stock_page.MOVEMENTS`, `services/inventory/stock.py` (`movements`, `PLACES`, `SOURCES`), `StockFilter.movement_sql(history=True)`. Permission `inventory.movement_history`."
+inventory.opening_stock,2,image,![Grey cloth](screenshots/inv_opening_stock_3__grey_cloth.png)
+inventory.opening_stock,2,image,"![Printed, packed, fents](screenshots/inv_opening_stock_3__printed__packed__fents.png)"
+inventory.opening_stock,2,image,![Parties](screenshots/inv_opening_stock_5__parties_and_bills.png)
+inventory.opening_stock,2,image,![Cash and bank](screenshots/inv_opening_stock_6__cash_and_bank.png)
+inventory.opening_stock,3,list of UI labels,"| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Lbs, Cost / lb |"
+inventory.opening_stock,3,list of UI labels,"| Beams | Date, Owner, Client, Quality | Beam No, Ends, Meters Left, Weight, Count |"
+inventory.opening_stock,3,table of UI labels/terms,"| Grey Cloth | Date, Owner, Client, Quality | Than No, Meters, Grade, Cost / m |"
+inventory.opening_stock,3,list of UI labels,"| Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |"
+inventory.opening_stock,8,identifier/code/number,| `opening_yarn` | `private.doc_opening` `supabase/migrations/20270170000000_opening_stock.sql:63` | `stock_movement` (via `post_movement`) |
+inventory.opening_stock,8,identifier/code/number,| `opening_beams` | `private.doc_opening` `supabase/migrations/20270170000000_opening_stock.sql:63` | `stock_movement` (via `post_movement`) |
+inventory.opening_stock,8,identifier/code/number,| `opening_than` | `private.doc_opening` `supabase/migrations/20270170000000_opening_stock.sql:63` | `stock_movement` (via `post_movement`) |
+inventory.opening_stock,8,identifier/code/number,| `opening_lot` | `private.doc_opening` `supabase/migrations/20270170000000_opening_stock.sql:63` | `stock_movement` (via `post_movement`) |
+inventory.opening_stock,8,identifier/code/number,| `opening_waste` | `private.doc_opening` `supabase/migrations/20270170000000_opening_stock.sql:63` | `stock_movement` (via `post_movement`) |
+inventory.opening_stock,9,identifier/code/number,"`OpeningStockPage`; `services/ops/opening.py` (`OpeningYarn`, `OpeningBeams`, `OpeningThans`, `OpeningLots`, `OpeningWaste`); server `private.doc_opening`. Permission `inventory.opening_stock`."
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Date | `date` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Owner | `owner` | `yarn_lot.owner` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Client | `party_id` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Yarn Type (line) | `yarn_type` | `yarn_lot.yarn_type` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Count (line) | `count` | `yarn_lot.count` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Tana / Bana (line) | `use` | `yarn_lot.use` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Lbs (line) | `total_lbs` | `yarn_lot.total_lbs` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_yarn` | Cost / lb (line) | `cost_per_lb` | `yarn_lot.cost_per_lb` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_beams` | Date | `date` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_beams` | Owner | `owner` | `beam.owner` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_beams` | Client | `party_id` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_beams` | Quality | `quality_id` | `beam.quality_id` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_beams` | Count (line) | `count` | `beam.count` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Date | `date` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Owner | `owner` | `than.owner` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Client | `party_id` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Quality | `quality_id` | `than.quality_id` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Than No (line) | `than_no` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Meters (line) | `meters` | `than.meters` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,"| `opening_than` | Grade (line) | `grade` | `than.grade`, `than.grade` | Confirmed from source |"
+inventory.opening_stock,9,table of UI labels/terms,| `opening_than` | Cost / m (line) | `cost_per_m` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Date | `date` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Owner | `owner` | `processed_lot.owner` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Client | `party_id` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Quality | `quality_id` | `processed_lot.quality_id` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Kind | `kind` | `processed_lot.kind` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,"| `opening_lot` | Piece Length (m), packed | `piece_length_m` | - | Confirmed from source |"
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Lot No (line) | `lot_no` | `processed_lot.lot_no` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Quantity (line) | `quantity` | `processed_lot.quantity` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Colour Way (line) | `colour_way` | `processed_lot.colour_way` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Grade (line) | `grade` | `processed_lot.grade` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_lot` | Cost / Unit (line) | `cost_per_unit` | `processed_lot.cost_per_unit` | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_waste` | Date | `date` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_waste` | Owner | `owner` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_waste` | Client | `party_id` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_waste` | Waste Source | `waste_source` | - | Confirmed from source |
+inventory.opening_stock,9,table of UI labels/terms,| `opening_waste` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+inventory.stock_adjustment,5,formula/example figures,"- Bana lot B-032, system 275, counted 273, ""Year-end count"" → difference −2."
+inventory.stock_adjustment,5,formula/example figures,"- Than TH-0009, system 100 m, counted 98, ""Re-measured"" → difference −2 m."
+inventory.stock_adjustment,5,identifier/code/number,"- *""counted: is the same as the system quantity; nothing to adjust""*"
+inventory.stock_adjustment,7,identifier/code/number,| Checks | `adjust_reason: required`; `is the same as the system quantity`; `is not a lot of this store`; `was not sent on that issue` |
+inventory.stock_adjustment,8,identifier/code/number,| `stock_adjustment` | `private.doc_stock_adjustment` `supabase/migrations/20270168000000_adjust_places.sql:10` | `stock_movement` (via `post_movement`) |
+inventory.stock_adjustment,9,identifier/code/number,"`SPECS[""stock_adjustment""]`, `StockAdjustmentPage`; `services/ops/inventory.py` (`StockAdjustment`); server `private.doc_stock_adjustment`. Permission `inventory.stock_adjustment`."
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Date | `date` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Stock Place | `place` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Lot | `lot_id` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Than | `than_id` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Waste Source | `waste_source` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Printed / Packed / Fent Lot | `processed_lot_id` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Processing Issue | `issue_id` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Than / Lot Sent | `item_id` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Counted Quantity | `counted` | - | Confirmed from source |
+inventory.stock_adjustment,9,table of UI labels/terms,| `stock_adjustment` | Reason | `adjust_reason` | - | Confirmed from source |
+inventory.than_tools,7,identifier/code/number,| Checks | `choose a than`; `is before <no> was made`; `is not in stock`; `is the grade it already has`; `a split makes two or more pieces` |
+inventory.than_tools,8,identifier/code/number,"| `than_tool` | `private.doc_than_tool` `supabase/migrations/20270167000000_than_tools.sql:93` | `stock_movement` (via `post_movement`), `worker_line` (via `settle_earnings`) |"
+inventory.than_tools,9,identifier/code/number,"`SPECS[""than_tool""]`, `ThanToolPage`; `services/ops/than_tools.py` (`ThanTool`, `_regrade_pay`); server `private.doc_than_tool`. Permission `inventory.than_tools`."
+inventory.than_tools,9,table of UI labels/terms,| `than_tool` | Than | `than_id` | - | Confirmed from source |
+inventory.than_tools,9,table of UI labels/terms,"| `than_tool` | New Grade (regrade) | `new_grade` | `than.g`, `than.g` | Confirmed from source |"
+inventory.than_tools,9,table of UI labels/terms,| `than_tool` | Cut Loss (split) | `cut_loss` | - | Confirmed from source |
+inventory.than_tools,9,table of UI labels/terms,| `than_tool` | Reason | `tool_reason` | - | Confirmed from source |
+inventory.than_tools,9,table of UI labels/terms,| `than_tool` | Piece Meters (split) (line) | `meters` | `than.meters` | Confirmed from source |
+inventory.waste,4,list of UI labels,"Save, New, Cancel entry, Columns, Excel, PDF, Print, Search, From, To, Party, Status [U]."
+inventory.waste,7,identifier/code/number,| Quantity check | `lbs: only <n> lbs of this waste are in stock` |
+inventory.waste,8,identifier/code/number,| `waste_disposal` | `private.doc_waste_disposal` `supabase/migrations/20270166000000_waste_disposal.sql:20` | `stock_movement` (via `post_movement`) |
+inventory.waste,9,identifier/code/number,"`SPECS[""waste_disposal""]`, `WasteDisposalPage`; `services/ops/waste.py` (`WasteDisposal`, `write_off_new`); `DocumentService._sell_waste`; server `private.doc_waste_disposal`. Permission `inventory.waste`."
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Date | `date` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Waste Type | `waste_source` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Owner | `owner` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Action | `action` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Receiver or Buyer | `party_id` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Rate per lb (Sell) | `rate` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Reuse into Lot | `reuse_lot_id` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Reason | `disposal_reason` | - | Confirmed from source |
+inventory.waste,9,table of UI labels/terms,| `waste_disposal` | Notes | `notes` | - | Confirmed from source |
+inventory.yarn_stock,9,identifier/code/number,"`stock_page.YARN`, `services/inventory/stock.py` (`yarn_stock`, `lot_cost`), view `stock_movement_live`, table `yarn_lot`. Permission `inventory.yarn_stock`."
+inventory.yarn_use_change,7,identifier/code/number,| Checks | `change_reason: required`; `lbs: only <n> lbs of this lot are in the <use> store` |
+inventory.yarn_use_change,8,identifier/code/number,| `use_change` | `private.doc_use_change` `supabase/migrations/20270167000000_than_tools.sql:54` | `stock_movement` (via `post_movement`) |
+inventory.yarn_use_change,9,identifier/code/number,"`SPECS[""use_change""]`, `UseChangePage`; `services/ops/than_tools.py` (`UseChange`); server `private.doc_use_change`. Permission `inventory.yarn_use_change`."
+inventory.yarn_use_change,9,table of UI labels/terms,| `use_change` | Lot | `lot_id` | - | Confirmed from source |
+inventory.yarn_use_change,9,table of UI labels/terms,| `use_change` | Move to | `to_use` | - | Confirmed from source |
+inventory.yarn_use_change,9,table of UI labels/terms,| `use_change` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+inventory.yarn_use_change,9,table of UI labels/terms,| `use_change` | Reason | `change_reason` | - | Confirmed from source |
+inventory.yarn_use_change,10,list of UI labels,"Yarn Stock, Sizing Input, Daily Production, Bana Issue, Waste reuse, Stock Adjustment."
+module_inventory,0,table of UI labels/terms,"| Waste Disposal | Add, view, edit, cancel | Add, view | Add, view, edit | View |"
+module_inventory,0,table of UI labels/terms,"| Expected behaviour | Received 13.19, Sold 1.00, Disposed 11.00, Balance 1.19. |"
+module_inventory,0,table of UI labels/terms,"| Actual behaviour | Received 12.19, Sold 0.00, Disposed 11.00, Balance 1.19. |"
+module_operations,0,list of UI labels,BE[Bora Entry] --> SI[Sizing Input] --> SO[Sizing Output] --> BL[Beam Loading] --> DP[Daily Production] --> DF[Doffing]
+module_operations,0,table of UI labels/terms,"| Loom Status Board | Running, stopped, repair | Looms | Downtime, load checks |"
+module_processing,0,REVIEW: identical prose,G[Grey thans] --> PI[Send for Processing] --> PR[Receive from Processing] --> PL[Printed or packed lots]
+operations.beam_loading,2,image,![Beam Finished dialog](screenshots/beam_finished_dialog.png)
+operations.beam_loading,3,REVIEW: identical prose,| Beam Finished | The last than runs onto the next beam | Checkbox |
+operations.beam_loading,7,identifier/code/number,| Cancel | `cannot cancel: <loom> has another beam on it now` |
+operations.beam_loading,8,identifier/code/number,| `beam_finish` | `private.doc_beam_finish` `supabase/migrations/20270135000000_beam_finished_v3.sql:227` | `stock_movement` (via `post_movement`) |
+operations.beam_loading,8,identifier/code/number,| `bana_issue` | `private.doc_bana_issue` `supabase/migrations/20270158000000_beam_transfer_bana_issue.sql:117` | `stock_movement` (via `post_movement`) |
+operations.beam_loading,9,identifier/code/number,"`SPECS[""beam_loading""]`, `BeamLoadingPage`, `BeamEndDialog`; `services/ops/weaving.py` (`BeamLoading`, `BeamFinish`, `BeamTransfer`, `BanaIssue`); server `private.doc_beam_loading`, `doc_beam_finish`, `doc_beam_transfer`, `doc_bana_issue`; views `beam_load`, `beam`. Permission `operations.beam_loading`."
+operations.beam_loading,9,table of UI labels/terms,| `beam_loading` | Date | `date` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_loading` | Loom | `loom_id` | `beam_load.loom_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_loading` | Beam | `beam_id` | `beam_load.beam_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_loading` | Fitter (Knotter) | `fitter_id` | `beam_load.fitter_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_loading` | Weavers by shift | `weavers` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_transfer` | Date | `date` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_transfer` | From Loom | `loom_id` | `beam_load.loom_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_transfer` | Beam (two-beam loom) | `beam_id` | `beam_load.beam_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_transfer` | To Loom | `to_loom_id` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `beam_transfer` | Reason for moving | `move_reason` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `bana_issue` | Loom | `loom_id` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `bana_issue` | Beam (two-beam loom) | `beam_id` | - | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `bana_issue` | Bana Lot | `bana_lot_id` | `bana_issued.lot_id` | Confirmed from source |
+operations.beam_loading,9,table of UI labels/terms,| `bana_issue` | Bana Issued (lbs) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
+operations.bora_entry,3,table of UI labels/terms,"| Yarn Type | Line dropdown | Cotton, PC, Polyester, Other | Lot |"
+operations.bora_entry,8,identifier/code/number,"| `bora_entry` | `private.doc_bora_entry` `supabase/migrations/20270120000000_debit_note.sql:59` | `bill` (via `post_bill`), `bill_allocation` (via `post_allocation`), `gatepass` (via `post_gatepass`), `ledger_line` (via `post_ledger`), `stock_movement` (via `post_movement`) |"
+operations.bora_entry,9,identifier/code/number,"| Screen | `ui/pages/operations.py`: `SPECS[""bora_entry""]`, `BoraPage`; base `ui/pages/document_page.py` |"
+operations.bora_entry,9,identifier/code/number,"| Rules | `services/ops/purchase.py`: `BoraEntry.build`, `next_lot_no` |"
+operations.bora_entry,9,identifier/code/number,"| Formulas | `domain/formulas.py`: `bora_bill_lbs`, `bora_amount`, `short_excess`, `due_date` |"
+operations.bora_entry,9,identifier/code/number,"| Tables | `document`, `stock_movement`, `bill`, `ledger_line`, `bill_allocation`, `outbox`; view `yarn_lot` |"
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Supplier | `party_id` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Owner | `owner` | `yarn_lot.owner` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Job Work Order | `order_id` | `yarn_lot.order_id` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Invoice No | `invoice_no` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Driver Name | `driver_name` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Driver Phone | `driver_phone` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Credit Days | `credit_days` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Paid Now | `paid_now` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Paid From | `paid_from` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Claim from supplier | `claim_supplier` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Notes | `notes` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Yarn Type (line) | `yarn_type` | `yarn_lot.yarn_type` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Count (line) | `count` | `yarn_lot.count` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Use (line) | `use` | `yarn_lot.use` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Bags (line) | `bags` | `yarn_lot.bags` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | lbs/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Bill lbs (line) | `bill_lbs` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Weighed lbs (line) | `weighed_lbs` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Short / Excess (line) | `short_excess_lbs` | - | Confirmed from source |
+operations.bora_entry,9,table of UI labels/terms,| `bora_entry` | Rate per 10 lbs (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
+operations.daily_production,6,formula/example figures,"Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m."
+operations.daily_production,8,identifier/code/number,| `production` | `private.doc_production` `supabase/migrations/20270155000000_settlement_ledger_checks.sql:383` | `worker_line` (via `settle_earnings`) |
+operations.daily_production,9,REVIEW: identical prose,"`ui/pages/production.py` (`ProductionPage`, `save_all`), `SPECS[""production""]`; `services/ops/weaving.py` (`Production`); server `private.doc_production`; view `production_row`. Permission `operations.daily_production`; switch `daily_production`."
+operations.daily_production,9,table of UI labels/terms,| `production` | Shift | `shift` | `production_row.shift` | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Loom | `loom_id` | `production_row.loom_id` | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Beam (two-beam loom) | `beam_id` | `production_row.beam_id` | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Weaver | `weaver_id` | `production_row.weaver_id` | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Pick Counter | `pick_counter` | - | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Meters | `meters` | `production_row.meters` | Confirmed from source |
+operations.daily_production,9,REVIEW: identical prose,"| `production` | Bana Lot | `bana_lot_id` | `production_row.bana_lot_id`, `bana_issued.lot_id` | Confirmed from source |"
+operations.daily_production,9,REVIEW: identical prose,"| `production` | Bana Issued (lbs) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |"
+operations.daily_production,9,table of UI labels/terms,| `production` | Stop Minutes | `stop_min` | `production_row.stop_min` | Confirmed from source |
+operations.daily_production,9,table of UI labels/terms,| `production` | Stop Reason | `stop_reason` | `production_row.stop_reason` | Confirmed from source |
+operations.direct_beam_receipt,7,identifier/code/number,| Warnings | `no rate or amount: no supplier bill is made`; `the amount is not the rate times the number of beams`; weaving checks |
+operations.direct_beam_receipt,8,identifier/code/number,"| `direct_beam` | `private.doc_direct_beam` `supabase/migrations/20270157000000_direct_beam.sql:87` | `bill` (via `post_bill`), `bill_allocation` (via `post_allocation`), `ledger_line` (via `post_ledger`), `stock_movement` (via `post_movement`) |"
+operations.direct_beam_receipt,9,REVIEW: identical prose,"`SPECS[""direct_beam""]`, `DirectBeamPage`; `services/ops/direct_beam.py`; server `private.doc_direct_beam`; tables `document`, `stock_movement`, `bill`, `ledger_line`. Permission `operations.direct_beam_receipt`; switch `direct_beam_receipt`."
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Date | `date` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | From Party | `party_id` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Owner | `owner` | `beam.owner` | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Job Work Order | `order_id` | `beam.order_id` | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Quality | `quality_id` | `beam.quality_id` | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Rate per beam | `rate` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Amount | `amount` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Driver | `driver_name` | - | Confirmed from source |
+operations.direct_beam_receipt,9,table of UI labels/terms,| `direct_beam` | Count (line) | `count` | `beam.count` | Confirmed from source |
+operations.direct_beam_receipt,11,identifier/code/number,"| Duplicate number [R] | `beam DB-1 is already used: add a suffix, such as DB-1-2` |"
+operations.doffing,6,formula/example figures,"Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`."
+operations.doffing,8,identifier/code/number,| `doffing` | `private.doc_doffing` `supabase/migrations/20270150000000_contract_earnings.sql:246` | `worker_line` (via `settle_earnings`) |
+operations.doffing,9,identifier/code/number,"`SPECS[""doffing""]`, `DoffingPage`, `ui/label.py`; `services/ops/weaving.py` (`Doffing`, `_tana`), `services/ops/earnings.py`; server `private.doc_doffing`; view `than`. Permission `operations.doffing`."
+operations.doffing,9,table of UI labels/terms,| `doffing` | Loom | `loom_id` | `than.loom_id` | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Beam (two-beam loom) | `beam_id` | `than.beam_id` | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Previous beam (than crosses a beam change) | `prev_beam_id` | `than.prev_beam_id` | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Meters from previous beam | `prev_meters` | - | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Meters | `meters` | `than.meters` | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,"| `doffing` | Grade | `grade` | `than.grade`, `than.grade` | Confirmed from source |"
+operations.doffing,9,table of UI labels/terms,| `doffing` | Fault Notes | `fault_notes` | - | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Weight (kg) | `weight_kg` | `than.weight_kg` | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Split Method | `split_method` | - | Confirmed from source |
+operations.doffing,9,table of UI labels/terms,| `doffing` | Reason for a 0 share | `split_reason` | - | Confirmed from source |
+operations.job_work_orders,8,identifier/code/number,| `client_yarn_return` | `private.doc_client_yarn_return` `supabase/migrations/20270159000000_client_return_integrity.sql:60` | `stock_movement` (via `post_movement`) |
+operations.job_work_orders,9,REVIEW: identical prose,"`SPECS[""job_order""]`, `JobOrderPage`, `ClientReturnPage`; `services/ops/weaving.py` (`JobOrder`), `services/ops/client_return.py`; server `private.doc_job_order`, `doc_client_yarn_return`; view `job_order`. Permission `operations.job_work_orders`; switch `job_work`."
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Client | `party_id` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Quality | `quality_id` | `job_order.quality_id` | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Meters Ordered | `meters` | `job_order.meters` | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Conversion Rate | `rate` | `job_order.rate` | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Basis | `rate_basis` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Allowed Wastage % | `wastage_pct` | `job_order.wastage_pct` | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Processing by us allowed? | `processing_allowed` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Closed | `closed` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `job_order` | Notes | `notes` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | Date | `date` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | Job Work Order | `order_id` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | Lot | `lot_id` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | Reason | `return_reason` | - | Confirmed from source |
+operations.job_work_orders,9,table of UI labels/terms,| `client_yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.loom_status,9,identifier/code/number,"`ui/pages/loom_board.py`, `loom_status.py`; `services/ops/weaving.py` (`LoomState`), `services/ops/queries.py` (`loom_board`, `downtime`); server `private.doc_loom_state`. Permission `operations.loom_status`."
+operations.loom_status,9,table of UI labels/terms,| `loom_state` | Loom | `loom_id` | - | Confirmed from source |
+operations.loom_status,9,table of UI labels/terms,| `loom_state` | Status | `state` | - | Confirmed from source |
+operations.loom_status,9,table of UI labels/terms,| `loom_state` | Reason (not for Running) | `stop_reason` | - | Confirmed from source |
+operations.loom_status,9,table of UI labels/terms,| `loom_state` | Notes | `notes` | - | Confirmed from source |
+operations.purchase_return,8,identifier/code/number,"| `yarn_return` | `private.doc_yarn_return` `supabase/migrations/20270156000000_yarn_return.sql:35` | `bill_allocation` (via `post_allocation`), `ledger_line` (via `post_ledger`), `stock_movement` (via `post_movement`) |"
+operations.purchase_return,9,list of UI labels,"Screen `SPECS[""yarn_return""]`, `YarnReturnPage`. Rules `services/ops/purchase_return.py` (`YarnReturn`). Server `private.doc_yarn_return`. Tables `document`, `stock_movement`, `ledger_line`, `bill_allocation`, `outbox`. Permission `operations.purchase_return`."
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Date | `date` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Supplier | `party_id` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Against Bora Entry | `entry_id` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Lot | `lot_id` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Bags Returned | `bags` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Reason | `return_reason` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.purchase_return,9,table of UI labels/terms,| `yarn_return` | Driver | `driver_name` | - | Confirmed from source |
+operations.sizing_input,7,table of UI labels/terms,| Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
+operations.sizing_input,8,identifier/code/number,"| `sizing_input` | `private.doc_sizing_input` `supabase/migrations/20270124000000_sizing_lots.sql:12` | `gatepass` (via `post_gatepass`), `stock_movement` (via `post_movement`) |"
+operations.sizing_input,9,REVIEW: identical prose,"`SPECS[""sizing_input""]`, `SizingInputPage`; `services/ops/sizing.py` (`SizingInput`, `_lots`); server `private.doc_sizing_input`; tables `document`, `stock_movement`, `outbox`; view `sizing_order`. Permission `operations.sizing_input`."
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Date | `date` | - | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Sizing Party | `party_id` | - | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Quality | `quality_id` | `sizing_order.quality_id` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Total Ends | `ends` | `sizing_order.ends` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Beam Length (m) | `beam_length` | `sizing_order.beam_length` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | No. of Beams | `beams` | `sizing_order.beams` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Sizing Rate | `rate` | `sizing_order.rate` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Rate Basis | `rate_basis` | `sizing_order.rate_basis` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Job Work Order | `order_id` | `sizing_order.order_id` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Driver | `driver_name` | - | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Yarn Lot (line) | `lot_id` | `sizing_order.lot_id` | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,| `sizing_input` | Bags Sent (line) | `bags` | - | Confirmed from source |
+operations.sizing_input,9,table of UI labels/terms,"| `sizing_input` | Weight (lbs, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |"
+operations.sizing_output,8,identifier/code/number,"| `sizing_output` | `private.doc_sizing_output` `supabase/migrations/20270125000000_sizing_claim.sql:3` | `bill` (via `post_bill`), `bill_allocation` (via `post_allocation`), `gatepass` (via `post_gatepass`), `ledger_line` (via `post_ledger`), `stock_movement` (via `post_movement`) |"
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Date | `date` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Sizing Input | `input_id` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Returned Yarn (lbs) | `returned` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Close Sizing Input? | `close` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Claim unreturned yarn | `claim_unreturned` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Claim Amount | `claim_amount` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Sizing Bill | `bill` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Due Date | `due_date` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Beam No (line) | `beam_no` | `beam.beam_no` | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,"| `sizing_output` | Ends (line) | `ends` | `sizing_order.ends`, `beam.ends` | Confirmed from source |"
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Length (m) (line) | `length` | `beam.length` | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,"| `sizing_output` | Weight (lbs) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |"
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` | Confirmed from source |
+operations.sizing_output,9,table of UI labels/terms,| `sizing_output` | Pick-up % (line) | `pickup_pct` | - | Confirmed from source |
+processing.inhouse_packing,2,REVIEW: identical prose,"| Header | Date, packing spec, piece length, pieces, unit, fents, material |"
+processing.inhouse_packing,8,identifier/code/number,"| `inhouse_packing` | `private.doc_inhouse_packing` `supabase/migrations/20270162000000_inhouse_packing.sql:37` | `stock_movement` (via `post_movement`), `worker_line` (via `settle_earnings`) |"
+processing.inhouse_packing,9,REVIEW: identical prose,"`SPECS[""inhouse_packing""]`, `InhousePackingPage`; `services/ops/packing.py` (`InhousePacking`), `services/ops/earnings.py`; server `private.doc_inhouse_packing`; view `processed_lot`. Permission `processing.inhouse_packing`; switch `in_house_packing`."
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Date | `date` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Packing Spec | `packing_spec_id` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Piece Length (m) | `piece_length_m` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Pieces per Pack | `pieces_per_pack` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Pieces Packed | `pieces` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Count the Lot in | `output_unit` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Fents (m) | `fents` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Packing Material Cost | `material_cost` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Carton / Bale Nos | `carton_nos` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Notes | `notes` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Than / Lot (line) | `item_id` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Meters (blank = all) (line) | `meters` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Stage (line) | `stage` | - | Confirmed from source |
+processing.inhouse_packing,9,table of UI labels/terms,| `inhouse_packing` | Grade (line) | `grade` | `processed_lot.grade` | Confirmed from source |
+processing.process_issue,2,table of UI labels/terms,"| Header | Process, processor, design, rate, dates, transport |"
+processing.process_issue,7,identifier/code/number,| Dates | `expected_back: is before the date sent`; `date: is before <no> was made` |
+processing.process_issue,7,identifier/code/number,| Stage allowed | `<no>: this process does not take <stage> cloth` |
+processing.process_issue,7,identifier/code/number,| Stock | `<no> is not in stock`; `meters: <no> has only <n> m` |
+processing.process_issue,7,identifier/code/number,| Warning | `this processor still holds cloth older than <n> days: ...` |
+processing.process_issue,8,identifier/code/number,| `process_issue` | `private.doc_process_issue` `supabase/migrations/20270160000000_processing.sql:65` | `stock_movement` (via `post_movement`) |
+processing.process_issue,9,identifier/code/number,"`SPECS[""process_issue""]`, `ProcessIssuePage`; `services/ops/processing.py` (`ProcessIssue`); server `private.doc_process_issue`; tables `document`, `stock_movement`, `outbox`. Permission `processing.process_issue`."
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Date | `date` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Process | `process_type_id` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Processor | `party_id` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Design | `design_id` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Colour Way | `colour_way` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Output Spec (packing) | `packing_spec_id` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Rate | `rate` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Charge Basis | `rate_basis` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Expected Back | `expected_back` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Vehicle No | `vehicle_no` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Driver | `driver_name` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Notes | `notes` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Than / Lot (line) | `item_id` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Meters (blank = all) (line) | `meters` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Stage (line) | `stage` | - | Confirmed from source |
+processing.process_issue,9,table of UI labels/terms,| `process_issue` | Grade (line) | `grade` | - | Confirmed from source |
+processing.process_receipt,7,identifier/code/number,| Issue | `issue_id: choose an open issue`; `<no> is closed`; `date: is before <no> was sent` |
+processing.process_receipt,7,identifier/code/number,| Packing spec | `packing_spec_id: choose the packing spec: it says how long a piece is` |
+processing.process_receipt,7,identifier/code/number,| Quality | `choose which quality came back`; `was not sent on this issue` |
+processing.process_receipt,7,identifier/code/number,| Returned | `returned: only <n> m can come back unprocessed` |
+processing.process_receipt,7,identifier/code/number,| Claim | `there is no loss above the allowance to claim`; `claim_amount: type the amount to claim` |
+processing.process_receipt,8,identifier/code/number,"| `process_receipt` | `private.doc_process_receipt` `supabase/migrations/20270161000000_process_receipt.sql:84` | `bill` (via `post_bill`), `bill_allocation` (via `post_allocation`), `ledger_line` (via `post_ledger`), `stock_movement` (via `post_movement`) |"
+processing.process_receipt,9,REVIEW: identical prose,"`SPECS[""process_receipt""]`, `ProcessReceiptPage`; `services/ops/receipt.py` (`ProcessReceipt`, `issue_status`), `services/approvals.py`; server `private.doc_process_receipt`; tables `document`, `stock_movement`, `bill`, `ledger_line`; view `processed_lot`. Permission `processing.process_receipt`."
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Date | `date` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Against Issue | `issue_id` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Quality | `quality_id` | `processed_lot.quality_id` | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Good Output (m or pieces) | `good` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Rejected Output (m or pieces) | `rejected` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Returned Unprocessed (m) | `returned` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Fents / Cut Pieces (m) | `fents` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Packing Spec (pieces) | `packing_spec_id` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Close this issue | `close` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Claim from processor | `claim_loss` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Claim Amount | `claim_amount` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Processor Bill (blank = from rate) | `bill` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Bill No | `bill_no` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Due Date | `due_date` | - | Confirmed from source |
+processing.process_receipt,9,table of UI labels/terms,| `process_receipt` | Notes | `notes` | - | Confirmed from source |
+processing.processor_stock,7,table of UI labels/terms,| Still at Processor | Sent − Good − Rejected − Returned − Fents − Loss |
+processing.unpack,4,image,![Cancel entry reason prompt](screenshots/unpack_cancel_prompt.png)
+processing.unpack,7,identifier/code/number,| Lot | `lot_id: choose a packed lot`; `date: is before <no> was made` |
+processing.unpack,7,identifier/code/number,| Repack | `pieces: enter the pieces packed or the fents`; `the pieces and fents need more than the <n> m opened` |
+processing.unpack,8,identifier/code/number,"| `unpack` | `private.doc_unpack` `supabase/migrations/20270163000000_unpack.sql:48` | `stock_movement` (via `post_movement`), `worker_line` (via `settle_earnings`) |"
+processing.unpack,9,identifier/code/number,"`SPECS[""unpack""]`, `UnpackPage`; `services/ops/unpack.py` (`Unpack`); server `private.doc_unpack`; view `processed_lot`. Permission `processing.unpack`."
+processing.unpack,9,table of UI labels/terms,| `unpack` | Packed Lot | `lot_id` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Pieces / Packs to Open | `units` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Reason | `unpack_reason` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Pack again now | `repack` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | New Piece Length (m) | `piece_length_m` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | New Pieces Packed | `pieces` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Fents (m) | `fents` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Packing Material Cost | `material_cost` | - | Confirmed from source |
+processing.unpack,9,table of UI labels/terms,| `unpack` | Pieces (line) | `pieces` | - | Confirmed from source |

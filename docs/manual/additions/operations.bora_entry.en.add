@@ -1,0 +1,186 @@
+=== 1
+##### Real-world purpose
+A lorry reaches the gate with bags of yarn and the supplier's bill or challan. Three things must be recorded at
+once: **what arrived** (lots and weight), **what we owe** (the bill) and **what we already paid**. One Bora Entry
+does all three, so the store book and the supplier's account cannot drift apart.
+
+For a job-work client the same lorry brings yarn that is **not ours**: it is stocked under the client's name and no
+bill is made.
+
+##### Where it sits in the module
+Bora Entry is the start of the chain: **Bora Entry** → Sizing Input → Sizing Output → Beam Loading → Daily
+Production → Doffing. Side paths from it: Yarn Purchase Return (send yarn back), Bana Issue (weft to a loom), Yarn
+Use Change and Waste reuse (Inventory).
+=== 2
+##### The screen in parts
+| Part | What it is for |
+|---|---|
+| List (left) | Every saved entry. Search, From, To, Party and Status narrow it |
+| Header form (right, top) | Facts true for the whole delivery: who, when, whose yarn, transport, money |
+| Line grid | One row per lot |
+| Totals under the grid and summary rows | Calculated; nothing to type |
+| Photo | A picture of the supplier's bill or the weighbridge slip |
+| Buttons | Save, New, Cancel entry, Add line, Remove line |
+=== 3
+##### What each field means and how to fill it
+| Field | How to fill it | Why it matters |
+|---|---|---|
+| Date | The day the yarn arrived, not the day you type it | Starts the credit days and the age of the lot |
+| Supplier | Pick the party. If missing, add it in Masters > Parties first. For client yarn only Job Work Clients are accepted | The money and the ownership are tied to this party |
+| Owner | Leave **Own** for bought yarn. Choose **Client (job work)** when the yarn stays the client's | A wrong choice gives the factory stock and a bill it should not have |
+| Job Work Order | Only for client yarn. Choose the client's open order | Links the yarn to the order for reconciliation and client returns |
+| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app does **not** check it for repeats (PD-98) |
+| Vehicle No, Driver Name, Driver Phone | From the lorry | Reference in disputes |
+| Credit Days | Leave blank to use the party's days | Sets the Due Date and so Payables |
+| Paid Now | Only money handed over now | Creates a real payment; do not enter the same money again in Make Payment |
+| Paid From | The cash or bank account used | That account's balance goes down |
+| Claim from supplier | Tick when you will deduct short weight from the supplier | Creates a Debit Note that reduces what you owe |
+| Notes | Anything worth remembering | Free text |
+| Yarn Type, Count | From the bag label | Count decides which sizing and qualities the lot suits |
+| Use | **Tana** (warp) or **Bana** (weft) | Decides the store, and only Tana lots can be sized |
+| Lot No | Leave blank for the next T-### or B-###, or type your own | Every later entry picks the lot by this number |
+| Bags, lbs/Bag | Bags delivered; weight of one bag | Gives Bill lbs, the weight you are charged for |
+| Weighed lbs | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
+| Rate per 10 lbs | As printed on the supplier's bill | Gives the amount and the lot cost |
+=== 4
+##### Every control
+| Control | When to use | Result |
+|---|---|---|
+| Add line | Once per lot | An empty row; totals follow as you type |
+| Remove line | A row added by mistake | Row removed from the form only |
+| Save | Form complete | Validation, warnings, then one transaction |
+| New | Start the next delivery | Form cleared; unsaved typing is lost |
+| Cancel entry | The entry should never have existed | Stock, bill and ledger reversed; record kept; reason required |
+| Dropdowns | Supplier, Owner, Job Work Order, Paid From, Yarn Type, Use | Only valid records are offered |
+| Claim from supplier | Short weight | Checkbox; refused when nothing is short |
+| Photo | Attach the bill | Stored with the entry |
+| List row click | Read an entry | Detail View with History and Effects |
+
+##### Line-level behaviour
+- Bill lbs and Short / Excess recalculate as you type Bags, lbs/Bag or Weighed lbs.
+- Weighed lbs left blank is stored as equal to Bill lbs. When the entry is reopened the box is shown blank again, so
+  changing Bags changes the weight too.
+- Two lines may have the same yarn and count; they are still separate lots with separate numbers.
+- Each line keeps a hidden identifier. An edit keeps that identifier, so later entries stay attached to the lot.
+=== 5
+##### Walk-through with real figures [R]
+**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 lbs, on credit.
+
+1. Press **New**. Set the delivery date and pick the supplier. Owner stays Own.
+2. Type the Invoice No after searching the list for it.
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill lbs shows 500 when lbs/Bag is left blank (100).
+4. Type the rate 3000. The line amount is 500 ÷ 10 × 3000 = 150,000.
+5. **Add line** again for Bana with the same figures.
+6. Press **Save**. Result: two lots, Tana store +500 lbs, Bana store +500 lbs, the supplier is owed 300,000.
+
+**Variation, short weight:** the scale shows 480 lbs for one lot. Type 480 in Weighed lbs. On Save the warning
+appears. Answer Yes to continue. Stock is 480, the bill stays 150,000. Tick **Claim from supplier** to raise Debit
+Note DN-001 for 20 lbs × 300 = 6,000.
+
+**Variation, client yarn:** Owner = Client, pick the client and the order, leave the rate 0. Stock enters under the
+client; no bill, no ledger line.
+
+##### After saving
+The list shows the new number. Payables shows the bill with its due date. Yarn Stock shows the lots. The entry
+waits in the upload queue until the PC is online.
+=== 6
+##### Why the rules are so
+- The supplier is paid on **billed** weight; the store holds **weighed** weight. Keeping both lets a claim be made
+  and keeps the stock honest.
+- Client yarn has no rate because the factory never pays for it; a rate would inflate stock value and debts.
+- Advances are applied only when nothing was paid now, and the claim amount is held back from them.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Bill lbs | Bags × lbs/Bag |
+| Short / Excess | Weighed lbs − Bill lbs |
+| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
+| Rate per lb | Rate per 10 lbs ÷ 10 |
+| Cost per lb of the lot | Amount ÷ Weighed lbs |
+| Claim | Sum over short lines of short lbs × Rate per 10 lbs ÷ 10 |
+| Due Date | Date + Credit Days |
+
+Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+
+##### All checks (source: `BoraEntry.build`)
+| Check | Message |
+|---|---|
+| At least one line | `lines: add at least one line` |
+| Job Work Order matches client yarn | `order_id: is not this client's order` |
+| Own yarn has a rate | `rate_per_10: our own yarn needs a rate` |
+| Client yarn has no rate | `rate_per_10: job work yarn has no rate` |
+| Lot number unused | `lot_no: lot <no> is already used` |
+| Paid Now not above bill | `paid_now: cannot be more than the bill (<amount>)` |
+| Claim needs short own yarn | `claim_supplier: there is no short weight of our own yarn to claim` |
+| Payment right, when the setting is on | `Your role cannot make payments; leave Paid Now empty` |
+| Warning only: weight difference above tolerance | `lot <no>: weighed <w> lbs against <b> billed, short\|excess <d> lbs` |
+=== 8
+**What one Save writes** [S]
+| Record | When |
+|---|---|
+| `document` (with the lines inside `data`) | Always |
+| `stock_movement`, one per line | Always |
+| `bill` and `ledger_line` (supplier credit) | Bill above 0 |
+| Payment and `cash_line` | Paid Now above 0 |
+| `bill_allocation` | Payment or advance applied |
+| Debit Note | Claim ticked |
+| `gatepass` | Only while legacy gatepasses are on |
+| `outbox`, audit log | Always |
+
+**Who reads it next:** view `yarn_lot` feeds Sizing Input, Daily Production, Bana Issue, returns and Yarn Stock.
+=== 10
+##### Relationships
+| Module | Relationship |
+|---|---|
+| Masters | Parties, accounts, settings (bag weight, tolerance) |
+| Operations | Lots used by Sizing Input, Daily Production, Bana Issue; returned by Yarn Purchase Return |
+| Inventory | Yarn Stock, Use Change, Stock Adjustment |
+| Finance | Payables, Party Ledger, Cash and Bank |
+| Reports | Purchase and stock figures |
+=== 11
+##### How failures behave
+A refused Save writes nothing. The message appears under the form and names the field. A warning opens **Save
+anyway?**; answering No leaves the form as typed. If the server later refuses the upload, the entry appears in Sync
+Conflicts and is settled there.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Save pressed twice | One entry only: the form holds one `post_id` | [S] |
+| Weighed above Bill (excess) | Stock takes the excess, bill unchanged, warning above tolerance | [S] |
+| Same supplier invoice twice | Both saved; see Known Issues | [R] |
+| Edit changes Bags after part of the lot was used | Refused if a later entry would be left without stock | [S] |
+| Supplier has an advance | Advance set against the new bill when Paid Now is 0 | [S] |
+| Offline | Saved locally, uploaded later | [S] |
+| Two PCs offline with no PC code | Same entry number possible; the server refuses the second | [S] |
+=== 13
+##### Further scenarios
+| # | Do | Expect |
+|---|---|---|
+| 7 | No lines, Save | `lines: add at least one line` |
+| 8 | Two lines with the same Lot No | Second refused |
+| 9 | Same Invoice No again | Saved (current behaviour, PD-98) |
+| 10 | Paid Now above the bill | Refused with the bill amount |
+=== 14
+| ID | Issue | Status |
+|---|---|---|
+| PD-98 | No warning for a repeated supplier invoice | Open; behaviour unchanged |
+
+Limitations: no printed Bora challan; lists are printed only; a shared PC keeps another user's queued entries until
+that user signs in.
+=== 15
+##### Before changing this screen
+| If you change | Also check |
+|---|---|
+| A line key | View `yarn_lot`, `private.doc_bora_entry`, `next_lot_no`, returns, old entries |
+| The amount formula | Bill, ledger, claim, purchase return, sizing claim |
+| The tolerance rule | Warning text, tests, Settings help |
+| Adding a duplicate rule | Needs a business decision first; local service and server must agree |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Yes, main and error cases [R] |
+| Screen seen | Owner screenshots [U] |
+| Server, other roles, printing | Not verified |
+| Fully Verified | **No** |

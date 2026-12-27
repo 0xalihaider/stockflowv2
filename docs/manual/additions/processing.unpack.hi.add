@@ -1,0 +1,60 @@
+=== 1
+##### Asal zindagi mein maqsad
+Customer ko doosri piece length ya khula kapra chahiye. Packed pieces khole jate hain. Stock "pieces" se wapas
+meters mein, ya naye packed lot mein jaye, aur asal rolls tak ka trace na toote.
+=== 2
+##### Screen ke hisse
+List; lot, ginti aur reason wala form; repack fields jo sirf **Pack again now** tick ho to matter karte hain; packer
+lines.
+=== 3
+##### Dhyan wale fields
+- **Pieces / Packs to Open** lot ki unit mein hai.
+- **Reason** lazmi hai aur history mein dikhta hai.
+- **New Piece Length** aur **New Pieces Packed** khole hue meters mein samane chahiye.
+=== 4
+| Button | Natija |
+|---|---|
+| Pack again now | Repack fields chalu |
+| Add line / Remove line | Repack ke packers |
+| Save | Kholna (aur repack) |
+| Cancel entry | Asal lot bahaal, jab tak naya stock istemal na hua ho |
+=== 5
+##### Walk-through [R]
+**Sirf kholna:** lot chunein → 8 pieces → reason → Save. Packed −8, Printed +20 m (PL-0004).
+
+**Kholna aur repack:** Pack again now bhi tick → length 2 m, pieces 9, fents 1 → Save. Loss 1 m.
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Meters Opened | Units × lot ki fi unit meters |
+| Loss | Khole meters − (naye pieces × nayi length + fents) |
+| Naye lot ki cost | (Khole kapre ki cost + material) ÷ bahar aaye meters |
+
+##### Saare checks (source: `Unpack.build`)
+| Check | Message |
+|---|---|
+| Lot | `lot_id: choose a packed lot`; `date: is before <no> was made` |
+| Ginti | `units: whole numbers only`; `<no> has only <n> <unit>` |
+| Reason | `unpack_reason: required` |
+| Repack | `pieces: enter the pieces packed or the fents`; `the pieces and fents need more than the <n> m opened` |
+| Thans mein wapsi | `a than of this lot is no longer there`; `more meters than the lot took from its thans` |
+| Lot number | `lot <no> is already used` |
+=== 8
+Packed −. Phir ya printed lot, ya source thans mein wapsi, ya naya packed lot, fents aur loss movement. Repack ho
+aur contract pay on ho to earnings.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Grey se seedha pack hua lot | Kapra apne thans mein wapas | [R] |
+| Source than kahin aur istemal ho chuka | Refuse | [S] |
+| Client ka lot | Client ka hi rehta hai | [S] |
+=== 14
+Koi defect nahi mila. Verify nahi: client ke lots.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Kholna, repack, grey wapsi, inkaar [R] |
+| Client lots, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

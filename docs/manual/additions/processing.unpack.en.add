@@ -1,0 +1,60 @@
+=== 1
+##### Real-world purpose
+A customer wants another piece length, or loose cloth. Packed pieces are opened. The stock must move back from
+"pieces" to meters, or into a new packed lot, without losing the trace to the original rolls.
+=== 2
+##### The screen in parts
+List; form with lot, count and reason; repack fields that matter only when **Pack again now** is ticked; packer
+lines.
+=== 3
+##### Fields that need care
+- **Pieces / Packs to Open** is in the unit of the lot.
+- **Reason** is compulsory and shows in history.
+- **New Piece Length** and **New Pieces Packed** must fit within the meters opened.
+=== 4
+| Button | Result |
+|---|---|
+| Pack again now | Enables the repack fields |
+| Add line / Remove line | Packers of the repack |
+| Save | Opens (and repacks) |
+| Cancel entry | Original lot restored, unless the new stock was used |
+=== 5
+##### Walk-through [R]
+**Open only:** choose lot → 8 pieces → reason → Save. Packed −8, Printed +20 m as PL-0004.
+
+**Open and repack:** also tick Pack again now → length 2 m, pieces 9, fents 1 → Save. Loss 1 m.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Meters Opened | Units × meters per unit of the lot |
+| Loss | Meters opened − (new pieces × new length + fents) |
+| New lot cost | (Cost of opened cloth + material) ÷ meters out |
+
+##### All checks (source: `Unpack.build`)
+| Check | Message |
+|---|---|
+| Lot | `lot_id: choose a packed lot`; `date: is before <no> was made` |
+| Count | `units: whole numbers only`; `<no> has only <n> <unit>` |
+| Reason | `unpack_reason: required` |
+| Repack | `pieces: enter the pieces packed or the fents`; `the pieces and fents need more than the <n> m opened` |
+| Back to thans | `a than of this lot is no longer there`; `more meters than the lot took from its thans` |
+| Lot number | `lot <no> is already used` |
+=== 8
+Packed −. Then either a printed lot, a return to the source thans, or a new packed lot plus fents and a loss movement.
+Earnings when repacked and contract pay is on.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Lot packed straight from grey | Cloth returns to its thans | [R] |
+| Source than already used elsewhere | Refused | [S] |
+| Client-owned lot | Stays the client's | [S] |
+=== 14
+No defect was found. Not verified: client-owned lots.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Open, repack, grey return, refusals [R] |
+| Client lots, server | Not verified |
+| Fully Verified | **No** |

@@ -1,0 +1,85 @@
+=== 1
+##### Asal zindagi mein maqsad
+Process hua kapra ek ya zyada lorry mein wapas aata hai: kuch achha, kuch rejected, kuch bina process, cut pieces
+ke saath, aur jitna gaya tha us se chhota. Yeh entry is se bikne wale lots banati hai, loss naapti hai, aur
+processor ka bill aur claim banati hai.
+=== 2
+##### Screen ke hisse
+| Hissa | Kis kaam ka |
+|---|---|
+| Saved list | Status wali receipts |
+| Form, upar | Issue, quality, chaar quantities |
+| Form, neeche | Close, claim, bill, due date, photo |
+| Summary | Likhte waqt processor ke paas bacha |
+| Quality Info panel | Aa rahi quality ki construction |
+=== 3
+##### Har meter kahan jata hai
+| Aap likhte hain | Matlab |
+|---|---|
+| Good Output | Bikne wala printed ya packed kapra |
+| Rejected Output | Process hua magar kharab; `-B` wala apna lot |
+| Returned Unprocessed | Jaisa gaya waisa wapas, apne thans ya lots mein |
+| Fents / Cut Pieces | Chhote tukre; `-F` wala lot |
+| Close this issue tick | Jo bacha woh loss |
+=== 4
+| Control | Natija |
+|---|---|
+| Against Issue dropdown | Sirf open issues |
+| Close this issue | Issue khatam; loss aur (default) bill |
+| Claim from processor | Allowance se zyada loss ka Debit Note |
+| Save | Post, ya approval chahiye to pending save |
+| Cancel entry | Ulta; band issue ki pehli receipt locked |
+=== 5
+##### Walk-through [R]
+**Pehli lorry:** New → issue chunein → Good 300 → Save. Lot PL-0001; abhi bill nahi.
+
+**Aakhri lorry:** New → wohi issue → Good 174, Rejected 6 → **Close this issue** tick → loss 20 m (4%) aur bill
+14,400 check → bill number likhein → Save.
+
+**Claim ke saath:** loss allowance se zyada ho to **Claim from processor** tick; poochhe to amount likhein (doosre
+run mein: 150 good, 10 returned, claim 500 → bill 4,500, DN-001).
+=== 7
+##### Hisaab
+| Value | Formula |
+|---|---|
+| Fi unit meters | Meters ke liye 1; packing spec se piece length, ya piece length × pieces per pack |
+| Received Now | Good + rejected (meters mein) + returned + fents |
+| Loss (close par) | Bheje meters − pehle mile − abhi mile |
+| Loss % | Loss ÷ bheje meters × 100 |
+| Claim (khali) | (Loss − bheja × allowed % ÷ 100) × bheje ka cost per meter |
+| Lot cost per meter | (Cloth cost + charge − claim) ÷ bahar aaye meters |
+| Due date (khali) | Date + processor ke credit days |
+
+##### Saare checks (source: `ProcessReceipt.build`)
+| Check | Message |
+|---|---|
+| Issue | `issue_id: choose an open issue`; `<no> is closed`; `date: is before <no> was sent` |
+| Packing spec | `packing_spec_id: choose the packing spec: it says how long a piece is` |
+| Units | `good: whole numbers only`; multi-unit off |
+| Kuch likha ho | `good: enter what came back, or close the issue` |
+| Quality | `choose which quality came back`; `was not sent on this issue` |
+| Returned | `returned: only <n> m can come back unprocessed` |
+| Loss minus na ho | `close: more came back than was sent: the loss cannot be negative` |
+| Claim | `there is no loss above the allowance to claim`; `claim_amount: type the amount to claim` |
+| Lot number | `good: lot <no> is already used` |
+| Warnings | bache se zyada; loss allowed se upar; bill expected se alag; bill close par banta hai |
+=== 8
+Stock: At processor −; printed ya packed lots +; wapas kapra apne source mein; loss ek movement ke tor par. Paisa:
+processor bill aur ledger credit, claim ka Debit Note. Approval pending ho to kuch post nahi.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Haq na rakhne wale role ki over-receipt | Pending, stock nahi | [R] |
+| Setting: bill per receipt | Har receipt par bill | [R] |
+| Cloth cost na maloom | Lot cost khali; claim amount likhna zaroori | [R] |
+| Kai lines mein wapas kapra | Aakhri line se pehle liya jata hai | [S] |
+| PC ko rate nahi mila | Bill server par chhora jata hai | [S] |
+=== 14
+Koi defect nahi mila. Verify nahi: screen par pending receipt approve ya reject karna.
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Part aur final receipt, claim, per-receipt bill, pending [R] |
+| Approval screen, piece units, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

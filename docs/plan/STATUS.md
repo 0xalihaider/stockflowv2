@@ -39,6 +39,20 @@ Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every p
 ## Last check results (2026-12-24, end of the acceptance pass)
 pytest 1877 passed, 101 skipped (99 permission-matrix rows where the role may add, 2 need staging); `tools/test_server_sql.sh` passed; ruff, format, mypy clean; validate_pack 676/676; Linux package built with SHA-256. Deno (12 passed earlier the same day) not rerun: `deno` not on PATH.
 
+## Working tree on 2026-12-27 (supersedes the check results above)
+The uncommitted weaving checks make 4 tests fail and 1 hang; 1 PDF test fails offscreen on Windows (also on `8810ced`). pytest 5 failed, 1895 passed, 102 skipped, 1 deselected. ruff, format, mypy clean; validate_pack 676/676. Details: `docs/manual/Documentation_QA_Report.md`.
+
+## QA audit, 2026-12-27
+Not ready for delivery. Report, bug register (21 application defects, 4 of them P1), coverage matrix, fix plan and pending tests: `docs/qa/`. New P1: editing or cancelling a processor Stock Adjustment after the receipt creates phantom stock (BUG-13). Fresh run: pytest 1895 passed, 5 failed, 102 skipped, 1 hangs; server SQL and 12 Edge tests passed. No code changed.
+
+## BUG-13 and the closed-issue hole fixed, 2026-12-28 (`fcd6675`, `2f11e15`, not pushed)
+An At processor Stock Adjustment cannot be edited or cancelled after a later receipt (app and migration 20270194, not applied to any server). A new one on a closed issue is refused (migration 20270195). pytest 1906 passed, the same 5 failed, 102 skipped, 1 hang deselected; server SQL all passed. BUG-01, 02, 03, 12 untouched.
+
+## Offline and sync audit, 2026-12-28 (not committed)
+Reports `docs/qa/Offline_*.md`, `Sync_Bug_Register.md`, `Supabase_Data_Mapping.md`. Fixed: PostgREST 503/504 codes are retried. Open P1: a second PC can keep other stock or allocation figures than the server (SYNC-02/03); it is now flagged, not corrected. Real sign-in and download checked against the development project; upload not. pytest 1913 passed, the same 5 failed, 102 skipped, 1 deselected.
+
+Second pass, same day: SYNC-02/03/05/06 and BUG-01/02/03/04(part)/06/07/08/14/15/18 fixed. Real upload, photo and offline sign-in verified on the development project. Full pytest 1919 passed, 1 failed (number limit, fixed; its 31 targeted tests passed, full suite not rerun), 103 skipped, 1 deselected. Migrations 20270193 to 20270195 not applied.
+
 ## Known broken or risky
 **Data and server**
 - The commits after `ba988f0` exist only on this PC until pushed.

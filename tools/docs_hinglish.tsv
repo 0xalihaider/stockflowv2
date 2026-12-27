@@ -1,0 +1,375 @@
+Number of this entry, given by the app	Is entry ka number, app khud deti hai
+Date of the entry	Entry ki date
+Whether the entry is active or cancelled	Entry active hai ya cancel ho chuki
+User who made the entry	Entry banane wala user
+Supplier or job-work client who sent the yarn	Supplier ya job-work client jis ne yarn bheja
+Whose goods these are: our own or a job-work client's	Maal kis ka hai: hamara apna ya job-work client ka
+Job Work Order this entry belongs to	Job Work Order jis se yeh entry juri hai
+Supplier's own bill or challan number	Supplier ka apna bill ya challan number
+Number of the vehicle that carried the goods	Maal laane wali gari ka number
+Name of the vehicle driver	Gari ke driver ka naam
+Driver's phone number	Driver ka phone number
+Days allowed to pay this bill	Yeh bill ada karne ke liye kitne din milte hain
+Money paid at the time of entry	Entry ke waqt diya gaya paisa
+Cash or bank account that paid	Cash ya bank account jis se paisa diya
+Claim the short weight from the supplier	Kam wazan ka claim supplier se karna
+Any remark you want to keep	Koi bhi note jo aap rakhna chahen
+Bags in all lines	Saari lines ke bags
+Sum of bags of all lines	Saari lines ke bags ka total
+Weight that goes into stock	Wazan jo stock mein jata hai
+Sum of weighed lbs of all lines	Saari lines ke weighed lbs ka total
+Difference from the billed weight; minus means short	Billed wazan se farq; minus ka matlab kam
+Weighed lbs − Bill lbs	Weighed lbs − Bill lbs
+Amount of the supplier's bill	Supplier ke bill ki raqam
+Sum of line amounts	Lines ki raqam ka total
+Value of the short weight claimed	Claim kiye gaye kam wazan ki value
+Short lbs ÷ 10 × Rate per 10 lbs	Short lbs ÷ 10 × 10 lbs ka rate
+Number of the debit note made for the claim	Claim ke liye bane debit note ka number
+Last date to pay	Ada karne ki aakhri date
+Bill date plus credit days	Bill date jama credit days
+Gatepass number from the old gatepass system; blank when it is switched off	Purane gatepass system ka gatepass number; system band ho to khali
+Material of the yarn	Yarn ka material
+Yarn thickness; higher = finer	Yarn ki motai; bara number = bareek
+Whether the yarn is for tana or bana	Yarn tana ke liye hai ya bana ke liye
+One batch of yarn from one bill	Ek bill se aaye yarn ka ek batch
+Yarn bag, usually 100 lbs	Yarn ka bag, aam tor par 100 lbs
+Weight of one bag in lbs	Ek bag ka wazan lbs mein
+Weight the supplier charges for	Wazan jis ke supplier paise leta hai
+Bags × lbs per bag	Bags × fi bag lbs
+Weight found on our scale	Hamare kante par nikla wazan
+Price of 10 lbs of yarn	10 lbs yarn ki qeemat
+Price of one lb	Ek lb ki qeemat
+Rate per 10 lbs ÷ 10	10 lbs ka rate ÷ 10
+Cost of one lb in stock	Stock mein ek lb ki cost
+Amount ÷ Weighed lbs	Amount ÷ Weighed lbs
+Amount of this line	Is line ki raqam
+Bill lbs ÷ 10 × Rate per 10 lbs	Bill lbs ÷ 10 × 10 lbs ka rate
+Supplier the yarn goes back to	Supplier jise yarn wapas jata hai
+Bora Entry the yarn came in on	Bora Entry jis par yarn aaya tha
+Lot that is being returned	Lot jo wapas ho raha hai
+Number of bags returned	Wapas kiye gaye bags
+Weight returned in pounds	Wapas kiya gaya wazan pounds mein
+Bags × lbs per bag of the lot	Bags × lot ke fi bag lbs
+Rate of the lot per pound	Lot ka fi pound rate
+Value of the yarn returned; we owe the supplier this much less	Wapas yarn ki value; supplier ko utna kam dena hai
+lbs × rate per lb	lbs × fi lb rate
+Why the yarn goes back	Yarn wapas jane ki wajah
+Job Work Order the yarn came in for	Job Work Order jis ke liye yarn aaya tha
+Client the yarn goes back to	Client jise yarn wapas jata hai
+Client yarn lot that is being returned	Client ka yarn lot jo wapas ho raha hai
+Vehicle that carries the yarn	Gari jo yarn le jati hai
+Process the cloth is sent for, such as printing	Process jis ke liye kapra bheja jata hai, maslan printing
+Printer or packer the cloth goes to	Printer ya packer jis ke paas kapra jata hai
+Design or print number to print	Print karne ka design ya print number
+Colour way of the design	Design ka colour way
+Piece length and packing asked for	Manga gaya piece length aur packing
+Than or printed lot sent	Bheja gaya than ya printed lot
+Meters sent; blank sends all that is in stock	Bheje gaye meters; khali ho to stock mein jo hai sab
+Whose cloth this is: our own or a job-work client's	Yeh kapra kis ka hai: hamara ya job-work client ka
+Number of the than or lot	Than ya lot ka number
+Grey or printed cloth	Grey ya printed kapra
+Cloth quality	Kapre ki quality
+Grade of the cloth	Kapre ka grade
+Cost of this than or lot, when known	Is than ya lot ki cost, jab maloom ho
+Number of thans sent	Bheje gaye thans ki tadad
+count of thans	thans ki ginti
+Number of printed lots sent	Bheje gaye printed lots ki tadad
+count of lots	lots ki ginti
+Cost of all the cloth sent; blank until every item has a cost	Bheje gaye saare kapre ki cost; jab tak har item ki cost na ho khali
+sum of item costs	item costs ka total
+Processing rate agreed	Tay shuda processing rate
+What the rate is charged per	Rate kis hisab se lagta hai
+Lowest charge to expect, at the allowed loss	Allowed loss par kam se kam mutawaqqa charge
+rate x quantity after allowed loss	rate x allowed loss ke baad quantity
+Highest charge to expect, with no loss	Bina loss ke zyada se zyada charge
+rate x quantity	rate x quantity
+Date the cloth should come back	Date jis tak kapra wapas aana chahiye
+Vehicle that carries the cloth	Kapra le jane wali gari
+Driver of the vehicle	Gari ka driver
+Any note about this entry	Is entry ke bare mein koi note
+Process Issue the cloth is coming back from	Process Issue jis ka kapra wapas aa raha hai
+Which cloth quality came back	Kaunsi quality ka kapra wapas aaya
+Piece length and packing of the goods	Goods ki piece length aur packing
+Processed goods received in good condition: meters or pieces	Theek halat mein mila processed maal: meters ya pieces
+Processed but faulty goods: meters or pieces	Processed magar kharab maal: meters ya pieces
+Meters sent back without processing	Bina process kiye wapas bheje gaye meters
+Short leftover lengths, in meters	Bache hue chhote tukre, meters mein
+Tick when nothing more will come back	Jab aur kuch wapas nahi aana to tick karein
+Charge the processor for loss above the allowance	Allowance se zyada loss par processor ko charge karna
+Amount claimed by debit note	Debit note se claim ki gayi raqam
+Processor's bill amount	Processor ke bill ki raqam
+Number on the processor's bill	Processor ke bill par likha number
+Date the bill is to be paid	Date jab bill ada karna hai
+Printer or packer it comes from	Printer ya packer jis se maal aaya
+Process that was done	Jo process hua
+Design that was printed	Jo design print hua
+Unit the output is counted in	Unit jis mein output gina jata hai
+Meters sent on the issue	Issue par bheje gaye meters
+Meters on earlier receipts	Pehle ki receipts ke meters
+sum of earlier receipts	pehli receipts ka total
+Meters still at the processor before this receipt	Is receipt se pehle processor ke paas baqi meters
+sent - received before	bheja - pehle mila
+Good output in meters	Theek output meters mein
+Rejected output in meters	Reject output meters mein
+Meters used by the pieces	Pieces mein lage meters
+pieces x piece length	pieces x piece length
+Meters in all buckets of this receipt	Is receipt ke saare khanon ke meters
+sum of the four buckets	chaaron khanon ka total
+Meters lost, worked out when the issue is closed	Zaya hue meters, issue band hone par nikalte hain
+sent - good - rejected - returned - fents	bheja - theek - reject - wapas - fents
+Loss as a percent of meters sent	Loss bheje gaye meters ke percent mein
+loss / sent x 100	loss / bheja x 100
+Debit note made for the claim	Claim ke liye bana debit note
+Bill worked out from the rate	Rate se nikla bill
+Processing charge counted in the cost	Cost mein gina gaya processing charge
+Cost of the cloth used	Istemal hue kapre ki cost
+Cost of one meter or piece of output	Output ke ek meter ya piece ki cost
+(cloth cost + charge - claim) / output	(kapre ki cost + charge - claim) / output
+Cost of one meter of output	Ek meter output ki cost
+(cloth cost + charge - claim) / output meters	(kapre ki cost + charge - claim) / output meters
+Cost per unit over the whole closed issue	Poore band issue par fi unit cost
+Cost per meter over the whole closed issue	Poore band issue par fi meter cost
+Printed lot or grey than to pack	Pack karne wala printed lot ya grey than
+Meters taken from it	Us se liye gaye meters
+Piece length and pieces per pack	Piece length aur fi pack pieces
+Length of one piece in meters	Ek piece ki lambai meters mein
+Pieces in one pack	Ek pack mein pieces
+Pieces packed	Pack hue pieces
+Unit the lot is counted in	Unit jis mein lot gina jata hai
+Pieces in one unit of the lot	Lot ke ek unit mein pieces
+Poly bags, cartons and labels	Poly bags, cartons aur labels
+Worker who packed, and how many pieces	Pack karne wala worker, aur kitne pieces
+Carton or bale numbers	Carton ya bale numbers
+Cloth quality (recipe)	Kapre ki quality (recipe)
+Quality grade of the cloth	Kapre ka quality grade
+Cloth lost in packing	Packing mein zaya kapra
+meters taken - meters used - fents	liye meters - lage meters - fents
+Cost of the cloth taken	Liye gaye kapre ki cost
+sum of source costs	source costs ka total
+Cost of one piece	Ek piece ki cost
+cost per meter x piece length	fi meter cost x piece length
+Cost of one meter packed	Ek meter packed ki cost
+(cloth + material) / meters out	(kapra + material) / meters out
+Packed lot to open	Kholne wala packed lot
+How many pieces or packs to open	Kitne pieces ya packs kholne hain
+Why the goods are opened	Maal kyun khola ja raha hai
+Pack the cloth again in this entry	Isi entry mein kapra dobara pack karein
+Length of one new piece in meters	Naye piece ki lambai meters mein
+Pieces packed again	Dobara pack hue pieces
+Number of the lot opened	Khole gaye lot ka number
+Unit of the lot	Lot ka unit
+Cloth in the units opened	Khole gaye units ka kapra
+Own or client cloth	Apna ya client ka kapra
+Cloth lost in repacking	Repacking mein zaya kapra
+Cost of one new piece	Ek naye piece ki cost
+Cost of one meter	Ek meter ki cost
+Sizing factory that receives the yarn	Sizing factory jise yarn milta hai
+Tana threads; per inch	Tana ke dhaage; fi inch
+Tana length wanted on each beam, in meters	Har beam par chahiye tana lambai, meters mein
+Number of beams to be made	Banne wale beams ki tadad
+Sizing charge per beam or per lb	Sizing charge fi beam ya fi lb
+Whether the rate is per beam or per lb	Rate fi beam hai ya fi lb
+Yarn sent, in lbs	Bheja gaya yarn, lbs mein
+Yarn the ordered beams need	Order kiye beams ko chahiye yarn
+Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams	Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams
+Yarn sent above the need; minus means short	Zaroorat se zyada bheja yarn; minus ka matlab kam
+Weight sent − Yarn needed	Bheja wazan − chahiye yarn
+Cloth one beam should give	Ek beam se banne wala kapra
+Beam Length ÷ (1 + Tana Crimp)	Beam Length ÷ (1 + Tana Crimp)
+Sizing charge expected	Mutawaqqa sizing charge
+Rate × number of beams, or Rate × lbs sent	Rate × beams ki tadad, ya Rate × bheje lbs
+Sizing Input these beams came from	Sizing Input jis se yeh beams aaye
+Yarn the sizing factory sent back, in lbs	Sizing factory ka wapas bheja yarn, lbs mein
+Claim the missing yarn from the sizing factory	Gum yarn ka claim sizing factory se karna
+Amount claimed for missing yarn	Gum yarn ke liye claim ki gayi raqam
+Value of the unreturned yarn	Wapas na aaye yarn ki value
+Unreturned lbs × lot cost per lb	Wapas na aaye lbs × lot ki fi lb cost
+Sizing factory's bill amount	Sizing factory ke bill ki raqam
+Yarn lost in sizing, found when the order is closed	Sizing mein zaya yarn, order band hone par nikalta hai
+Sent − yarn in all beams − all returned	Bheja − saare beams mein yarn − saara wapas
+Sizing wastage as a percentage	Sizing wastage percent mein
+Wastage ÷ Sent × 100	Wastage ÷ Bheja × 100
+Rate × number of beams, or Rate × lbs charged	Rate × beams ki tadad, ya Rate × charged lbs
+Roller holding sized tana	Sized tana wala roller
+Tana length on the beam, in meters	Beam par tana lambai, meters mein
+Weight of sized yarn on the beam, in lbs	Beam par sized yarn ka wazan, lbs mein
+Raw yarn in the beam, without size	Beam mein kacha yarn, size ke baghair
+Ends × Beam Length × 1.0936 ÷ (840 × Count)	Ends × Beam Length × 1.0936 ÷ (840 × Count)
+Weight added by size	Size se barha wazan
+(Beam weight − Yarn in beam) ÷ Yarn in beam × 100	(Beam wazan − beam mein yarn) ÷ beam mein yarn × 100
+Client who sent the beams, or who sold them	Client jis ne beams bheje, ya jis ne beche
+Price of one bought beam	Ek khareede beam ki qeemat
+Supplier bill for bought beams	Khareede beams ka supplier bill
+Rate per beam × number of beams	Fi beam rate × beams ki tadad
+Date the bill must be paid	Date jab bill ada karna hai
+Date + credit days	Date + credit days
+Client who sent the beams	Client jis ne beams bheje
+Loom number	Loom number
+Fitter who knotted the beam on the loom	Fitter jis ne beam loom par joora
+Weaver of each shift for this beam	Is beam ke liye har shift ka weaver
+Date the beam is expected to finish	Date jab beam khatam hone ki umeed hai
+Loom the beam is on now	Beam abhi jis loom par hai
+Which beam, on a two-beam loom	Do-beam loom par kaunsa beam
+Loom the beam moves to	Loom jahan beam ja raha hai
+Tana left on the beam when moved	Shift karte waqt beam par baqi tana
+Why the beam is moved	Beam shift karne ki wajah
+Loom that receives the bana	Loom jise bana milta hai
+Bana yarn lot given to the loom	Loom ko diya gaya bana yarn lot
+Bana yarn given to the loom, in lbs	Loom ko diya gaya bana yarn, lbs mein
+Beam loading that is being finished	Khatam ki ja rahi beam loading
+Tana left on the beam, in meters	Beam par baqi tana, meters mein
+What to do with the left yarn: waste or reuse	Baqi yarn ka kya karein: waste ya reuse
+The last than will be cut together with the next beam	Aakhri than agle beam ke saath katega
+Shift of this entry	Is entry ki shift
+Weaver who ran the loom in this shift	Weaver jis ne is shift mein loom chalaya
+Reading of the loom's pick counter	Loom ke pick counter ki reading
+Cloth woven in this shift, in meters	Is shift mein bana kapra, meters mein
+Minutes the loom was stopped	Loom kitne minute band raha
+Why the loom stopped	Loom band hone ki wajah
+Most the loom can weave in this shift	Is shift mein loom zyada se zyada kitna bun sakta hai
+RPM × 60 ÷ (PPI × 39.37) × shift hours	RPM × 60 ÷ (PPI × 39.37) × shift hours
+Real meters ÷ possible meters	Asal meters ÷ mumkin meters
+Efficiency counting only the running time	Sirf chalne ke waqt ki efficiency
+Meters ÷ (RPM × (shift minutes − stop minutes) ÷ (PPI × 39.37)) × 100	Meters ÷ (RPM × (shift minutes − stop minutes) ÷ (PPI × 39.37)) × 100
+Bana these meters should use	In meters par lagna chahiye bana
+Meters × bana lbs per meter	Meters × fi meter bana lbs
+Picks woven	Bune gaye picks
+Meters × PPI (× 1.0936 if the pick rate is per yard)	Meters × PPI (pick rate fi yard ho to × 1.0936)
+Tana used from the beam	Beam se laga tana
+Meters × (1 + Tana Crimp)	Meters × (1 + Tana Crimp)
+Number of the loom	Loom ka number
+Earlier beam, if this than began on it	Pehla beam, agar yeh than us par shuru hua tha
+Meters of this than woven from the earlier beam	Is than ke wo meters jo pehle beam se bane
+Measured length of the than, in meters	Than ki napi hui lambai, meters mein
+Faults seen in the cloth	Kapre mein nazar aaye faults
+Weight of the than in kg	Than ka wazan kg mein
+Grams per square meter	Grams fi square meter
+Cost of this than	Is than ki cost
+From the monthly cost sheet	Monthly cost sheet se
+How the than is shared between weavers	Than weavers mein kaise taqseem hota hai
+By shift meters since the last doff, equal, or typed %	Pichle doff ke baad shift meters se, barabar, ya likha hua %
+Each worker's share of this than, in percent	Is than mein har worker ka hissa, percent mein
+Must add up to 100%	Total 100% hona chahiye
+Shares used for this than	Is than ke liye istemal shares
+Why a worker's share is 0	Worker ka hissa 0 kyun hai
+Worker who shares in this than	Worker jo is than mein hissedar hai
+Share of the than, in percent	Than ka hissa, percent mein
+What the loom is doing now	Loom abhi kya kar raha hai
+Time the status changed	Status badalne ka waqt
+Client who wants the cloth woven	Client jo kapra bunwana chahta hai
+Cloth ordered, in meters	Order kiya kapra, meters mein
+Weaving fee agreed with the client	Client ke saath tay shuda weaving fee
+Whether the fee is per pick or per meter	Fee fi pick hai ya fi meter
+Yarn wastage the client allows	Client kitni yarn wastage allow karta hai
+Whether we may print or pack this client's cloth	Kya hum is client ka kapra print ya pack kar sakte hain
+Tick when the order is finished	Order khatam hone par tick karein
+Buyer of the waste	Waste ka buyer
+Waste sold, in lbs	Becha gaya waste, lbs mein
+Price of one lb of waste	Ek lb waste ki qeemat
+Days the buyer has to pay	Buyer ko ada karne ke liye din
+Money received at the time of sale	Sale ke waqt mila paisa
+Cash or bank account that got the money	Cash ya bank account jis mein paisa aaya
+Sale amount	Sale ki raqam
+Weight × Rate per lb	Weight × fi lb rate
+Record of sold goods leaving the factory in a vehicle	Factory se gari mein bahar jane wale beche maal ka record
+Store or stage where the stock was counted	Store ya stage jahan stock gina gaya
+Roll of grey cloth	Grey kapre ka roll
+Kind of waste counted	Gine gaye waste ki qism
+Printed, packed or fent lot	Printed, packed ya fent lot
+Issue the cloth is out on	Issue jis par kapra bahar hai
+Than or lot on that issue	Us issue ka than ya lot
+Quantity found by counting	Ginti se mili quantity
+Why the count differs	Ginti mein farq kyun hai
+Quantity the app shows now	Quantity jo app abhi dikhati hai
+Sum of stock movements	Stock movements ka total
+Gain or loss to be posted	Post hone wala izafa ya kami
+Counted − System	Counted − System
+Party the claim is against	Party jis par claim hai
+Amount claimed from the party	Party se claim ki gayi raqam
+Bill that the claim reduces	Bill jo claim se kam hota hai
+Lbs received into this lot	Is lot mein aaye lbs
+Lbs sent to sizing	Sizing bheje gaye lbs
+Lbs sizing sent back	Sizing se wapas aaye lbs
+Lbs given to looms	Looms ko diye gaye lbs
+Yarn returned to the supplier or client, lbs	Supplier ya client ko wapas yarn, lbs
+Lbs moved between Tana and Bana	Tana aur Bana ke darmiyan shift hue lbs
+Quantity changed by stock adjustments	Stock adjustments se badli quantity
+Lbs now in stock	Abhi stock mein lbs
+Cost of one lb of this lot	Is lot ke ek lb ki cost
+Value of the balance	Balance ki value
+Balance lbs × rate per lb	Balance lbs × fi lb rate
+Days it has been in stock	Stock mein kitne din se hai
+Yarn lot(s) used in the beam	Beam mein laga yarn lot
+Made by sizing or received ready	Sizing se bana ya tayyar mila
+Entry that brought the beam in	Entry jo beam layi
+Where the beam is: in store, on loom or finished	Beam kahan hai: store, loom par ya khatam
+Tana still on the beam, in meters	Beam par abhi tana, meters mein
+Beam Length − meters woven × (1 + Tana Crimp)	Beam Length − bune meters × (1 + Tana Crimp)
+Cloth the remaining tana should give	Baqi tana se banne wala kapra
+Tana left ÷ (1 + Tana Crimp)	Baqi tana ÷ (1 + Tana Crimp)
+Cost of the beam	Beam ki cost
+Number of thans in stock	Stock mein thans ki tadad
+Meters in stock	Stock mein meters
+Value of this cloth	Is kapre ki value
+Date the than was cut from the loom	Date jab than loom se kata
+Whether the than is still in stock	Than abhi stock mein hai ya nahi
+Printed design	Printed design
+Number of lots	Lots ki tadad
+Quantity in stock	Stock mein quantity
+Meters, pieces or packs	Meters, pieces ya packs
+Lot number	Lot number
+Entry that made it	Entry jis ne isay banaya
+Date it was made	Banne ki date
+Grey cloth in the factory	Factory mein grey kapra
+Grey cloth at printers	Printers ke paas grey kapra
+Printed cloth in the factory	Factory mein printed kapra
+Printed cloth at packers	Packers ke paas printed kapra
+Packed pieces	Packed pieces
+Short lengths in meters	Chhoti lambaiyan meters mein
+Sold, not yet dispatched	Bik chuka, dispatch nahi hua
+Type of waste	Waste ki qism
+Lbs that came into waste	Waste mein aaye lbs
+Lbs sold	Beche gaye lbs
+Waste disposed of	Nikala gaya waste
+Lbs of waste now held	Abhi maujood waste lbs
+Own stock or a client's	Apna stock ya client ka
+The client, for their stock	Client, un ke stock ke liye
+Tana or Bana	Tana ya Bana
+Yarn type	Yarn ki qism
+Yarn count	Yarn count
+Weight in stock	Stock mein wazan
+Cost of one lb	Ek lb ki cost
+Beam number	Beam number
+Ends on the beam	Beam par ends
+Meters left on the beam	Beam par baqi meters
+Beam weight	Beam ka wazan
+Than number	Than number
+Meters on the than	Than ke meters
+Grade	Grade
+Printed, packed or fent	Printed, packed ya fent
+Meters in one piece, for packed goods that may be opened later	Ek piece ke meters, un packed goods ke liye jo baad mein khul sakte hain
+Colour way	Colour way
+Cost of one unit	Ek unit ki cost
+Kind of waste	Waste ki qism
+Regrade, split or mark as fent	Regrade, split ya fent mark karna
+Than in stock	Stock wala than
+Grade after re-inspection	Dobara inspection ke baad grade
+Meters lost in cutting	Katne mein zaya meters
+Why	Kyun
+Grade before	Pehle ka grade
+Yarn lot	Yarn lot
+Store it goes to	Store jahan jata hai
+Weight moved	Shift kiya gaya wazan
+Store it comes from	Store jahan se aata hai
+Our waste or a client's	Hamara waste ya client ka
+Weight disposed of	Nikala gaya wazan
+What is done with it	Us ke saath kya kiya
+Who receives it	Kise milta hai
+Price per lb when the waste is sold	Waste bechne par fi lb qeemat
+Bana lot it goes into	Bana lot jis mein jata hai
+Store or stage that changed	Store ya stage jo badli
+Lot, beam or than that moved	Lot, beam ya than jo hila
+Plus came in, minus went out	Plus andar aaya, minus bahar gaya
+Unit of the quantity	Quantity ka unit
+Kind of entry that moved it	Entry ki qism jis ne hilaya
+Number of that entry	Us entry ka number

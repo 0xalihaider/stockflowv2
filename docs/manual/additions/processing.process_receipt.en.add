@@ -1,0 +1,85 @@
+=== 1
+##### Real-world purpose
+Processed cloth comes back in one or more lorries, some good, some rejected, some not processed at all, with cut
+pieces, and shorter than it left. This entry turns that into sellable lots, measures the loss, and creates the
+processor's bill and any claim.
+=== 2
+##### The screen in parts
+| Part | What it is for |
+|---|---|
+| Saved list | Receipts with status |
+| Form, upper part | Issue, quality, the four quantities |
+| Form, lower part | Close, claim, bill, due date, photo |
+| Summary | Still at processor while typing |
+| Quality Info panel | Construction of the quality being received |
+=== 3
+##### Where each meter goes
+| You enter | Meaning |
+|---|---|
+| Good Output | Sellable printed or packed cloth |
+| Rejected Output | Processed but faulty; own lot with `-B` |
+| Returned Unprocessed | Comes back as it left, to its own thans or lots |
+| Fents / Cut Pieces | Short ends; lot with `-F` |
+| Close this issue ticked | Whatever remains becomes loss |
+=== 4
+| Control | Result |
+|---|---|
+| Against Issue dropdown | Lists open issues only |
+| Close this issue | Ends the issue; loss and (by default) bill |
+| Claim from processor | Debit Note for loss above the allowance |
+| Save | Posts, or saves as pending when approval is needed |
+| Cancel entry | Reversal; an earlier receipt of a closed issue is locked |
+=== 5
+##### Walk-through [R]
+**First lorry:** New → choose the issue → Good 300 → Save. Lot PL-0001; no bill yet.
+
+**Last lorry:** New → same issue → Good 174, Rejected 6 → tick **Close this issue** → check loss 20 m (4%) and bill
+14,400 → enter the bill number → Save.
+
+**With a claim:** when loss is above the allowance, tick **Claim from processor**; type the amount if asked
+(second run: 150 good, 10 returned, claim 500 → bill 4,500, DN-001).
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Meters per unit | 1 for meters; piece length, or piece length × pieces per pack, from the packing spec |
+| Received Now | Good + rejected (in meters) + returned + fents |
+| Loss (on close) | Meters sent − received before − received now |
+| Loss % | Loss ÷ meters sent × 100 |
+| Claim (blank) | (Loss − sent × allowed % ÷ 100) × cost per meter sent |
+| Lot cost per meter | (Cloth cost + charge − claim) ÷ meters out |
+| Due date (blank) | Date + processor credit days |
+
+##### All checks (source: `ProcessReceipt.build`)
+| Check | Message |
+|---|---|
+| Issue | `issue_id: choose an open issue`; `<no> is closed`; `date: is before <no> was sent` |
+| Packing spec | `packing_spec_id: choose the packing spec: it says how long a piece is` |
+| Units | `good: whole numbers only`; multi-unit switched off |
+| Something entered | `good: enter what came back, or close the issue` |
+| Quality | `choose which quality came back`; `was not sent on this issue` |
+| Returned | `returned: only <n> m can come back unprocessed` |
+| Loss not negative | `close: more came back than was sent: the loss cannot be negative` |
+| Claim | `there is no loss above the allowance to claim`; `claim_amount: type the amount to claim` |
+| Lot number | `good: lot <no> is already used` |
+| Warnings | more than still out; loss above allowed; bill differs from expected; bill is made at close |
+=== 8
+Stock: At processor −; printed or packed lots +; returned cloth back to its source; loss recorded as a movement.
+Money: processor bill and ledger credit, Debit Note for a claim. When approval is pending, nothing is posted.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Over-receipt by a role without the right | Pending, no stock | [R] |
+| Setting bill per receipt | Bill on each receipt | [R] |
+| Cloth cost unknown | Lot cost blank; claim amount must be typed | [R] |
+| Returned cloth with several lines | Taken from the last line first | [S] |
+| PC was not sent the rate | Bill left to the server | [S] |
+=== 14
+No defect was found. Not verified: approving or rejecting a pending receipt on screen.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Part and final receipt, claim, per-receipt billing, pending [R] |
+| Approval screen, piece units, server | Not verified |
+| Fully Verified | **No** |

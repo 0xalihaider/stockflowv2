@@ -80,6 +80,8 @@ Every phase has acceptance tests as of 24 Dec. What is left needs the owner or a
 
 **Phase IV, built without tests (23 Dec):** automatic waste write-off is posted on the source entry, not as a child disposal; Opening Stock is one page of entry tabs, not a step wizard; beams on a loom and cloth at processors are opened as ready beams and thans, then loaded or issued normally.
 
+**Weaving links (24 Dec):** one switch "Weaving entry warnings" covers reed width against loom width, beam received after the loading date, unwoven tana at Beam Finished (Settings, 5%), doffed over Daily Production, beam ends, beam weight over yarn (Settings, 20%), weft yarn type, meters on a stopped or repaired loom, and pick counter against typed meters (Settings, 1%); one switch per warning is new work. A loom in Repair is refused, one Stopped is not. The provisional than cost and the quality's Latest Cost per Meter are the latest locked month's grey cost, blank before the first lock; showing an unlocked Cost Sheet figure is new work.
+
 **Phase 7, built without tests (23 Dec):** Received Now posts cash on the invoice (P7-10, ahead of P8-15); "Buyer collects now" is not built; Left Gate is its own entry; the weaver charge (setting, off) is what was earned on the returned meters, posted as an earning adjustment (PD-81); job work processing charges are typed by hand.
 
 **Phase 8, built without tests (23 Dec):** a cheque's status is its own entry (CS-); bouncing or cancelling releases its bill allocations; Daily Expenses is one entry per expense beside the day's list; Cash Closing logs a difference and posts nothing; Lock Month keeps the grey cost per meter in its entry and does not rewrite processed-lot costs; Owner and Accountant may now add on Payables (Purchase Bill) and Cash and Bank (PD-26).
@@ -1032,3 +1034,4 @@ v3 removes the Gate module; the Dispatch Gatepass and Gatepass Register live in 
 | 23 Dec 2026 | IV-10, P7-23, Phase 13 and the codable part of Phase 14 CODED (untested): server 20270175, golden and release tests (not run). P14-04, 05, 06, 12, 15, 16 are manual and stay TODO. |
 | 23 Dec 2026 | Closed the coding gaps in the steps above (server 20270176 to 20270178). Only testing, manual release steps and translation are left. |
 | 24 Dec 2026 | Acceptance tests for every phase (MS, PF, PY, OP, PC, IV, 7, 8, 10 to 14); product bugs fixed; server migrations 20270181 to 20270192 (applied to stockflowdev the same day). |
+| 24 Dec 2026 | Weaving links: loom in Repair refused, meters from the pick counter, provisional than cost, Latest Cost per Meter, new switch and three settings for eight warnings (`tests/test_weaving_bridges.py`, server 20270193, not applied to stockflowdev). No step status changed. |

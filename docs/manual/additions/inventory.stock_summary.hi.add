@@ -1,0 +1,30 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Tile ki quantity | Us jagah ki live movements ka jama, Owner aur Up to filter ke baad |
+| Stock Value (Own) | Apna yarn lot rate par + apna kapra jis ki cost maloom ho |
+| Minus wali tile | Laal dikhti hai |
+=== 8
+| Qadam | Kya hota hai |
+|---|---|
+| 1. Kholna ya filter | `SummaryPage` `stock.summary()` bulata hai |
+| 2. Parhna | Sirf local SQLite view `stock_movement_live` |
+| 3. Dikhana | Tiles banti hain; kuch likha ya upload nahi hota |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Jagah par stock nahi | Zero ya tile nahi | [S] |
+| Kuch cost na maloom | Value tile yarn only kehti hai | [S] |
+| Purani date | Sirf us date tak ki movements | [S] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Nayi stock jagah | Tiles, Movement History `PLACES`, adjustment places |
+| Cost ke rules | Value tile aur kaun dekh sakta hai |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

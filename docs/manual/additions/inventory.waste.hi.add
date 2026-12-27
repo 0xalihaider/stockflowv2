@@ -1,0 +1,25 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Har source aur owner ka balance | Waste movements ka jama |
+| Kis tarteeb se nikalta hai | Us type ka sab se purana waste pehle |
+| Sale amount | lbs × rate per lb |
+| Quantity check | `lbs: only <n> lbs of this waste are in stock` |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Client ka waste | Sirf wapsi ya write off | [S] |
+| Sell se bika | Sold lbs mein nahi gina (F2) | [R] |
+| Waste tracking off | Naya waste apni entry hi write off karti hai | [S] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Naya waste source | Waste Stock ki chhe rows, form list, adjustment list (abhi teen types) |
+| Sell ka raasta | Other Sales, bills, gatepass, Sold lbs column |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

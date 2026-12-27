@@ -1,0 +1,30 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Balance lbs | Lot ki Tana aur Bana store movements ka jama |
+| Value | Balance × rate per lb (sirf cost ka haq ho) |
+| Days in Stock | Aaj − lot ki date |
+=== 8
+| Qadam | Kya hota hai |
+|---|---|
+| 1. Filter | Owner, Lot, Count, Up to |
+| 2. Parhna | `stock.yarn_stock()` movements ko lot aur source ke hisaab se jorta hai |
+| 3. Dikhana | Har lot ki ek row; kuch likha nahi jata |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Opening lot | Column ke baghair balance (F3) | [R] |
+| Lot mein reuse hua waste | Received mein gina jata hai | [R] |
+| Minus balance | Row laal | [S] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Yarn ki nayi movement | Us ka column add karein, warna columns balance ke barabar nahi honge |
+| Lot costing | Value column, Stock Summary value tile |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

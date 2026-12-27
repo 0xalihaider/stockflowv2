@@ -1,0 +1,30 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Tile quantity | Sum of live movements at the place, after Owner and Up to filters |
+| Stock Value (Own) | Own yarn at lot rate + own cloth with known cost |
+| Negative tile | Shown red |
+=== 8
+| Step | What happens |
+|---|---|
+| 1. Open or filter | `SummaryPage` calls `stock.summary()` |
+| 2. Read | Local SQLite view `stock_movement_live` only |
+| 3. Show | Tiles are drawn; nothing is written or uploaded |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| No stock at a place | Zero or no tile | [S] |
+| Some cost unknown | Value tile says yarn only | [S] |
+| Date in the past | Only movements up to that date | [S] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new stock place | Tiles, Movement History `PLACES`, adjustment places |
+| Cost rules | Value tile and who may see it |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

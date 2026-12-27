@@ -1,0 +1,26 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Kaun | `Only the Owner enters opening stock` |
+| Kab | Koi month locked na ho aur `opening_stock_closed` off |
+| Numbers | Lot, beam, than number naye hon |
+| Lines | `add at least one line` |
+| Cost 0 | Matlab na maloom; value mein nahi |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Opening waste Owner = Client | Own ke naam book (F6) | [R] |
+| Beam pehle se loom par | Yahan likhein, phir Beam Loading | [S] |
+| Ghalat entry istemal ho chuki | Cancel refuse hona chahiye | [NV] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Lots, beams, thans ka naya field | Us ka opening tab aur server function |
+| Band hone ke rules | Month Lock aur Settings |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

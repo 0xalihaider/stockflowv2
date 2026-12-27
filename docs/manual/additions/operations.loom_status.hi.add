@@ -1,0 +1,48 @@
+=== 1
+##### Asal zindagi mein maqsad
+Supervisor ko ek nazar mein dekhna hota hai kaunse looms chal rahe hain, kaunse khare hain aur kyun. Har rukawat
+waqt aur wajah ke saath likhne se downtime napa ja sakta hai.
+=== 2
+##### Board
+Har loom ki ek tile us ke beam aur state ke saath; status buttons chuni hui tile par chalte hain; form aur history
+board ke saath.
+=== 3
+##### Dhyan wale fields
+**Time** woh waqt hai jab badlao asal mein hua, HH:MM mein. Downtime isi se napa jata hai. **Stop Reason** Stopped
+aur Repair ke liye zaroori hai, Running ke liye istemal nahi hota.
+=== 4
+| Button | Asar |
+|---|---|
+| Stopped / Repair / Running | Chune loom ke liye us state ke saath status form |
+| Beam Transfer | Loom ka transfer form |
+| Bana Issue to Loom | Weft issue form |
+| Save | Status record save |
+| Cancel entry | Downtime hisaab se nikalta hai; record rehta hai |
+=== 5
+##### Walk-through [R]
+1. Loom tile par click. 2. **Repair** dabayein. 3. Date check, 09:30 likhein, "Power cut" chunein. 4. **Save**
+(LS-0001). 5. Theek hone par **Running**, waqt likhein, Save: ab downtime minutes pakke ho gaye.
+=== 7
+| Hisaab ya check | Rule |
+|---|---|
+| Downtime | Stopped ya Repair record se loom ke agle record tak; tab tak "still open" |
+| Time format | `time: enter the time as HH:MM` |
+| State | Running, Stopped ya Repair |
+| Reason | Running na ho to Stop Reason list se |
+=== 8
+Sirf `document` row aur upload queue. Na stock, na paisa, na earnings.
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Loom Repair mein | Us par load aur transfer refuse; production entry warning | [S] |
+| Loom Stopped | Beam phir bhi load ho sakta hai | [S] |
+| Purane build ka record bina time ya reason | Sync Conflicts mein | [S] |
+=== 14
+Bohat looms aur do beams ke saath board tiles aankh se check nahi hui; history paged nahi (project status file).
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Repair record, ghalat time [R] |
+| Bare scale par board layout, server | Verify nahi hua |
+| Fully Verified | **Nahi** |

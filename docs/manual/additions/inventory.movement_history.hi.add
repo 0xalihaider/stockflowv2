@@ -1,0 +1,30 @@
+=== 7
+| Value ya check | Rule |
+|---|---|
+| Tarteeb | Sab se nayi date aur time pehle |
+| + / − Quantity | Post hui movement apne nishan ke saath |
+| Reversal | Edit ya cancel ulti row add karta hai |
+=== 8
+| Qadam | Kya hota hai |
+|---|---|
+| 1. Filter | Owner, Lot, Quality, Count, From, Up to |
+| 2. Parhna | `stock.movements()` `stock_movement_live` se ek dafa 500 rows |
+| 3. Source kholna | Row click us entry ko kholta hai jis ne post kiya |
+=== 12
+| Edge case | Kya hota hai | Evidence |
+|---|---|---|
+| Fent entry | Regrade ke naam se | [R] |
+| Waste sale | Sale ke naam se | [R] |
+| User sync na hua | Naam ki jagah identifier | [R] |
+=== 15
+| Agar aap badlein | Yeh bhi check karein |
+|---|---|
+| Stock post karne wali nayi entry | `SOURCES` list, warna code dikhega |
+| Movement ke columns | Har stock view aur export |
+=== 16
+| Cheez | Haalat |
+|---|---|
+| Source parha | Haan [S] |
+| Local database par chalaya | Upar [R] wale hisse |
+| Server, doosre roles, bara data | Verify nahi hua |
+| Fully Verified | **Nahi** |

@@ -1,0 +1,65 @@
+=== 1
+##### Real-world purpose
+Not every beam comes from our own sizing order. A factory may buy a ready beam, or a client may send their own warp
+to be woven. Both must appear in Beam Stock so that they can be loaded, and only bought beams create a debt.
+=== 2
+##### The screen in parts
+Header (party, owner, order, quality, money, transport), beam grid with its own count per beam, saved-entry list.
+=== 3
+##### Fields that need care
+- **From Party** decides the default **Owner**: a Job Work Client with job work on gives Client, otherwise Own.
+- **Quality** gives the default ends and count of the beams.
+- **Rate per beam** or **Amount**: give one for a bought beam. Leave both empty for client beams.
+=== 4
+| Control | Result |
+|---|---|
+| Add line / Remove line | One row per beam |
+| Save | Beams enter Beams ready; bill when there is an amount |
+| Cancel entry | Beams and bill reversed; refused if a beam was loaded |
+| New | Empty form |
+=== 5
+##### Walk-through [R]
+**Goal:** record one bought beam at 25,000.
+
+1. **New**; choose the supplier and quality. Owner shows Own.
+2. **Add line**: beam number DB-1, ends, length, weight, count.
+3. Type 25000 as rate per beam. Amount follows.
+4. **Save**.
+
+After saving: Beams ready +1, supplier credit 25,000 due after the party's credit days.
+
+**Client beams:** choose the client, leave money empty, Save: stock only.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Amount (blank) | Rate per beam × number of beams |
+| Due Date | Date + party credit days |
+
+##### All checks (source: `DirectBeam.build`)
+| Check | Message |
+|---|---|
+| Client owner needs a client party | `owner: the party is not a Job Work Client` |
+| Own beams need a seller | `party_id: choose a Supplier or Sizing Unit to buy beams from` |
+| At least one beam | `beams_in: add a beam` |
+| Client beams have no money | `amount: a client's beams have no supplier bill` |
+| Beam number unused | `beam_no: beam <no> is already used: add a suffix, such as <free>` |
+| Warnings | `no rate or amount: no supplier bill is made`; `the amount is not the rate times the number of beams`; weaving checks |
+=== 8
+One movement per beam (source `beam_receipt`); for bought beams a `bill` of type purchase, a ledger credit and use
+of advances. View `beam`.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Amount typed different from rate × beams | Saved after warning | [S] |
+| Party is both client and supplier | Owner defaults to Client; change it for a purchase | [S] |
+| Job work switched off | Owner defaults to Own | [S] |
+=== 14
+No defect was found. Not verified: client-owned receipt at runtime.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Bought beam and duplicate number [R] |
+| Server, other roles | Not verified |
+| Fully Verified | **No** |

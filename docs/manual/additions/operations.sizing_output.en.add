@@ -1,0 +1,84 @@
+=== 1
+##### Real-world purpose
+The sizing unit sends beams back, often in more than one lorry, with some yarn left over and a bill. The factory
+needs to know which beams arrived, how much yarn disappeared (wastage), and what it owes. This entry settles the
+order raised in Sizing Input.
+=== 2
+##### The screen in parts
+| Part | What it is for |
+|---|---|
+| Sizing Input dropdown | Chooses the open order being received |
+| Header | Returned yarn, close box, claim, bill and due date |
+| Beam grid | One row per physical beam |
+| Alerts under the form | Orders open too long |
+=== 3
+##### Fields that need care
+- **Close Sizing Input?** When ticked, whatever is not in a beam or returned becomes wastage, and no more receipts
+  are accepted. The app ticks it when the beams received reach the number ordered; change it if more yarn or beams
+  are still to come.
+- **Sizing Bill** is filled with the expected amount. Type the unit's actual figure; a difference is warned, not
+  refused.
+- **Claim unreturned yarn** only works on a closing receipt that has wastage.
+- Beam **weight** and **length** drive the yarn-in-beam figure, so read them from the beam ticket.
+=== 4
+| Control | Result |
+|---|---|
+| Add line / Remove line | One row per beam |
+| Close box | Forces or prevents closing |
+| Claim box and Claim Amount | Debit Note against the sizing unit |
+| Save / New / Cancel entry | Cancel removes the beams and restores At sizing; refused if a beam is already used |
+=== 5
+##### Walk-through [R]
+**Goal:** receive both beams of the 500 lbs order, with 38 lbs of yarn returned.
+
+1. **New**; choose the Sizing Input.
+2. **Add line** twice: beam number, ends, length, weight.
+3. Type 38 in Returned Yarn. The close box is on because 2 of 2 beams are in.
+4. Check wastage (13.19 lbs, 2.64%) and the bill (40,000).
+5. **Save**.
+
+After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lbs (sizing); the unit is owed 40,000.
+
+**Part receipt:** receive one beam now and leave the box off. No wastage is posted until the closing receipt.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Yarn in a beam | Ends × Length × 1.0936 ÷ (840 × Count) |
+| Size pickup % | (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+| Wastage (on close) | Sent − yarn in all beams, this and earlier receipts − all returned |
+| Wastage % | Wastage ÷ Sent × 100 |
+| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per lb) |
+| Expected bill | Rate × charged quantity |
+| Claim amount (blank) | Unreturned lbs × lot cost per lb |
+
+##### All checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
+| Check | Message |
+|---|---|
+| Order open | `input_id: <no> is closed: everything has been received` |
+| Beam or closing | `beams_in: add a beam, or close the order` |
+| Not more than sent | `returned: yarn in beams and returned is more than was sent` |
+| Beam number unused | `beam_no: beam <no> is already used: add a suffix, such as <free>` |
+| Claim needs wastage | `claim_unreturned: there is no unreturned yarn to claim: close the order with wastage` |
+| Claim needs an amount when cost is unknown | `claim_amount: type the amount to claim` |
+| Warnings | wastage above `sizing_wastage_alert_pct`; bill differs from expected; order open longer than `sizing_open_alert_days`; weaving checks on beams |
+=== 8
+Movements (source `sizing_out`): At sizing −, Beams ready +1 per beam, Tana store + (returned), Waste + (sizing).
+Bill and supplier ledger credit; earlier advances are applied, keeping back the claim. Views `beam` and
+`sizing_order`.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Two units use the same beam number | Refused with a free suffix | [S] |
+| PC was not sent the rate | Bill worked out on the server | [S] |
+| Several lots on the order | Used, returned and wasted weight taken lot by lot, first line first | [S] |
+| Closing receipt | Earlier receipts of the order are locked | [S] |
+=== 14
+No defect was found. Not verified: claim at runtime, alert list, server upload.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Full receipt and closed order [R] |
+| Server, printing, other roles | Not verified |
+| Fully Verified | **No** |

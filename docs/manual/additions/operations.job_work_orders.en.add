@@ -1,0 +1,58 @@
+=== 1
+##### Real-world purpose
+Much weaving is done for others: the client sends yarn, the factory weaves for a fee. The order is the agreement and
+the folder that keeps the client's material separate from ours until it is delivered or returned.
+=== 2
+##### The screen in parts
+Order list with status; order form; on a saved order, **Return yarn to client**.
+=== 3
+##### Fields that need care
+- **Conversion Rate** and **Basis** together decide the delivery bill. A per-pick rate multiplies by the quality's
+  PPI; a per-meter rate does not.
+- **Allowed Wastage %** is what the client accepts as lost.
+- **Processing by us allowed?** must be ticked before the client's cloth can be sent for printing or packing.
+- **Closed** can be ticked only when nothing of the client's is left.
+=== 4
+| Control | Result |
+|---|---|
+| Save | Creates or changes the order (allowed even while in use) |
+| Return yarn to client | Opens the return form for this order |
+| Cancel entry | Refused once other entries use the order |
+| New | Empty form |
+=== 5
+##### Walk-through [R]
+**Goal:** weave 1,000 m for a client at 0.45.
+
+1. New; choose client and quality, meters 1000, rate 0.45, basis. Save (JW-001).
+2. When the yarn arrives: Bora Entry with Owner = Client and this order.
+3. Size or receive beams, load, weave, doff: all stay the client's.
+4. Bill by Job Work Delivery (Sales).
+5. Return spare yarn: open the order, Return yarn to client, lot, lbs, reason (100 lbs gave CYR-001).
+6. Tick **Closed** when nothing is held.
+=== 7
+| Value or check | Rule |
+|---|---|
+| Status | Closed; else Delivered when delivered meters reach ordered; Partly delivered; Open |
+| Wastage default | Setting `wastage_pct` |
+| Basis default | `pick_` + setting `pick_rate_unit` |
+| Client fixed after use | `party_id: yarn or cloth is already recorded on this order` |
+| Close only when empty | `closed: the order still holds <n> lbs of the client's yarn and <m> m of cloth not delivered` |
+| Return | `lot_id: choose a yarn lot of this Job Work Order`; `lbs: only <n> lbs of lot <no> are in store`; reason required |
+=== 8
+The order stores only its `document` row (view `job_order`). The return entry posts one stock movement out of the
+store, under the client's ownership.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Processing not allowed | Process Issue of this order's cloth is refused | [S] |
+| Job work switched off | Order not offered; saved data kept | [S] |
+| Order closed | Later entries naming it are refused | [S] |
+=== 14
+No defect was found. Delivery billing per basis is documented with the Sales module, not yet written.
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Order, client yarn in, close refusal, return [R] |
+| Delivery statuses, server | Not verified |
+| Fully Verified | **No** |

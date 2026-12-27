@@ -1,0 +1,82 @@
+=== 1
+##### Real-world purpose
+A sized beam is useless until it is knotted onto a loom. From that moment the loom "holds" that warp: production,
+doffing and wages all hang on the load record. This screen covers the life of a beam on a loom: **load**, **move**,
+**feed with weft**, and **finish**.
+=== 2
+##### Four forms in one screen
+| Form | Opened by | Records |
+|---|---|---|
+| Beam Loading | The screen itself | Which beam is on which loom, fitter, weavers |
+| Beam Transfer | Button on a saved load, or Loom Status Board | A part-woven beam moving looms |
+| Bana Issue to Loom | Button (only with Daily Production off), or the board | Weft given to the loom |
+| Beam Finished | Button on a saved load | End of the beam, leftover warp and weft wastage |
+=== 3
+##### Fields that need care
+- **Loom**: a double-beam loom takes two loads; then every later entry asks which **Beam**.
+- **Weavers** come from the loom master. Change them here if this beam is woven by others: they decide who earns.
+- **Yarn left on the beam**: *Waste* sends the end to waste stock; *Reusable beam-end yarn* makes a new Tana lot.
+- **The last than runs onto the next beam**: tick when cloth is still on the loom and will be cut with the next beam.
+=== 4
+| Button | When | Effect |
+|---|---|---|
+| Save | Loading | Beam leaves Ready and goes On loom |
+| Beam Finished | The beam has run out | Dialog; closes the load |
+| Beam Transfer | Loom broke down or plan changed | Meters and weft move to the other loom |
+| Bana Issue to Loom | Production is not being logged | Weft moves from store to loom |
+| Cancel entry | Wrong load or finish | Reversal; refused if later entries depend on it, or the loom now holds another beam |
+=== 5
+##### Walk-through [R]
+**Load:** New → choose a free loom → choose a Ready beam → check fitter and weavers → Save. Beams ready −1, On loom
++1,080 m; Expected Finish shown.
+
+**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 lbs of weft
+moved.
+
+**Finish:** first doff the last than (or tick that it crosses) → open the load → **Beam Finished** → choose what
+happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 lbs to waste (beam end) and 10.14 lbs weft
+waste.
+=== 7
+##### Calculations
+| Value | Formula |
+|---|---|
+| Cloth on the beam | Beam length ÷ (1 + tana crimp) |
+| Expected Finish | Load date + cloth ÷ expected meters per day, rounded up |
+| Not doffed | Daily Production meters − doffed meters |
+| Beam end meters | Beam length − cloth woven × (1 + crimp), not below 0 |
+| Beam end lbs | Beam yarn lbs in proportion to end meters (F-50) |
+
+##### All checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
+| Check | Message |
+|---|---|
+| Loom has room | `loom_id: this loom already has a beam` / `two beams` |
+| Loom not in Repair | `<loom> is in Repair: mark it Running on Loom Status first` |
+| Beam Ready | `beam_id: the beam is <status>, not ready` |
+| Loom has a beam | `loom_id: there is no beam on this loom`; `beam_id: this loom has two beams; choose one` |
+| Date order | `date: is before the beam was on this loom`; `is before entries already made on this beam` |
+| Transfer target | `the beam is already on this loom`; `this loom has no room for another beam` |
+| Bana lot | `is not bana yarn`; wrong count; different owner; `more than the lot balance (<n> lbs)` |
+| Finish once | `this beam is already finished` |
+| Doff first | `<m> m woven on beam <no> is not doffed: doff the last than first` |
+| Cancel | `cannot cancel: <loom> has another beam on it now` |
+| Warnings (`weaving_checks`) | reed width above the loom's; beam received after the load date; much unwoven warp at finish; bana wastage above `bana_wastage_alert_pct` |
+=== 8
+Load: two beam movements (Beams ready −1, On loom +length) and a fitter earning when contract pay is on. Finish: On
+loom and On loom bana cleared, beam end to Waste or a new Tana lot, weft excess to Waste.
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Double-beam loom | Two open loads; entries ask which beam | [S] |
+| Finish with undoffed cloth within the over-length tolerance | Allowed | [S] |
+| Reusable beam end of 0 lbs | No new lot | [S] |
+| Contract pay on but user may not see pay | Earning is left to the server | [S] |
+=== 14
+No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82). The server
+copy of the weaving checks is in a migration that is not committed (`20270193000000`).
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Load, transfer, finish, refusals [R] |
+| Reuse option, Bana Issue with production off, server | Not verified |
+| Fully Verified | **No** |

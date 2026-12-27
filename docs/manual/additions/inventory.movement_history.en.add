@@ -1,0 +1,30 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Order | Newest date and time first |
+| + / − Quantity | The signed movement as posted |
+| Reversal | An edit or cancel adds an opposite row |
+=== 8
+| Step | What happens |
+|---|---|
+| 1. Filter | Owner, Lot, Quality, Count, From, Up to |
+| 2. Read | `stock.movements()` reads `stock_movement_live`, 500 rows at a time |
+| 3. Open source | A row click opens the entry that posted it |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Fent entry | Listed as Regrade | [R] |
+| Waste sale | Listed as Sale | [R] |
+| User not synced | Identifier shown instead of name | [R] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new entry that posts stock | `SOURCES` list, or its code is shown |
+| Movement columns | Every stock view and export |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

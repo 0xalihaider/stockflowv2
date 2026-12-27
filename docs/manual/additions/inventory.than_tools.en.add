@@ -1,0 +1,25 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Split sum | Pieces + cut loss = meters in stock |
+| Piece cost | Than cost per meter × piece meters |
+| Regrade pay | New grade pay − old grade pay, at doffing date rates |
+| Checks | `choose a than`; `is before <no> was made`; `is not in stock`; `is the grade it already has`; `a split makes two or more pieces` |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Than partly sent out | Only meters still in stock are acted on | [S] |
+| Regrade of a split piece | No earnings change: it has no shares | [S] |
+| Piece used later | Split cannot be cancelled | [R] |
+=== 15
+| If you change | Also check |
+|---|---|
+| Piece numbering | Labels, sales pickers, history |
+| Grade pay rules | Contract Rate Card, Worker Ledger |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

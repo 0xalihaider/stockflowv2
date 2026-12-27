@@ -1,0 +1,30 @@
+=== 7
+| Value or check | Rule |
+|---|---|
+| Balance lbs | Sum of the lot's movements in Tana and Bana stores |
+| Value | Balance × rate per lb (cost rights only) |
+| Days in Stock | Today − lot date |
+=== 8
+| Step | What happens |
+|---|---|
+| 1. Filter | Owner, Lot, Count, Up to |
+| 2. Read | `stock.yarn_stock()` groups movements by lot and source |
+| 3. Show | One row per lot; no write |
+=== 12
+| Edge case | What happens | Evidence |
+|---|---|---|
+| Opening lot | Balance without a matching column (F3) | [R] |
+| Waste reused into the lot | Counted under Received | [R] |
+| Negative balance | Row shaded red | [S] |
+=== 15
+| If you change | Also check |
+|---|---|
+| A new kind of yarn movement | Add its column, or columns stop adding to the balance |
+| Lot costing | Value column, Stock Summary value tile |
+=== 16
+| Area | State |
+|---|---|
+| Source read | Yes [S] |
+| Run on a local database | Parts tagged [R] above |
+| Server, other roles, large data | Not verified |
+| Fully Verified | **No** |

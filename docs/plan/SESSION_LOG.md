@@ -1,5 +1,17 @@
 # StockFlow Session Log (newest first; append only)
 
+## 2026-12-27: documentation finalization (Operations, Processing, Inventory)
+
+- **Done:** known-defects register rewritten in English and Hinglish; developer checklist, screenshot notes and `docs/manual/Documentation_QA_Report.md` updated; build tooling fixes (brand file check, fixed Last Verified Date, `validate_pack` skips `docs/manual/`). No application or test code changed; no roadmap step changed status.
+- **Checks:** pytest 5 failed, 1895 passed, 102 skipped, 1 deselected (hangs); 4 failures and the hang come from the uncommitted weaving checks, the PDF test fails on `8810ced` too (offscreen Qt on Windows has no fonts). ruff, format, mypy clean; validate_pack 676/676. Server SQL and Deno not run (tools not on PATH).
+- **Open:** 17 client answers, 10 defects, native Hinglish review. `docs/manual/`, `tools/docs_*` and `public/` are not in git.
+
+## 2026-12-24: weaving links
+- **Steps:** none changed status.
+- **Changed:** `ops/weaving_checks.py` (new), weaving, sizing, direct beam, queries, sales, finance, masters and stock report; switch `weaving_checks`; settings `beam_pickup_alert_pct`, `beam_unwoven_alert_pct`, `pick_counter_tolerance_pct`; server 20270193 (not applied to `stockflowdev`); `tests/test_weaving_bridges.py`, `supabase/tests/zz_weaving_checks_test.sql`.
+- **Checks:** see STATUS.
+- **Next session first:** apply 20270193 to `stockflowdev` when the owner agrees.
+
 ## 2026-12-24: acceptance tests for every phase
 - **Steps:** MS, PF, PY, OP, PC, IV, 7, 8, 10, 11, 12 DONE; P13-01 to 04, 06 to 08 and P14-07, 09, 10, 11, 14 DONE.
 - **Changed:** `tests/test_accept_*.py`, `tools/gen_parity_test.py` (now also compares the two Integrity Checks), server 20270181 to 20270192 (applied to `stockflowdev` the same day), app fixes listed in STATUS, PD-97.
@@ -170,3 +182,17 @@ Later: applied 20270179 and 20270180 to stockflowdev, built pages on first open 
 - **Tests:** pytest 28 passed; ruff and mypy clean; validate_pack 577/577; supabase tests not run.
 - **Decisions (project owner):** flexible, switchable defaults for every open item; offline login works (3 days, ADR-0002); the server decides clashes; PC duties; entries upload only under their author.
 - **Next session first:** P0-09. Ask for PostgreSQL (P0-12) and a git remote (P0-15).
+
+## 2026-12-27: software QA audit
+Tested the working tree; no application code or test changed, nothing committed. Added `docs/qa/` (5 files). Server SQL tests ran on this PC with a bundled PostgreSQL. Open: fixes need the owner's authorisation (`docs/qa/Pre_Production_Fix_Plan.md`).
+
+## 2026-12-28: BUG-13 fix
+
+- Guard in `services/ops` and migration 20270194 (trigger); tests `test_bug13_processor_adjustment.py`, `zz_processor_adjustment_test.sql`.
+- pytest 1901 passed, 5 failed (same as before), 102 skipped, 1 deselected; server SQL, ruff, mypy, validate_pack passed. Not committed.
+- Committed `fcd6675` (BUG-13) and `2f11e15` (closed-issue adjustment, migration 20270195). Full run: 1906 passed, the same 5 failed. Not pushed.
+
+## 2026-12-28: offline and sync audit
+
+- Built and installed the app; two-PC rig on local PostgreSQL; SYNC-01 fixed; differing books are flagged; six reports in `docs/qa/`.
+- Not committed. Supabase CLI not logged in.
