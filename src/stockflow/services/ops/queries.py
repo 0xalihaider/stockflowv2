@@ -759,7 +759,8 @@ _LISTS: dict[str, tuple[str, Any]] = {
         "UNION ALL SELECT p.id, p.lot_no FROM processed_lot AS p WHERE p.id=:keep OR (p.owner='client' AND EXISTS "
         "(SELECT 1 FROM stock_movement_live AS m WHERE coalesce(m.printed_lot_id, m.packed_lot_id, m.fent_lot_id)=p.id "
         "AND m.place IN ('printed', 'packed', 'fents') "
-        "GROUP BY p.id HAVING CAST(dsum(m.quantity) AS REAL) > 0)) ORDER BY 2",
+        "GROUP BY coalesce(m.printed_lot_id, m.packed_lot_id, m.fent_lot_id) "
+        "HAVING CAST(dsum(m.quantity) AS REAL) > 0)) ORDER BY 2",
         lambda r: r[1],
     ),
     "processed_lots": ("SELECT id, lot_no FROM processed_lot ORDER BY doc_date, lot_no", lambda r: r[1]),
