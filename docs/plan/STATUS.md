@@ -116,3 +116,6 @@ Second pass, same day: SYNC-02/03/05/06 and BUG-01/02/03/04(part)/06/07/08/14/15
 - The Windows installer has never been installed or run (P14-04); it is unsigned.
 - CI actions warn about Node 20 deprecation; update their versions when convenient.
 - The header of `FORMULAS_REFERENCE.md` still says the oracle asserts v2 examples and lacks F-36 to F-50; the oracle now has them.
+
+## Ubuntu Actions test job, 2026-12-27
+Fixed the failing test job: the processed-lot option query grouped by an outer alias, which SQLite rejected. The query now groups by the stock-movement lot key; `tests/test_ops_delivery.py` covers a client-owned processed lot with positive stock. Full pytest: 1924 passed, 101 skipped. Ruff, formatting, mypy, `validate_pack.py`, field-help, formula, loom, ERP and sync checks passed. Secret scan and CodeQL reported no findings.
