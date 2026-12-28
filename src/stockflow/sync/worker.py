@@ -76,6 +76,7 @@ class SyncWorker(QObject):
         self._engine: SyncEngine | None = None
         self._conn: sqlite3.Connection | None = None
         self._reachable = False  # as of the last run
+        self._newest = 0  # last queued entry seen by nudge
 
     def _server_reachable(self) -> bool:
         check = getattr(self.gateway, "reachable", None)
@@ -89,11 +90,23 @@ class SyncWorker(QObject):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.run_now)
         self._timer.start(self.interval_ms)
+        self._nudger = QTimer(self)
+        self._nudger.timeout.connect(self.nudge)
+        self._nudger.start(1000)
         self.run_now()
+
+    @Slot()
+    def nudge(self) -> None:
+        """A new save is sent at once, so a server-issued number (the Party Code) shows without the wait."""
+        assert self._conn is not None
+        newest = self._conn.execute("SELECT coalesce(max(rowid), 0) FROM outbox").fetchone()[0]
+        if newest > self._newest:
+            self.run_now()
 
     @Slot()
     def run_now(self) -> None:
         assert self._conn is not None
+        self._newest = self._conn.execute("SELECT coalesce(max(rowid), 0) FROM outbox").fetchone()[0]
         online: bool | None = None
         message = "Offline mode (no server configured)"
         deactivated = False
@@ -162,6 +175,7 @@ class SyncWorker(QObject):
     def stop(self) -> None:
         if self._timer:
             self._timer.stop()
+            self._nudger.stop()
         if self._conn:
             self._conn.close()
             self._conn = None

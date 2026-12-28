@@ -190,7 +190,7 @@ def f25_party_balance(debits, credits):
 
 
 def f26_available_credit(limit, party_balance):
-    return D(limit) - D(party_balance)
+    return D(limit) - abs(D(party_balance))
 
 
 def f27_credit_ok(party_balance, invoice_total, received_now, limit):

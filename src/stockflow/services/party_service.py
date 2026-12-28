@@ -38,7 +38,7 @@ PERM = "masters.parties"
 CREDIT_PERM = "masters.credit_limits"  # "credit limits, rates": its own row in the PRD table (PERM-07)
 STOCK_PERM = "inventory.grey_cloth_stock"
 OPENING_PERM = "finance.manual_ledger"  # opening balances are manual ledger entries (FIN-17)
-SIDES = (("they_owe", "They owe us"), ("we_owe", "We owe them"))
+SIDES = (("they_owe", "Receivable"), ("we_owe", "Payable"))
 
 
 @dataclass(frozen=True)

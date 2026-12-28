@@ -91,7 +91,7 @@ class PayablesPage(QWidget):
                 due_to=self.due_to.value(),
             )
             self.totals.setText(
-                f"Total We Owe: {display(totals['owed'])}    Due in 7 days: {display(totals['due_7_days'])}    "
+                f"Total Payable: {display(totals['owed'])}    Due in 7 days: {display(totals['due_7_days'])}    "
                 f"Overdue: {display(totals['overdue'])}"
                 if totals  # withheld when the balance is hidden (PERM-15)
                 else ""

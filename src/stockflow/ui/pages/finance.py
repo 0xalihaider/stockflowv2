@@ -179,7 +179,7 @@ class ReceiptPage(PaymentPage):
     spec_name = "receipt"
     direction = "receivable"
     book = "receivables"
-    owed_text = "They owe us"
+    owed_text = "Receivable"
     sign = 1
 
     def __init__(self, conn: sqlite3.Connection, session: Session, **kw: Any) -> None:
@@ -281,7 +281,7 @@ class ReceivablesList(ReportList):
                         row[key] = _day(row[key])
                 if row.get("over_limit"):
                     row["limit_used"] = f"{row['limit_used']} OVER LIMIT"
-            words = [("owed", "Total Owed to Us"), ("due_7_days", "Due in 7 days"), ("overdue", "Overdue")]
+            words = [("owed", "Total Receivable"), ("due_7_days", "Due in 7 days"), ("overdue", "Overdue")]
             return rows, _totals_text(totals, words)
 
         super().__init__(
@@ -521,7 +521,7 @@ class PayablesTabs(FinanceTabs):
         super().__init__()
         book = PayablesPage(conn, session)
         book.pay_requested.connect(self.pay_requested.emit)
-        self.add("What We Owe", book)
+        self.add("Payables", book)
         self.add("Purchase Bills", entry_page("purchase_bill", conn, session, store))
 
 
@@ -532,7 +532,7 @@ class ReceivablesTabs(FinanceTabs):
         super().__init__()
         book = ReceivablesList(conn, session)
         book.receive_requested.connect(self.receive_requested.emit)
-        self.add("What They Owe", book)
+        self.add("Receivables", book)
 
 
 def finance_page(key: str, conn: sqlite3.Connection, session: Session, store: Path | None) -> QWidget | None:

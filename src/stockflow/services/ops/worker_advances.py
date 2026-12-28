@@ -120,7 +120,8 @@ class Advance(DocType):
         limit = Decimal(read(conn, "advance_limit_per_worker"))
         if owed + amount > limit:
             ctx.warnings.append(
-                f"{worker['name']} would owe {display(owed + amount)} in advances, above the limit of {display(limit)}"
+                f"advance receivable from {worker['name']} would be {display(owed + amount)}, "
+                f"above the limit of {display(limit)}"
             )
         average = _average_earnings(ctx, worker["id"])
         if average is not None and amount > average:

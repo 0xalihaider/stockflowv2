@@ -45,7 +45,9 @@ class FeatureControlPage(QWidget):
         self._found: list[Blocker] = []
 
         self.table = self._make_table([k for k, s in SWITCHES.items() if not s.legacy])
-        self.legacy_table = self._make_table([k for k, s in SWITCHES.items() if s.legacy])
+        self.legacy_table = self._make_table(
+            [k for k, s in SWITCHES.items() if s.legacy and k != "legacy_gatepasses"]
+        )  # one gatepass only: sales
         self.blockers_label = QLabel("Press Check to see the open records that stop a switch-off.")
         self.blockers_label.setWordWrap(True)
         self.blockers = QListWidget()

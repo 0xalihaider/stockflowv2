@@ -36,6 +36,7 @@ class Column:
     options: list[tuple[str, str]] = field(default_factory=list)
     calc: Callable[[dict[str, Any]], Any] | None = None
     total: bool = False
+    source: str = ""  # typing here records the column's name under this row key
     row_options: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None  # a dropdown that differs by row
 
 
@@ -131,6 +132,8 @@ class LineModel(QAbstractTableModel):
             return False
         else:
             row[column.name] = text or None
+        if column.source:
+            row[column.source] = column.name
         self._calculate(row)
         self.dataChanged.emit(self.index(index.row(), 0), self.index(index.row(), len(self.columns) - 1))
         self.totals_changed.emit()
@@ -214,6 +217,10 @@ class LineGrid(QWidget):
 
     def total(self, name: str) -> Decimal:
         return self.model.total(name)
+
+    def refresh_totals(self) -> None:
+        """After calculated cells are set: that does not count as typing, so no signal is sent."""
+        self._show_totals()
 
     def _show_totals(self) -> None:
         self.totals.setText(

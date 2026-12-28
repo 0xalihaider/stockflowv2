@@ -170,8 +170,8 @@ _LOT = HelpText("One batch of yarn from one bill", "لاٹ: ایک بل سے آ�
 _BEAM = HelpText("Roller holding sized tana", "بیم: سائز شدہ تانے والا بیلن")
 _ENDS = HelpText("Tana threads; per inch", "اینڈز: تانے کے دھاگے؛ فی انچ")
 _THAN = HelpText("Roll of grey cloth", "تھان: کورے کپڑے کا رول")
-_BILL = HelpText("We owe / they owe", "بل: ہم نے دینا ہے؛ انوائس: انہوں نے دینا ہے")
-_CREDIT = HelpText("Most a party may owe; days to pay", "کریڈٹ حد / دن: زیادہ سے زیادہ ادھار؛ ادائیگی کے دن")
+_BILL = HelpText("Payable / receivable", "بل: ہم نے دینا ہے؛ انوائس: انہوں نے دینا ہے")
+_CREDIT = HelpText("Highest receivable or payable; days to pay", "کریڈٹ حد / دن: زیادہ سے زیادہ ادھار؛ ادائیگی کے دن")
 _GATEPASS = HelpText(
     "Record of sold goods leaving the factory in a vehicle",
     "گیٹ پاس: فروخت شدہ مال کے گاڑی میں فیکٹری سے نکلنے کا ریکارڈ",
@@ -269,6 +269,7 @@ _WRITTEN_KEYS = {
     ),
     "bora_entry.weighed_lbs": _t("Weight found on our scale", "ہمارے کانٹے پر تولا گیا وزن"),
     "bora_entry.rate_per_10": _t("Price of 10 lbs of yarn", "10 پاؤنڈ دھاگے کا ریٹ"),
+    "bora_entry.rate_per_bag": _t("Price of one bag", "ایک بوری کا ریٹ", "Amount ÷ Bags"),
     "bora_entry.rate_per_lb": _t("Price of one lb", "ایک پاؤنڈ کا ریٹ", "Rate per 10 lbs ÷ 10"),
     "bora_entry.cost_per_lb": _t("Cost of one lb in stock", "اسٹاک میں ایک پاؤنڈ کی لاگت", "Amount ÷ Weighed lbs"),
     "bora_entry.amount": _t("Amount of this line", "اس سطر کی رقم", "Bill lbs ÷ 10 × Rate per 10 lbs"),
@@ -435,7 +436,7 @@ _WRITTEN_KEYS = {
     "yarn_return.lbs": _t("Weight returned in pounds", "واپس کیا گیا وزن (پاؤنڈ)", "Bags × lbs per bag of the lot"),
     "yarn_return.rate_per_lb": _t("Rate of the lot per pound", "لاٹ کا ریٹ فی پاؤنڈ"),
     "yarn_return.amount": _t(
-        "Value of the yarn returned; we owe the supplier this much less",
+        "Value of the yarn returned; the payable to the supplier goes down by this much",
         "واپس کیے گئے دھاگے کی قیمت؛ سپلائر کا اتنا قرض کم ہوگا",
         "lbs × rate per lb",
     ),
@@ -676,7 +677,7 @@ _WRITTEN_KEYS = {
     "sales_invoice.freight": _t("Freight charged", "کرایہ"),
     "sales_invoice.other_charges": _t("Other charges", "دیگر اخراجات"),
     "sales_invoice.tax": _t("Sales tax", "سیلز ٹیکس"),
-    "sales_invoice.total": _t("What the buyer owes", "خریدار کی کل رقم"),
+    "sales_invoice.total": _t("Receivable from the buyer", "خریدار کی کل رقم"),
     "sales_invoice.received_now": _t("Money received with this sale", "اسی وقت وصول رقم"),
     "sales_invoice.received_into": _t("Account the money goes into", "رقم کس کھاتے میں گئی"),
     "sales_invoice.credit_days": _t("Days to pay", "ادائیگی کے دن"),
@@ -699,7 +700,7 @@ _WRITTEN_KEYS = {
     "other_sale.freight": _t("Freight charged", "کرایہ"),
     "other_sale.other_charges": _t("Other charges", "دیگر اخراجات"),
     "other_sale.tax": _t("Sales tax", "سیلز ٹیکس"),
-    "other_sale.total": _t("What the buyer owes", "خریدار کی کل رقم"),
+    "other_sale.total": _t("Receivable from the buyer", "خریدار کی کل رقم"),
     "other_sale.received_now": _t("Money received with this sale", "اسی وقت وصول رقم"),
     "other_sale.received_into": _t("Account the money goes into", "رقم کس کھاتے میں گئی"),
     "other_sale.credit_days": _t("Days to pay", "ادائیگی کے دن"),
@@ -733,7 +734,7 @@ _WRITTEN_KEYS = {
     "sales_return.settle": _t("Keep as advance or pay back", "ایڈوانس رکھیں یا واپس کریں"),
     "sales_return.account_id": _t("Account the refund comes from", "واپسی کس کھاتے سے"),
     "sales_return.invoice_no": _t("Invoice number", "بل نمبر"),
-    "sales_return.total": _t("What the buyer owes", "خریدار کی کل رقم"),
+    "sales_return.total": _t("Receivable from the buyer", "خریدار کی کل رقم"),
     "sales_return.refund": _t("Money paid back", "واپس دی گئی رقم"),
     "sales_return.notes": _t("Notes", "نوٹ"),
     "sales_return.party_id": _t("Who buys", "خریدار"),
@@ -823,8 +824,8 @@ _WRITTEN_KEYS = {
     "party.city": _t("City", "شہر"),
     "party.ntn": _t("National Tax Number", "نیشنل ٹیکس نمبر (این ٹی این)"),
     "party.strn": _t("Sales Tax Registration Number", "سیلز ٹیکس رجسٹریشن نمبر"),
-    "party.opening_balance": _t("Amount owed when the party was added", "پارٹی درج کرتے وقت کا بقایا"),
-    "party.opening_side": _t("Whether they owe us or we owe them", "انہوں نے دینا ہے یا ہم نے"),
+    "party.opening_balance": _t("Receivable or payable when the party was added", "پارٹی درج کرتے وقت کا بقایا"),
+    "party.opening_side": _t("Receivable or payable", "انہوں نے دینا ہے یا ہم نے"),
     "party.opening_reason": _t("Why the opening balance was changed", "ابتدائی بیلنس بدلنے کی وجہ"),
     "party.over_limit_action": _t(
         "Warn or block when the credit limit is crossed", "کریڈٹ حد پار ہونے پر وارننگ یا روک"
@@ -868,12 +869,12 @@ _WRITTEN_KEYS = {
         "Date the new pay type or salary starts", "نئی تنخواہ یا ادائیگی کی قسم کس تاریخ سے شروع ہو"
     ),
     "employee.opening_balance": _t(
-        "Wages owed (+) or advance outstanding (-) on go-live day", "شروع کے دن واجب اجرت (+) یا باقی ایڈوانس (-)"
+        "Wages payable (+) or advance receivable (-) on go-live day", "شروع کے دن واجب اجرت (+) یا باقی ایڈوانس (-)"
     ),
     "employee.opening_date": _t("Date of the opening balance", "ابتدائی بیلنس کی تاریخ"),
     "employee.opening_reason": _t("Why the opening balance was changed", "ابتدائی بیلنس بدلنے کی وجہ"),
     "employee.current_balance": _t(
-        "What we owe the worker now; below zero means the worker owes us",
+        "Payable to the worker now; below zero is receivable from the worker",
         "اس وقت کاریگر کا ہمارے ذمے بقایا؛ منفی ہو تو کاریگر نے دینا ہے",
     ),
     "employee.pay_history": _t(
@@ -1112,7 +1113,7 @@ _WRITTEN_KEYS = {
         "Earned + Overtime + Bonus",
     ),
     "salary_sheet.advance_outstanding": _t(
-        "Advances and loans still owed",
+        "Advances and loans still receivable",
         "ابھی باقی ایڈوانس اور قرض",
         "Σ advance − recovered − written off",
     ),
@@ -1170,11 +1171,11 @@ _WRITTEN_KEYS = {
         "اس مدت کی درستیاں اور بونس، + یا −",
     ),
     "contract_sheet.earlier": _t(
-        "Still owed from before, less anything already paid",
+        "Payable from before, less anything already paid",
         "پہلے کا باقی، جو ادا ہو چکا وہ کم کر کے",
     ),
     "contract_sheet.advance_outstanding": _t(
-        "Advances and loans still owed",
+        "Advances and loans still receivable",
         "ابھی باقی ایڈوانس اور قرض",
         "Σ advance − recovered − written off",
     ),
@@ -1191,7 +1192,7 @@ _WRITTEN_KEYS = {
         "دوسری کٹوتی کی وجہ",
     ),
     "contract_sheet.net": _t(
-        "What the worker is owed after deductions",
+        "Payable to the worker after deductions",
         "کٹوتی کے بعد کارکن کی رقم",
         "Earnings + Adjustments + Earlier − Deductions",
     ),
@@ -1273,7 +1274,7 @@ _WRITTEN_KEYS = {
         "اجرت سے واپس لی جا چکی رقم",
     ),
     "advance.outstanding": _t(
-        "Still owed by the worker",
+        "Still receivable from the worker",
         "کاریگر کے ذمے باقی رقم",
     ),
     "advance_write_off.advance_id": _t(
@@ -1289,7 +1290,7 @@ _WRITTEN_KEYS = {
         "ایڈوانس کا نمبر",
     ),
     "advance_write_off.employee_id": _t(
-        "Worker who owed it",
+        "Worker it was receivable from",
         "جس کاریگر کے ذمے تھا",
     ),
     "advance_write_off.amount": _t(
@@ -1311,7 +1312,9 @@ _WRITTEN_KEYS = {
     "final_settlement.days_present": _t("Days worked up to the leaving date", "جانے کی تاریخ تک کام کے دن"),
     "final_settlement.ot_hours": _t("Overtime hours not yet paid", "اوور ٹائم کے گھنٹے جن کی ادائیگی باقی ہے"),
     "final_settlement.deduction_reason": _t("Why money is deducted", "کٹوتی کی وجہ"),
-    "final_settlement.write_off": _t("Owner forgives what the worker still owes", "کاریگر کا باقی قرض مالک معاف کرے"),
+    "final_settlement.write_off": _t(
+        "Owner writes off what is still receivable from the worker", "کاریگر کا باقی قرض مالک معاف کرے"
+    ),
     "final_settlement.write_off_reason": _t("Why it is written off", "معاف کرنے کی وجہ"),
     "final_settlement.monthly_salary": _t("Salary of a full month", "پورے مہینے کی تنخواہ"),
     "final_settlement.earned_salary": _t("Salary up to the leaving date", "جانے کی تاریخ تک کی تنخواہ"),
@@ -1320,7 +1323,7 @@ _WRITTEN_KEYS = {
     "final_settlement.gross": _t("Salary, overtime and bonus together", "تنخواہ، اوور ٹائم اور بونس ملا کر"),
     "final_settlement.other_deduction": _t("Money taken off, with a reason", "وجہ کے ساتھ کاٹی گئی رقم"),
     "final_settlement.balance_before": _t(
-        "Ledger balance before this entry; minus = worker owes",
+        "Ledger balance before this entry; minus = receivable from worker",
         "اس اندراج سے پہلے کھاتے کا بقایا؛ منفی = کاریگر دیندار",
     ),
     "final_settlement.advance_outstanding": _t("Advances not yet recovered", "پیشگی جو ابھی واپس نہیں ہوئی"),
@@ -1336,7 +1339,7 @@ _WRITTEN_KEYS = {
     "worker_ledger.earned": _t("Money added for the worker", "کاریگر کے حق میں رقم"),
     "worker_ledger.paid": _t("Money given to or taken from the worker", "کاریگر کو دی گئی یا کاٹی گئی رقم"),
     "worker_ledger.balance": _t("Running balance", "چلتا ہوا بقایا"),
-    "worker_ledger.dr_cr": _t("Who owes whom", "کون کس کا دیندار ہے"),
+    "worker_ledger.dr_cr": _t("Receivable or payable", "کون کس کا دیندار ہے"),
     "pay_worker.employee_id": _t(
         "Worker being paid",
         "جس کاریگر کو ادائیگی ہو رہی ہے",
@@ -1346,7 +1349,7 @@ _WRITTEN_KEYS = {
         "نقد یا بینک کھاتہ جس سے رقم جاتی ہے",
     ),
     "pay_worker.amount": _t(
-        "Money handed over. Blank = the whole net payable. Less: the rest stays owed. More: kept as advance",
+        "Money handed over. Blank = the whole net payable. Less: the rest stays payable. More: kept as advance",
         "دی جانے والی رقم۔ خالی = پوری واجب رقم۔ کم دیں تو باقی واجب رہے گا، زیادہ دیں تو ایڈوانس بنے گا",
     ),
     "pay_worker.other_deduction": _t(
@@ -1374,7 +1377,7 @@ _WRITTEN_KEYS = {
         "ایڈوانس اور قرض جو ابھی وصول نہیں ہوئے",
     ),
     "pay_worker.net_payable": _t(
-        "What we owe the worker now; nothing if they owe us",
+        "Payable to the worker now; nothing if receivable",
         "ابھی کاریگر کو واجب رقم؛ اگر وہ مقروض ہو تو صفر",
     ),
     "pay_worker.advance_recovered": _t(
@@ -1386,7 +1389,7 @@ _WRITTEN_KEYS = {
         "واجب سے زیادہ دی گئی رقم: نیا ایڈوانس بنتا ہے",
     ),
     "pay_worker.balance_after": _t(
-        "Worker's balance after this payment; minus = the worker owes us",
+        "Worker's balance after this payment; minus = receivable from the worker",
         "ادائیگی کے بعد کاریگر کا حساب؛ منفی = کاریگر مقروض",
     ),
     "worker_earning.paid_on": _t(
@@ -1436,7 +1439,7 @@ _FINANCE = {  # Phase 8
     "cheque_status.party_id": _t("Party of the cheque", "چیک والی پارٹی"),
     "ledger_entry.party_id": _t("The party", "پارٹی"),
     "ledger_entry.side": _t(
-        "Debit raises what they owe, credit lowers it", "ڈیبٹ سے ان کا ادھار بڑھتا ہے، کریڈٹ سے گھٹتا ہے"
+        "Debit raises the receivable, credit lowers it", "ڈیبٹ سے ان کا ادھار بڑھتا ہے، کریڈٹ سے گھٹتا ہے"
     ),
     "ledger_entry.amount": _t("Money of this entry", "اس اندراج کی رقم"),
     "ledger_entry.entry_reason": _t("Why the correction is made", "تصحیح کی وجہ"),
@@ -1455,7 +1458,7 @@ _FINANCE = {  # Phase 8
     "expense.paid_to": _t("Who was paid", "رقم کس کو دی"),
     "expense.amount": _t("Money of this entry", "اس اندراج کی رقم"),
     "expense.paid_from": _t("Account that pays; blank means on credit", "ادائیگی کس کھاتے سے؛ خالی = ادھار"),
-    "expense.party_id": _t("Party owed when on credit", "ادھار کی صورت میں پارٹی"),
+    "expense.party_id": _t("Party the amount is payable to, when on credit", "ادھار کی صورت میں پارٹی"),
     "expense.credit_days": _t("Days allowed to pay", "ادائیگی کے دن"),
     "expense.due_date": _t("Date plus credit days", "تاریخ جمع ادھار کے دن"),
     "expense.loom_id": _t("Loom the cost is for", "کس لوم کا خرچ"),
@@ -1472,16 +1475,16 @@ _FINANCE = {  # Phase 8
     "receivables.balance": _t("Still unpaid", "باقی رقم"),
     "receivables.days_overdue": _t("Days past the due date", "آخری تاریخ کے بعد دن"),
     "receivables.status": _t("Paid, partly paid or unpaid", "ادا، جزوی یا باقی"),
-    "receivables.credit_limit": _t("Most the party may owe", "کریڈٹ حد"),
+    "receivables.credit_limit": _t("Highest receivable allowed", "کریڈٹ حد"),
     "receivables.limit_used": _t("Share of the limit used", "حد کا استعمال شدہ حصہ"),
     "party_ledger.date": _t("Date of the line", "اندراج کی تاریخ"),
     "party_ledger.type": _t("Kind of line", "اندراج کی قسم"),
     "party_ledger.reference": _t("Number of the entry", "اندراج کا نمبر"),
     "party_ledger.description": _t("What the line is for", "رقم کس چیز کی ہے"),
-    "party_ledger.debit": _t("They owe more, or we paid", "ڈیبٹ"),
-    "party_ledger.credit": _t("We owe more, or they paid", "کریڈٹ"),
+    "party_ledger.debit": _t("Receivable goes up, or we paid", "ڈیبٹ"),
+    "party_ledger.credit": _t("Payable goes up, or they paid", "کریڈٹ"),
     "party_ledger.balance": _t("Running balance", "چلتا ہوا بقایا"),
-    "party_ledger.dr_cr": _t("Who owes whom", "کون کس کا دیندار ہے"),
+    "party_ledger.dr_cr": _t("Receivable or payable", "کون کس کا دیندار ہے"),
     "cash_book.date": _t("Date of the line", "اندراج کی تاریخ"),
     "cash_book.source": _t("Payment, receipt, expense and so on", "ادائیگی، وصولی، خرچ وغیرہ"),
     "cash_book.reference": _t("Number of the entry", "اندراج کا نمبر"),
@@ -1507,11 +1510,11 @@ _FINANCE = {  # Phase 8
 
 _DASHBOARD = {  # Phase 10
     "dashboard.they_owe": _t(
-        "Total buyers owe",
+        "Total receivable",
         "خریداروں سے وصول کرنا ہے",
     ),
     "dashboard.we_owe": _t(
-        "Total we owe parties",
+        "Total payable to parties",
         "ہم نے پارٹیوں کو دینا ہے",
     ),
     "dashboard.due_this_week": _t(
@@ -1563,11 +1566,11 @@ _DASHBOARD = {  # Phase 10
         "پروسیسر کے پاس زیادہ دن سے کپڑا",
     ),
     "dashboard.owed_workers": _t(
-        "Net we owe workers",
+        "Net payable to workers",
         "کاریگروں کو دینا ہے",
     ),
     "dashboard.advances_out": _t(
-        "Money workers still owe",
+        "Total receivable from workers",
         "کاریگروں سے وصول کرنا ہے",
     ),
     "dashboard.pending_boras": _t(

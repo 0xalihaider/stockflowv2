@@ -775,7 +775,7 @@ EMPLOYEE = Master(
         Field("effective_date", "Change Effective From", "date", column=False),
         Field("joining_date", "Joining Date", "date"),
         Field("leaving_date", "Leaving Date", "date"),
-        _pay("opening_balance", "Opening Balance (+ we owe, - they owe)", "signed"),
+        _pay("opening_balance", "Opening Balance (+ payable, - receivable)", "signed"),
         _pay("opening_date", "Opening As Of", "date"),
         Field("opening_reason", "Reason for Change", column=False, blank=""),
         Field("linked_user_id", "Linked App User", "choice"),

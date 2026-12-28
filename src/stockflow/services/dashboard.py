@@ -390,8 +390,8 @@ def cards(conn: sqlite3.Connection, session: Session, today: date | None = None)
     we_owe = money and "balance" not in hidden(conn, session, "payables")
     pay = costs and flag("view_salaries")
     wanted: list[tuple[str, bool, Callable[[], Card]]] = [
-        ("they_owe", owed_to_us, lambda: _party_card(conn, "they_owe", "They Owe Us", 1)),
-        ("we_owe", we_owe, lambda: _party_card(conn, "we_owe", "We Owe", -1)),
+        ("they_owe", owed_to_us, lambda: _party_card(conn, "they_owe", "Receivables", 1)),
+        ("we_owe", we_owe, lambda: _party_card(conn, "we_owe", "Payables", -1)),
         ("due_this_week", we_owe, lambda: _due_week(conn, today)),
         ("overdue_buyers", owed_to_us, lambda: _overdue(conn, today)),
         ("cash_in_hand", money, lambda: _accounts(conn, "cash_in_hand", "Cash in Hand", True)),
@@ -404,7 +404,7 @@ def cards(conn: sqlite3.Connection, session: Session, today: date | None = None)
         ("cost_per_meter", costs and flag("view_costs_profit"), lambda: _cost_per_meter(conn, session, today)),
         ("where_is", is_on(conn, "processing"), lambda: _where_is(conn)),
         ("too_long", is_on(conn, "processing"), lambda: _too_long(conn, session, today)),
-        ("owed_workers", pay, lambda: _workers(conn, "owed_workers", "Owed to Workers", 1)),
+        ("owed_workers", pay, lambda: _workers(conn, "owed_workers", "Payable to Workers", 1)),
         ("advances_out", pay, lambda: _workers(conn, "advances_out", "Advances Outstanding", -1)),
         ("pending_boras", True, lambda: _boras(conn)),
         ("pending_sizings", True, lambda: _sizings(conn)),

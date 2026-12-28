@@ -88,13 +88,13 @@ class FinalSettlement(DocType):
         pay, owed = max(ZERO, net), max(ZERO, -net)
         received = number(data, "received", default=0)
         if received > owed:
-            raise ValidationError("received", f"{name} owes {display(owed)}")
+            raise ValidationError("received", f"receivable from {name} is only {display(owed)}")
         written = owed - received if data.get("write_off") else ZERO
         write_off_reason = text(data, "write_off_reason", required=bool(written))
         head = None
         if written:
             if ctx.session.role != "owner":  # FIN-44
-                raise PermissionDenied("Only the Owner writes off what a worker owes")
+                raise PermissionDenied("Only the Owner writes off a worker's receivable")
             head = one(
                 conn,
                 "SELECT id, name FROM expense_head WHERE id=? OR name=? ORDER BY id<>? LIMIT 1",
@@ -114,7 +114,9 @@ class FinalSettlement(DocType):
             if books.account_balance(conn, account["id"]) + received < pay:
                 ctx.warnings.append(f"{account['name']} would go below zero")
         if left_owing:
-            ctx.warnings.append(f"{name} still owes {display(-left_owing)}: they cannot be made inactive yet")
+            ctx.warnings.append(
+                f"{display(-left_owing)} is still receivable from {name}: they cannot be made inactive yet"
+            )
 
         uses: list[str] = []
         sheet_payments = []
@@ -187,4 +189,4 @@ class FinalSettlement(DocType):
         left = row["data"].get("balance_after")
         if left is None:  # the amounts may be hidden
             return "Saved"
-        return "Settled" if not Decimal(left) else "Still owing"
+        return "Settled" if not Decimal(left) else "Balance pending"

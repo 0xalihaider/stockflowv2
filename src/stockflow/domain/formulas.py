@@ -196,7 +196,7 @@ def party_balance(debits: Iterable[Number], credits: Iterable[Number]) -> Decima
 
 
 def available_credit(limit: Number, balance: Number) -> Decimal:  # F-26
-    return _d(limit) - _d(balance)
+    return _d(limit) - abs(_d(balance))  # what is payable uses the limit too (PD-100)
 
 
 def credit_check(balance: Number, total: Number, received_now: Number, limit: Number) -> tuple[bool, Decimal]:

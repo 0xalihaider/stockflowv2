@@ -107,7 +107,7 @@ class Receipt(DocType):
         owed = books.party_balance(conn, party["id"])
         if amount > owed:
             figure = "" if "balance" in hidden(conn, ctx.session, "receivables") else f" ({display(max(owed, ZERO))})"
-            ctx.warnings.append(f"this is more than they owe{figure}; the rest is an advance")
+            ctx.warnings.append(f"this is more than the receivable{figure}; the rest is an advance")
         allocated = sum((a for _, a in allocations), ZERO)
         out = {
             "date": ctx.on.isoformat(),

@@ -180,7 +180,7 @@ REPORTS = (
         "worker_balances", "payroll", "Worker Balances",
         (
             Column("worker", "Worker"), Column("job", "Job"), Column("pay_type", "Pay type"),
-            Column("owed_to", "We owe", total=True), Column("owed_by", "Owes us", total=True),
+            Column("owed_to", "Payable", total=True), Column("owed_by", "Receivable", total=True),
             Column("balance", "Balance", total=True, field="worker_ledger.balance"),
         ),
         _balances, dated=AS_OF, flags=(PAY,), filters=("job", "pay_type"),

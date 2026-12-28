@@ -62,7 +62,7 @@ _TABS: tuple[tuple[str, tuple[Spec, ...]], ...] = (
         ("factory_logo", "Logo", LOGO),
     )),
     ("Yarn and weaving", (
-        ("weight_per_bag_lbs", "Weight per bag (lbs)", NUMBER),
+        ("weight_per_bag_lbs", "Weight per bag, if hidden from the user (lbs)", NUMBER),
         ("weight_tolerance_pct", "Weighed vs bill weight tolerance %", NUMBER),
         ("tana_crimp_pct", "Tana crimp %", NUMBER), ("bana_crimp_pct", "Bana crimp %", NUMBER),
         ("wastage_pct", "Wastage %", NUMBER), ("sizing_wastage_alert_pct", "Sizing wastage alert %", NUMBER),

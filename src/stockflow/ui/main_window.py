@@ -93,6 +93,7 @@ class MainWindow(QMainWindow):
     ) -> None:
         super().__init__()
         self.attachments = attachments  # where photos wait for upload
+        self._pending = 0
         money.set_places(read(conn, "rounding"))
         product = f"{APP_NAME} " if branding.current.company_name else ""
         divider = " | " if product else " "
@@ -461,6 +462,11 @@ class MainWindow(QMainWindow):
         self._update_approvals()
         if s.get("pulled"):
             self._reload_masters()  # show what other PCs saved
+        elif s.get("pending", 0) != self._pending:  # sent: show what the server issued, keep the form as typed
+            for page in self._pages.values():
+                if isinstance(page, MasterPage):
+                    page.model.reload()
+        self._pending = s.get("pending", 0)
         state = {True: "Online", False: "Offline", None: "Local only"}[s.get("online")]
         text = f"{state} | Not yet synced: {s.get('pending', 0)}"
         if s.get("rejected") or s.get("conflict"):

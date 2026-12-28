@@ -36,7 +36,7 @@ _SOURCES = {
     "pay_worker": ("Payment", "ادائیگی"),
     "final_settlement": ("Final settlement", "آخری حساب"),
 }
-WE_OWE, OWES_US = "We owe worker", "Worker owes us"
+WE_OWE, OWES_US = "Payable to worker", "Receivable from worker"
 
 
 def side(balance: Decimal) -> str:

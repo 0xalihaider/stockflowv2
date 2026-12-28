@@ -27,3 +27,7 @@ supabase/.temp/
 .claude/token-savior/
 # written by release builds (tools/release_config.py)
 src/stockflow/release.toml
+
+# per-PC Claude Code files: never shared
+.claude/settings.local.json
+.claude/scheduled_tasks.lock

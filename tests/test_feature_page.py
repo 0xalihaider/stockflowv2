@@ -61,8 +61,9 @@ def test_every_switch_has_english_and_urdu_text_and_an_off_behaviour():
 
 def test_the_list_shows_each_switch_and_legacy_ones_apart(qtbot, conn):
     page = page_of(qtbot, conn)
-    assert set(page.rows) == set(SWITCHES)
-    for key, switch in SWITCHES.items():
+    assert set(page.rows) == set(SWITCHES) - {"legacy_gatepasses"}  # the only gatepass is on sales
+    for key in page.rows:
+        switch = SWITCHES[key]
         table, _ = page.rows[key]
         assert table is (page.legacy_table if switch.legacy else page.table)
         assert cell(page, key, 0) == switch.name

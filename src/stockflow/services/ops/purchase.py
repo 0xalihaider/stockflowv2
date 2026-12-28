@@ -15,7 +15,7 @@ from stockflow.domain.money import display
 from stockflow.domain.session import Session
 from stockflow.services import books, duplicates
 from stockflow.services.feature_service import is_on
-from stockflow.services.field_service import hidden, without
+from stockflow.services.field_service import hidden, states, without
 from stockflow.services.gatepass import Gatepass
 from stockflow.services.masters import YARN_TYPES
 from stockflow.services.ops import advances
@@ -182,7 +182,10 @@ class BoraEntry(DocType):
         for line in raw:
             use = choice(line, "use", USES)
             bags = number(line, "bags", positive=True)
-            per_bag = number(line, "lbs_per_bag", default=read(ctx.conn, "weight_per_bag_lbs"), positive=True)
+            state = states(ctx.conn, ctx.session, "bora_entry")["lbs_per_bag"]
+            unset = state.ruled and not state.editable  # who cannot type it gets the Settings weight
+            default = read(ctx.conn, "weight_per_bag_lbs") if unset else None
+            per_bag = number(line, "lbs_per_bag", default=default, positive=True)
             bill_lbs = q6(formulas.bora_bill_lbs(bags, per_bag))
             old = before.get(line.get("id"))
             if old and Decimal(old["bags"]) == bags and Decimal(old["lbs_per_bag"]) == per_bag:
@@ -190,7 +193,7 @@ class BoraEntry(DocType):
             given = "weighed_lbs" if "weighed_lbs" in line else "total_lbs"
             weighed = number(line, given, default=bill_lbs, positive=True)
             short = formulas.short_excess(weighed, bill_lbs)
-            rate = number(line, "rate_per_10", default="0")
+            rate = _rate_per_10(line, bill_lbs, per_bag)
             if owner == "own" and rate == 0:
                 raise ValidationError("rate_per_10", "our own yarn needs a rate")
             if owner == "client" and rate != 0:
@@ -229,6 +232,15 @@ class BoraEntry(DocType):
         return out
 
 
+def _rate_per_10(line: dict[str, Any], bill_lbs: Decimal, per_bag: Decimal) -> Decimal:
+    """The price as typed ("rate_from"): per 10 lbs, per bag, or the line amount. Stored per 10 lbs (F-12)."""
+    lbs = {"rate_per_10": Decimal(10), "rate_per_bag": per_bag, "amount": bill_lbs}  # what each price buys
+    source = line.get("rate_from")
+    if source not in lbs:
+        source = next((k for k in lbs if line.get(k) not in (None, "")), "rate_per_10")
+    return q6(number(line, source, default="0") * 10 / lbs[source])
+
+
 class Payment(DocType):
     name, title, menu, series = "payment", "Make Payment", "finance.make_payment", "payment"
 
@@ -246,7 +258,7 @@ class Payment(DocType):
         owed = -books.party_balance(conn, party["id"])
         if amount > owed:
             figure = "" if "balance" in hidden(conn, ctx.session, "payables") else f" ({display(max(owed, ZERO))})"
-            ctx.warnings.append(f"this is more than we owe{figure}; the rest is an advance")
+            ctx.warnings.append(f"this is more than the payable{figure}; the rest is an advance")
         if mode != "Cheque" and books.account_balance(conn, account["id"]) < amount:
             ctx.warnings.append(f"{account['name']} would go below zero")
         ctx.warnings += [

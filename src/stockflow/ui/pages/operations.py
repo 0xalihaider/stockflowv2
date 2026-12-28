@@ -83,8 +83,8 @@ def _sale_spec(doc_type: str) -> Spec:
             F("received_now", "Received Now", "number"),
             F("received_into", "Into Account", "ref", "accounts"),
             F("override_reason", "Credit Override Reason"),
-            F("vehicle_no", "Vehicle No (no gatepass)"),
-            F("driver_name", "Driver (no gatepass)"),
+            F("vehicle_no", "Vehicle No"),
+            F("driver_name", "Driver"),
             F("notes", "Notes"),
         ),
         summary=(
@@ -128,8 +128,7 @@ SPECS = {
         ),
         summary=(("total_bags", "Total Bags"), ("total_lbs", "Total Weight (lbs)"),
                  ("short_excess_lbs", "Short / Excess (lbs)"), ("bill_total", "Bill Amount"),
-                 ("claim_amount", "Claim"), ("debit_note_no", "Debit Note"), ("due_date", "Due Date"),
-                 ("gatepass_no", "Gatepass")),
+                 ("claim_amount", "Claim"), ("debit_note_no", "Debit Note"), ("due_date", "Due Date")),
         lines_key="lines",
         columns=(
             Column("yarn_type", "Yarn Type", "dropdown", list(_same(*YARN_TYPES))),
@@ -138,13 +137,15 @@ SPECS = {
             Column("lot_no", "Lot No"),
             Column("bags", "Bags", "number", total=True),
             Column("lbs_per_bag", "lbs/Bag", "number"),
-            Column("bill_lbs", "Bill lbs", "linked", total=True),
+            Column("bill_lbs", "Total lbs", "linked", total=True),
             Column("weighed_lbs", "Weighed lbs", "number"),
             Column("short_excess_lbs", "Short / Excess", "linked"),
-            Column("rate_per_10", "Rate per 10 lbs", "number"),
+            Column("rate_per_10", "Rate per 10 lbs", "number", source="rate_from"),
+            Column("rate_per_bag", "Rate per Bag", "number", source="rate_from"),
+            Column("amount", "Amount", "number", total=True, source="rate_from"),
         ),
         photo=True,
-        live_columns=("bill_lbs", "short_excess_lbs"),
+        live_columns=("bill_lbs", "short_excess_lbs", "rate_per_10", "amount"),
     ),
     "yarn_return": Spec(
         "yarn_return",
@@ -178,8 +179,7 @@ SPECS = {
         ),
         summary=(("count", "Count"), ("yarn_type", "Yarn Type"), ("owner", "Owner"), ("bags", "Total Bags"),
                  ("weight", "Total Weight (lbs)"), ("yarn_needed", "Yarn Needed (lbs)"), ("spare", "Spare (lbs)"),
-                 ("expected_cloth", "Expected Cloth per Beam (m)"), ("expected_bill", "Expected Bill"),
-                 ("gatepass_no", "Gatepass")),
+                 ("expected_cloth", "Expected Cloth per Beam (m)"), ("expected_bill", "Expected Bill")),
         lines_key="lines",
         columns=(
             Column("lot_id", "Yarn Lot", "dropdown"),
@@ -201,8 +201,7 @@ SPECS = {
             F("vehicle_no", "Vehicle No"),
         ),
         summary=(("wastage", "Wastage (lbs)"), ("wastage_pct", "Wastage %"), ("expected_bill", "Expected Bill"),
-                 ("claim_amount", "Claim"), ("debit_note_no", "Debit Note"), ("due_date", "Due Date"),
-                 ("gatepass_no", "Gatepass")),
+                 ("claim_amount", "Claim"), ("debit_note_no", "Debit Note"), ("due_date", "Due Date")),
         lines_key="beams_in",
         columns=_BEAMS,
         live_columns=("yarn_lbs", "pickup_pct"),
@@ -235,7 +234,6 @@ SPECS = {
             F("order_id", "Job Work Order", "ref", "job_orders"),
             F("vehicle_no", "Vehicle No"),
         ),
-        summary=(("gatepass_no", "Gatepass"),),
         lines_key="beams_in",
         columns=_BEAMS,
         live_columns=("yarn_lbs", "pickup_pct"),
@@ -424,7 +422,7 @@ SPECS = {
             F("other_deduction", "Other Deduction", "number"),
             F("deduction_reason", "Deduction Reason"),
             F("received", "Cash received from worker", "number"),
-            F("write_off", "Write off what is still owed", "check", default=False),
+            F("write_off", "Write off what is still receivable", "check", default=False),
             F("write_off_reason", "Write-off Reason"),
             F("paid_from", "Account (paid from / received into)", "ref", "accounts"),
             F("notes", "Notes"),
@@ -437,7 +435,7 @@ SPECS = {
             ("advance_outstanding", "Advances Outstanding"),
             ("amount", "To Pay Worker"),
             ("written_off_amount", "Written off"),
-            ("balance_after", "Balance after (− = worker owes)"),
+            ("balance_after", "Balance after (− = receivable from worker)"),
         ),
     ),
     "pay_worker": Spec(
@@ -763,7 +761,7 @@ SPECS = {
             F("order_id", "Job Work Order", "ref", "open_job_orders"),
             F("processing_charges", "Processing Charges", "number"),
             F("credit_days", "Credit Days", "number"),
-            F("vehicle_no", "Vehicle No (no gatepass)"),
+            F("vehicle_no", "Vehicle No"),
             F("notes", "Notes"),
         ),
         summary=(("meters", "Meters"), ("picks", "Picks"), ("rate", "Rate"), ("tax", "Sales Tax"),
@@ -820,7 +818,7 @@ SPECS = {
             F("vehicle_no", "Vehicle No"),
             F("notes", "Notes"),
         ),
-        summary=(("amount", "Amount"), ("due_date", "Due Date"), ("gatepass_no", "Gatepass")),
+        summary=(("amount", "Amount"), ("due_date", "Due Date")),
     ),
     "stock_adjustment": Spec(
         "stock_adjustment",
@@ -882,6 +880,22 @@ class BoraPage(DocumentPage):
         ):  # PD-07
             for name in ("paid_now", "paid_from"):
                 self.form.set_visible(name, False)
+
+    def _set_mode(self) -> None:
+        super()._set_mode()
+        # Rate per Bag is only another way to type the price: it follows the price's own field rules
+        rule = self.levels.get("rate_per_10") or self.levels.get("amount")
+        if rule and self.grid:
+            self.grid.lock(self.levels | {"rate_per_bag": rule})
+
+    def show_values(self, data: dict[str, Any]) -> None:
+        super().show_values(data)
+        assert self.grid is not None
+        for number, line in enumerate((data.get("lines") or [])[: self.grid.model.rowCount()]):
+            rate, per_bag = line.get("rate_per_10"), line.get("lbs_per_bag")
+            if rate is not None and per_bag is not None:
+                self.grid.model.set_linked(number, "rate_per_bag", Decimal(rate) * Decimal(per_bag) / 10)
+        self.grid.refresh_totals()
 
     def lines_of(self, data: dict[str, Any]) -> list[dict[str, Any]]:
         lines = super().lines_of(data)
@@ -2013,7 +2027,7 @@ class PaymentPage(DocumentPage):
 
     direction = "payable"  # Receive Payment is the same screen the other way round
     book = "payables"
-    owed_text = "We owe this party"
+    owed_text = "Payable to this party"
     sign = -1
 
     def __init__(self, conn: sqlite3.Connection, session: Session, *, spec: Spec | None = None, **kw: Any) -> None:

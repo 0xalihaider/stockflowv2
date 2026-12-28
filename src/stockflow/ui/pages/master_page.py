@@ -206,6 +206,8 @@ class MasterPage(QWidget):
                 elif f.kind in ("multi", "lines") and isinstance(value, list):
                     row[f.name] = ", ".join(value)
             row["active_text"] = "Yes" if row["active"] else "No"
+            if self.master.code == "party_code" and not row.get("party_code"):
+                row["party_code"] = "Waiting for sync"  # the server issues it
             for key, places in _PLACES.items():
                 if isinstance(row.get(key), Decimal):
                     row[key] = display(row[key], places)

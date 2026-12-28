@@ -165,8 +165,8 @@ REPORTS = (
     Report(
         "party_balances", "finance", "Party Balances",
         (
-            Column("party", "Party"), Column("they_owe", "They owe us", total=True, field="party_ledger.balance"),
-            Column("we_owe", "We owe", total=True, field="party_ledger.balance"),
+            Column("party", "Party"), Column("they_owe", "Receivable", total=True, field="party_ledger.balance"),
+            Column("we_owe", "Payable", total=True, field="party_ledger.balance"),
             Column("balance", "Balance", total=True, field="party_ledger.balance"),
             Column("limit", "Credit limit", number=True, field="receivables.credit_limit"),
             Column("limit_used", "% of limit", field="receivables.limit_used"),

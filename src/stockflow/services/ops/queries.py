@@ -63,8 +63,8 @@ def limit_warning(conn: sqlite3.Connection, party_id: str, session: Session) -> 
     if owed <= warn_at:
         return ""
     if "balance" in hidden(conn, session, "payables") or "credit_limit" in hidden(conn, session, "party"):
-        return f"we would owe {party['party_name']} more than the limit"  # no hidden figure (PERM-13)
-    return f"we would owe {party['party_name']} {display(owed)}, against a limit of {display(limit)}"
+        return f"the payable to {party['party_name']} would be above the limit"  # no hidden figure (PERM-13)
+    return f"the payable to {party['party_name']} would be {display(owed)}, against a limit of {display(limit)}"
 
 
 def payables(

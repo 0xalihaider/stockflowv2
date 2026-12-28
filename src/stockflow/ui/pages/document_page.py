@@ -442,6 +442,7 @@ class DocumentPage(QWidget):
                     if value is not None and name not in words:
                         value = Decimal(value)
                     self.grid.model.set_linked(number, name, value)
+            self.grid.refresh_totals()
 
     def show_summary(self, key: str, shown: bool) -> None:
         self._wanted[key] = shown

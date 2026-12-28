@@ -128,7 +128,7 @@ def party_ledger(
         "closing": balance,
         "credit_limit": limit,
         "credit_days": party["credit_days"] if party else 0,
-        "available": limit - balance if limit else None,
+        "available": formulas.available_credit(limit, balance) if limit else None,
         "advance_held": _advance_held(conn, party_id),
     }
     names = hidden(conn, session, "party_ledger")
