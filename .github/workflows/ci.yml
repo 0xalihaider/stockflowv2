@@ -1,75 +1,13 @@
-# CI: same tests on Windows and Linux (QA rule 9). Check action versions when you first push (pin to latest majors).
+# Windows installer only: on version tags, or by hand from the Actions tab / `gh workflow run ci.yml`.
+# Tests are not run on GitHub (owner, 28 Dec 2026). Run them locally: see CLAUDE.md "Commands".
 name: ci
 on:
   push:
-  pull_request:
+    tags: ["v*"]
   workflow_dispatch:
 
 jobs:
-  test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [windows-latest, ubuntu-latest]
-    runs-on: ${{ matrix.os }}
-    env:
-      QT_QPA_PLATFORM: offscreen
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-      - name: Qt runtime libraries (Linux)
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
-      - run: uv sync --frozen
-      - run: uv run ruff check src tests
-      - run: uv run ruff format --check src tests
-      - run: uv run mypy
-      - run: uv run pytest -q
-      - name: Field Help release check (CC-73)
-        run: uv run python -I tools/check_help_text.py
-      - name: Skills pack and domain checks
-        run: |
-          uv run python -I tools/validate_pack.py
-          uv run python -I .claude/skills/stockflow-domain-expert/scripts/formula_oracle.py
-          uv run python -I .claude/skills/loom-management-expert/scripts/loom_calc.py
-          uv run python -I .claude/skills/manufacturing-erp-business-logic-expert/scripts/erp_calc.py
-          uv run python -I .claude/skills/desktop-erp-architecture-expert/scripts/outbox_sync_demo.py
-
-  server-sql:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16
-        env:
-          POSTGRES_PASSWORD: postgres
-        ports: ["5432:5432"]
-        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
-    steps:
-      - uses: actions/checkout@v4
-      - name: Apply migrations and run RPC/RLS checks
-        env:
-          PGPASSWORD: postgres
-        run: |
-          cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/*_test.sql \
-            | psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q
-          supabase/tests/pull_cursor_check.sh psql -h localhost -U postgres
-          supabase/tests/allocation_lock_check.sh psql -h localhost -U postgres
-          supabase/tests/stock_upgrade_check.sh psql -h localhost -U postgres
-
-  edge-functions:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: denoland/setup-deno@v2
-        with:
-          deno-version: v2.x
-      - run: deno test supabase/functions/
-      - run: deno check supabase/functions/*/index.ts
-
   windows-installer:
-    # version tags, or by hand from the Actions tab / `gh workflow run ci`
-    if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
-    needs: [test, server-sql, edge-functions]
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4

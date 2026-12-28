@@ -34,7 +34,7 @@ Migrations up to 20270192 are applied (24 Dec). `admin-users` and `name-sign-in`
 No step is blocked. All OQ, PD and EQ items except EQ-06 await client confirmation and are built with the defaults in ROADMAP "Flexible options". Ask first: PD-82 (does a double-beam loom weave one cloth from two warps?), PD-83 (finishing a beam whose last than is not doffed) and PD-91 (hold back whole book lines when a money field is hidden?). Also needed from the client: Urdu names for the field labels, and a translator for the Urdu help texts.
 
 ## Repository
-Private: https://github.com/0xalihaider/stockflowv2 (`main`). CI runs on every push (test, server-sql, edge-functions); build the Windows installer with `gh workflow run ci.yml`. The uncommitted work has never run in CI.
+Private: https://github.com/0xalihaider/stockflowv2 (`main`). The repository is public on GitHub. No tests run on GitHub (owner, 28 Dec): run them locally. Build the Windows installer with `gh workflow run ci.yml`. The uncommitted work has never run in CI.
 
 ## Last check results (2026-12-24, end of the acceptance pass)
 pytest 1877 passed, 101 skipped (99 permission-matrix rows where the role may add, 2 need staging); `tools/test_server_sql.sh` passed; ruff, format, mypy clean; validate_pack 676/676; Linux package built with SHA-256. Deno (12 passed earlier the same day) not rerun: `deno` not on PATH.
