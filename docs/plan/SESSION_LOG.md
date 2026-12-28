@@ -186,6 +186,13 @@ Later: applied 20270179 and 20270180 to stockflowdev, built pages on first open 
 ## 2026-12-27: software QA audit
 Tested the working tree; no application code or test changed, nothing committed. Added `docs/qa/` (5 files). Server SQL tests ran on this PC with a bundled PostgreSQL. Open: fixes need the owner's authorisation (`docs/qa/Pre_Production_Fix_Plan.md`).
 
+## 2026-12-27: Ubuntu Actions test failure
+
+- Fixed `client_thans`: SQLite cannot resolve the outer processed-lot alias in a subquery `GROUP BY`; group by the matching stock-movement lot expression instead.
+- Added a regression test for a client-owned processed lot with positive stock.
+- Tests: 14 targeted passed; full pytest 1924 passed, 101 skipped; ruff, format, mypy, validate_pack, help-text, formula, loom, ERP and sync checks passed. Secret scan and CodeQL clean.
+- Commit: `f529300`.
+
 ## 2026-12-28: BUG-13 fix
 
 - Guard in `services/ops` and migration 20270194 (trigger); tests `test_bug13_processor_adjustment.py`, `zz_processor_adjustment_test.sql`.
