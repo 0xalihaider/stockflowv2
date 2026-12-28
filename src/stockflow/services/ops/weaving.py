@@ -118,7 +118,7 @@ def _bana_lot(
         raise ValidationError("bana_lot_id", "the yarn has a different owner from the beam")
     balance = books.stock_balance(ctx.conn, "bana_store", lot_id=lot["id"])
     if lbs > balance:
-        raise ValidationError("bana_lbs", f"more than the lot balance ({display(balance)} lbs)")
+        raise ValidationError("bana_lbs", f"more than the lot balance ({display(balance)} Pounds)")
     weaving_checks.weft_type(ctx, lot, quality)
     return lot
 
@@ -917,7 +917,7 @@ class JobOrder(DocType):
         if yarn > 0 or cloth > 0:
             raise ValidationError(
                 "closed",
-                f"the order still holds {display(yarn)} lbs of the client's yarn and "
+                f"the order still holds {display(yarn)} Pounds of the client's yarn and "
                 f"{display(cloth, 0)} m of cloth not delivered",
             )
 

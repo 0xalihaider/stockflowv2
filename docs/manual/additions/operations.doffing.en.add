@@ -25,13 +25,13 @@ List of thans; form with loom, meters, grade, weight and split; share grid (Manu
 1. Choose the loom. 2. Type the measured meters (25). 3. Choose grade A. 4. Read the shares (Akram 100%). 5. Save and
 print the label.
 
-After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
+After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 Pounds.
 === 7
 ##### Calculations
 | Value | Formula |
 |---|---|
 | Measured GSM | Weight kg × 1000 ÷ (meters × width in inches × 0.0254) |
-| Bana leaving the loom | Meters of the current beam × bana lbs per meter |
+| Bana leaving the loom | Meters of the current beam × bana Pounds per meter |
 | Current beam meters | Meters − meters from previous beam |
 | Each share | By shift meters, equal, or typed percent (total 100) |
 

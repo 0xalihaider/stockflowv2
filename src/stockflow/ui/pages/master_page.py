@@ -33,6 +33,7 @@ from stockflow.services.feature_service import is_on
 from stockflow.services.field_service import Locks, hidden
 from stockflow.services.masters import Field, Master, MasterService
 from stockflow.services.party_service import RATES, may_set_rate
+from stockflow.services.rates import quality_rates
 from stockflow.ui.attach_photo import AttachPhoto
 from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.forms import (
@@ -42,6 +43,7 @@ from stockflow.ui.forms import (
     DropdownField,
     Form,
     LinesField,
+    LinesText,
     LinkedField,
     MultiField,
     NumberField,
@@ -67,8 +69,8 @@ _CALCS = {
     "quality": (
         ("total_ends", "Total Ends", 0),
         ("reed_width", "Reed Width (in)", 2),
-        ("tana_lbs_m", "Tana lbs per meter", 4),
-        ("bana_lbs_m", "Bana lbs per meter", 4),
+        ("tana_lbs_m", "Tana Pounds per meter", 4),
+        ("bana_lbs_m", "Bana Pounds per meter", 4),
         ("yarn_lbs_m", "Yarn per meter incl. wastage", 4),
         ("picks_per_m", "Picks per meter", 0),
         ("gsm", "GSM", 0),
@@ -276,7 +278,7 @@ class MasterPage(QWidget):
         if entity == "quality":
             per_day = CalcField(lambda values: masters.expected_per_day(self.conn, values.get("ppi")))
             self.form.add("expected_m_day", "Expected Meters per Day", per_day)
-            self.form.add("contract_rate", "Contract Rates", LinkedField())  # from the Rate Card (PY-03)
+            self.form.add("contract_rate", "Contract Rates", LinesText())  # read only, from the Rate Card (PY-03)
             if "latest_cost" not in hidden(self.conn, self.session, entity):
                 self.form.add("latest_cost", "Latest Cost per Meter", LinkedField())  # from the Cost Sheet (5.12)
             self.warnings = QLabel()
@@ -395,10 +397,18 @@ class MasterPage(QWidget):
                 if isinstance(widget, DateField) and not isinstance(widget, OptionalDateField):
                     value = value or date.today()
                 widget.set_value(value)
+        if "contract_rate" in self.form:  # a new quality already has the "All qualities" rates
+            allowed = masters.may_see_rates(self.conn, self.session)
+            self._show_rates(quality_rates(self.conn, None, date.today()) if allowed else None)
         self._loading = False
         self.form.clear_errors()
         self.form.recalculate()
         self._set_mode()
+
+    def _show_rates(self, text: str | None) -> None:
+        """None: Contract pay is off or the user may not see rates, so there is no row."""
+        self.form.field("contract_rate").set_value(text)
+        self.form.set_visible("contract_rate", text is not None)
 
     def load(self, record_id: str) -> None:
         row = self.service.get(record_id)
@@ -418,7 +428,7 @@ class MasterPage(QWidget):
                 widget.editor.addItem(text, value)
             widget.set_value(value)
         if "contract_rate" in self.form:
-            self.form.field("contract_rate").set_value(row.get("contract_rate", ""))
+            self._show_rates(row.get("contract_rate"))
         self._loading = False
         self.form.clear_errors()
         self.form.recalculate()

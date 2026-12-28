@@ -39,9 +39,9 @@ Use Change and Waste reuse (Inventory).
 | Yarn Type, Count | From the bag label | Count decides which sizing and qualities the lot suits |
 | Use | **Tana** (warp) or **Bana** (weft) | Decides the store, and only Tana lots can be sized |
 | Lot No | Leave blank for the next T-### or B-###, or type your own | Every later entry picks the lot by this number |
-| Bags, lbs/Bag | Bags delivered; weight of one bag | Gives Bill lbs, the weight you are charged for |
-| Weighed lbs | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
-| Rate per 10 lbs | As printed on the supplier's bill | Gives the amount and the lot cost |
+| Bags, Pounds/Bag | Bags delivered; weight of one bag | Gives Bill Pounds, the weight you are charged for |
+| Weighed Pounds | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
+| Rate per 10 Pounds | As printed on the supplier's bill | Gives the amount and the lot cost |
 === 4
 ##### Every control
 | Control | When to use | Result |
@@ -57,25 +57,25 @@ Use Change and Waste reuse (Inventory).
 | List row click | Read an entry | Detail View with History and Effects |
 
 ##### Line-level behaviour
-- Bill lbs and Short / Excess recalculate as you type Bags, lbs/Bag or Weighed lbs.
-- Weighed lbs left blank is stored as equal to Bill lbs. When the entry is reopened the box is shown blank again, so
+- Bill Pounds and Short / Excess recalculate as you type Bags, Pounds/Bag or Weighed Pounds.
+- Weighed Pounds left blank is stored as equal to Bill Pounds. When the entry is reopened the box is shown blank again, so
   changing Bags changes the weight too.
 - Two lines may have the same yarn and count; they are still separate lots with separate numbers.
 - Each line keeps a hidden identifier. An edit keeps that identifier, so later entries stay attached to the lot.
 === 5
 ##### Walk-through with real figures [R]
-**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 lbs, on credit.
+**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 Pounds, on credit.
 
 1. Press **New**. Set the delivery date and pick the supplier. Owner stays Own.
 2. Type the Invoice No after searching the list for it.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill lbs shows 500 when lbs/Bag is left blank (100).
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill Pounds shows 500 when Pounds/Bag is left blank (100).
 4. Type the rate 3000. The line amount is 500 ÷ 10 × 3000 = 150,000.
 5. **Add line** again for Bana with the same figures.
-6. Press **Save**. Result: two lots, Tana store +500 lbs, Bana store +500 lbs, the supplier is owed 300,000.
+6. Press **Save**. Result: two lots, Tana store +500 Pounds, Bana store +500 Pounds, the supplier is owed 300,000.
 
-**Variation, short weight:** the scale shows 480 lbs for one lot. Type 480 in Weighed lbs. On Save the warning
+**Variation, short weight:** the scale shows 480 Pounds for one lot. Type 480 in Weighed Pounds. On Save the warning
 appears. Answer Yes to continue. Stock is 480, the bill stays 150,000. Tick **Claim from supplier** to raise Debit
-Note DN-001 for 20 lbs × 300 = 6,000.
+Note DN-001 for 20 Pounds × 300 = 6,000.
 
 **Variation, client yarn:** Owner = Client, pick the client and the order, leave the rate 0. Stock enters under the
 client; no bill, no ledger line.
@@ -93,15 +93,15 @@ waits in the upload queue until the PC is online.
 ##### Calculations
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Cost per lb of the lot | Amount ÷ Weighed lbs |
-| Claim | Sum over short lines of short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Cost per Pound of the lot | Amount ÷ Weighed Pounds |
+| Claim | Sum over short lines of short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### All checks (source: `BoraEntry.build`)
 | Check | Message |

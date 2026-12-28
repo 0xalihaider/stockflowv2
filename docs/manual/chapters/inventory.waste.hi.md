@@ -12,10 +12,10 @@ hai ke us ka kya hua: bika, dobara istemal hua, de diya gaya, client ko wapas ga
 | Date | Manual | |
 | Waste Type | Dropdown | Required |
 | Owner | Dropdown | Default Own |
-| Quantity (lbs) | Manual | 0 se zyada, stock se zyada nahi |
+| Quantity (Pounds) | Manual | 0 se zyada, stock se zyada nahi |
 | Action | Dropdown | Default Write off |
 | Receiver or Buyer | Dropdown | Sell, Give away, Return to client par zaroori (return mein owner se) |
-| Rate per lb (Sell) | Manual | Sell par zaroori, 0 se zyada |
+| Rate per Pound (Sell) | Manual | Sell par zaroori, 0 se zyada |
 | Reuse into Lot | Dropdown | Reuse par zaroori; apna Bana lot |
 | Reason | Manual | Give away aur Write off par zaroori |
 | Notes | Manual | Optional |
@@ -29,7 +29,7 @@ than cuts, Opening Stock. Is screen par waste andar type nahi karte.
 
 **A. Waste dekhna (tab Waste Stock)**
 Chhe rows, har source ki ek: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag. Columns:
-*Received lbs*, *Sold lbs*, *Disposed lbs*, *Adjusted*, *Balance lbs*. Filters: Owner, Up to. Row par double click
+*Received Pounds*, *Sold Pounds*, *Disposed Pounds*, *Adjusted*, *Balance Pounds*. Filters: Owner, Up to. Row par double click
 se waste movements (saare sources) [S].
 
 **B. Waste nikalna (tab Disposal)**
@@ -41,13 +41,13 @@ se waste movements (saare sources) [S].
 1. **Date** — jis din waste gaya. Aaj ki date se shuru.
 2. **Waste Type** — chhe sources mein se ek. Zaroori, kyun ke har source ka apna balance hai.
 3. **Owner** — Own, ya client. Client ka waste hamara nahi: sirf wapas ya write off ho sakta hai.
-4. **Quantity (lbs)** — us owner ke us type ke stock se zyada nahi.
+4. **Quantity (Pounds)** — us owner ke us type ke stock se zyada nahi.
 5. **Action** — tay karta hai ke aur kya poocha jayega:
 
 | Action | Aur kya chahiye | Save par kya hota hai |
 |---|---|---|
 | Write off | Reason | Waste kam. Bas |
-| Sell | Receiver or Buyer, Rate per lb | Is entry ke saath **Other Sale** banti hai; wohi stock hilati aur bill banati hai |
+| Sell | Receiver or Buyer, Rate per Pound | Is entry ke saath **Other Sale** banti hai; wohi stock hilati aur bill banati hai |
 | Reuse | Reuse into Lot (apna Bana lot) | Waste kam; Bana lot utna zyada |
 | Give away | Receiver or Buyer, Reason | Waste kam |
 | Return to client | Owner = wo client | Client waste kam; client receiver |
@@ -62,15 +62,15 @@ se waste movements (saare sources) [S].
 likhi jati hain, is liye har ek apna lot ya beam rakhta hai [S]. Sale Other Sale, us ka bill aur party ledger bhi
 likhti hai; Dispatch Gatepass tak wazan "Sold awaiting dispatch" mein rehta hai.
 
-**Amli misalein** [R] (13.19 lbs sizing waste stock mein):
-- 5 lbs write off, reason "Spoiled" → WD-001, waste −5.
-- 5 lbs lot B-032 mein reuse → WD-002, waste −5, Bana store +5.
-- 1 lb 40 par sell → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
-- 1 lb give away, "Charity" → WD-004, waste −1.
+**Amli misalein** [R] (13.19 Pounds sizing waste stock mein):
+- 5 Pounds write off, reason "Spoiled" → WD-001, waste −5.
+- 5 Pounds lot B-032 mein reuse → WD-002, waste −5, Bana store +5.
+- 1 Pound 40 par sell → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
+- 1 Pound give away, "Charity" → WD-004, waste −1.
 
 **Cancel** [R]: reuse aur sale wali entry cancel ho gayi; cancel movements ulta karta hai.
 
-**Exceptions** [R]: stock se zyada: *"lbs: only 13.19 lbs of this waste are in stock"*. Reason ke baghair write
+**Exceptions** [R]: stock se zyada: *"Pounds: only 13.19 Pounds of this waste are in stock"*. Reason ke baghair write
 off: *"disposal_reason: required"*.
 
 **Jab Waste tracking off ho** (Feature Control): naya waste banane wali entry hi use foran write off karti hai [S].
@@ -84,7 +84,7 @@ entries parhi ja sakti hain. Ab bechna yahan Sell se, ya Other Sales mein hota h
 |---|---|
 | Har source aur owner ka balance | Waste movements ka jama |
 | Kis tarteeb se nikalta hai | Us type ka sab se purana waste pehle |
-| Sale amount | lbs × rate per lb |
+| Sale amount | Pounds × rate per Pound |
 | Quantity check | `lbs: only <n> lbs of this waste are in stock` |
 
 #### 8. Data Flow (data kahan jata hai)
@@ -105,10 +105,10 @@ Screen form → `DocumentService.save` (permission, switch, locks) → us type k
 | `waste_disposal` | Date | `date` | - | Confirmed from source |
 | `waste_disposal` | Waste Type | `waste_source` | - | Confirmed from source |
 | `waste_disposal` | Owner | `owner` | - | Confirmed from source |
-| `waste_disposal` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `waste_disposal` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `waste_disposal` | Action | `action` | - | Confirmed from source |
 | `waste_disposal` | Receiver or Buyer | `party_id` | - | Confirmed from source |
-| `waste_disposal` | Rate per lb (Sell) | `rate` | - | Confirmed from source |
+| `waste_disposal` | Rate per Pound (Sell) | `rate` | - | Confirmed from source |
 | `waste_disposal` | Reuse into Lot | `reuse_lot_id` | - | Confirmed from source |
 | `waste_disposal` | Reason | `disposal_reason` | - | Confirmed from source |
 | `waste_disposal` | Notes | `notes` | - | Confirmed from source |
@@ -120,7 +120,7 @@ kehti hai sale Other Sales mein karein [S]. Reuse Yarn Stock badalta hai.
 #### 11. Error Handling (errors)
 | Message | Wajah |
 |---|---|
-| only … lbs of this waste are in stock | Wazan us type aur owner ke balance se zyada |
+| only … Pounds of this waste are in stock | Wazan us type aur owner ke balance se zyada |
 | disposal_reason: required | Reason ke baghair Write off ya Give away |
 | a client's waste can only be returned or written off | Client owner ke saath Sell, Reuse ya Give away |
 | choose whose waste goes back | Owner Own ke saath Return to client |
@@ -130,14 +130,14 @@ kehti hai sale Other Sales mein karein [S]. Reuse Yarn Stock badalta hai.
 | Edge case | Kya hota hai | Evidence |
 |---|---|---|
 | Client ka waste | Sirf wapsi ya write off | [S] |
-| Sell se bika | Sold lbs mein nahi gina (F2) | [R] |
+| Sell se bika | Sold Pounds mein nahi gina (F2) | [R] |
 | Waste tracking off | Naya waste apni entry hi write off karti hai | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` pass [R].
 
 #### 14. Known Issues (maloom masail)
-**F2 [R][S]:** Sell se bika waste *Sold lbs* mein nahi gina jata, jo sirf purani Waste Sale entry ginta hai. 1 lb
+**F2 [R][S]:** Sell se bika waste *Sold Pounds* mein nahi gina jata, jo sirf purani Waste Sale entry ginta hai. 1 Pound
 bechne ke baad sizing ne Received 12.19 (asal 13.19), Sold 0.00, Disposed 11.00, Balance 1.19 dikhaya. Balance
 sahi hai; pehle do columns nahi.
 
@@ -145,7 +145,7 @@ sahi hai; pehle do columns nahi.
 | Agar aap badlein | Yeh bhi check karein |
 |---|---|
 | Naya waste source | Waste Stock ki chhe rows, form list, adjustment list (abhi teen types) |
-| Sell ka raasta | Other Sales, bills, gatepass, Sold lbs column |
+| Sell ka raasta | Other Sales, bills, gatepass, Sold Pounds column |
 
 #### 16. Verification Status (kya verify hua)
 **Needs Verification [NV]. Abhi check nahi hua:** Client waste return runtime par; Sell entry ka server upload; credit-limit message; printing.

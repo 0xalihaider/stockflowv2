@@ -44,9 +44,9 @@ hua hai (maslan sizing par bohat yarn, ya processors ke paas bohat kapra).
   wo kapra hai jis ki cost maloom ho. Jab kuch stock ki cost na ho to tile par **(yarn only)** likha aata hai. Ise
   kam-az-kam samjhein, poori value nahi.
 
-**Amli misaal** [R]: test entries se pehle screen par Tana 38 lbs, Bana 295 lbs, 1 ready beam, grey cloth 500 m,
-waste 22.98 lbs tha. Is chapter set ki Inventory entries (opening stock samet) ke baad Tana 258 lbs, Bana 278 lbs,
-2 ready beams, grey cloth 476 m, waste 27.98 lbs.
+**Amli misaal** [R]: test entries se pehle screen par Tana 38 Pounds, Bana 295 Pounds, 1 ready beam, grey cloth 500 m,
+waste 22.98 Pounds tha. Is chapter set ki Inventory entries (opening stock samet) ke baad Tana 258 Pounds, Bana 278 Pounds,
+2 ready beams, grey cloth 476 m, waste 27.98 Pounds.
 
 **Save ke baad:** kuch save nahi hota.
 

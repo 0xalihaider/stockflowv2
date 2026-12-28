@@ -46,10 +46,10 @@ Adjustment aur Opening Stock par Manager ka inkaar runtime par confirm hua [R].
 | # | Finding | Asar | Evidence |
 |---|---|---|---|
 | F1 | Saved Stock Adjustment edit karne par difference aaj ke stock se dobara calculate hota hai (PD-99) | Sirf alfaz badalne se bhi stock badal sakta hai | [R] |
-| F2 | Disposal se becha gaya waste "Sold lbs" column mein nahi aata | "Sold lbs" 0 dikhata hai aur "Received lbs" bechi hui quantity jitna kam | [R][S] |
+| F2 | Disposal se becha gaya waste "Sold Pounds" column mein nahi aata | "Sold Pounds" 0 dikhata hai aur "Received Pounds" bechi hui quantity jitna kam | [R][S] |
 | F3 | Opening yarn ka Yarn Stock mein koi column nahi | Balance sahi hai, magar columns ka jor us ke barabar nahi | [R][S] |
 | F4 | Processed, split ya fent mark kiye gaye thans ka status "Adjusted out" aata hai | Status gumrah karta hai; meters sahi hain | [R][S] |
-| F5 | Where-Is mein bina quality wali row aati hai aur waste lbs "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein lbs, meters aur pieces mil jate hain | [R][U] |
+| F5 | Where-Is mein bina quality wali row aati hai aur waste Pounds "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein Pounds, meters aur pieces mil jate hain | [R][U] |
 | F6 | Opening Waste Owner = Client qabool karta hai magar waste Own book karta hai | Client ka waste hamara dikhta hai | [R][S] |
 | F7 | Opening Stock mein do tabs ka number "3." hai | Sirf dikhawat | [U] |
 
@@ -68,9 +68,9 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F1 / PD-99 |
 | Module / submodule | Inventory / Stock Adjustment |
 | Description | Purani adjustment ka edit save karne par difference aaj ke stock se dobara nikalta hai. |
-| Dobara paida karne ke steps | 1. Adjustment save karein (system 275, counted 273). 2. Waste reuse se lot mein 5 lbs daalein. 3. Adjustment kholein, sirf reason ka text badlein, Save. |
+| Dobara paida karne ke steps | 1. Adjustment save karein (system 275, counted 273). 2. Waste reuse se lot mein 5 Pounds daalein. 3. Adjustment kholein, sirf reason ka text badlein, Save. |
 | Expected behaviour | Sirf alfaaz badlein; difference -2 hi rahe. |
-| Actual behaviour | System 280 ho jata hai, difference -7, balance 273. Baad wale 5 lbs nikal jate hain. |
+| Actual behaviour | System 280 ho jata hai, difference -7, balance 273. Baad wale 5 Pounds nikal jate hain. |
 | Business par asar | Sirf text theek karna khamoshi se stock badal sakta hai. |
 | Data integrity par asar | Zyada: naye count ke baghair stock quantity badalti hai. |
 | Jin modules par asar ho sakta hai | Saare stock views, Sizing, Production, sales availability, Stock at Processors |
@@ -79,14 +79,14 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Verification status | Runtime par reproduce hua [R] |
 | Business faisla chahiye | Haan: edit asal system quantity rakhe, dobara hisaab kare, ya block ho? |
 
-##### F2: Disposal se bika waste Sold lbs mein nahi
+##### F2: Disposal se bika waste Sold Pounds mein nahi
 
 | Item | Tafseel |
 |---|---|
 | Defect ID | F2 |
 | Module / submodule | Inventory / Waste (Waste Stock) |
-| Description | Sell action se bika waste Sold lbs column mein nahi gina jata. |
-| Dobara paida karne ke steps | 1. 13.19 lbs sizing waste ho. 2. 11 lbs write off, reuse aur give away karein. 3. Sell action se 1 lb bechein. 4. Waste Stock kholein. |
+| Description | Sell action se bika waste Sold Pounds column mein nahi gina jata. |
+| Dobara paida karne ke steps | 1. 13.19 Pounds sizing waste ho. 2. 11 Pounds write off, reuse aur give away karein. 3. Sell action se 1 Pound bechein. 4. Waste Stock kholein. |
 | Expected behaviour | Received 13.19, Sold 1.00, Disposed 11.00, Balance 1.19. |
 | Actual behaviour | Received 12.19, Sold 0.00, Disposed 11.00, Balance 1.19. |
 | Business par asar | Waste ki sale aur received waste kam dikhte hain. |
@@ -104,7 +104,7 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F3 |
 | Module / submodule | Inventory / Yarn Stock |
 | Description | Opening Stock se aaya yarn balance mein hai magar kisi movement column mein nahi. |
-| Dobara paida karne ke steps | 1. 200 lbs ka opening yarn lot likhein. 2. Yarn Stock kholein. |
+| Dobara paida karne ke steps | 1. 200 Pounds ka opening yarn lot likhein. 2. Yarn Stock kholein. |
 | Expected behaviour | Columns ka jama balance ke barabar ho. |
 | Actual behaviour | Received 0.00, Balance 200. |
 | Business par asar | Row apne columns se samajh nahi aati. |
@@ -140,9 +140,9 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F5 |
 | Module / submodule | Inventory / Cloth Stock (Where-Is) |
 | Description | Bika hua magar dispatch na hua waste kapre ke table mein aata hai. |
-| Dobara paida karne ke steps | 1. 1 lb waste bechein, gatepass na banayein. 2. Cloth Stock, Where-Is kholein. |
+| Dobara paida karne ke steps | 1. 1 Pound waste bechein, gatepass na banayein. 2. Cloth Stock, Where-Is kholein. |
 | Expected behaviour | Sirf kapre ki quantities. |
-| Actual behaviour | Khali quality wali row; Sold Awaiting Dispatch mein 1.00 (lbs) jama. |
+| Actual behaviour | Khali quality wali row; Sold Awaiting Dispatch mein 1.00 (Pounds) jama. |
 | Business par asar | Total ko kapra samajh kar parha nahi ja sakta. |
 | Data integrity par asar | Stored data ghalat nahi; total mein units mil jate hain. |
 | Jin modules par asar ho sakta hai | Where-Is view aur exports |

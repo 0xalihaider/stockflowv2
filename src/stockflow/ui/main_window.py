@@ -64,6 +64,7 @@ from stockflow.ui.pages.operations import PAGES, DispatchPage, PaymentPage, Wast
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.pay_worker import PayWorkerPage
 from stockflow.ui.pages.payables import PayablesPage
+from stockflow.ui.pages.payment_auth import PaymentInvoicesPage
 from stockflow.ui.pages.placeholder import PlaceholderPage
 from stockflow.ui.pages.processor_stock import ProcessorStockPage
 from stockflow.ui.pages.production import ProductionPage
@@ -179,6 +180,10 @@ class MainWindow(QMainWindow):
     def _make_page(
         self, sub: SubMenu, conn: sqlite3.Connection, session: Session, gateway: AdminGateway | None
     ) -> QWidget:
+        if sub.key in ("finance.payment_invoices", "finance.payment_approval"):
+            return PaymentInvoicesPage(
+                conn, session, store=self.attachments, gateway=gateway, approval=sub.key.endswith("approval")
+            )
         if sub.key == "masters.parties":
             return PartiesPage(conn, session)
         if sub.key == "masters.process_types":  # one menu, three masters (§8.4)

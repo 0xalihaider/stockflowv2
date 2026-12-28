@@ -36,7 +36,7 @@ List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Ba
 | Beam Finished | Yarn left on the beam | Waste, or Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason required; To Loom free |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Bana lot of the right count and owner |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Bana lot of the right count and owner |
 
 ##### Fields that need care
 - **Loom**: a double-beam loom takes two loads; then every later entry asks which **Beam**.
@@ -63,23 +63,23 @@ what happens to left yarn, OK.
 **Load:** New → choose a free loom → choose a Ready beam → check fitter and weavers → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish shown.
 
-**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 lbs of weft
+**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 Pounds of weft
 moved.
 
 **Finish:** first doff the last than (or tick that it crosses) → open the load → **Beam Finished** → choose what
-happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 lbs to waste (beam end) and 10.14 lbs weft
+happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 Pounds to waste (beam end) and 10.14 Pounds weft
 waste.
 
 #### 6. Business Logic
 - Load: Beams ready −1, On loom + beam length. Fitter earning is posted when contract pay is on.
 - Expected Finish = date + cloth on beam ÷ expected meters per day.
 - Finish: refused while woven meters not doffed exceed `doffing_over_length_pct`, unless the last than crosses.
-  Beam end metres = length − cloth × (1 + crimp); its lbs go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
+  Beam end metres = length − cloth × (1 + crimp); its Pounds go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
   what the cloth needed becomes Waste; above `bana_wastage_alert_pct` warns.
 - Transfer: remaining meters and bana move to the new loom; cannot be dated before later entries of that beam.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 lbs bana moved. Finish (last than
-crosses) → On loom −1047.6, waste 217.67 lbs beam end and 10.14 lbs bana.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 Pounds bana moved. Finish (last than
+crosses) → On loom −1047.6, waste 217.67 Pounds beam end and 10.14 Pounds bana.
 
 #### 7. Calculations and Validations
 ##### Calculations
@@ -89,7 +89,7 @@ crosses) → On loom −1047.6, waste 217.67 lbs beam end and 10.14 lbs bana.
 | Expected Finish | Load date + cloth ÷ expected meters per day, rounded up |
 | Not doffed | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − cloth woven × (1 + crimp), not below 0 |
-| Beam end lbs | Beam yarn lbs in proportion to end meters (F-50) |
+| Beam end Pounds | Beam yarn Pounds in proportion to end meters (F-50) |
 
 ##### All checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -142,7 +142,7 @@ loom and On loom bana cleared, beam end to Waste or a new Tana lot, weft excess 
 | `bana_issue` | Loom | `loom_id` | - | Confirmed from source |
 | `bana_issue` | Beam (two-beam loom) | `beam_id` | - | Confirmed from source |
 | `bana_issue` | Bana Lot | `bana_lot_id` | `bana_issued.lot_id` | Confirmed from source |
-| `bana_issue` | Bana Issued (lbs) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
+| `bana_issue` | Bana Issued (Pounds) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets beams (Sizing Output, Direct Beam Receipt), looms, employees, Loom Status. Gives the running load to Daily
@@ -162,7 +162,7 @@ Production and Doffing.
 |---|---|---|
 | Double-beam loom | Two open loads; entries ask which beam | [S] |
 | Finish with undoffed cloth within the over-length tolerance | Allowed | [S] |
-| Reusable beam end of 0 lbs | No new lot | [S] |
+| Reusable beam end of 0 Pounds | No new lot | [S] |
 | Contract pay on but user may not see pay | Earning is left to the server | [S] |
 
 #### 13. Testing Scenarios

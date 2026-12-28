@@ -207,7 +207,8 @@ class BoraEntry(DocType):
             if abs(short) * 100 > tolerance * bill_lbs:
                 word = "short" if short < 0 else "excess"
                 ctx.warnings.append(
-                    f"lot {lot_no}: weighed {s(weighed)} lbs against {s(bill_lbs)} billed, {word} {s(abs(short))} lbs"
+                    f"lot {lot_no}: weighed {s(weighed)} Pounds against {s(bill_lbs)} billed, "
+                    f"{word} {s(abs(short))} Pounds"
                 )
             amount = q6(formulas.bora_amount(bill_lbs, rate))
             out.append(

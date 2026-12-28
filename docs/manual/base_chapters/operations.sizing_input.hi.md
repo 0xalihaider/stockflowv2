@@ -18,12 +18,12 @@ Baayen list; daayen yarn lot ki grid wala form. Saved entry par **Print challan*
 | Beam Length (m) | Haath se | 0 se zyada | Zaroori yarn, andazan kapra |
 | No. of Beams | Haath se | Poora number, 0 se zyada | Order band karna |
 | Sizing Rate | Haath se; khali = party ka default rate | 0 ya zyada | Andazan bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill ka tareeqa |
+| Rate Basis | Per beam (default) / Per Pound | | Bill ka tareeqa |
 | Job Work Order | Ikhtiyari; lots ka ek hi order ho to wahi | Khula, wahi client | Job work |
 | Vehicle No, Driver | Haath se | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, repeat nahi; count, yarn type, owner same | Stock |
 | Bags Sent | Line | 0 ya zyada | Default wazan |
-| Weight (lbs, part bags) | Line; khali = bags × lbs/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
+| Weight (Pounds, part bags) | Line; khali = bags × Pounds/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
 
 Calculate hone wale: Count, Yarn Type, Owner, Total Bags aur doosri summary rows.
 
@@ -37,10 +37,10 @@ Baad mein istemal aur wastage pehli line se pehle kata jata hai; baqi aakhri lin
 #### 6. Business logic [S]
 - Zaroori yarn = ek beam ka yarn (ends, length, count) × beams. Spare = wazan − zaroori. Kam yarn par warning.
 - Andazan kapra = beam length, quality ke tana crimp ke hisaab se kam.
-- Andazan bill = beams × rate, ya lbs × rate.
+- Andazan bill = beams × rate, ya Pounds × rate.
 - Stock: Tana store −, At sizing +. Yahan koi paisa post nahi hota.
 
-Runtime [R]: 500 lbs, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 Pounds, spare 51.19,
 andazan kapra 1000 m, andazan bill 40,000.
 
 #### 7. Technical mapping
@@ -66,7 +66,7 @@ Sizing Output is entry se `count`, `ends`, `rate`, `rate_basis`, `lines`, `quali
 wastage, sizing bill, claim aur At sizing stock par asar parta hai.
 
 #### 11. Test cases
-500 lbs bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
+500 Pounds bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
 yarn Tana store mein wapas.
 
 #### 12. Needs Verification [NV]

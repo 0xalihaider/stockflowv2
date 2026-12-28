@@ -31,10 +31,10 @@ doffing aur mazdoori sab load record par tiki hain. Yeh screen loom par beam ki 
 **Load:** New → khali loom chunein → Ready beam chunein → fitter aur weavers check → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish dikhta hai.
 
-**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 lbs weft gaya.
+**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 Pounds weft gaya.
 
 **Finish:** pehle aakhri than doff karein (ya cross wala box tick) → load kholein → **Beam Finished** → bache yarn ka
-faisla → OK. Run mein: On loom −1,047.6 m, 217.67 lbs waste (beam end) aur 10.14 lbs weft waste.
+faisla → OK. Run mein: On loom −1,047.6 m, 217.67 Pounds waste (beam end) aur 10.14 Pounds weft waste.
 === 7
 ##### Hisaab
 | Value | Formula |
@@ -43,7 +43,7 @@ faisla → OK. Run mein: On loom −1,047.6 m, 217.67 lbs waste (beam end) aur 1
 | Expected Finish | Load date + kapra ÷ rozana expected meters, upar round |
 | Doff nahi hua | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − buna kapra × (1 + crimp), 0 se kam nahi |
-| Beam end lbs | End meters ke tanasub se beam yarn lbs (F-50) |
+| Beam end Pounds | End meters ke tanasub se beam yarn Pounds (F-50) |
 
 ##### Saare checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -67,7 +67,7 @@ aur On loom bana saaf, beam end Waste ya naye Tana lot mein, faltu weft Waste me
 |---|---|---|
 | Double-beam loom | Do open loads; entries beam poochhti hain | [S] |
 | Over-length tolerance ke andar undoffed kapre ke saath finish | Ijazat | [S] |
-| 0 lbs reusable beam end | Naya lot nahi | [S] |
+| 0 Pounds reusable beam end | Naya lot nahi | [S] |
 | Contract pay on magar user pay nahi dekh sakta | Earning server par chhori jati hai | [S] |
 === 14
 Koi defect nahi mila. Open question: double-beam loom do warps se ek kapra bunta hai ya nahi (PD-82). Weaving checks

@@ -18,7 +18,7 @@ from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelInde
 from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QShowEvent
 from PySide6.QtWidgets import QLabel, QListView, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
-from stockflow.domain.money import display
+from stockflow.domain.money import display, unit_label
 from stockflow.domain.session import Session
 from stockflow.services.detail_service import ITEMS, Ref
 from stockflow.services.field_service import hidden
@@ -71,11 +71,11 @@ def _red_when_negative(row: dict[str, Any]) -> str | None:
 YARN = View(
     "inventory.yarn_stock",
     (("lot_no", "Lot No"), ("owner", "Owner"), ("yarn_type", "Yarn Type"), ("count", "Count"), ("use", "Use"),
-     ("received", "Received lbs"), ("sent", "Sent to Sizing"), ("returned", "Returned"),
+     ("received", "Received Pounds"), ("sent", "Sent to Sizing"), ("returned", "Returned"),
      ("issued", "Issued to Looms"), ("purchase_return", "Purchase Return"), ("use_change", "Use Change"),
      ("adjusted", "Adjusted"),
-     ("balance", "Balance lbs"),
-     ("rate_per_lb", "Rate per lb", "cost"), ("value", "Value", "cost"), ("days", "Days in Stock")),
+     ("balance", "Balance Pounds"),
+     ("rate_per_lb", "Rate per Pound", "cost"), ("value", "Value", "cost"), ("days", "Days in Stock")),
     _all(lambda conn, session, f: stock.yarn_stock(conn, session, f)),
     ("owner", "lot", "count", "date_to"),
     opens="yarn_lot",
@@ -161,9 +161,9 @@ WHERE_IS = View(
 )  # fmt: skip
 WASTE = View(
     "inventory.waste",
-    (("label", "Source"), ("in_lbs", "Received lbs"), ("sold", "Sold lbs"), ("disposed", "Disposed lbs"),
+    (("label", "Source"), ("in_lbs", "Received Pounds"), ("sold", "Sold Pounds"), ("disposed", "Disposed Pounds"),
      ("adjusted", "Adjusted"),
-     ("balance", "Balance lbs")),
+     ("balance", "Balance Pounds")),
     _all(lambda conn, session, f: stock.waste_by_source(conn, session, f)),
     ("owner", "date_to"),
     drill=lambda row: StockFilter(places=("waste",)),
@@ -392,7 +392,7 @@ class CardModel(QAbstractListModel):
 
 def card_text(card: dict[str, Any]) -> str:
     places = 1 if card["unit"] == "beams" else 2
-    text = f"{card['title']}\n{display(card['value'], 0 if places == 1 else 2)} {card['unit']}"
+    text = f"{card['title']}\n{display(card['value'], 0 if places == 1 else 2)} {unit_label(card['unit'])}"
     if card.get("second") is not None:
         text += f"\n{display(card['second'], 0)} {card['second_unit']}"
     if card.get("partial"):

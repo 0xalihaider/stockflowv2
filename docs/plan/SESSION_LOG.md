@@ -203,3 +203,14 @@ Tested the working tree; no application code or test changed, nothing committed.
 
 - Built and installed the app; two-PC rig on local PostgreSQL; SYNC-01 fixed; differing books are flagged; six reports in `docs/qa/`.
 - Not committed. Supabase CLI not logged in.
+
+## 2026-12-28: payment authorization, Pounds, docs
+
+- Payment authorization behind a switch that is off (PD-100): signed-copy or direct approval, every outgoing payment gated, server migration 20270197 (not applied).
+- "lbs" shown as "Pounds" in the app, server messages (20270198, not applied) and manual chapters; stored values unchanged.
+- User Name sign-in: a gateway 401 no longer reads as a wrong password. Factory logo stored as WebP. First-Owner steps in `supabase/README.md`.
+- Manual and docs site regenerated (216 pages, 0 problems). Checks: server SQL, ruff, mypy, validate_pack 676/676 and the new tests passed. Full pytest: result not yet recorded. Not committed; Windows and screens by eye not checked.
+
+## 2026-12-28: Contract Rates display
+
+Quality Master's Contract Rates fixed: one line per job, basis, grade and loom type, All qualities included, hidden without View Salaries or with Contract pay off, also in Quality Info; no migration. Full pytest 1953 passed (one a temporary screenshot test, since removed), 13 failed, 101 skipped. The 13 are tests not yet updated for payment authorization, Pounds and the WebP logo.

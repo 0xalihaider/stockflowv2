@@ -27,7 +27,7 @@ Order list with status; order form; on a saved order, **Return yarn to client**.
 2. When the yarn arrives: Bora Entry with Owner = Client and this order.
 3. Size or receive beams, load, weave, doff: all stay the client's.
 4. Bill by Job Work Delivery (Sales).
-5. Return spare yarn: open the order, Return yarn to client, lot, lbs, reason (100 lbs gave CYR-001).
+5. Return spare yarn: open the order, Return yarn to client, lot, Pounds, reason (100 Pounds gave CYR-001).
 6. Tick **Closed** when nothing is held.
 === 7
 | Value or check | Rule |

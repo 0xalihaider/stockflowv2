@@ -17,7 +17,7 @@ from typing import Any
 
 from stockflow.domain import formulas
 from stockflow.domain.errors import PermissionDenied, ValidationError
-from stockflow.domain.money import display
+from stockflow.domain.money import display, unit_label
 from stockflow.domain.session import Session
 from stockflow.services import approvals, books
 from stockflow.services.feature_service import is_on
@@ -366,7 +366,7 @@ class DispatchGatepass(DocType):
                 have = Decimal(row["total"])
                 quantity = have if column == "*" else number(raw, "quantity", default=have, positive=True)
                 if quantity > have:
-                    raise ValidationError("lines", f"only {display(have)} {row['unit']} are waiting")
+                    raise ValidationError("lines", f"only {display(have)} {unit_label(row['unit'])} are waiting")
                 key = (sale_id, key_of(row)[1])
                 if key in taken:
                     raise ValidationError("lines", "the same item twice")
@@ -508,7 +508,10 @@ def _waiting(conn: sqlite3.Connection) -> list[tuple[str, str]]:
             value if column == "waste_source" else item_info(conn, "tana" if column == "lot_id" else kind, value)["no"]
         )
         out.append(
-            (f"{sale_id}|{column}|{value}", f"{number_}: {name} ({display(Decimal(row['total']))} {row['unit']})")
+            (
+                f"{sale_id}|{column}|{value}",
+                f"{number_}: {name} ({display(Decimal(row['total']))} {unit_label(row['unit'])})",
+            )
         )
     return out
 
@@ -523,7 +526,10 @@ def _returnable(conn: sqlite3.Connection) -> list[tuple[str, str]]:
             left = returnable(conn, sale_id, line["item"])
             if left > 0 and line["sale_type"] != "waste":
                 out.append(
-                    (f"{sale_id}|{line['item']}", f"{doc_no}: {line['item_no']} ({display(left)} {line['unit']})")
+                    (
+                        f"{sale_id}|{line['item']}",
+                        f"{doc_no}: {line['item_no']} ({display(left)} {unit_label(line['unit'])})",
+                    )
                 )
     return out
 
@@ -641,7 +647,9 @@ class SalesReturn(DocType):
             most = returnable(conn, sale_id, item, without=ctx.doc_id)
             quantity = number(raw, "quantity", default=most, positive=True)
             if quantity > most:
-                raise ValidationError("lines", f"only {display(most)} {line['unit']} of {line['item_no']} can return")
+                raise ValidationError(
+                    "lines", f"only {display(most)} {unit_label(line['unit'])} of {line['item_no']} can return"
+                )
             kind = parts(item)[0]
             if kind == "waste":
                 raise ValidationError("lines", "waste is not returned; adjust the stock instead")

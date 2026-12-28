@@ -154,8 +154,8 @@ REPORTS = (
         "sizing_wastage", "wastage", "Sizing Wastage",
         (
             Column("date", "Closed on"), Column("party", "Sizing party"), Column("input", "Sizing Input"),
-            Column("sent", "Sent lbs", total=True), Column("in_beams", "In beams lbs", total=True),
-            Column("returned", "Returned lbs", total=True), Column("wasted", "Wasted lbs", total=True),
+            Column("sent", "Sent Pounds", total=True), Column("in_beams", "In beams Pounds", total=True),
+            Column("returned", "Returned Pounds", total=True), Column("wasted", "Wasted Pounds", total=True),
             Column("pct", "Wastage"),
         ),
         _sizing, filters=("party",),
@@ -164,8 +164,8 @@ REPORTS = (
         "bana_wastage", "wastage", "Bana Wastage per Beam",
         (
             Column("date", "Finished"), Column("beam", "Beam"), Column("loom", "Loom"),
-            Column("issued", "Issued lbs", total=True), Column("expected", "Expected lbs", total=True),
-            Column("wasted", "Wasted lbs", total=True), Column("pct", "Wastage"),
+            Column("issued", "Issued Pounds", total=True), Column("expected", "Expected Pounds", total=True),
+            Column("wasted", "Wasted Pounds", total=True), Column("pct", "Wastage"),
         ),
         _bana, filters=("loom",),
     ),
@@ -173,7 +173,7 @@ REPORTS = (
         "beam_end_yarn", "wastage", "Beam-end Yarn",
         (
             Column("date", "Finished"), Column("beam", "Beam"), Column("loom", "Loom"), Column("kind", "Beam end"),
-            Column("meters", "Meters left", total=True), Column("lbs", "Lbs", total=True),
+            Column("meters", "Meters left", total=True), Column("lbs", "Pounds", total=True),
         ),
         _beam_ends, filters=("loom", "kind"),
     ),
@@ -181,7 +181,7 @@ REPORTS = (
         "waste_disposal_by_action", "wastage", "Waste Disposal by Action",
         (
             Column("date", "Date"), Column("doc_no", "Entry"), Column("action", "Action"), Column("type", "Waste"),
-            Column("lbs", "Lbs", total=True), Column("party", "Party"),
+            Column("lbs", "Pounds", total=True), Column("party", "Party"),
             Column("amount", "Amount Rs", total=True, field="waste_sale.amount"),
         ),
         _disposal, filters=("action", "type", "party"),
@@ -189,9 +189,9 @@ REPORTS = (
     Report(
         "job_work_reconciliation", "wastage", "Job Work Reconciliation",
         (
-            Column("order", "Order"), Column("party", "Client"), Column("received", "Received lbs", total=True),
-            Column("in_cloth", "In cloth lbs", total=True), Column("returned", "Returned lbs", total=True),
-            Column("held", "Held lbs", total=True), Column("wasted", "Wasted lbs", total=True),
+            Column("order", "Order"), Column("party", "Client"), Column("received", "Received Pounds", total=True),
+            Column("in_cloth", "In cloth Pounds", total=True), Column("returned", "Returned Pounds", total=True),
+            Column("held", "Held Pounds", total=True), Column("wasted", "Wasted Pounds", total=True),
             Column("pct", "Wastage"), Column("over", "Alert"), Column("delivered", "Delivered m", total=True),
         ),
         _job_work, dated=NO_DATE, features=("job_work",), filters=("party", "over"),

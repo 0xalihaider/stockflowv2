@@ -82,8 +82,8 @@ Read only. Processing feature off ho to Printed, Packed aur Fents tabs nahi dikh
 kiya gaya than (TH-0008) sab ka status **Adjusted out** aata hai. In par koi adjustment nahi hua. Status code
 sirf sale, delivery aur adjustment movements dhoondta hai, aur kuch na mile to "Adjusted out" likhta hai.
 
-**F5 [R][U]:** 1 lb waste bech kar, dispatch se pehle, **Where-Is** mein khali quality wali row aayi, aur *Sold
-Awaiting Dispatch* total 1.00 tha, jo kapre ki table mein waste ke lbs hain.
+**F5 [R][U]:** 1 Pound waste bech kar, dispatch se pehle, **Where-Is** mein khali quality wali row aayi, aur *Sold
+Awaiting Dispatch* total 1.00 tha, jo kapre ki table mein waste ke Pounds hain.
 
 #### 12. Needs Verification [NV]
 Processed lots ke By Item tabs aur client cloth ka Where-Is screen par; Sold aur Delivered status; bari lists.

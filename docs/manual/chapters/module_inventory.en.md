@@ -46,10 +46,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |
-| F2 | Waste sold through Disposal is not in the "Sold lbs" column | "Sold lbs" shows 0 and "Received lbs" is too low by the sold quantity | [R][S] |
+| F2 | Waste sold through Disposal is not in the "Sold Pounds" column | "Sold Pounds" shows 0 and "Received Pounds" is too low by the sold quantity | [R][S] |
 | F3 | Opening yarn has no column in Yarn Stock | Balance is right, but the columns do not add up to it | [R][S] |
 | F4 | Thans that were processed, split or marked fent show status "Adjusted out" | The status misleads; the meters are right | [R][S] |
-| F5 | Where-Is shows a row with no quality and counts waste lbs under "Sold Awaiting Dispatch" | A total mixes lbs with meters and pieces | [R][U] |
+| F5 | Where-Is shows a row with no quality and counts waste Pounds under "Sold Awaiting Dispatch" | A total mixes Pounds with meters and pieces | [R][U] |
 | F6 | Opening Waste accepts Owner = Client but books the waste as Own | Client waste appears as ours | [R][S] |
 | F7 | Opening Stock has two tabs numbered "3." | Cosmetic | [U] |
 
@@ -68,9 +68,9 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F1 / PD-99 |
 | Module / submodule | Inventory / Stock Adjustment |
 | Description | Saving an edit of an old adjustment recalculates the difference against today's stock. |
-| Steps to reproduce | 1. Save an adjustment (system 275, counted 273). 2. Add 5 lbs to the lot by waste reuse. 3. Open the adjustment, change only the reason text, Save. |
+| Steps to reproduce | 1. Save an adjustment (system 275, counted 273). 2. Add 5 Pounds to the lot by waste reuse. 3. Open the adjustment, change only the reason text, Save. |
 | Expected behaviour | Only the wording changes; the difference stays -2. |
-| Actual behaviour | System becomes 280, difference -7, balance 273. The later 5 lbs are removed (they were removed again after the test). |
+| Actual behaviour | System becomes 280, difference -7, balance 273. The later 5 Pounds are removed (they were removed again after the test). |
 | Business impact | A harmless text correction can silently change stock. |
 | Data integrity impact | High: stock quantity changes without a new count. |
 | Potentially affected modules | All stock views, Sizing, Production, sales availability, Stock at Processors |
@@ -79,14 +79,14 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Verification status | Reproduced at runtime [R] |
 | Business decision required | Yes: should an edit keep the original system quantity, recalculate, or be blocked? |
 
-##### F2: waste sold through Disposal is missing from Sold lbs
+##### F2: waste sold through Disposal is missing from Sold Pounds
 
 | Item | Detail |
 |---|---|
 | Defect ID | F2 |
 | Module / submodule | Inventory / Waste (Waste Stock) |
-| Description | Waste sold with action Sell is not counted in the Sold lbs column. |
-| Steps to reproduce | 1. Have 13.19 lbs sizing waste. 2. Dispose 11 lbs by write off, reuse and give away. 3. Sell 1 lb with action Sell. 4. Open Waste Stock. |
+| Description | Waste sold with action Sell is not counted in the Sold Pounds column. |
+| Steps to reproduce | 1. Have 13.19 Pounds sizing waste. 2. Dispose 11 Pounds by write off, reuse and give away. 3. Sell 1 Pound with action Sell. 4. Open Waste Stock. |
 | Expected behaviour | Received 13.19, Sold 1.00, Disposed 11.00, Balance 1.19. |
 | Actual behaviour | Received 12.19, Sold 0.00, Disposed 11.00, Balance 1.19. |
 | Business impact | Waste sales and waste received are under-reported. |
@@ -104,7 +104,7 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F3 |
 | Module / submodule | Inventory / Yarn Stock |
 | Description | Yarn entered by Opening Stock is in the balance but in no movement column. |
-| Steps to reproduce | 1. Enter an opening yarn lot of 200 lbs. 2. Open Yarn Stock. |
+| Steps to reproduce | 1. Enter an opening yarn lot of 200 Pounds. 2. Open Yarn Stock. |
 | Expected behaviour | The columns add up to the balance. |
 | Actual behaviour | Received 0.00, Balance 200. |
 | Business impact | The row cannot be explained from its columns. |
@@ -140,9 +140,9 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F5 |
 | Module / submodule | Inventory / Cloth Stock (Where-Is) |
 | Description | Sold waste awaiting dispatch appears in the cloth table. |
-| Steps to reproduce | 1. Sell 1 lb of waste and do not make the gatepass. 2. Open Cloth Stock, Where-Is. |
+| Steps to reproduce | 1. Sell 1 Pound of waste and do not make the gatepass. 2. Open Cloth Stock, Where-Is. |
 | Expected behaviour | Only cloth quantities. |
-| Actual behaviour | A row with an empty quality; 1.00 (lbs) is added to Sold Awaiting Dispatch. |
+| Actual behaviour | A row with an empty quality; 1.00 (Pounds) is added to Sold Awaiting Dispatch. |
 | Business impact | The total cannot be read as cloth. |
 | Data integrity impact | No stored data is wrong; a total mixes units. |
 | Potentially affected modules | Where-Is view and exports |

@@ -30,11 +30,11 @@ doffing and wages all hang on the load record. This screen covers the life of a 
 **Load:** New → choose a free loom → choose a Ready beam → check fitter and weavers → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish shown.
 
-**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 lbs of weft
+**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 Pounds of weft
 moved.
 
 **Finish:** first doff the last than (or tick that it crosses) → open the load → **Beam Finished** → choose what
-happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 lbs to waste (beam end) and 10.14 lbs weft
+happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 Pounds to waste (beam end) and 10.14 Pounds weft
 waste.
 === 7
 ##### Calculations
@@ -44,7 +44,7 @@ waste.
 | Expected Finish | Load date + cloth ÷ expected meters per day, rounded up |
 | Not doffed | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − cloth woven × (1 + crimp), not below 0 |
-| Beam end lbs | Beam yarn lbs in proportion to end meters (F-50) |
+| Beam end Pounds | Beam yarn Pounds in proportion to end meters (F-50) |
 
 ##### All checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -68,7 +68,7 @@ loom and On loom bana cleared, beam end to Waste or a new Tana lot, weft excess 
 |---|---|---|
 | Double-beam loom | Two open loads; entries ask which beam | [S] |
 | Finish with undoffed cloth within the over-length tolerance | Allowed | [S] |
-| Reusable beam end of 0 lbs | No new lot | [S] |
+| Reusable beam end of 0 Pounds | No new lot | [S] |
 | Contract pay on but user may not see pay | Earning is left to the server | [S] |
 === 14
 No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82). The server

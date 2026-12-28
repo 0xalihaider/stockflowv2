@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from stockflow.domain.money import display, places_of
+from stockflow.domain.money import display, places_of, unit_label
 from stockflow.ui.field_help import HelpHeader
 from stockflow.ui.forms import OptionalDateField
 from stockflow.ui.list_export import paint_pages, write_excel
@@ -224,7 +224,7 @@ class ListView(QWidget):
             return number
         if isinstance(value, str) and len(value) == 10 and value[2] == "-" and (day := date_of(value)):
             return day
-        return value
+        return unit_label(value) if value == "lbs" else value
 
     def _table(self) -> tuple[list[str], list[list[Any]], list[list[str]], list[Any], list[str]]:
         """Headings, values and texts of what is shown, and the totals row as values and texts."""

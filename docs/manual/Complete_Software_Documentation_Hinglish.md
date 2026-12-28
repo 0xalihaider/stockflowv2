@@ -217,14 +217,14 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, haath se | 0 se zyada | Lot; baad mein quality se milna chahiye |
 | Use | Line dropdown | Tana ya Bana | Tana ya Bana store |
 | Lot No | Line, haath se ya khali | Khali = agla T-### / B-###; pehle use na hua ho | Lot ki pehchan |
-| Bags | Line, haath se | 0 se zyada | Bill lbs |
-| lbs/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill lbs |
-| Bill lbs | Calculate hota hai | Bags × lbs/Bag | Bill ki raqam |
-| Weighed lbs | Line; khali = Bill lbs | 0 se zyada | Yahi wazan stock mein jata hai |
+| Bags | Line, haath se | 0 se zyada | Bill Pounds |
+| Pounds/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill Pounds |
+| Bill Pounds | Calculate hota hai | Bags × Pounds/Bag | Bill ki raqam |
+| Weighed Pounds | Line; khali = Bill Pounds | 0 se zyada | Yahi wazan stock mein jata hai |
 | Short / Excess | Calculate hota hai | Weighed − Bill (minus = kam) | Warning, claim |
-| Rate per 10 lbs | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
+| Rate per 10 Pounds | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
 
-Calculate hone wali summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note,
+Calculate hone wali summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note,
 Due Date, Gatepass (sirf jab `legacy_gatepasses` on ho).
 
 ##### Har field ka matlab aur bharne ka tareeqa
@@ -244,9 +244,9 @@ Due Date, Gatepass (sirf jab `legacy_gatepasses` on ho).
 | Yarn Type, Count | Bag ke label se | Count tay karta hai lot kis sizing aur quality ke kaam ka hai |
 | Use | **Tana** (warp) ya **Bana** (weft) | Store tay hota hai, aur sirf Tana lots sizing ja sakte hain |
 | Lot No | Agla T-### ya B-### ke liye khali chhorein, ya apna likhein | Baad ki har entry lot ko isi number se chunti hai |
-| Bags, lbs/Bag | Aaye bags; ek bag ka wazan | Bill lbs banta hai, jis ke paise lagte hain |
-| Weighed lbs | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
-| Rate per 10 lbs | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
+| Bags, Pounds/Bag | Aaye bags; ek bag ka wazan | Bill Pounds banta hai, jis ke paise lagte hain |
+| Weighed Pounds | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
+| Rate per 10 Pounds | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
 
 #### 4. Buttons and Actions (buttons aur kaam)
 Add line khali row jorta hai; Remove line selected row hatata hai. Kam az kam ek line zaroori hai. Har line ek lot hai
@@ -267,8 +267,8 @@ line ka alag post hota hai; bill lines ki raqam ka jor hai. Lot number form ya d
 | List row click | Entry parhna | History aur Effects wala Detail View |
 
 ##### Line level par behaviour
-- Bags, lbs/Bag ya Weighed lbs type karte hi Bill lbs aur Short / Excess dobara calculate hote hain.
-- Weighed lbs khali chhora jaye to Bill lbs ke barabar save hota hai. Entry dobara kholne par box phir khali
+- Bags, Pounds/Bag ya Weighed Pounds type karte hi Bill Pounds aur Short / Excess dobara calculate hote hain.
+- Weighed Pounds khali chhora jaye to Bill Pounds ke barabar save hota hai. Entry dobara kholne par box phir khali
   dikhta hai, is liye Bags badalne se wazan bhi badalta hai.
 - Do lines mein same yarn aur count ho sakta hai; phir bhi woh alag numbers wale alag lots hain.
 - Har line ka ek chhupa identifier hota hai. Edit wohi identifier rakhta hai, is liye baad ki entries lot se juri
@@ -277,23 +277,23 @@ line ka alag post hota hai; bill lines ki raqam ka jor hai. Lot number form ya d
 #### 5. Step-by-Step Workflow (qadam ba qadam)
 1. Operations → Bora Entry kholen. Purani entry dikh rahi ho to New dabayen.
 2. Date, Supplier, Owner chunen; client ke yarn ke liye Job Work Order chunen.
-3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 lbs, aur tola ho to Weighed lbs.
+3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, aur tola ho to Weighed Pounds.
 4. Chahen to Paid Now ke sath Paid From, ya Claim from supplier tick karen.
 5. Zaroorat ho to photo lagayen, Save dabayen, warning popup aaye to jawab den.
 6. Entry ko number milta hai (BE-0001), Saved dikhti hai, aur online hone par upload hoti hai.
 
 ##### Asli figures ke saath walk-through [R]
-**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 lbs par udhaar deta hai.
+**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 Pounds par udhaar deta hai.
 
 1. **New** dabayein. Delivery date rakhein aur supplier chunein. Owner Own rahega.
 2. Pehle list mein Invoice No dhoondein, phir type karein.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. lbs/Bag khali (100) ho to Bill lbs 500 dikhta hai.
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Pounds/Bag khali (100) ho to Bill Pounds 500 dikhta hai.
 4. Rate 3000 type karein. Line amount 500 ÷ 10 × 3000 = 150,000.
 5. Bana ke liye inhi figures se dobara **Add line**.
-6. **Save** dabayein. Natija: do lots, Tana store +500 lbs, Bana store +500 lbs, supplier ko 300,000 dena hai.
+6. **Save** dabayein. Natija: do lots, Tana store +500 Pounds, Bana store +500 Pounds, supplier ko 300,000 dena hai.
 
-**Doosri soorat, kam wazan:** ek lot kante par 480 lbs nikla. Weighed lbs mein 480 likhein. Save par warning aati
-hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 lbs ×
+**Doosri soorat, kam wazan:** ek lot kante par 480 Pounds nikla. Weighed Pounds mein 480 likhein. Save par warning aati
+hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 Pounds ×
 300 = 6,000 ka Debit Note DN-001 banta hai.
 
 **Doosri soorat, client yarn:** Owner = Client, client aur order chunein, rate 0 rehne dein. Stock client ke naam;
@@ -304,16 +304,16 @@ List naya number dikhati hai. Payables mein bill due date ke saath. Yarn Stock m
 online hone tak intezar karti hai.
 
 #### 6. Business Logic (kaam ke rules)
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (bill wala wazan, tola hua kabhi nahi).
-- Lot cost per lb = Amount ÷ Weighed lbs, isliye kam wazan se yarn mehenga parta hai.
-- Warning jab |Short / Excess|, Bill lbs ke `weight_tolerance_pct` (default 1%) se zyada ho.
-- Claim = kam lbs × rate ÷ 10, sirf kam wazan wali lines par.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (bill wala wazan, tola hua kabhi nahi).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, isliye kam wazan se yarn mehenga parta hai.
+- Warning jab |Short / Excess|, Bill Pounds ke `weight_tolerance_pct` (default 1%) se zyada ho.
+- Claim = kam Pounds × rate ÷ 10, sirf kam wazan wali lines par.
 - Bill aur ledger credit sirf jab bill 0 se zyada ho. Paid Now = 0 ho to supplier ke purane advance adjust hote hain.
 - Paid Now asal Make Payment entry banata hai; bill se bacha hissa advance rehta hai.
   `paid_now_needs_payment_permission` setting on ho to jo payment nahi kar sakta usay dono fields nahi dikhte.
-- Edit mein Bags aur lbs/Bag na badlen to purana Bill lbs rehta hai.
+- Edit mein Bags aur Pounds/Bag na badlen to purana Bill Pounds rehta hai.
 
-Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. 500 ke bajaye 480
+Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. 500 ke bajaye 480
 tola aur claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 ##### Rules aise kyun hain
@@ -326,15 +326,15 @@ tola aur claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Lot ki cost per lb | Amount ÷ Weighed lbs |
-| Claim | Kam wali lines ka total: short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Lot ki cost per Pound | Amount ÷ Weighed Pounds |
+| Claim | Kam wali lines ka total: short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### Saare checks (source: `BoraEntry.build`)
 | Check | Message |
@@ -403,11 +403,11 @@ data deta hai.
 | `bora_entry` | Use (line) | `use` | `yarn_lot.use` | Confirmed from source |
 | `bora_entry` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
 | `bora_entry` | Bags (line) | `bags` | `yarn_lot.bags` | Confirmed from source |
-| `bora_entry` | lbs/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
-| `bora_entry` | Bill lbs (line) | `bill_lbs` | - | Confirmed from source |
-| `bora_entry` | Weighed lbs (line) | `weighed_lbs` | - | Confirmed from source |
+| `bora_entry` | Pounds/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
+| `bora_entry` | Bill Pounds (line) | `bill_lbs` | - | Confirmed from source |
+| `bora_entry` | Weighed Pounds (line) | `weighed_lbs` | - | Confirmed from source |
 | `bora_entry` | Short / Excess (line) | `short_excess_lbs` | - | Confirmed from source |
-| `bora_entry` | Rate per 10 lbs (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
+| `bora_entry` | Rate per 10 Pounds (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Leta hai: Parties, Accounts, Job Work Orders, Settings. Deta hai: Sizing Input, Daily Production, Bana Issue, Yarn
@@ -451,7 +451,7 @@ aati hai aur wahin hal hoti hai.
 #### 13. Testing Scenarios (test ke tareeqe)
 | # | Karen | Nateeja |
 |---|---|---|
-| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill wahi |
 | 3 | Wahi, claim tick | Debit Note 6,000 |
 | 4 | Client owner ke sath rate | Refuse: `job work yarn has no rate` |
@@ -879,7 +879,7 @@ Urdu help (app se): اسٹاک میں جانے والا کل وزن
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Saari lines ke weighed lbs ka total |
+| Formula | Saari lines ke weighed Pounds ka total |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -896,7 +896,7 @@ Urdu help (app se): بل کے وزن سے فرق؛ منفی کا مطلب کمی
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Weighed lbs − Bill lbs |
+| Formula | Weighed Pounds − Bill Pounds |
 | Kahan use hota hai | — |
 | Database mapping | `document.data` lines `short_excess_lbs` (Inferred) |
 
@@ -930,7 +930,7 @@ Urdu help (app se): کم وزن کے کلیم کی رقم
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Short lbs ÷ 10 × 10 lbs ka rate |
+| Formula | Short Pounds ÷ 10 × 10 Pounds ka rate |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -1059,7 +1059,7 @@ Urdu help (app se): بوری: دھاگے کا تھیلا، عام طور پر 10
 
 |  |  |
 |---|---|
-| Maqsad | Yarn ka bag, aam tor par 100 lbs |
+| Maqsad | Yarn ka bag, aam tor par 100 Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -1076,7 +1076,7 @@ Urdu help (app se): ایک بوری کا وزن، پاؤنڈ میں
 
 |  |  |
 |---|---|
-| Maqsad | Ek bag ka wazan lbs mein |
+| Maqsad | Ek bag ka wazan Pounds mein |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -1100,7 +1100,7 @@ Urdu help (app se): وہ وزن جس کا سپلائر پیسہ لیتا ہے
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Bags × fi bag lbs |
+| Formula | Bags × fi bag Pounds |
 | Kahan use hota hai | — |
 | Database mapping | `document.data` lines `bill_lbs` (Inferred) |
 
@@ -1127,7 +1127,7 @@ Urdu help (app se): 10 پاؤنڈ دھاگے کا ریٹ
 
 |  |  |
 |---|---|
-| Maqsad | 10 lbs yarn ki qeemat |
+| Maqsad | 10 Pounds yarn ki qeemat |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -1144,14 +1144,14 @@ Urdu help (app se): ایک پاؤنڈ کا ریٹ
 
 |  |  |
 |---|---|
-| Maqsad | Ek lb ki qeemat |
+| Maqsad | Ek Pound ki qeemat |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | 10 lbs ka rate ÷ 10 |
+| Formula | 10 Pounds ka rate ÷ 10 |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -1161,14 +1161,14 @@ Urdu help (app se): اسٹاک میں ایک پاؤنڈ کی لاگت
 
 |  |  |
 |---|---|
-| Maqsad | Stock mein ek lb ki cost |
+| Maqsad | Stock mein ek Pound ki cost |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Amount ÷ Weighed lbs |
+| Formula | Amount ÷ Weighed Pounds |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -1185,9 +1185,26 @@ Urdu help (app se): اس سطر کی رقم
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Bill lbs ÷ 10 × 10 lbs ka rate |
+| Formula | Bill Pounds ÷ 10 × 10 Pounds ka rate |
 | Kahan use hota hai | — |
-| Database mapping | Needs Verification |
+| Database mapping | `document.data` lines `amount` (Inferred) |
+
+##### `bora_entry.rate_per_bag`
+
+Urdu help (app se): ایک بوری کا ریٹ
+
+|  |  |
+|---|---|
+| Maqsad | Price of one bag |
+| Input type | Calc |
+| Source | Calculate hota hai |
+| Zaroori? | No |
+| Default | — |
+| Editable | No |
+| Options | — |
+| Formula | Amount ÷ Bags |
+| Kahan use hota hai | — |
+| Database mapping | `document.data` lines `rate_per_bag` (Inferred) |
 
 ### 4.2 Yarn Purchase Return
 
@@ -1223,16 +1240,16 @@ Baayen filters wali list; daayen form jisme Save, New, Cancel entry aur saved en
 | Supplier | Dropdown | Bora Entry wala supplier ho | Ledger |
 | Against Bora Entry | Dropdown | Zaroori; sirf apne yarn ki entry | Lot aur bill |
 | Lot | Dropdown | Usi entry ka lot | Store, rate |
-| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | lbs Returned ka default |
-| lbs Returned | Haath se; khali = bags × lbs/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
+| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | Pounds Returned ka default |
+| Pounds Returned | Haath se; khali = bags × Pounds/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
 | Reason | Haath se | Zaroori | Record |
 | Vehicle No, Driver | Haath se, ikhtiyari | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
 
 ##### Jure hue fields ka behaviour
 Pehle **Supplier** chunein. Phir **Against Bora Entry** us supplier ki entries dikhata hai, aur **Lot** chuni hui
-entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: lbs
-Returned khali chhorein to lbs = bags × lot ka lbs/Bag. Adhe bags ke liye lbs seedha likhein.
+entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: Pounds
+Returned khali chhorein to Pounds = bags × lot ka Pounds/Bag. Adhe bags ke liye Pounds seedha likhein.
 
 #### 4. Buttons and Actions (buttons aur kaam)
 Line grid nahi: ek entry mein ek lot. Zyada lots ke liye alag entries. [S]
@@ -1248,36 +1265,36 @@ Lines nahi hain. Ek entry ek lot se wapsi karti hai.
 
 #### 5. Step-by-Step Workflow (qadam ba qadam)
 1. Supplier, phir Against Bora Entry, phir Lot chunen.
-2. Bags ya lbs aur Reason likhen. Save karen.
+2. Bags ya Pounds aur Reason likhen. Save karen.
 
 ##### Walk-through [R]
-**Maqsad:** weft lot B-032 ke 50 lbs wapas bhejna.
+**Maqsad:** weft lot B-032 ke 50 Pounds wapas bhejna.
 
 **Shuru karne se pehle:** supplier, woh Bora Entry jis par yarn aaya, wazan aur wajah maloom ho.
 
 1. **New** dabayein, date rakhein, supplier chunein.
 2. Bora Entry chunein, phir lot B-032.
-3. lbs Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
+3. Pounds Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
 4. Reason likhein; challan ke liye vehicle aur driver dalein.
 5. **Save**, phir **Print challan**.
 
-Save ke baad: Bana store −50 lbs; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
+Save ke baad: Bana store −50 Pounds; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
 
 #### 6. Business Logic (kaam ke rules)
-- Raqam = lbs × lot ka rate per lb.
+- Raqam = Pounds × lot ka rate per Pound.
 - Stock lot ke Use ke mutabiq Tana ya Bana store se nikalta hai.
 - Supplier ke ledger mein debit; raqam usi Bora Entry ke bill par lagti hai. Jo bill mein na samaye woh supplier
   advance rehta hai, warning ke sath.
 - Is PC par yarn cost na aayi ho to warning aati hai ke raqam server par nikalegi.
 
-Runtime [R]: B-032 se 50 lbs → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: B-032 se 50 Pounds → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| lbs (khali ho to) | Bags × lot ka lbs/Bag |
-| Return Amount | lbs × billed rate per lb |
+| Pounds (khali ho to) | Bags × lot ka Pounds/Bag |
+| Return Amount | Pounds × billed rate per Pound |
 | Bill ke khilaf lagna | Return Amount aur bill balance mein se chhota |
 
 ##### Saare checks (source: `YarnReturn.build`)
@@ -1316,7 +1333,7 @@ Permission `operations.purchase_return`.
 | `yarn_return` | Against Bora Entry | `entry_id` | - | Confirmed from source |
 | `yarn_return` | Lot | `lot_id` | - | Confirmed from source |
 | `yarn_return` | Bags Returned | `bags` | - | Confirmed from source |
-| `yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 | `yarn_return` | Driver | `driver_name` | - | Confirmed from source |
@@ -1341,12 +1358,12 @@ Bora Entry se lots aur bills leta hai. Yarn Stock, Party Ledger, Payables ko det
 | Cost ka haq na rakhne wala user | Amount server post karta hai, warning ke saath | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
-50 lbs return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
+50 Pounds return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
 Cancel: stock aur balance wapas.
 
 | # | Kya karein | Kya ho |
 |---|---|---|
-| 1 | 2 bags wapas, lbs khali, 100 lbs/Bag | 200 lbs bahar |
+| 1 | 2 bags wapas, Pounds khali, 100 Pounds/Bag | 200 Pounds bahar |
 | 2 | Client ki entry chunein | Refuse |
 | 3 | Poori payment ke baad return | Warning; advance |
 
@@ -1549,7 +1566,7 @@ Urdu help (app se): واپس کیا گیا وزن (پاؤنڈ)
 | Default | bags_weight |
 | Editable | No |
 | Options | — |
-| Formula | Bags × lot ke fi bag lbs |
+| Formula | Bags × lot ke fi bag Pounds |
 | Kahan use hota hai | — |
 | Database mapping | `document.data['lbs']`, doc_type `yarn_return` (Inferred) |
 
@@ -1576,14 +1593,14 @@ Urdu help (app se): واپس کیے گئے دھاگے کی قیمت؛ سپلائ
 
 |  |  |
 |---|---|
-| Maqsad | Wapas yarn ki value; supplier ko utna kam dena hai |
+| Maqsad | Value of the yarn returned; the payable to the supplier goes down by this much |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | lbs × fi lb rate |
+| Formula | Pounds × fi Pound rate |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -1676,12 +1693,12 @@ Baayen list; daayen yarn lot ki grid wala form. Saved entry par **Print challan*
 | Beam Length (m) | Haath se | 0 se zyada | Zaroori yarn, andazan kapra |
 | No. of Beams | Haath se | Poora number, 0 se zyada | Order band karna |
 | Sizing Rate | Haath se; khali = party ka default rate | 0 ya zyada | Andazan bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill ka tareeqa |
+| Rate Basis | Per beam (default) / Per Pound | | Bill ka tareeqa |
 | Job Work Order | Ikhtiyari; lots ka ek hi order ho to wahi | Khula, wahi client | Job work |
 | Vehicle No, Driver | Haath se | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, repeat nahi; count, yarn type, owner same | Stock |
 | Bags Sent | Line | 0 ya zyada | Default wazan |
-| Weight (lbs, part bags) | Line; khali = bags × lbs/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
+| Weight (Pounds, part bags) | Line; khali = bags × Pounds/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
 
 Calculate hone wale: Count, Yarn Type, Owner, Total Bags aur doosri summary rows.
 
@@ -1712,14 +1729,14 @@ aane par pehle pehli line se liya jata hai; bacha hua aakhri line leti hai.
 Sizing Party aur Quality chunen, length, beams aur rate likhen, har lot ke liye Add line, Save, Print challan.
 
 ##### Walk-through [R]
-**Maqsad:** count 30 warp ke 500 lbs se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
+**Maqsad:** count 30 warp ke 500 Pounds se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
 
 **Shuru karne se pehle:** Sizing Unit Parties mein ho; lot mein stock ho; quality bani ho.
 
 1. **New**; sizing party aur quality chunein (ends quality se bharte hain).
 2. Beam length 1080, beams 2, rate 20000, basis Per beam.
 3. **Add line**, lot T-031 chunein, weight 500 likhein.
-4. Figures parhein: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+4. Figures parhein: yarn needed 448.81 Pounds, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
 5. **Save**, phir **Print challan** aur yarn ke saath bhejein.
 
 Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order Sizing Output mein open dikhta hai.
@@ -1727,10 +1744,10 @@ Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order
 #### 6. Business Logic (kaam ke rules)
 - Zaroori yarn = ek beam ka yarn (ends, length, count) × beams. Spare = wazan − zaroori. Kam yarn par warning.
 - Andazan kapra = beam length, quality ke tana crimp ke hisaab se kam.
-- Andazan bill = beams × rate, ya lbs × rate.
+- Andazan bill = beams × rate, ya Pounds × rate.
 - Stock: Tana store −, At sizing +. Yahan koi paisa post nahi hota.
 
-Runtime [R]: 500 lbs, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 Pounds, spare 51.19,
 andazan kapra 1000 m, andazan bill 40,000.
 
 #### 7. Calculations and Validations (hisaab aur checks)
@@ -1740,7 +1757,7 @@ andazan kapra 1000 m, andazan bill 40,000.
 | Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
 | Spare | Bheja wazan − Yarn needed |
 | Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
-| Expected bill | Rate × beams (per beam) ya Rate × bheje lbs (per lb) |
+| Expected bill | Rate × beams (per beam) ya Rate × bheje Pounds (per Pound) |
 
 ##### Saare checks (source: `SizingInput.build`, `_lots`, `_order`)
 | Check | Message |
@@ -1787,7 +1804,7 @@ hai. View `sizing_order` order aur status dikhata hai. Bill ya ledger row nahi.
 | `sizing_input` | Driver | `driver_name` | - | Confirmed from source |
 | `sizing_input` | Yarn Lot (line) | `lot_id` | `sizing_order.lot_id` | Confirmed from source |
 | `sizing_input` | Bags Sent (line) | `bags` | - | Confirmed from source |
-| `sizing_input` | Weight (lbs, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
+| `sizing_input` | Weight (Pounds, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Lots (Bora Entry, client yarn), Quality, Parties leta hai. Khula order Sizing Output ko deta hai.
@@ -1811,7 +1828,7 @@ Lots (Bora Entry, client yarn), Quality, Parties leta hai. Khula order Sizing Ou
 | Receipt ke baad cancel | Pehle receipt cancel karni hogi | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
-500 lbs bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
+500 Pounds bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
 yarn Tana store mein wapas.
 
 #### 14. Known Issues (maloom masail)
@@ -2027,7 +2044,7 @@ Urdu help (app se): سائزنگ کی اجرت، فی بیم یا فی پاؤن�
 
 |  |  |
 |---|---|
-| Maqsad | Sizing charge fi beam ya fi lb |
+| Maqsad | Sizing charge fi beam ya fi Pound |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -2044,13 +2061,13 @@ Urdu help (app se): ریٹ فی بیم ہے یا فی پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Rate fi beam hai ya fi lb |
+| Maqsad | Rate fi beam hai ya fi Pound |
 | Input type | choice |
 | Source | Needs Verification |
 | Zaroori? | Yes |
 | Default | per_beam |
 | Editable | Needs Verification |
-| Options | Per beam, Per lb |
+| Options | Per beam, Per Pound |
 | Formula | — |
 | Kahan use hota hai | — |
 | Database mapping | `document.data['rate_basis']`, doc_type `sizing_input` (Inferred) |
@@ -2163,7 +2180,7 @@ Urdu help (app se): بوری: دھاگے کا تھیلا، عام طور پر 10
 
 |  |  |
 |---|---|
-| Maqsad | Yarn ka bag, aam tor par 100 lbs |
+| Maqsad | Yarn ka bag, aam tor par 100 Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -2180,7 +2197,7 @@ Urdu help (app se): بھیجا گیا دھاگہ، پاؤنڈ میں
 
 |  |  |
 |---|---|
-| Maqsad | Bheja gaya yarn, lbs mein |
+| Maqsad | Bheja gaya yarn, Pounds mein |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -2255,7 +2272,7 @@ Urdu help (app se): متوقع سائزنگ بل
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Rate × beams ki tadad, ya Rate × bheje lbs |
+| Formula | Rate × beams ki tadad, ya Rate × bheje Pounds |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -2323,7 +2340,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 |---|---|---|---|
 | Date | Haath se; aaj | Sahi date | Bill, stock |
 | Sizing Input | Khule orders ka dropdown | Closed na ho | Party, rate, lots |
-| Returned Yarn (lbs) | Haath se | 0 ya zyada | Tana store mein wapas |
+| Returned Yarn (Pounds) | Haath se | 0 ya zyada | Tana store mein wapas |
 | Close Sizing Input? | Checkbox; sab beam aa jayen to khud tick | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Wastage zaroori (close) | Debit Note |
 | Claim Amount | Haath se; khali = lot cost par yarn | 0 se zyada | Debit Note |
@@ -2332,7 +2349,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 | Vehicle No | Haath se | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number naya; ends aur length 0 se zyada | Beam stock |
 
-Calculate hone wale: Wastage (lbs), Wastage %, Expected Bill aur doosri summary rows.
+Calculate hone wale: Wastage (Pounds), Wastage %, Expected Bill aur doosri summary rows.
 
 ##### Dhyan wale fields
 - **Close Sizing Input?** Tick ho to jo na beam mein hai na wapas, woh wastage ban jata hai aur aur receipts qabool
@@ -2357,15 +2374,15 @@ hai aur suffix tajweez hota hai (jaise `BM-0101-2`).
 Sizing Input chunen, har aaye beam ki ek line, wapas yarn aur bill likhen, aur kuch na aana ho to Close tick, Save.
 
 ##### Walk-through [R]
-**Maqsad:** 500 lbs wale order ke dono beams lena, 38 lbs yarn wapas.
+**Maqsad:** 500 Pounds wale order ke dono beams lena, 38 Pounds yarn wapas.
 
 1. **New**; Sizing Input chunein.
 2. Do dafa **Add line**: beam number, ends, length, weight.
 3. Returned Yarn mein 38. 2 mein se 2 beams aa gaye is liye close box on hai.
-4. Wastage (13.19 lbs, 2.64%) aur bill (40,000) check karein.
+4. Wastage (13.19 Pounds, 2.64%) aur bill (40,000) check karein.
 5. **Save**.
 
-Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs (sizing); unit ko 40,000 dena hai.
+Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); unit ko 40,000 dena hai.
 
 **Part receipt:** abhi ek beam lein aur box off rakhein. Band karne wali receipt tak wastage post nahi hota.
 
@@ -2373,12 +2390,12 @@ Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs
 - Beam mein yarn ends, length aur count se nikalta hai; size pickup % likhe wazan se.
 - Aaye beam No. of Beams tak pahunchen to order band, jab tak box haath se set na ho.
 - Wastage (sirf close par) = bheja − sab beams ka yarn − wapas. `sizing_wastage_alert_pct` se zyada par warning.
-- Bill: per beam = aaye beam × rate; per lb = (beams + wapas + wastage) lbs × rate. Alag bill par warning.
+- Bill: per beam = aaye beam × rate; per Pound = (beams + wapas + wastage) Pounds × rate. Alag bill par warning.
 - `sizing_open_alert_days` se purane order par, aur (switch `weaving_checks`) ends quality se alag ya beam apne yarn se
   bohat bhari hone par bhi warning.
 - Stock: At sizing −, har beam Beams ready +1, wapas yarn Tana store, wastage Waste (source sizing).
 
-Runtime [R]: 2 beam, 38 lbs wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 lbs (2.64%), ledger
+Runtime [R]: 2 beam, 38 Pounds wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 Pounds (2.64%), ledger
 credit 40,000.
 
 #### 7. Calculations and Validations (hisaab aur checks)
@@ -2389,9 +2406,9 @@ credit 40,000.
 | Size pickup % | (Beam wazan − beam mein yarn) ÷ beam mein yarn × 100 |
 | Wastage (close par) | Bheja − is aur pehli receipts ke saare beams mein yarn − saara wapas |
 | Wastage % | Wastage ÷ Bheja × 100 |
-| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per lb) |
+| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (khali) | Wapas na aaye lbs × lot cost per lb |
+| Claim amount (khali) | Wapas na aaye Pounds × lot cost per Pound |
 
 ##### Saare checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |
@@ -2426,7 +2443,7 @@ Client Beams form bhi hai.
 |---|---|---|---|---|
 | `sizing_output` | Date | `date` | - | Confirmed from source |
 | `sizing_output` | Sizing Input | `input_id` | - | Confirmed from source |
-| `sizing_output` | Returned Yarn (lbs) | `returned` | - | Confirmed from source |
+| `sizing_output` | Returned Yarn (Pounds) | `returned` | - | Confirmed from source |
 | `sizing_output` | Close Sizing Input? | `close` | - | Confirmed from source |
 | `sizing_output` | Claim unreturned yarn | `claim_unreturned` | - | Confirmed from source |
 | `sizing_output` | Claim Amount | `claim_amount` | - | Confirmed from source |
@@ -2436,7 +2453,7 @@ Client Beams form bhi hai.
 | `sizing_output` | Beam No (line) | `beam_no` | `beam.beam_no` | Confirmed from source |
 | `sizing_output` | Ends (line) | `ends` | `sizing_order.ends`, `beam.ends` | Confirmed from source |
 | `sizing_output` | Length (m) (line) | `length` | `beam.length` | Confirmed from source |
-| `sizing_output` | Weight (lbs) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
+| `sizing_output` | Weight (Pounds) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
 | `sizing_output` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` | Confirmed from source |
 | `sizing_output` | Pick-up % (line) | `pickup_pct` | - | Confirmed from source |
 
@@ -2623,7 +2640,7 @@ Urdu help (app se): سائزنگ سے واپس آیا دھاگہ، پاؤنڈ م
 
 |  |  |
 |---|---|
-| Maqsad | Sizing factory ka wapas bheja yarn, lbs mein |
+| Maqsad | Sizing factory ka wapas bheja yarn, Pounds mein |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -2698,7 +2715,7 @@ Urdu help (app se): واپس نہ آنے والے دھاگے کی قیمت
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Wapas na aaye lbs × lot ki fi lb cost |
+| Formula | Wapas na aaye Pounds × lot ki fi Pound cost |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -2800,7 +2817,7 @@ Urdu help (app se): متوقع سائزنگ بل
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Rate × beams ki tadad, ya Rate × charged lbs |
+| Formula | Rate × beams ki tadad, ya Rate × charged Pounds |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -2895,7 +2912,7 @@ Urdu help (app se): بیم پر مایہ لگے دھاگے کا وزن، پاؤ�
 
 |  |  |
 |---|---|
-| Maqsad | Beam par sized yarn ka wazan, lbs mein |
+| Maqsad | Beam par sized yarn ka wazan, Pounds mein |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -3181,7 +3198,7 @@ Urdu help (app se): بیم پر مایہ لگے دھاگے کا وزن، پاؤ�
 
 |  |  |
 |---|---|
-| Maqsad | Beam par sized yarn ka wazan, lbs mein |
+| Maqsad | Beam par sized yarn ka wazan, Pounds mein |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -3348,7 +3365,7 @@ Line fields ka screen cell se table tak poora raasta: `Technical_Mapping.md` sec
 | `direct_beam` | Ends (line) | `ends` | `beam.ends` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Length (m) (line) | `length` | `beam.length` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Count (line) | `count` | `beam.count` | Confirmed from source |
-| `direct_beam` | Weight (lbs) (line) | `weight` | `beam.weight` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
+| `direct_beam` | Weight (Pounds) (line) | `weight` | `beam.weight` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` (view); calculate hota hai, type nahi hota | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Pick-up % (line) | `pickup_pct` | sirf `document.data`; calculate hota hai, type nahi hota | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 
@@ -3720,7 +3737,7 @@ Urdu help (app se): بیم پر مایہ لگے دھاگے کا وزن، پاؤ�
 
 |  |  |
 |---|---|
-| Maqsad | Beam par sized yarn ka wazan, lbs mein |
+| Maqsad | Beam par sized yarn ka wazan, Pounds mein |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -3824,7 +3841,7 @@ jab `daily_production` switch off ho.
 | Beam Finished | Yarn left on the beam | Waste, ya Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason zaroori; To Loom khali |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Sahi count aur owner wala bana lot |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Sahi count aur owner wala bana lot |
 
 ##### Dhyan wale fields
 - **Loom**: double-beam loom do loads leta hai; phir har baad ki entry **Beam** poochhti hai.
@@ -3852,21 +3869,21 @@ yarn ka faisla karen, OK.
 **Load:** New → khali loom chunein → Ready beam chunein → fitter aur weavers check → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish dikhta hai.
 
-**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 lbs weft gaya.
+**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 Pounds weft gaya.
 
 **Finish:** pehle aakhri than doff karein (ya cross wala box tick) → load kholein → **Beam Finished** → bache yarn ka
-faisla → OK. Run mein: On loom −1,047.6 m, 217.67 lbs waste (beam end) aur 10.14 lbs weft waste.
+faisla → OK. Run mein: On loom −1,047.6 m, 217.67 Pounds waste (beam end) aur 10.14 Pounds weft waste.
 
 #### 6. Business Logic (kaam ke rules)
 - Load: Beams ready −1, On loom + beam length. Contract pay on ho to fitter ki kamai post hoti hai.
 - Expected Finish = date + beam ka kapra ÷ rozana expected meters.
 - Finish: jab tak buna hua bina-utara kapra `doffing_over_length_pct` se zyada ho refuse, siwaye jab aakhri than agle
-  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska lbs Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
+  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska Pounds Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
   se zyada issue hua bana Waste banta hai; `bana_wastage_alert_pct` se zyada par warning.
 - Transfer: baqi meters aur bana naye loom par; us beam ki baad wali entries se pehle ki date nahi ho sakti.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 lbs bana muntaqil. Finish (aakhri
-than cross) → On loom −1047.6, beam end waste 217.67 lbs aur bana waste 10.14 lbs.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 Pounds bana muntaqil. Finish (aakhri
+than cross) → On loom −1047.6, beam end waste 217.67 Pounds aur bana waste 10.14 Pounds.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
@@ -3876,7 +3893,7 @@ than cross) → On loom −1047.6, beam end waste 217.67 lbs aur bana waste 10.1
 | Expected Finish | Load date + kapra ÷ rozana expected meters, upar round |
 | Doff nahi hua | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − buna kapra × (1 + crimp), 0 se kam nahi |
-| Beam end lbs | End meters ke tanasub se beam yarn lbs (F-50) |
+| Beam end Pounds | End meters ke tanasub se beam yarn Pounds (F-50) |
 
 ##### Saare checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -3929,7 +3946,7 @@ aur On loom bana saaf, beam end Waste ya naye Tana lot mein, faltu weft Waste me
 | `bana_issue` | Loom | `loom_id` | - | Confirmed from source |
 | `bana_issue` | Beam (two-beam loom) | `beam_id` | - | Confirmed from source |
 | `bana_issue` | Bana Lot | `bana_lot_id` | `bana_issued.lot_id` | Confirmed from source |
-| `bana_issue` | Bana Issued (lbs) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
+| `bana_issue` | Bana Issued (Pounds) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Beam (Sizing Output, Direct Beam Receipt), looms, employees, Loom Status leta hai. Chalta load Daily Production aur
@@ -3949,7 +3966,7 @@ Doffing ko deta hai.
 |---|---|---|
 | Double-beam loom | Do open loads; entries beam poochhti hain | [S] |
 | Over-length tolerance ke andar undoffed kapre ke saath finish | Ijazat | [S] |
-| 0 lbs reusable beam end | Naya lot nahi | [S] |
+| 0 Pounds reusable beam end | Naya lot nahi | [S] |
 | Contract pay on magar user pay nahi dekh sakta | Earning server par chhori jati hai | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
@@ -4196,15 +4213,15 @@ permission nahi usay sirf Entries dikhta hai.
 | Pick Counter | Ikhtiyari, sirf form | `pick_counter` switch on ho to meters banata hai |
 | Meters | Haath se | Shift mein loom ki capacity se zyada nahi |
 | Bana Lot | Dropdown | Beam ke count aur owner wala bana lot |
-| Bana Issued (lbs) / Bana lbs | Haath se | Lot balance se zyada nahi |
+| Bana Issued (Pounds) / Bana Pounds | Haath se | Lot balance se zyada nahi |
 | Stop Minutes / Stop Min | Haath se | Shift se lamba nahi |
 | Stop Reason | List | Stop minutes hon to zaroori |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculate hote hain | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculate hote hain | |
 
 ##### Dhyan wale fields
 - **Shift** sahi ho: har loom, date aur shift ki ek hi entry.
 - **Meters** sirf is shift ka buna kapra hai, running total nahi.
-- **Bana Issued (lbs)** woh weft hai jo abhi store se loom par gaya, apne **Bana Lot** ke saath.
+- **Bana Issued (Pounds)** woh weft hai jo abhi store se loom par gaya, apne **Bana Lot** ke saath.
 - **Stop Minutes** aur **Stop Reason** running efficiency ko shift efficiency se alag karte hain.
 
 #### 4. Buttons and Actions (buttons aur kaam)
@@ -4224,7 +4241,7 @@ row chhor di jati hai. Har row alag entry banti hai; fail row wajah ke sath grid
 
 ##### Walk-through [R]
 1. Daily Production kholein; Date aur Shift rakhein.
-2. Har loom ke liye Meters (30), Bana (6 lbs), Stop Min (60) aur wajah.
+2. Har loom ke liye Meters (30), Bana (6 Pounds), Stop Min (60) aur wajah.
 3. **Save shift**. Jo row reh jaye use parh kar theek karein.
 4. Us row ka natija: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
@@ -4235,7 +4252,7 @@ row chhor di jati hai. Har row alag entry banti hai; fail row wajah ke sath grid
 - Warnings: beam ke bache se zyada meters; (`weaving_checks`) poori shift band magar meters, loom Repair mein, weft
   yarn type alag, pick counter alag.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
@@ -4246,7 +4263,7 @@ Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, r
 | Efficiency % | Meters ÷ Max meters × 100 |
 | Running efficiency % | Wohi, shift minutes − stop minutes par |
 | Tana used | Meters × (1 + tana crimp) |
-| Bana expected | Meters × quality ka fi meter bana lbs |
+| Bana expected | Meters × quality ka fi meter bana Pounds |
 | Picks | Meters × PPI (pick rate fi yard ho to × 1.0936) |
 
 ##### Saare checks (source: `Production.build`)
@@ -4286,7 +4303,7 @@ switch `daily_production`.
 | `production` | Pick Counter | `pick_counter` | - | Confirmed from source |
 | `production` | Meters | `meters` | `production_row.meters` | Confirmed from source |
 | `production` | Bana Lot | `bana_lot_id` | `production_row.bana_lot_id`, `bana_issued.lot_id` | Confirmed from source |
-| `production` | Bana Issued (lbs) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
+| `production` | Bana Issued (Pounds) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
 | `production` | Stop Minutes | `stop_min` | `production_row.stop_min` | Confirmed from source |
 | `production` | Stop Reason | `stop_reason` | `production_row.stop_reason` | Confirmed from source |
 
@@ -4571,7 +4588,7 @@ Urdu help (app se): لوم کو دیا گیا بانا، پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Loom ko diya gaya bana yarn, lbs mein |
+| Maqsad | Loom ko diya gaya bana yarn, Pounds mein |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -4680,7 +4697,7 @@ Urdu help (app se): ان میٹروں پر متوقع بانا
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Meters × fi meter bana lbs |
+| Formula | Meters × fi meter bana Pounds |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -4814,7 +4831,7 @@ Loom chunen, Meters aur Grade likhen, share split dekhen, Save, Print label.
 1. Loom chunein. 2. Napay hue meters (25) likhein. 3. Grade A. 4. Shares parhein (Akram 100%). 5. Save karein aur
 label print karein.
 
-Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 lbs.
+Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 Pounds.
 
 #### 6. Business Logic (kaam ke rules)
 - Kapra Grey cloth stock mein (than, quality, grade). Uska bana On loom bana se nikalta hai.
@@ -4823,14 +4840,14 @@ Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 lbs.
 - Warnings: Daily Production se zyada utara; GSM `gsm_alert_pct` se zyada alag; weaver record nahi.
 - Split se contract earnings banti hain (contract pay on, rate card zaroori).
 
-Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`.
+Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 Pounds, split `Akram 100%`.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
 | Value | Formula |
 |---|---|
 | Measured GSM | Weight kg × 1000 ÷ (meters × width inches × 0.0254) |
-| Loom se nikla bana | Maujooda beam ke meters × fi meter bana lbs |
+| Loom se nikla bana | Maujooda beam ke meters × fi meter bana Pounds |
 | Maujooda beam ke meters | Meters − pichle beam ke meters |
 | Har share | Shift meters se, barabar, ya likha percent (total 100) |
 
@@ -5662,7 +5679,7 @@ Status wali order list; order form; saved order par **Return yarn to client**.
 | Processing by us allowed? | Checkbox | Off ho to Process Issue band |
 | Closed | Checkbox | Sirf jab kuch baqi na ho |
 | Notes | Text | |
-| Return form: yarn lot, lbs, reason | | Is order ka lot; lbs stock se zyada nahi; reason zaroori |
+| Return form: yarn lot, Pounds, reason | | Is order ka lot; Pounds stock se zyada nahi; reason zaroori |
 
 ##### Dhyan wale fields
 - **Conversion Rate** aur **Basis** mil kar delivery bill tay karte hain. Per-pick rate quality ke PPI se zarb hota
@@ -5692,7 +5709,7 @@ bacha yarn wapas; Closed tick.
 2. Yarn aane par: Owner = Client aur is order ke saath Bora Entry.
 3. Sizing ya beams, load, bunai, doff: sab client ka rehta hai.
 4. Bill Job Work Delivery (Sales) se.
-5. Bacha yarn wapas: order kholein, Return yarn to client, lot, lbs, reason (100 lbs se CYR-001 bana).
+5. Bacha yarn wapas: order kholein, Return yarn to client, lot, Pounds, reason (100 Pounds se CYR-001 bana).
 6. Kuch na bache to **Closed** tick.
 
 #### 6. Business Logic (kaam ke rules)
@@ -5700,7 +5717,7 @@ Order khud koi stock ya paisa post nahi karta. Status Open, Partly delivered, De
 hone ke baad Client aur Quality nahi badalte. Use hone ke dauran bhi order edit ho sakta hai. Band karne ke liye client
 ka yarn zero aur bina-delivery kapra zero ho. Band order mein kuch aur nahi jata.
 
-Runtime [R]: order JW-001 (1000 m, 0.45); 500 lbs client yarn bina bill aaya; close refuse; 100 lbs wapas (CYR-001,
+Runtime [R]: order JW-001 (1000 m, 0.45); 500 Pounds client yarn bina bill aaya; close refuse; 100 Pounds wapas (CYR-001,
 Tana store −100).
 
 #### 7. Calculations and Validations (hisaab aur checks)
@@ -5746,7 +5763,7 @@ Permission `operations.job_work_orders`; switch `job_work`.
 | `client_yarn_return` | Date | `date` | - | Confirmed from source |
 | `client_yarn_return` | Job Work Order | `order_id` | - | Confirmed from source |
 | `client_yarn_return` | Lot | `lot_id` | - | Confirmed from source |
-| `client_yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `client_yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `client_yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `client_yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 
@@ -9213,10 +9230,10 @@ Adjustment aur Opening Stock par Manager ka inkaar runtime par confirm hua [R].
 | # | Finding | Asar | Evidence |
 |---|---|---|---|
 | F1 | Saved Stock Adjustment edit karne par difference aaj ke stock se dobara calculate hota hai (PD-99) | Sirf alfaz badalne se bhi stock badal sakta hai | [R] |
-| F2 | Disposal se becha gaya waste "Sold lbs" column mein nahi aata | "Sold lbs" 0 dikhata hai aur "Received lbs" bechi hui quantity jitna kam | [R][S] |
+| F2 | Disposal se becha gaya waste "Sold Pounds" column mein nahi aata | "Sold Pounds" 0 dikhata hai aur "Received Pounds" bechi hui quantity jitna kam | [R][S] |
 | F3 | Opening yarn ka Yarn Stock mein koi column nahi | Balance sahi hai, magar columns ka jor us ke barabar nahi | [R][S] |
 | F4 | Processed, split ya fent mark kiye gaye thans ka status "Adjusted out" aata hai | Status gumrah karta hai; meters sahi hain | [R][S] |
-| F5 | Where-Is mein bina quality wali row aati hai aur waste lbs "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein lbs, meters aur pieces mil jate hain | [R][U] |
+| F5 | Where-Is mein bina quality wali row aati hai aur waste Pounds "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein Pounds, meters aur pieces mil jate hain | [R][U] |
 | F6 | Opening Waste Owner = Client qabool karta hai magar waste Own book karta hai | Client ka waste hamara dikhta hai | [R][S] |
 | F7 | Opening Stock mein do tabs ka number "3." hai | Sirf dikhawat | [U] |
 
@@ -9235,9 +9252,9 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F1 / PD-99 |
 | Module / submodule | Inventory / Stock Adjustment |
 | Description | Purani adjustment ka edit save karne par difference aaj ke stock se dobara nikalta hai. |
-| Dobara paida karne ke steps | 1. Adjustment save karein (system 275, counted 273). 2. Waste reuse se lot mein 5 lbs daalein. 3. Adjustment kholein, sirf reason ka text badlein, Save. |
+| Dobara paida karne ke steps | 1. Adjustment save karein (system 275, counted 273). 2. Waste reuse se lot mein 5 Pounds daalein. 3. Adjustment kholein, sirf reason ka text badlein, Save. |
 | Expected behaviour | Sirf alfaaz badlein; difference -2 hi rahe. |
-| Actual behaviour | System 280 ho jata hai, difference -7, balance 273. Baad wale 5 lbs nikal jate hain. |
+| Actual behaviour | System 280 ho jata hai, difference -7, balance 273. Baad wale 5 Pounds nikal jate hain. |
 | Business par asar | Sirf text theek karna khamoshi se stock badal sakta hai. |
 | Data integrity par asar | Zyada: naye count ke baghair stock quantity badalti hai. |
 | Jin modules par asar ho sakta hai | Saare stock views, Sizing, Production, sales availability, Stock at Processors |
@@ -9246,14 +9263,14 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Verification status | Runtime par reproduce hua [R] |
 | Business faisla chahiye | Haan: edit asal system quantity rakhe, dobara hisaab kare, ya block ho? |
 
-##### F2: Disposal se bika waste Sold lbs mein nahi
+##### F2: Disposal se bika waste Sold Pounds mein nahi
 
 | Item | Tafseel |
 |---|---|
 | Defect ID | F2 |
 | Module / submodule | Inventory / Waste (Waste Stock) |
-| Description | Sell action se bika waste Sold lbs column mein nahi gina jata. |
-| Dobara paida karne ke steps | 1. 13.19 lbs sizing waste ho. 2. 11 lbs write off, reuse aur give away karein. 3. Sell action se 1 lb bechein. 4. Waste Stock kholein. |
+| Description | Sell action se bika waste Sold Pounds column mein nahi gina jata. |
+| Dobara paida karne ke steps | 1. 13.19 Pounds sizing waste ho. 2. 11 Pounds write off, reuse aur give away karein. 3. Sell action se 1 Pound bechein. 4. Waste Stock kholein. |
 | Expected behaviour | Received 13.19, Sold 1.00, Disposed 11.00, Balance 1.19. |
 | Actual behaviour | Received 12.19, Sold 0.00, Disposed 11.00, Balance 1.19. |
 | Business par asar | Waste ki sale aur received waste kam dikhte hain. |
@@ -9271,7 +9288,7 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F3 |
 | Module / submodule | Inventory / Yarn Stock |
 | Description | Opening Stock se aaya yarn balance mein hai magar kisi movement column mein nahi. |
-| Dobara paida karne ke steps | 1. 200 lbs ka opening yarn lot likhein. 2. Yarn Stock kholein. |
+| Dobara paida karne ke steps | 1. 200 Pounds ka opening yarn lot likhein. 2. Yarn Stock kholein. |
 | Expected behaviour | Columns ka jama balance ke barabar ho. |
 | Actual behaviour | Received 0.00, Balance 200. |
 | Business par asar | Row apne columns se samajh nahi aati. |
@@ -9307,9 +9324,9 @@ F1 se F7, P1 aur P2 open hain. Application code mein koi tabdeeli nahi ki gayi.
 | Defect ID | F5 |
 | Module / submodule | Inventory / Cloth Stock (Where-Is) |
 | Description | Bika hua magar dispatch na hua waste kapre ke table mein aata hai. |
-| Dobara paida karne ke steps | 1. 1 lb waste bechein, gatepass na banayein. 2. Cloth Stock, Where-Is kholein. |
+| Dobara paida karne ke steps | 1. 1 Pound waste bechein, gatepass na banayein. 2. Cloth Stock, Where-Is kholein. |
 | Expected behaviour | Sirf kapre ki quantities. |
-| Actual behaviour | Khali quality wali row; Sold Awaiting Dispatch mein 1.00 (lbs) jama. |
+| Actual behaviour | Khali quality wali row; Sold Awaiting Dispatch mein 1.00 (Pounds) jama. |
 | Business par asar | Total ko kapra samajh kar parha nahi ja sakta. |
 | Data integrity par asar | Stored data ghalat nahi; total mein units mil jate hain. |
 | Jin modules par asar ho sakta hai | Where-Is view aur exports |
@@ -9434,9 +9451,9 @@ hua hai (maslan sizing par bohat yarn, ya processors ke paas bohat kapra).
   wo kapra hai jis ki cost maloom ho. Jab kuch stock ki cost na ho to tile par **(yarn only)** likha aata hai. Ise
   kam-az-kam samjhein, poori value nahi.
 
-**Amli misaal** [R]: test entries se pehle screen par Tana 38 lbs, Bana 295 lbs, 1 ready beam, grey cloth 500 m,
-waste 22.98 lbs tha. Is chapter set ki Inventory entries (opening stock samet) ke baad Tana 258 lbs, Bana 278 lbs,
-2 ready beams, grey cloth 476 m, waste 27.98 lbs.
+**Amli misaal** [R]: test entries se pehle screen par Tana 38 Pounds, Bana 295 Pounds, 1 ready beam, grey cloth 500 m,
+waste 22.98 Pounds tha. Is chapter set ki Inventory entries (opening stock samet) ke baad Tana 258 Pounds, Bana 278 Pounds,
+2 ready beams, grey cloth 476 m, waste 27.98 Pounds.
 
 **Save ke baad:** kuch save nahi hota.
 
@@ -9536,10 +9553,10 @@ Lot ba lot dikhata hai ke kitna yarn aaya, kahan gaya aur kitna bacha.
 
 1. **Inventory > Yarn Stock** kholein. Har row ek lot hai.
 2. **Owner**, **Lot**, **Count** (yarn count, maslan 30) aur **Up to** se list chhoti karein.
-3. Row bayen se dayen parhein: *Received lbs*, *Sent to Sizing*, *Returned* (sizing se wapas),
+3. Row bayen se dayen parhein: *Received Pounds*, *Sent to Sizing*, *Returned* (sizing se wapas),
    *Issued to Looms*, *Purchase Return* (supplier ya client ko wapas), *Use Change* (Tana aur Bana ke darmiyan),
-   *Adjusted* (count corrections), *Balance lbs*.
-4. Cost haq wale users ko *Rate per lb* aur *Value* = balance × rate bhi dikhta hai.
+   *Adjusted* (count corrections), *Balance Pounds*.
+4. Cost haq wale users ko *Rate per Pound* aur *Value* = balance × rate bhi dikhta hai.
 5. *Days in Stock* lot ki date se aaj tak ke din hain.
 6. Row par click karein to lot ka Detail View khulta hai.
 7. **Search**, **Columns**, **Excel**, **PDF** aur **Print** dikhayi ja rahi list par kaam karte hain; data nahi
@@ -9548,7 +9565,7 @@ Lot ba lot dikhata hai ke kitna yarn aaya, kahan gaya aur kitna bacha.
 **Calculation** [S]: Balance = Tana aur Bana stores mein lot ki saari movements ka total. Sizing par para yarn is
 balance mein nahi.
 
-**Amli misaal** [R]: lot T-031 ko 500 lbs mila, 500 sizing gaya, 38 wapas: balance 38. Lot B-032 ko 500 mila, 205
+**Amli misaal** [R]: lot T-031 ko 500 Pounds mila, 500 sizing gaya, 38 wapas: balance 38. Lot B-032 ko 500 mila, 205
 looms ko issue: balance 295.
 
 **Saved data aur aage istemal:** screen kuch save nahi karti. Sizing Input, Daily Production aur Bana Issue inhi
@@ -9563,8 +9580,8 @@ beam-finished aur doffing returns, aur lot mein reuse hua waste jorta hai.
 #### 7. Calculations and Validations (hisaab aur checks)
 | Value ya check | Rule |
 |---|---|
-| Balance lbs | Lot ki Tana aur Bana store movements ka jama |
-| Value | Balance × rate per lb (sirf cost ka haq ho) |
+| Balance Pounds | Lot ki Tana aur Bana store movements ka jama |
+| Value | Balance × rate per Pound (sirf cost ka haq ho) |
 | Days in Stock | Aaj − lot ki date |
 
 #### 8. Data Flow (data kahan jata hai)
@@ -9601,7 +9618,7 @@ Read only, is liye validation errors nahi.
 0.00 aur Balance 200 dikhaya. Isi code mein beche gaye yarn (source type `sale`) ka bhi column nahi [S]; yahan
 yarn sale nahi chalayi gayi [NV].
 
-**Yeh bhi [S]:** lot mein reuse hua waste *Received lbs* mein gina jata hai. Lot B-032 ne 5 lbs waste reuse ke
+**Yeh bhi [S]:** lot mein reuse hua waste *Received Pounds* mein gina jata hai. Lot B-032 ne 5 Pounds waste reuse ke
 baad 505 dikhaya [R].
 
 #### 15. Change-Impact Analysis (badlao ka asar)
@@ -9731,7 +9748,7 @@ Urdu help (app se): اس لاٹ میں آئے ہوئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Is lot mein aaye lbs |
+| Maqsad | Is lot mein aaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9748,7 +9765,7 @@ Urdu help (app se): سائزنگ کو بھیجے گئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Sizing bheje gaye lbs |
+| Maqsad | Sizing bheje gaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9765,7 +9782,7 @@ Urdu help (app se): سائزنگ سے واپس آئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Sizing se wapas aaye lbs |
+| Maqsad | Sizing se wapas aaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9782,7 +9799,7 @@ Urdu help (app se): لومز کو دیے گئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Looms ko diye gaye lbs |
+| Maqsad | Looms ko diye gaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9799,7 +9816,7 @@ Urdu help (app se): سپلائر یا گاہک کو واپس دیا گیا دھ�
 
 |  |  |
 |---|---|
-| Maqsad | Supplier ya client ko wapas yarn, lbs |
+| Maqsad | Supplier ya client ko wapas yarn, Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9816,7 +9833,7 @@ Urdu help (app se): تانا اور بانا کے درمیان منتقل پاؤ
 
 |  |  |
 |---|---|
-| Maqsad | Tana aur Bana ke darmiyan shift hue lbs |
+| Maqsad | Tana aur Bana ke darmiyan shift hue Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9850,7 +9867,7 @@ Urdu help (app se): اس وقت اسٹاک میں پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Abhi stock mein lbs |
+| Maqsad | Abhi stock mein Pounds |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | Needs Verification |
@@ -9867,7 +9884,7 @@ Urdu help (app se): اس لاٹ کے ایک پاؤنڈ کی لاگت
 
 |  |  |
 |---|---|
-| Maqsad | Is lot ke ek lb ki cost |
+| Maqsad | Is lot ke ek Pound ki cost |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -9891,7 +9908,7 @@ Urdu help (app se): بقایا اسٹاک کی قیمت
 | Default | — |
 | Editable | No |
 | Options | Needs Verification |
-| Formula | Balance lbs × fi lb rate |
+| Formula | Balance Pounds × fi Pound rate |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -10325,8 +10342,8 @@ Read only. Processing feature off ho to Printed, Packed aur Fents tabs nahi dikh
 kiya gaya than (TH-0008) sab ka status **Adjusted out** aata hai. In par koi adjustment nahi hua. Status code
 sirf sale, delivery aur adjustment movements dhoondta hai, aur kuch na mile to "Adjusted out" likhta hai.
 
-**F5 [R][U]:** 1 lb waste bech kar, dispatch se pehle, **Where-Is** mein khali quality wali row aayi, aur *Sold
-Awaiting Dispatch* total 1.00 tha, jo kapre ki table mein waste ke lbs hain.
+**F5 [R][U]:** 1 Pound waste bech kar, dispatch se pehle, **Where-Is** mein khali quality wali row aayi, aur *Sold
+Awaiting Dispatch* total 1.00 tha, jo kapre ki table mein waste ke Pounds hain.
 
 #### 15. Change-Impact Analysis (badlao ka asar)
 | Agar aap badlein | Yeh bhi check karein |
@@ -10906,10 +10923,10 @@ hai ke us ka kya hua: bika, dobara istemal hua, de diya gaya, client ko wapas ga
 | Date | Manual | |
 | Waste Type | Dropdown | Required |
 | Owner | Dropdown | Default Own |
-| Quantity (lbs) | Manual | 0 se zyada, stock se zyada nahi |
+| Quantity (Pounds) | Manual | 0 se zyada, stock se zyada nahi |
 | Action | Dropdown | Default Write off |
 | Receiver or Buyer | Dropdown | Sell, Give away, Return to client par zaroori (return mein owner se) |
-| Rate per lb (Sell) | Manual | Sell par zaroori, 0 se zyada |
+| Rate per Pound (Sell) | Manual | Sell par zaroori, 0 se zyada |
 | Reuse into Lot | Dropdown | Reuse par zaroori; apna Bana lot |
 | Reason | Manual | Give away aur Write off par zaroori |
 | Notes | Manual | Optional |
@@ -10923,7 +10940,7 @@ than cuts, Opening Stock. Is screen par waste andar type nahi karte.
 
 **A. Waste dekhna (tab Waste Stock)**
 Chhe rows, har source ki ek: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag. Columns:
-*Received lbs*, *Sold lbs*, *Disposed lbs*, *Adjusted*, *Balance lbs*. Filters: Owner, Up to. Row par double click
+*Received Pounds*, *Sold Pounds*, *Disposed Pounds*, *Adjusted*, *Balance Pounds*. Filters: Owner, Up to. Row par double click
 se waste movements (saare sources) [S].
 
 **B. Waste nikalna (tab Disposal)**
@@ -10935,13 +10952,13 @@ se waste movements (saare sources) [S].
 1. **Date** — jis din waste gaya. Aaj ki date se shuru.
 2. **Waste Type** — chhe sources mein se ek. Zaroori, kyun ke har source ka apna balance hai.
 3. **Owner** — Own, ya client. Client ka waste hamara nahi: sirf wapas ya write off ho sakta hai.
-4. **Quantity (lbs)** — us owner ke us type ke stock se zyada nahi.
+4. **Quantity (Pounds)** — us owner ke us type ke stock se zyada nahi.
 5. **Action** — tay karta hai ke aur kya poocha jayega:
 
 | Action | Aur kya chahiye | Save par kya hota hai |
 |---|---|---|
 | Write off | Reason | Waste kam. Bas |
-| Sell | Receiver or Buyer, Rate per lb | Is entry ke saath **Other Sale** banti hai; wohi stock hilati aur bill banati hai |
+| Sell | Receiver or Buyer, Rate per Pound | Is entry ke saath **Other Sale** banti hai; wohi stock hilati aur bill banati hai |
 | Reuse | Reuse into Lot (apna Bana lot) | Waste kam; Bana lot utna zyada |
 | Give away | Receiver or Buyer, Reason | Waste kam |
 | Return to client | Owner = wo client | Client waste kam; client receiver |
@@ -10956,15 +10973,15 @@ se waste movements (saare sources) [S].
 likhi jati hain, is liye har ek apna lot ya beam rakhta hai [S]. Sale Other Sale, us ka bill aur party ledger bhi
 likhti hai; Dispatch Gatepass tak wazan "Sold awaiting dispatch" mein rehta hai.
 
-**Amli misalein** [R] (13.19 lbs sizing waste stock mein):
-- 5 lbs write off, reason "Spoiled" → WD-001, waste −5.
-- 5 lbs lot B-032 mein reuse → WD-002, waste −5, Bana store +5.
-- 1 lb 40 par sell → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
-- 1 lb give away, "Charity" → WD-004, waste −1.
+**Amli misalein** [R] (13.19 Pounds sizing waste stock mein):
+- 5 Pounds write off, reason "Spoiled" → WD-001, waste −5.
+- 5 Pounds lot B-032 mein reuse → WD-002, waste −5, Bana store +5.
+- 1 Pound 40 par sell → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
+- 1 Pound give away, "Charity" → WD-004, waste −1.
 
 **Cancel** [R]: reuse aur sale wali entry cancel ho gayi; cancel movements ulta karta hai.
 
-**Exceptions** [R]: stock se zyada: *"lbs: only 13.19 lbs of this waste are in stock"*. Reason ke baghair write
+**Exceptions** [R]: stock se zyada: *"Pounds: only 13.19 Pounds of this waste are in stock"*. Reason ke baghair write
 off: *"disposal_reason: required"*.
 
 **Jab Waste tracking off ho** (Feature Control): naya waste banane wali entry hi use foran write off karti hai [S].
@@ -10978,7 +10995,7 @@ entries parhi ja sakti hain. Ab bechna yahan Sell se, ya Other Sales mein hota h
 |---|---|
 | Har source aur owner ka balance | Waste movements ka jama |
 | Kis tarteeb se nikalta hai | Us type ka sab se purana waste pehle |
-| Sale amount | lbs × rate per lb |
+| Sale amount | Pounds × rate per Pound |
 | Quantity check | `lbs: only <n> lbs of this waste are in stock` |
 
 #### 8. Data Flow (data kahan jata hai)
@@ -10999,10 +11016,10 @@ Screen form → `DocumentService.save` (permission, switch, locks) → us type k
 | `waste_disposal` | Date | `date` | - | Confirmed from source |
 | `waste_disposal` | Waste Type | `waste_source` | - | Confirmed from source |
 | `waste_disposal` | Owner | `owner` | - | Confirmed from source |
-| `waste_disposal` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `waste_disposal` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `waste_disposal` | Action | `action` | - | Confirmed from source |
 | `waste_disposal` | Receiver or Buyer | `party_id` | - | Confirmed from source |
-| `waste_disposal` | Rate per lb (Sell) | `rate` | - | Confirmed from source |
+| `waste_disposal` | Rate per Pound (Sell) | `rate` | - | Confirmed from source |
 | `waste_disposal` | Reuse into Lot | `reuse_lot_id` | - | Confirmed from source |
 | `waste_disposal` | Reason | `disposal_reason` | - | Confirmed from source |
 | `waste_disposal` | Notes | `notes` | - | Confirmed from source |
@@ -11014,7 +11031,7 @@ kehti hai sale Other Sales mein karein [S]. Reuse Yarn Stock badalta hai.
 #### 11. Error Handling (errors)
 | Message | Wajah |
 |---|---|
-| only … lbs of this waste are in stock | Wazan us type aur owner ke balance se zyada |
+| only … Pounds of this waste are in stock | Wazan us type aur owner ke balance se zyada |
 | disposal_reason: required | Reason ke baghair Write off ya Give away |
 | a client's waste can only be returned or written off | Client owner ke saath Sell, Reuse ya Give away |
 | choose whose waste goes back | Owner Own ke saath Return to client |
@@ -11024,14 +11041,14 @@ kehti hai sale Other Sales mein karein [S]. Reuse Yarn Stock badalta hai.
 | Edge case | Kya hota hai | Evidence |
 |---|---|---|
 | Client ka waste | Sirf wapsi ya write off | [S] |
-| Sell se bika | Sold lbs mein nahi gina (F2) | [R] |
+| Sell se bika | Sold Pounds mein nahi gina (F2) | [R] |
 | Waste tracking off | Naya waste apni entry hi write off karti hai | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` pass [R].
 
 #### 14. Known Issues (maloom masail)
-**F2 [R][S]:** Sell se bika waste *Sold lbs* mein nahi gina jata, jo sirf purani Waste Sale entry ginta hai. 1 lb
+**F2 [R][S]:** Sell se bika waste *Sold Pounds* mein nahi gina jata, jo sirf purani Waste Sale entry ginta hai. 1 Pound
 bechne ke baad sizing ne Received 12.19 (asal 13.19), Sold 0.00, Disposed 11.00, Balance 1.19 dikhaya. Balance
 sahi hai; pehle do columns nahi.
 
@@ -11039,7 +11056,7 @@ sahi hai; pehle do columns nahi.
 | Agar aap badlein | Yeh bhi check karein |
 |---|---|
 | Naya waste source | Waste Stock ki chhe rows, form list, adjustment list (abhi teen types) |
-| Sell ka raasta | Other Sales, bills, gatepass, Sold lbs column |
+| Sell ka raasta | Other Sales, bills, gatepass, Sold Pounds column |
 
 #### 16. Verification Status (kya verify hua)
 **Needs Verification [NV]. Abhi check nahi hua:** Client waste return runtime par; Sell entry ka server upload; credit-limit message; printing.
@@ -11266,7 +11283,7 @@ Urdu help (app se): بیچنے پر فی پاؤنڈ قیمت
 
 |  |  |
 |---|---|
-| Maqsad | Waste bechne par fi lb qeemat |
+| Maqsad | Waste bechne par fi Pound qeemat |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -11733,7 +11750,7 @@ parta hai. Yeh entry wazan dono stores ke darmiyan le jati hai aur lot ki pehcha
 | Date | Manual | |
 | Lot | Dropdown | Required |
 | Move to | Dropdown | Default Tana store |
-| Quantity (lbs) | Manual | 0 se upar, "from" store se zyada nahi |
+| Quantity (Pounds) | Manual | 0 se upar, "from" store se zyada nahi |
 | Reason | Manual | Required |
 
 #### 4. Buttons and Actions (buttons aur kaam)
@@ -11747,7 +11764,7 @@ Save, New, Cancel entry, aur list ke tools [U].
 1. **Date.**
 2. **Lot** — lot chunein.
 3. **Move to** — Tana store ya Bana store. "From" store doosra hota hai, is liye poocha nahi jata.
-4. **Quantity (lbs)** — "from" store mein lot ke balance se zyada nahi.
+4. **Quantity (Pounds)** — "from" store mein lot ke balance se zyada nahi.
 5. **Reason** — zaroori, kyun ke warp aur weft yarn hamesha adal badal nahi ho sakte.
 6. **Save.**
 
@@ -11755,11 +11772,11 @@ Save, New, Cancel entry, aur list ke tools [U].
 sakta hai jahan naye store ke lots istemal hote hain (maslan Tana mein gaya Bana lot sizing ja sakta hai) [S].
 Yarn Stock ka *Use Change* column dono stores ka net asar dikhata hai.
 
-**Amli misaal** [R]: B-032 ke 20 lbs Tana mein, "Short of warp" → Bana store −20, Tana store +20.
+**Amli misaal** [R]: B-032 ke 20 Pounds Tana mein, "Short of warp" → Bana store −20, Tana store +20.
 
 **Exceptions** [R]
 - *"change_reason: required"*
-- *"lbs: only 295.00 lbs of this lot are in the Bana store"*
+- *"Pounds: only 295.00 Pounds of this lot are in the Bana store"*
 
 **Edit ya cancel:** entry kholein; reason dein; Save, ya Cancel entry. Ghair istemal shuda move ka cancel qabool
 hua [R]. Moved yarn istemal ho chuka ho to app se inkaar ki tawaqqo hai [NV].
@@ -11795,7 +11812,7 @@ Screen form → `DocumentService.save` (permission, switch, locks) → us type k
 | `use_change` | Date | `date` | - | Confirmed from source |
 | `use_change` | Lot | `lot_id` | - | Confirmed from source |
 | `use_change` | Move to | `to_use` | - | Confirmed from source |
-| `use_change` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `use_change` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `use_change` | Reason | `change_reason` | - | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
@@ -12078,8 +12095,8 @@ bill ya ledger entry nahi banti [S].
 
 **Edit: pehle yeh parhein (F1).** Saved adjustment kholne par System Quantity aur Difference **aaj ke** stock se
 calculate hote hain, saved values se nahi. Edit save karne par naya difference post hota hai. Misaal [R]: ADJ-001
-difference −2 ke saath save hua. Baad mein lot mein 5 lbs reuse hue. Sirf reason ke alfaz edit karne par system
-280, difference −7 save hua, aur balance 273 ho gaya: baad wale 5 lbs edit ne hata diye. Purana count theek karne
+difference −2 ke saath save hua. Baad mein lot mein 5 Pounds reuse hue. Sirf reason ke alfaz edit karne par system
+280, difference −7 save hua, aur balance 273 ho gaya: baad wale 5 Pounds edit ne hata diye. Purana count theek karne
 ke liye edit ke bajaye **nayi** adjustment banayein.
 
 **Cancel** adjustment ulta karta hai; runtime par qabool hua [R].
@@ -12479,7 +12496,7 @@ taake baad ki entries in se le sakein. Yeh sirf Owner karta hai.
 #### 3. Field-by-Field Explanation (har field)
 | Tab | Header | Line columns |
 |---|---|---|
-| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Lbs, Cost / lb |
+| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Pounds, Cost / Pound |
 | Beams | Date, Owner, Client, Quality | Beam No, Ends, Meters Left, Weight, Count |
 | Grey Cloth | Date, Owner, Client, Quality | Than No, Meters, Grade, Cost / m |
 | Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |
@@ -12498,7 +12515,7 @@ costs paas rakhein. Masters mein pehle clients, parties aur qualities banayein.
 number OPN-001 waghera.
 
 **1. Yarn** — har lot ke liye **Add line**: *Lot No* (naya, pehle istemal na hua), *Yarn Type*, *Count*,
-*Tana / Bana*, *Lbs*, *Cost / lb* (maloom na ho to 0). Save: har lot banta hai aur wazan apne store mein jata hai.
+*Tana / Bana*, *Pounds*, *Cost / Pound* (maloom na ho to 0). Save: har lot banta hai aur wazan apne store mein jata hai.
 
 **2. Beams** — **Quality** ek baar chunein, phir har beam ki ek line: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: har beam Ready. Loom par charha hua beam yahan dalein aur phir Beam Loading se load karein.
@@ -12509,7 +12526,7 @@ number OPN-001 waghera.
 (meters, ya packed ke liye pieces), *Colour Way*, *Grade* (fents hamesha "Fent"), *Cost / Unit*. Packed goods ke
 liye **Piece Length (m)** se baad mein unpack ho sakta hai.
 
-**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) aur **Quantity (lbs)**. Lines nahi.
+**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) aur **Quantity (Pounds)**. Lines nahi.
 
 **5, 6, 7** — yeh tabs sirf batate hain ke paise ke openings kahan type karne hain: party par, cash ya bank account
 par, employee par. Open bills apni dates ke saath Finance mein dalte hain.
@@ -12517,8 +12534,8 @@ par, employee par. Open bills apni dates ke saath Finance mein dalte hain.
 **Khatam hone par:** Settings mein **opening stock closed** on karein. Koi month lock hone par khud bhi band ho
 jata hai [S].
 
-**Amli misalein** [R]: yarn OP-T1 200 lbs Tana 300 par → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1 80 m →
-OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 lbs → OPN-005.
+**Amli misalein** [R]: yarn OP-T1 200 Pounds Tana 300 par → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1 80 m →
+OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 Pounds → OPN-005.
 
 **Exceptions** [R]
 - *"lines: add at least one line"*
@@ -12572,8 +12589,8 @@ Line fields ka screen cell se table tak poora raasta: `Technical_Mapping.md` sec
 | `opening_yarn` | Yarn Type (line) | `yarn_type` | `yarn_lot.yarn_type` | Confirmed from source |
 | `opening_yarn` | Count (line) | `count` | `yarn_lot.count` | Confirmed from source |
 | `opening_yarn` | Tana / Bana (line) | `use` | `yarn_lot.use` | Confirmed from source |
-| `opening_yarn` | Lbs (line) | `total_lbs` | `yarn_lot.total_lbs` | Confirmed from source |
-| `opening_yarn` | Cost / lb (line) | `cost_per_lb` | `yarn_lot.cost_per_lb` | Confirmed from source |
+| `opening_yarn` | Pounds (line) | `total_lbs` | `yarn_lot.total_lbs` | Confirmed from source |
+| `opening_yarn` | Cost / Pound (line) | `cost_per_lb` | `yarn_lot.cost_per_lb` | Confirmed from source |
 | `opening_beams` | Date | `date` | - | Confirmed from source |
 | `opening_beams` | Owner | `owner` | `beam.owner` | Confirmed from source |
 | `opening_beams` | Client | `party_id` | - | Confirmed from source |
@@ -12606,7 +12623,7 @@ Line fields ka screen cell se table tak poora raasta: `Technical_Mapping.md` sec
 | `opening_waste` | Owner | `owner` | - | Confirmed from source |
 | `opening_waste` | Client | `party_id` | - | Confirmed from source |
 | `opening_waste` | Waste Source | `waste_source` | - | Confirmed from source |
-| `opening_waste` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `opening_waste` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Masters (quality, parties), Month Lock, Settings. Istemal ho chuki opening entry cancel nahi honi chahiye [NV].
@@ -12886,7 +12903,7 @@ Urdu help (app se): ایک پاؤنڈ کی لاگت
 
 |  |  |
 |---|---|
-| Maqsad | Ek lb ki cost |
+| Maqsad | Ek Pound ki cost |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -13827,7 +13844,7 @@ Row click ya Enter source entry kholta hai. Search, Columns, Excel, PDF, Print s
 hain; export mein saari filtered rows aati hain ya nahi, yeh [NV] hai.
 
 #### 5. Step-by-Step Workflow (qadam ba qadam)
-**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 lbs kam kyun hai?").
+**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 Pounds kam kyun hai?").
 
 **Shuru karne se pehle:** lot, quality ya date ka arsa maloom ho.
 
@@ -14401,7 +14418,7 @@ Urdu help (app se): خریدار کی کل رقم
 
 |  |  |
 |---|---|
-| Maqsad | What the buyer owes |
+| Maqsad | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -15314,7 +15331,7 @@ Urdu help (app se): خریدار کی کل رقم
 
 |  |  |
 |---|---|
-| Maqsad | What the buyer owes |
+| Maqsad | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -16074,7 +16091,7 @@ Urdu help (app se): خریدار کی کل رقم
 
 |  |  |
 |---|---|
-| Maqsad | What the buyer owes |
+| Maqsad | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -16279,9 +16296,9 @@ Urdu help (app se): نوٹ
 
 **Kahan se kholen (Navigation path):** Finance → Payables · **Status:** Technical Verification Pending
 
-#### Tab: What We Owe
+#### Tab: Payables
 
-![Payables What We Owe](screenshots/finance_payables_0.png)
+![Payables Payables](screenshots/finance_payables_0.png)
 
 | No | Screen |
 |---|---|
@@ -16309,7 +16326,7 @@ Urdu help (app se): بل: ہم نے دینا ہے؛ انوائس: انہوں ن�
 
 |  |  |
 |---|---|
-| Maqsad | We owe / they owe |
+| Maqsad | Payable / receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -16694,7 +16711,102 @@ Urdu help (app se): تاریخ جمع ادھار کے دن
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
-### 8.2 Make Payment
+### 8.2 Payment Invoices
+
+**Kahan se kholen (Navigation path):** Finance → Payment Invoices · **Status:** In Progress
+
+**Switch:** Feature Control → Payment authorization. Shuru mein band hota hai. Band ho to yeh screen nazar nahi aati aur payments pehle ki tarah save hoti hain.
+
+**Maqsad:** bina ijazat koi paisa company se bahar na jaye: tankhwah, advance, reimbursement, supplier, contractor, sizing, processing, packing, job work aur transport ki payments, account se diye gaye kharche, aur customer refund. Aane wale paise par koi asar nahi.
+
+**Tareeqa**
+
+1. **New** dabayein. Tareekh, recipient type, recipient, category, raqam, maqsad aur payment method likhein.
+2. **Save** dabayein. Status **Pending Verification** hota hai. **Save as draft** se entry aap ke paas rehti hai.
+3. Owner ke dastakhat ke liye: **Print**, kaghaz par sign karwayein, phir **Attach signed copy** aur submit confirm karein. Status **Awaiting Approval** hota hai.
+4. Faisla Payment Approval screen par hota hai. Manager ya Owner bina signed kaghaz ke bhi approve kar sakta hai.
+5. **Approved** ke baad paisa usi purani screen par likhein (Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Final Settlement ya Sales Return). Raqam aur recipient milna zaroori hai. Phir invoice **Paid** dikhti hai.
+
+**Status:** Draft, Pending Verification, Awaiting Signed Invoice, Awaiting Approval, Approved, Rejected, Paid, Cancelled.
+
+**Rules**
+
+- Invoice sirf print ya faisle se pehle badli ja sakti hai. Approved invoice badalni ho to cancel karke nayi banayein.
+- Sirf photo upload karne se approval nahi hota.
+- Banana, print aur upload bina internet ke chalta hai. Approval ke liye internet zaroori hai.
+- Isi recipient, raqam aur category ki doosri khuli invoice par confirm poochha jata hai.
+
+| Category | Kis se ada hoti hai |
+| --- | --- |
+| Supplier payment, Contractor payment, Other | Make Payment |
+| Advance | Advances and Loans |
+| Salary | Pay Worker ya Final Settlement |
+| Expense, Reimbursement | Daily Expenses, account se |
+| Refund | Refund wali Sales Return |
+
+![Payment Invoices ](screenshots/finance_payment_invoices_0.png)
+
+| No | Screen |
+|---|---|
+| 1 | View signed copy |
+| 2 | New |
+| 3 | Edit |
+| 4 | Print |
+| 5 | Attach signed copy |
+| 6 | Cancel invoice |
+
+#### Buttons aur actions
+
+| Action | Kya karta hai | Data badalta hai |
+|---|---|---|
+| Attach signed copy | Signed invoice ki photo ya scan lagata aur submit karta hai. | Changes |
+| Cancel invoice | Ada na hui invoice cancel karta hai. Reason zaroori hai. | Changes |
+| Edit | Print ya faisle se pehle chuni hui invoice badalta hai. | Changes |
+| New | Nayi entry ke liye form khali karta hai. Jo save nahi hua woh chala jata hai. | No |
+| Print | List print karta hai. | No |
+| View signed copy | Upload ki hui signed invoice kholta hai. | No |
+
+### 8.3 Payment Approval
+
+**Kahan se kholen (Navigation path):** Finance → Payment Approval · **Status:** In Progress
+
+**Switch:** Feature Control → Payment authorization. **Haq:** Payment Approval (shuru mein sirf Owner; Owner doosre role ko de sakta hai).
+
+List **Waiting for a decision** wali entries par khulti hai. Faisle ke liye internet zaroori hai.
+
+| Action | Kya karta hai |
+| --- | --- |
+| View signed copy | Upload ki hui signed invoice kholta hai. |
+| Approve signed invoice | **Owner Signature** ke taur par approve. Pehle signed copy kholein. |
+| Approve Payment | **Direct Digital Approval**. Tasveer ki zaroorat nahi. |
+| Reject | Wajah likhna zaroori hai. |
+| Request new copy | Wajah zaroori. Invoice saaf tasveer ka intezar karti hai. |
+
+- Accountant (ya Accountant se copy kiya role) Approve Payment nahi kar sakta aur apni entry ka faisla nahi kar sakta.
+- Approval payment nahi hai: paisa baad mein likha jata hai.
+- Invoice mein likha rehta hai kis ne kya aur kab kiya.
+
+![Payment Approval ](screenshots/finance_payment_approval_0.png)
+
+| No | Screen |
+|---|---|
+| 1 | View signed copy |
+| 2 | Approve signed invoice |
+| 3 | Approve Payment |
+| 4 | Reject |
+| 5 | Request new copy |
+
+#### Buttons aur actions
+
+| Action | Kya karta hai | Data badalta hai |
+|---|---|---|
+| Approve Payment | Bina signed kaghaz approve (Direct Digital Approval), confirm ke baad. | Changes |
+| Approve signed invoice | Signed copy dekhne ke baad approve (Owner Signature). | Changes |
+| Reject | Request na-manzoor karta hai. Reason zaroori hai. | Changes |
+| Request new copy | Saaf signed copy ke liye wapas bhejta hai. Reason zaroori hai. | Changes |
+| View signed copy | Upload ki hui signed invoice kholta hai. | No |
+
+### 8.4 Make Payment
 
 **Kahan se kholen (Navigation path):** Finance → Make Payment · **Status:** Technical Verification Pending
 
@@ -16975,7 +17087,7 @@ Urdu help (app se): بل: ہم نے دینا ہے؛ انوائس: انہوں ن�
 
 |  |  |
 |---|---|
-| Maqsad | We owe / they owe |
+| Maqsad | Payable / receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -17020,13 +17132,13 @@ Urdu help (app se): اس بل پر باقی رقم
 | Kahan use hota hai | — |
 | Database mapping | `document.data` lines `balance` (Inferred) |
 
-### 8.3 Receivables
+### 8.5 Receivables
 
 **Kahan se kholen (Navigation path):** Finance → Receivables · **Status:** Technical Verification Pending
 
-#### Tab: What They Owe
+#### Tab: Receivables
 
-![Receivables What They Owe](screenshots/finance_receivables_0.png)
+![Receivables Receivables](screenshots/finance_receivables_0.png)
 
 | No | Screen |
 |---|---|
@@ -17207,7 +17319,7 @@ Urdu help (app se): کریڈٹ حد
 
 |  |  |
 |---|---|
-| Maqsad | Most the party may owe |
+| Maqsad | Highest receivable allowed |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -17235,7 +17347,7 @@ Urdu help (app se): حد کا استعمال شدہ حصہ
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
-### 8.4 Receive Payment
+### 8.6 Receive Payment
 
 **Kahan se kholen (Navigation path):** Finance → Receive Payment · **Status:** Technical Verification Pending
 
@@ -17579,7 +17691,7 @@ Urdu help (app se): باقی رقم
 | Kahan use hota hai | — |
 | Database mapping | `document.data` lines `balance` (Inferred) |
 
-### 8.5 Party Ledger
+### 8.7 Party Ledger
 
 **Kahan se kholen (Navigation path):** Finance → Party Ledger · **Status:** Technical Verification Pending
 
@@ -17679,7 +17791,7 @@ Urdu help (app se): ڈیبٹ
 
 |  |  |
 |---|---|
-| Maqsad | They owe more, or we paid |
+| Maqsad | Receivable goes up, or we paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -17696,7 +17808,7 @@ Urdu help (app se): کریڈٹ
 
 |  |  |
 |---|---|
-| Maqsad | We owe more, or they paid |
+| Maqsad | Payable goes up, or they paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -17730,7 +17842,7 @@ Urdu help (app se): کون کس کا دیندار ہے
 
 |  |  |
 |---|---|
-| Maqsad | Who owes whom |
+| Maqsad | Receivable or payable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -17863,7 +17975,7 @@ Urdu help (app se): ڈیبٹ سے ان کا ادھار بڑھتا ہے، کری�
 
 |  |  |
 |---|---|
-| Maqsad | Debit raises what they owe, credit lowers it |
+| Maqsad | Debit raises the receivable, credit lowers it |
 | Input type | choice |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -17908,7 +18020,7 @@ Urdu help (app se): تصحیح کی وجہ
 | Kahan use hota hai | — |
 | Database mapping | `document.data['entry_reason']`, doc_type `ledger_entry` (Inferred) |
 
-### 8.6 Cheque Register
+### 8.8 Cheque Register
 
 **Kahan se kholen (Navigation path):** Finance → Cheque Register · **Status:** Technical Verification Pending
 
@@ -18323,7 +18435,7 @@ Urdu help (app se): چیک والی پارٹی
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
-### 8.7 Cash and Bank Book
+### 8.9 Cash and Bank Book
 
 **Kahan se kholen (Navigation path):** Finance → Cash and Bank Book · **Status:** Technical Verification Pending
 
@@ -18697,7 +18809,7 @@ Urdu help (app se): گنتی اور کھاتے کا فرق
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
-### 8.8 Daily Expenses
+### 8.10 Daily Expenses
 
 **Kahan se kholen (Navigation path):** Finance → Daily Expenses · **Status:** Technical Verification Pending
 
@@ -18911,7 +19023,7 @@ Urdu help (app se): ادھار کی صورت میں پارٹی
 
 |  |  |
 |---|---|
-| Maqsad | Party owed when on credit |
+| Maqsad | Party the amount is payable to, when on credit |
 | Input type | ref |
 | Source | Needs Verification (list: parties) |
 | Zaroori? | No |
@@ -18973,7 +19085,7 @@ Urdu help (app se): کس لوم کا خرچ
 | Kahan use hota hai | — |
 | Database mapping | `document.data['loom_id']`, doc_type `expense` (Inferred) |
 
-### 8.9 Monthly Cost Sheet
+### 8.11 Monthly Cost Sheet
 
 **Kahan se kholen (Navigation path):** Finance → Monthly Cost Sheet · **Status:** Technical Verification Pending
 
@@ -19423,7 +19535,7 @@ Urdu help (app se): شروع کے دن واجب اجرت (+) یا باقی ای�
 
 |  |  |
 |---|---|
-| Maqsad | Wages owed (+) or advance outstanding (-) on go-live day |
+| Maqsad | Wages payable (+) or advance receivable (-) on go-live day |
 | Input type | signed |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -19491,7 +19603,7 @@ Urdu help (app se): اس وقت کاریگر کا ہمارے ذمے بقایا؛
 
 |  |  |
 |---|---|
-| Maqsad | What we owe the worker now; below zero means the worker owes us |
+| Maqsad | Payable to the worker now; below zero is receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -20369,7 +20481,7 @@ Urdu help (app se): کاریگر کے ذمے باقی رقم
 
 |  |  |
 |---|---|
-| Maqsad | Still owed by the worker |
+| Maqsad | Still receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -20554,7 +20666,7 @@ Urdu help (app se): جس کاریگر کے ذمے تھا
 
 |  |  |
 |---|---|
-| Maqsad | Worker who owed it |
+| Maqsad | Worker it was receivable from |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -20929,7 +21041,7 @@ Urdu help (app se): ابھی باقی ایڈوانس اور قرض
 
 |  |  |
 |---|---|
-| Maqsad | Advances and loans still owed |
+| Maqsad | Advances and loans still receivable |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
@@ -21238,7 +21350,7 @@ Urdu help (app se): پہلے کا باقی، جو ادا ہو چکا وہ کم �
 
 |  |  |
 |---|---|
-| Maqsad | Still owed from before, less anything already paid |
+| Maqsad | Payable from before, less anything already paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -21255,7 +21367,7 @@ Urdu help (app se): ابھی باقی ایڈوانس اور قرض
 
 |  |  |
 |---|---|
-| Maqsad | Advances and loans still owed |
+| Maqsad | Advances and loans still receivable |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
@@ -21306,7 +21418,7 @@ Urdu help (app se): کٹوتی کے بعد کارکن کی رقم
 
 |  |  |
 |---|---|
-| Maqsad | What the worker is owed after deductions |
+| Maqsad | Payable to the worker after deductions |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | No |
@@ -21598,7 +21710,7 @@ Urdu help (app se): دی جانے والی رقم۔ خالی = پوری واجب
 
 |  |  |
 |---|---|
-| Maqsad | Money handed over. Blank = the whole net payable. Less: the rest stays owed. More: kept as advance |
+| Maqsad | Money handed over. Blank = the whole net payable. Less: the rest stays payable. More: kept as advance |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -21666,7 +21778,7 @@ Urdu help (app se): ابھی کاریگر کو واجب رقم؛ اگر وہ م�
 
 |  |  |
 |---|---|
-| Maqsad | What we owe the worker now; nothing if they owe us |
+| Maqsad | Payable to the worker now; nothing if receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -21717,7 +21829,7 @@ Urdu help (app se): ادائیگی کے بعد کاریگر کا حساب؛ من
 
 |  |  |
 |---|---|
-| Maqsad | Worker's balance after this payment; minus = the worker owes us |
+| Maqsad | Worker's balance after this payment; minus = receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -21879,7 +21991,7 @@ Urdu help (app se): کون کس کا دیندار ہے
 
 |  |  |
 |---|---|
-| Maqsad | Who owes whom |
+| Maqsad | Receivable or payable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -22114,7 +22226,7 @@ Urdu help (app se): پارٹی درج کرتے وقت کا بقایا
 
 |  |  |
 |---|---|
-| Maqsad | Amount owed when the party was added |
+| Maqsad | Receivable or payable when the party was added |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -22131,13 +22243,13 @@ Urdu help (app se): انہوں نے دینا ہے یا ہم نے
 
 |  |  |
 |---|---|
-| Maqsad | Whether they owe us or we owe them |
+| Maqsad | Receivable or payable |
 | Input type | choice |
 | Source | Needs Verification |
 | Zaroori? | No |
 | Default | — |
 | Editable | Needs Verification |
-| Options | They owe us, We owe them |
+| Options | Receivable, Payable |
 | Formula | — |
 | Kahan use hota hai | — |
 | Database mapping | `party.opening_side` |
@@ -22182,7 +22294,7 @@ Urdu help (app se): کریڈٹ حد / دن: زیادہ سے زیادہ ادھا�
 
 |  |  |
 |---|---|
-| Maqsad | Most a party may owe; days to pay |
+| Maqsad | Highest receivable or payable; days to pay |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -22199,7 +22311,7 @@ Urdu help (app se): کریڈٹ حد / دن: زیادہ سے زیادہ ادھا�
 
 |  |  |
 |---|---|
-| Maqsad | Most a party may owe; days to pay |
+| Maqsad | Highest receivable or payable; days to pay |
 | Input type | int |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -22447,9 +22559,6 @@ Urdu help (app se): نئے اندراج میں استعمال بند کرنے ک
 | 23 | rate_packed |
 | 24 | conversion_rate |
 | 25 | total_ends |
-| 26 | reed_width |
-| 27 | tana_lbs_m |
-| 28 | bana_lbs_m |
 
 #### Buttons aur actions
 
@@ -22902,7 +23011,7 @@ Urdu help (app se): ایک میٹر کے لیے کل دھاگہ، ضیاع سم�
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | (Tana + Bana lbs/m) × (1 + Wastage) |
+| Formula | (Tana + Bana Pounds/m) × (1 + Wastage) |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -22936,7 +23045,7 @@ Urdu help (app se): ایک مربع میٹر کپڑے کا وزن گرام می�
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | (Tana + Bana lbs/m) × 453.59 ÷ (Width × 0.0254) |
+| Formula | (Tana + Bana Pounds/m) × 453.59 ÷ (Width × 0.0254) |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -24431,24 +24540,16 @@ Urdu help (app se): نئے اندراج میں استعمال بند کرنے ک
 | 26 | Check |
 | 27 | Turn off |
 | 28 | Check |
-| 29 | Turn off |
+| 29 | Turn on |
 | 30 | Check |
-| 31 | Turn off |
+| 31 | Turn on |
 | 32 | Check |
-| 33 | Turn off |
+| 33 | Turn on |
 | 34 | Check |
 | 35 | Turn on |
 | 36 | Check |
 | 37 | Turn on |
 | 38 | Check |
-| 39 | Turn on |
-| 40 | Check |
-| 41 | Turn on |
-| 42 | Check |
-| 43 | Turn on |
-| 44 | Check |
-| 45 | Turn on |
-| 46 | Check |
 
 #### Buttons aur actions
 
@@ -24481,7 +24582,7 @@ Urdu help (app se): نئے اندراج میں استعمال بند کرنے ک
 | Action | Kya karta hai | Data badalta hai |
 |---|---|---|
 | Columns | List ke kaun se columns dikhen, woh chunta hai. Restart ke baad yaad nahi rehta. | No |
-| Edit | Needs Verification | Needs Verification |
+| Edit | Print ya faisle se pehle chuni hui invoice badalta hai. | Changes |
 | Excel | List ko .xlsx file mein export karta hai. | No |
 | History | Needs Verification | Needs Verification |
 | Import | Needs Verification | Needs Verification |
@@ -24742,7 +24843,7 @@ Urdu help (app se): لوم کو دیا گیا بانا، پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Loom ko diya gaya bana yarn, lbs mein |
+| Maqsad | Loom ko diya gaya bana yarn, Pounds mein |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -25347,7 +25448,7 @@ Urdu help (app se): خریداروں سے وصول کرنا ہے
 
 |  |  |
 |---|---|
-| Maqsad | Total buyers owe |
+| Maqsad | Total receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -25364,7 +25465,7 @@ Urdu help (app se): ہم نے پارٹیوں کو دینا ہے
 
 |  |  |
 |---|---|
-| Maqsad | Total we owe parties |
+| Maqsad | Total payable to parties |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -25585,7 +25686,7 @@ Urdu help (app se): کاریگروں کو دینا ہے
 
 |  |  |
 |---|---|
-| Maqsad | Net we owe workers |
+| Maqsad | Net payable to workers |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -25602,7 +25703,7 @@ Urdu help (app se): کاریگروں سے وصول کرنا ہے
 
 |  |  |
 |---|---|
-| Maqsad | Money workers still owe |
+| Maqsad | Total receivable from workers |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -26099,7 +26200,7 @@ Urdu help (app se): کاریگر کا باقی قرض مالک معاف کرے
 
 |  |  |
 |---|---|
-| Maqsad | Owner forgives what the worker still owes |
+| Maqsad | Owner writes off what is still receivable from the worker |
 | Input type | check |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -26235,7 +26336,7 @@ Urdu help (app se): اس اندراج سے پہلے کھاتے کا بقایا؛
 
 |  |  |
 |---|---|
-| Maqsad | Ledger balance before this entry; minus = worker owes |
+| Maqsad | Ledger balance before this entry; minus = receivable from worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | No |
@@ -26579,7 +26680,7 @@ Urdu help (app se): بیچا گیا ویسٹ، پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Becha gaya waste, lbs mein |
+| Maqsad | Becha gaya waste, Pounds mein |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -26596,7 +26697,7 @@ Urdu help (app se): ایک پاؤنڈ ویسٹ کا ریٹ
 
 |  |  |
 |---|---|
-| Maqsad | Ek lb waste ki qeemat |
+| Maqsad | Ek Pound waste ki qeemat |
 | Input type | number |
 | Source | Needs Verification |
 | Zaroori? | Yes |
@@ -26705,7 +26806,7 @@ Urdu help (app se): فروخت کی رقم
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Weight × fi lb rate |
+| Formula | Weight × fi Pound rate |
 | Kahan use hota hai | — |
 | Database mapping | Needs Verification |
 
@@ -26768,7 +26869,7 @@ Urdu help (app se): ویسٹ میں آئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Waste mein aaye lbs |
+| Maqsad | Waste mein aaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -26785,7 +26886,7 @@ Urdu help (app se): بیچے گئے پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Beche gaye lbs |
+| Maqsad | Beche gaye Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Zaroori? | Needs Verification |
@@ -26836,7 +26937,7 @@ Urdu help (app se): اس وقت موجود ویسٹ، پاؤنڈ
 
 |  |  |
 |---|---|
-| Maqsad | Abhi maujood waste lbs |
+| Maqsad | Abhi maujood waste Pounds |
 | Input type | Calc |
 | Source | Calculate hota hai |
 | Zaroori? | Needs Verification |
@@ -27074,6 +27175,8 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | owner | admin.audit_log | view |
 | owner | admin.integrity_check | view |
 | owner | finance.cheque_register | view, add, edit |
+| owner | finance.payment_invoices | view, add, edit, cancel |
+| owner | finance.payment_approval | view, edit |
 | owner | finance.cash_bank_book | view, add, edit, cancel |
 | owner | finance.daily_expenses | view, add, edit, cancel |
 | owner | finance.cost_sheet | view, add |
@@ -27151,6 +27254,8 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | manager | admin.audit_log | none |
 | manager | admin.integrity_check | none |
 | manager | finance.cheque_register | view |
+| manager | finance.payment_invoices | view, add |
+| manager | finance.payment_approval | none |
 | manager | finance.cash_bank_book | none |
 | manager | finance.daily_expenses | view, add |
 | manager | finance.cost_sheet | none |
@@ -27228,6 +27333,8 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | accountant | admin.audit_log | view |
 | accountant | admin.integrity_check | view |
 | accountant | finance.cheque_register | view, add, edit |
+| accountant | finance.payment_invoices | view, add, edit |
+| accountant | finance.payment_approval | none |
 | accountant | finance.cash_bank_book | view, add, edit, cancel |
 | accountant | finance.daily_expenses | view, add, edit |
 | accountant | finance.cost_sheet | view |
@@ -27305,6 +27412,8 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | viewer | admin.audit_log | none |
 | viewer | admin.integrity_check | none |
 | viewer | finance.cheque_register | view |
+| viewer | finance.payment_invoices | none |
+| viewer | finance.payment_approval | none |
 | viewer | finance.cash_bank_book | none |
 | viewer | finance.daily_expenses | view |
 | viewer | finance.cost_sheet | none |
@@ -27338,6 +27447,7 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | minimum_wage_check | Minimum wage check | Warns on low contract earnings. | No warning. |
 | multi_unit_packed | Multi-unit packed goods | Packed goods in pieces, packs, cartons and bales. | Packed goods are counted in pieces only. |
 | weaving_checks | Weaving entry warnings | Asks before saving when one weaving step does not agree with another: loom width, beam ends and weight, weft yarn type, meters against stops, repairs or Daily Production, and unwoven beams. | No question is asked. |
+| payment_authorization | Payment authorization | Money is paid only against a printed invoice, signed by the owner and approved in the app. | Payments are saved without an invoice. |
 | legacy_gatepasses | Inward, sizing and hand-made gatepasses | Old gatepasses for inward goods, sizing and hand-made passes. | No new gatepass of these kinds. Saved ones stay readable and can be cancelled. |
 | legacy_waste_sale | Waste Sale | The old Waste Sale entry. | No new Waste Sale. Saved ones stay readable and can be cancelled. |
 | legacy_production_pay | Weaver pay from Daily Production | Weaver pay taken from Daily Production. | Contract earnings come from Doffing. Saved records stay readable. |
@@ -27819,6 +27929,41 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | rate_conversion_pick | DECTEXT | — | — | — |
 | delivery_addresses | TEXT | yes | — | — |
 
+### payment_invoice
+
+| Column | Type | Not null | Primary Key | Foreign Key |
+|---|---|---|---|---|
+| id | TEXT | yes | yes | — |
+| invoice_no | TEXT | yes | — | — |
+| invoice_date | TEXT | yes | — | — |
+| recipient_type | TEXT | yes | — | — |
+| recipient_id | TEXT | — | — | — |
+| recipient_name | TEXT | yes | — | — |
+| amount | TEXT | yes | — | — |
+| purpose | TEXT | yes | — | — |
+| category | TEXT | yes | — | — |
+| method | TEXT | yes | — | — |
+| reference | TEXT | yes | — | — |
+| remarks | TEXT | yes | — | — |
+| authorizer_name | TEXT | yes | — | — |
+| status | TEXT | yes | — | — |
+| prepared_by | TEXT | — | — | — |
+| prepared_by_name | TEXT | yes | — | — |
+| signed_path | TEXT | — | — | — |
+| uploaded_by_name | TEXT | — | — | — |
+| decided_by_name | TEXT | — | — | — |
+| decided_at | TEXT | — | — | — |
+| reason | TEXT | — | — | — |
+| paid_document_id | TEXT | — | — | — |
+| paid_doc_no | TEXT | — | — | — |
+| paid_at | TEXT | — | — | — |
+| history | TEXT | yes | — | — |
+| version | INTEGER | yes | — | — |
+| sync_state | TEXT | yes | — | — |
+| local_document_id | TEXT | — | — | — |
+| updated_at | TEXT | yes | — | — |
+| approval_method | TEXT | — | — | — |
+
 ### perm_cache
 
 | Column | Type | Not null | Primary Key | Foreign Key |
@@ -27977,6 +28122,12 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | input_stage | TEXT | — | — | — |
 | sale_id | TEXT | — | — | — |
 
+### superseded_line
+
+| Column | Type | Not null | Primary Key | Foreign Key |
+|---|---|---|---|---|
+| id | TEXT | — | yes | — |
+
 ### sync_cursor
 
 | Column | Type | Not null | Primary Key | Foreign Key |
@@ -28028,6 +28179,7 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | sf_inactive_users | p_ids uuid[] — `20261230000000_inactive_users.sql` |
 | sf_my_profile |  — `20270141000000_user_profile.sql` |
 | sf_password_changed |  — `20261221000000_password_change.sql` |
+| sf_payment_invoice | payload jsonb — `20270197000000_payment_authorization.sql` |
 | sf_pull_accounts | since bigint, max_rows integer default 500 — `20270107000000_posting.sql` |
 | sf_pull_bill_allocations | since bigint, max_rows integer default 500 — `20270137000000_field_enforcement.sql` |
 | sf_pull_bill_voids | since bigint, max_rows integer default 500 — `20270137000000_field_enforcement.sql` |
@@ -28047,6 +28199,7 @@ Urdu help (app se): کس ادائیگی سے یہ کمائی ادا ہوئی، �
 | sf_pull_month_locks | since bigint, max_rows integer default 500 — `20270108000000_month_lock.sql` |
 | sf_pull_packing_specs | since bigint, max_rows integer default 500 — `20270146000000_process_masters.sql` |
 | sf_pull_parties | since bigint, max_rows integer default 500 — `20270144000000_parties_v3.sql` |
+| sf_pull_payment_invoices | since bigint, max_rows integer — `20270197000000_payment_authorization.sql` |
 | sf_pull_process_types | since bigint, max_rows integer default 500 — `20270146000000_process_masters.sql` |
 | sf_pull_qualities | since bigint, max_rows integer default 500 — `20270145000000_quality_v3.sql` |
 | sf_pull_rate_cards | since bigint, max_rows integer default 500 — `20270149000000_rate_card.sql` |

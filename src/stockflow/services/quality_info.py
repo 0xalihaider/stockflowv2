@@ -20,19 +20,20 @@ _ROWS = (
     ("width_in", "Width (in)", None),
     ("total_ends", "Total Ends", 0),
     ("gsm", "GSM", 0),
-    ("tana_lbs_m", "Tana lbs per meter", 4),
-    ("bana_lbs_m", "Bana lbs per meter", 4),
+    ("tana_lbs_m", "Tana Pounds per meter", 4),
+    ("bana_lbs_m", "Bana Pounds per meter", 4),
     ("picks_per_m", "Picks per meter", 0),
     ("than_length", "Standard Than Length (m)", None),
     ("sale_rate", "Grey Rate (per m)", 2),
     ("rate_printed", "Printed Rate (per m)", 2),
     ("rate_packed", "Packed Rate (per pc)", 2),
     ("conversion_rate", "Conversion Rate (per pick)", None),
+    ("contract_rate", "Contract Rates", None),  # absent unless the user may see it and Contract pay is on
 )
 
 
 def quality_info(conn: sqlite3.Connection, session: Session, quality_id: str) -> list[tuple[str, str, str]]:
-    """(field name, label, text). A stock row has no field name. Contract rates join with the Rate Card (PY-03)."""
+    """(field name, label, text). A stock row has no field name."""
     if not session.permissions.can("masters.qualities"):
         return []
     if conn.execute("SELECT 1 FROM quality WHERE id=?", (quality_id,)).fetchone() is None:

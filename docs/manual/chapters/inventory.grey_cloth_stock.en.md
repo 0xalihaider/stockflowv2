@@ -101,8 +101,8 @@ Read only. With the Processing feature off, the Printed, Packed and Fents tabs a
 marked as fent (TH-0008) all show status **Adjusted out**. No adjustment was made to them. The status code only
 looks for sale, delivery and adjustment movements and uses "Adjusted out" when it finds none.
 
-**F5 [R][U]:** after 1 lb of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
-quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in lbs inside a cloth table.
+**F5 [R][U]:** after 1 Pound of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
+quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Pounds inside a cloth table.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

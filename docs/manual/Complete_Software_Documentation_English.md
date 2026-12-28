@@ -217,14 +217,14 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, manual | Above 0 | Lot; must match quality later |
 | Use | Line dropdown | Tana or Bana | Tana or Bana store |
 | Lot No | Line, manual or blank | Blank = next T-### / B-###; unused | Lot identity |
-| Bags | Line, manual | Above 0 | Bill lbs |
-| lbs/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill lbs |
-| Bill lbs | Calculated | Bags × lbs/Bag | Bill amount |
-| Weighed lbs | Line; blank = Bill lbs | Above 0 | Weight that enters stock |
+| Bags | Line, manual | Above 0 | Bill Pounds |
+| Pounds/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill Pounds |
+| Bill Pounds | Calculated | Bags × Pounds/Bag | Bill amount |
+| Weighed Pounds | Line; blank = Bill Pounds | Above 0 | Weight that enters stock |
 | Short / Excess | Calculated | Weighed − Bill (negative = short) | Warning, claim |
-| Rate per 10 lbs | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
+| Rate per 10 Pounds | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
 
-Calculated summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note, Due
+Calculated summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note, Due
 Date, Gatepass (filled only while `legacy_gatepasses` is on).
 
 ##### What each field means and how to fill it
@@ -244,9 +244,9 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Yarn Type, Count | From the bag label | Count decides which sizing and qualities the lot suits |
 | Use | **Tana** (warp) or **Bana** (weft) | Decides the store, and only Tana lots can be sized |
 | Lot No | Leave blank for the next T-### or B-###, or type your own | Every later entry picks the lot by this number |
-| Bags, lbs/Bag | Bags delivered; weight of one bag | Gives Bill lbs, the weight you are charged for |
-| Weighed lbs | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
-| Rate per 10 lbs | As printed on the supplier's bill | Gives the amount and the lot cost |
+| Bags, Pounds/Bag | Bags delivered; weight of one bag | Gives Bill Pounds, the weight you are charged for |
+| Weighed Pounds | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
+| Rate per 10 Pounds | As printed on the supplier's bill | Gives the amount and the lot cost |
 
 #### 4. Buttons and Actions
 Add line adds an empty row; Remove line removes the selected one. At least one line is required. Each line is one lot
@@ -267,8 +267,8 @@ line; the bill is the sum of line amounts. A lot number cannot repeat in the for
 | List row click | Read an entry | Detail View with History and Effects |
 
 ##### Line-level behaviour
-- Bill lbs and Short / Excess recalculate as you type Bags, lbs/Bag or Weighed lbs.
-- Weighed lbs left blank is stored as equal to Bill lbs. When the entry is reopened the box is shown blank again, so
+- Bill Pounds and Short / Excess recalculate as you type Bags, Pounds/Bag or Weighed Pounds.
+- Weighed Pounds left blank is stored as equal to Bill Pounds. When the entry is reopened the box is shown blank again, so
   changing Bags changes the weight too.
 - Two lines may have the same yarn and count; they are still separate lots with separate numbers.
 - Each line keeps a hidden identifier. An edit keeps that identifier, so later entries stay attached to the lot.
@@ -276,24 +276,24 @@ line; the bill is the sum of line amounts. A lot number cannot repeat in the for
 #### 5. Step-by-Step Workflow
 1. Open Operations → Bora Entry. Press New if an old entry is shown.
 2. Set Date, Supplier, Owner; for client yarn choose the Job Work Order.
-3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 lbs, and Weighed lbs if weighed.
+3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, and Weighed Pounds if weighed.
 4. Optionally enter Paid Now with Paid From, or tick Claim from supplier.
 5. Attach a photo if needed, press Save, answer the warning popup if shown.
 6. The entry gets a number (BE-0001), shows as Saved, and uploads when online.
 
 ##### Walk-through with real figures [R]
-**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 lbs, on credit.
+**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 Pounds, on credit.
 
 1. Press **New**. Set the delivery date and pick the supplier. Owner stays Own.
 2. Type the Invoice No after searching the list for it.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill lbs shows 500 when lbs/Bag is left blank (100).
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill Pounds shows 500 when Pounds/Bag is left blank (100).
 4. Type the rate 3000. The line amount is 500 ÷ 10 × 3000 = 150,000.
 5. **Add line** again for Bana with the same figures.
-6. Press **Save**. Result: two lots, Tana store +500 lbs, Bana store +500 lbs, the supplier is owed 300,000.
+6. Press **Save**. Result: two lots, Tana store +500 Pounds, Bana store +500 Pounds, the supplier is owed 300,000.
 
-**Variation, short weight:** the scale shows 480 lbs for one lot. Type 480 in Weighed lbs. On Save the warning
+**Variation, short weight:** the scale shows 480 Pounds for one lot. Type 480 in Weighed Pounds. On Save the warning
 appears. Answer Yes to continue. Stock is 480, the bill stays 150,000. Tick **Claim from supplier** to raise Debit
-Note DN-001 for 20 lbs × 300 = 6,000.
+Note DN-001 for 20 Pounds × 300 = 6,000.
 
 **Variation, client yarn:** Owner = Client, pick the client and the order, leave the rate 0. Stock enters under the
 client; no bill, no ledger line.
@@ -303,16 +303,16 @@ The list shows the new number. Payables shows the bill with its due date. Yarn S
 waits in the upload queue until the PC is online.
 
 #### 6. Business Logic
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (billed, never weighed weight).
-- Lot cost per lb = Amount ÷ Weighed lbs, so short weight makes the yarn dearer.
-- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill lbs.
-- Claim = short lbs × rate ÷ 10, over short lines only.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (billed, never weighed weight).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, so short weight makes the yarn dearer.
+- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill Pounds.
+- Claim = short Pounds × rate ÷ 10, over short lines only.
 - Bill and ledger credit only when the bill is above 0. With Paid Now = 0, earlier supplier advances are applied.
 - Paid Now makes a real Make Payment entry; any part above the bill balance is an advance. With setting
   `paid_now_needs_payment_permission`, users who cannot make payments do not see the two fields.
-- An edit keeps the old Bill lbs if Bags and lbs/Bag did not change.
+- An edit keeps the old Bill Pounds if Bags and Pounds/Bag did not change.
 
-Runtime [R]: 2 lines of 5 bags at 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. Weighed 480 against 500
+Runtime [R]: 2 lines of 5 bags at 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. Weighed 480 against 500
 with claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 ##### Why the rules are so
@@ -325,15 +325,15 @@ with claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 ##### Calculations
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Cost per lb of the lot | Amount ÷ Weighed lbs |
-| Claim | Sum over short lines of short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Cost per Pound of the lot | Amount ÷ Weighed Pounds |
+| Claim | Sum over short lines of short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### All checks (source: `BoraEntry.build`)
 | Check | Message |
@@ -401,11 +401,11 @@ Screen form → `DocumentService.save` (permission, switch, locks) → the type'
 | `bora_entry` | Use (line) | `use` | `yarn_lot.use` | Confirmed from source |
 | `bora_entry` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
 | `bora_entry` | Bags (line) | `bags` | `yarn_lot.bags` | Confirmed from source |
-| `bora_entry` | lbs/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
-| `bora_entry` | Bill lbs (line) | `bill_lbs` | - | Confirmed from source |
-| `bora_entry` | Weighed lbs (line) | `weighed_lbs` | - | Confirmed from source |
+| `bora_entry` | Pounds/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
+| `bora_entry` | Bill Pounds (line) | `bill_lbs` | - | Confirmed from source |
+| `bora_entry` | Weighed Pounds (line) | `weighed_lbs` | - | Confirmed from source |
 | `bora_entry` | Short / Excess (line) | `short_excess_lbs` | - | Confirmed from source |
-| `bora_entry` | Rate per 10 lbs (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
+| `bora_entry` | Rate per 10 Pounds (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets: Parties, Accounts, Job Work Orders, Settings. Gives: lots to Sizing Input, Daily Production, Bana Issue, Yarn
@@ -449,7 +449,7 @@ Conflicts and is settled there.
 #### 13. Testing Scenarios
 | # | Do | Expect |
 |---|---|---|
-| 1 | Own, 5 bags × 100 at 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100 at 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill unchanged |
 | 3 | Same, claim ticked | Debit Note 6,000 |
 | 4 | Client owner with a rate | Refused: `job work yarn has no rate` |
@@ -841,7 +841,7 @@ export content with hidden cost fields.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Sum of weighed lbs of all lines |
+| Formula | Sum of weighed Pounds of all lines |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -856,7 +856,7 @@ export content with hidden cost fields.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Weighed lbs − Bill lbs |
+| Formula | Weighed Pounds − Bill Pounds |
 | Used in | — |
 | Database mapping | `document.data` lines `short_excess_lbs` (Inferred) |
 
@@ -886,7 +886,7 @@ export content with hidden cost fields.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Short lbs ÷ 10 × Rate per 10 lbs |
+| Formula | Short Pounds ÷ 10 × Rate per 10 Pounds |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -999,7 +999,7 @@ export content with hidden cost fields.
 
 |  |  |
 |---|---|
-| Purpose | Yarn bag, usually 100 lbs |
+| Purpose | Yarn bag, usually 100 Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Yes |
@@ -1014,7 +1014,7 @@ export content with hidden cost fields.
 
 |  |  |
 |---|---|
-| Purpose | Weight of one bag in lbs |
+| Purpose | Weight of one bag in Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Yes |
@@ -1036,7 +1036,7 @@ export content with hidden cost fields.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Bags × lbs per bag |
+| Formula | Bags × Pounds per bag |
 | Used in | — |
 | Database mapping | `document.data` lines `bill_lbs` (Inferred) |
 
@@ -1059,7 +1059,7 @@ export content with hidden cost fields.
 
 |  |  |
 |---|---|
-| Purpose | Price of 10 lbs of yarn |
+| Purpose | Price of 10 Pounds of yarn |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Yes |
@@ -1074,14 +1074,14 @@ export content with hidden cost fields.
 
 |  |  |
 |---|---|
-| Purpose | Price of one lb |
+| Purpose | Price of one Pound |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Rate per 10 lbs ÷ 10 |
+| Formula | Rate per 10 Pounds ÷ 10 |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -1089,14 +1089,14 @@ export content with hidden cost fields.
 
 |  |  |
 |---|---|
-| Purpose | Cost of one lb in stock |
+| Purpose | Cost of one Pound in stock |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Amount ÷ Weighed lbs |
+| Formula | Amount ÷ Weighed Pounds |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -1111,9 +1111,24 @@ export content with hidden cost fields.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Bill lbs ÷ 10 × Rate per 10 lbs |
+| Formula | Bill Pounds ÷ 10 × Rate per 10 Pounds |
 | Used in | — |
-| Database mapping | Needs Verification |
+| Database mapping | `document.data` lines `amount` (Inferred) |
+
+##### `bora_entry.rate_per_bag`
+
+|  |  |
+|---|---|
+| Purpose | Price of one bag |
+| Input type | Calc |
+| Source | Calculated |
+| Required | No |
+| Default | — |
+| Editable | No |
+| Options | — |
+| Formula | Amount ÷ Bags |
+| Used in | — |
+| Database mapping | `document.data` lines `rate_per_bag` (Inferred) |
 
 ### 4.2 Yarn Purchase Return
 
@@ -1150,16 +1165,16 @@ List with filters on the left; form on the right with Save, New, Cancel entry an
 | Supplier | Dropdown | Must be the Bora Entry's supplier | Ledger |
 | Against Bora Entry | Dropdown | Required; own-yarn entry only | Lot and bill |
 | Lot | Dropdown | A lot of that entry | Store, rate |
-| Bags Returned | Manual, optional | 0 or more | Default for lbs Returned |
-| lbs Returned | Manual; blank = bags × lbs/Bag | Above 0, not above stock | Stock out, amount |
+| Bags Returned | Manual, optional | 0 or more | Default for Pounds Returned |
+| Pounds Returned | Manual; blank = bags × Pounds/Bag | Above 0, not above stock | Stock out, amount |
 | Reason | Manual | Required | Record |
 | Vehicle No, Driver | Manual, optional | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculated | Rate as billed on the lot | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculated | Rate as billed on the lot | Ledger |
 
 ##### How the linked fields behave
 Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
 the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
-leave lbs Returned blank, lbs = bags × the lot's lbs/Bag. Type lbs directly for part bags.
+leave Pounds Returned blank, Pounds = bags × the lot's Pounds/Bag. Type Pounds directly for part bags.
 
 #### 4. Buttons and Actions
 No line grid: one lot per entry. Several lots need several entries. [S]
@@ -1175,36 +1190,36 @@ There are no lines. One entry returns from one lot.
 
 #### 5. Step-by-Step Workflow
 1. Choose Supplier, then Against Bora Entry, then Lot.
-2. Enter bags or lbs and the Reason. Save.
+2. Enter bags or Pounds and the Reason. Save.
 
 ##### Walk-through [R]
-**Goal:** send 50 lbs of weft lot B-032 back.
+**Goal:** send 50 Pounds of weft lot B-032 back.
 
 **Before you start:** know the supplier, the Bora Entry it arrived on, the weight and why.
 
 1. Press **New**, set the date, choose the supplier.
 2. Choose the Bora Entry, then lot B-032.
-3. Type 50 in lbs Returned. The rate (300) and amount (15,000) are worked out.
+3. Type 50 in Pounds Returned. The rate (300) and amount (15,000) are worked out.
 4. Type the reason; add vehicle and driver for the challan.
 5. **Save**, then **Print challan**.
 
-After saving: Bana store −50 lbs; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
+After saving: Bana store −50 Pounds; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
 
 #### 6. Business Logic
-- Amount = lbs × rate per lb of the lot.
+- Amount = Pounds × rate per Pound of the lot.
 - Stock leaves Tana or Bana store by the lot's Use.
 - Ledger debit to the supplier; the amount is set against that Bora Entry's bill. What the bill cannot take remains
   a supplier advance, with a warning.
 - If this PC was not sent the yarn cost, a warning says the amount is worked out on the server.
 
-Runtime [R]: 50 lbs of B-032 → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: 50 Pounds of B-032 → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Calculations and Validations
 ##### Calculations
 | Value | Formula |
 |---|---|
-| lbs (when blank) | Bags × lbs/Bag of the lot |
-| Return Amount | lbs × rate per lb as billed |
+| Pounds (when blank) | Bags × Pounds/Bag of the lot |
+| Return Amount | Pounds × rate per Pound as billed |
 | Set against the bill | The smaller of Return Amount and the bill balance |
 
 ##### All checks (source: `YarnReturn.build`)
@@ -1243,7 +1258,7 @@ Permission `operations.purchase_return`.
 | `yarn_return` | Against Bora Entry | `entry_id` | - | Confirmed from source |
 | `yarn_return` | Lot | `lot_id` | - | Confirmed from source |
 | `yarn_return` | Bags Returned | `bags` | - | Confirmed from source |
-| `yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 | `yarn_return` | Driver | `driver_name` | - | Confirmed from source |
@@ -1268,12 +1283,12 @@ Gets lots and bills from Bora Entry. Gives to Yarn Stock, Party Ledger, Payables
 | User without cost rights | Amount is posted by the server, with a warning | [S] |
 
 #### 13. Testing Scenarios
-Return 50 lbs: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
+Return 50 Pounds: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
 rest is advance. Cancel: stock and balance restored.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Return 2 bags, lbs blank, 100 lbs/Bag | 200 lbs out |
+| 1 | Return 2 bags, Pounds blank, 100 Pounds/Bag | 200 Pounds out |
 | 2 | Choose a client's entry | Refused |
 | 3 | Return after full payment | Warning; advance |
 
@@ -1458,7 +1473,7 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 | Default | bags_weight |
 | Editable | No |
 | Options | — |
-| Formula | Bags × lbs per bag of the lot |
+| Formula | Bags × Pounds per bag of the lot |
 | Used in | — |
 | Database mapping | `document.data['lbs']`, doc_type `yarn_return` (Inferred) |
 
@@ -1481,14 +1496,14 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 
 |  |  |
 |---|---|
-| Purpose | Value of the yarn returned; we owe the supplier this much less |
+| Purpose | Value of the yarn returned; the payable to the supplier goes down by this much |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | lbs × rate per lb |
+| Formula | Pounds × rate per Pound |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -1575,12 +1590,12 @@ List on the left; form with yarn-lot grid on the right. A saved entry adds **Pri
 | Beam Length (m) | Manual | Above 0 | Yarn needed, expected cloth |
 | No. of Beams | Manual | Whole number above 0 | Closing the order |
 | Sizing Rate | Manual; blank = party default rate | 0 or more | Expected bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill method |
+| Rate Basis | Per beam (default) / Per Pound | | Bill method |
 | Job Work Order | Optional; taken from the lots if one | Open, same client | Job work |
 | Vehicle No, Driver | Manual | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, no repeats; same count, yarn type, owner | Stock |
 | Bags Sent | Line | 0 or more | Default weight |
-| Weight (lbs, part bags) | Line; blank = bags × lbs/Bag | Above 0, not above lot balance | Stock moved |
+| Weight (Pounds, part bags) | Line; blank = bags × Pounds/Bag | Above 0, not above lot balance | Stock moved |
 
 Calculated: Count, Yarn Type, Owner, Total Bags and other summary rows.
 
@@ -1611,14 +1626,14 @@ returns come back, they are taken from the first line first; the last line takes
 Choose Sizing Party and Quality, enter length, beams and rate, Add line per lot, Save, Print challan.
 
 ##### Walk-through [R]
-**Goal:** order 2 beams of 1,080 m, 4,788 ends, from 500 lbs of count 30 warp, at 20,000 per beam.
+**Goal:** order 2 beams of 1,080 m, 4,788 ends, from 500 Pounds of count 30 warp, at 20,000 per beam.
 
 **Before you start:** the Sizing Unit exists in Parties; the lot has stock; the quality exists.
 
 1. **New**; choose the sizing party and the quality (ends fill from it).
 2. Enter beam length 1080, beams 2, rate 20000, basis Per beam.
 3. **Add line**, choose lot T-031, type the weight 500.
-4. Read the figures: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+4. Read the figures: yarn needed 448.81 Pounds, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
 5. **Save**, then **Print challan** and send it with the yarn.
 
 After saving: Tana store −500, At sizing +500. No money is posted. The order shows as open in Sizing Output.
@@ -1626,10 +1641,10 @@ After saving: Tana store −500, At sizing +500. No money is posted. The order s
 #### 6. Business Logic
 - Yarn needed = yarn in one beam (ends, length, count) × beams. Spare = weight − needed. Short yarn warns.
 - Expected cloth = beam length reduced by the quality's tana crimp.
-- Expected bill = beams × rate, or lbs × rate.
+- Expected bill = beams × rate, or Pounds × rate.
 - Stock: Tana store −, At sizing +. No money is posted here.
 
-Runtime [R]: 500 lbs, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 Pounds, spare 51.19,
 expected cloth 1000 m, expected bill 40,000.
 
 #### 7. Calculations and Validations
@@ -1639,7 +1654,7 @@ expected cloth 1000 m, expected bill 40,000.
 | Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
 | Spare | Weight sent − Yarn needed |
 | Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
-| Expected bill | Rate × beams (per beam) or Rate × lbs sent (per lb) |
+| Expected bill | Rate × beams (per beam) or Rate × Pounds sent (per Pound) |
 
 ##### All checks (source: `SizingInput.build`, `_lots`, `_order`)
 | Check | Message |
@@ -1686,7 +1701,7 @@ entry. View `sizing_order` shows the order and its status. No bill or ledger row
 | `sizing_input` | Driver | `driver_name` | - | Confirmed from source |
 | `sizing_input` | Yarn Lot (line) | `lot_id` | `sizing_order.lot_id` | Confirmed from source |
 | `sizing_input` | Bags Sent (line) | `bags` | - | Confirmed from source |
-| `sizing_input` | Weight (lbs, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
+| `sizing_input` | Weight (Pounds, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets lots (Bora Entry, client yarn), Quality, Parties. Gives the open order to Sizing Output.
@@ -1710,7 +1725,7 @@ Gets lots (Bora Entry, client yarn), Quality, Parties. Gives the open order to S
 | Cancel after a receipt | Refused until the receipt is cancelled | [S] |
 
 #### 13. Testing Scenarios
-Send 500 lbs: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
+Send 500 Pounds: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
 yarn returns to Tana store.
 
 #### 14. Known Issues
@@ -1906,7 +1921,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 
 |  |  |
 |---|---|
-| Purpose | Sizing charge per beam or per lb |
+| Purpose | Sizing charge per beam or per Pound |
 | Input type | number |
 | Source | Needs Verification |
 | Required | Yes |
@@ -1921,13 +1936,13 @@ affects wastage, sizing bill, claims and Stock at sizing.
 
 |  |  |
 |---|---|
-| Purpose | Whether the rate is per beam or per lb |
+| Purpose | Whether the rate is per beam or per Pound |
 | Input type | choice |
 | Source | Needs Verification |
 | Required | Yes |
 | Default | per_beam |
 | Editable | Needs Verification |
-| Options | Per beam, Per lb |
+| Options | Per beam, Per Pound |
 | Formula | — |
 | Used in | — |
 | Database mapping | `document.data['rate_basis']`, doc_type `sizing_input` (Inferred) |
@@ -2026,7 +2041,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 
 |  |  |
 |---|---|
-| Purpose | Yarn bag, usually 100 lbs |
+| Purpose | Yarn bag, usually 100 Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -2041,7 +2056,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 
 |  |  |
 |---|---|
-| Purpose | Yarn sent, in lbs |
+| Purpose | Yarn sent, in Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Yes |
@@ -2108,7 +2123,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Rate × number of beams, or Rate × lbs sent |
+| Formula | Rate × number of beams, or Rate × Pounds sent |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -2172,7 +2187,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 |---|---|---|---|
 | Date | Manual; today | A date | Bill, stock |
 | Sizing Input | Dropdown of open orders | Not Closed | Party, rate, lots |
-| Returned Yarn (lbs) | Manual | 0 or more | Back to Tana store |
+| Returned Yarn (Pounds) | Manual | 0 or more | Back to Tana store |
 | Close Sizing Input? | Checkbox; set automatically when all beams are in | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Needs wastage (closing) | Debit Note |
 | Claim Amount | Manual; blank = yarn at lot cost | Above 0 | Debit Note |
@@ -2181,7 +2196,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 | Vehicle No | Manual | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number unused; ends and length above 0 | Beam stock |
 
-Calculated: Wastage (lbs), Wastage %, Expected Bill and other summary rows.
+Calculated: Wastage (Pounds), Wastage %, Expected Bill and other summary rows.
 
 ##### Fields that need care
 - **Close Sizing Input?** When ticked, whatever is not in a beam or returned becomes wastage, and no more receipts
@@ -2208,15 +2223,15 @@ Choose Sizing Input, add one line per beam received, enter returned yarn and the
 will come, Save.
 
 ##### Walk-through [R]
-**Goal:** receive both beams of the 500 lbs order, with 38 lbs of yarn returned.
+**Goal:** receive both beams of the 500 Pounds order, with 38 Pounds of yarn returned.
 
 1. **New**; choose the Sizing Input.
 2. **Add line** twice: beam number, ends, length, weight.
 3. Type 38 in Returned Yarn. The close box is on because 2 of 2 beams are in.
-4. Check wastage (13.19 lbs, 2.64%) and the bill (40,000).
+4. Check wastage (13.19 Pounds, 2.64%) and the bill (40,000).
 5. **Save**.
 
-After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lbs (sizing); the unit is owed 40,000.
+After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); the unit is owed 40,000.
 
 **Part receipt:** receive one beam now and leave the box off. No wastage is posted until the closing receipt.
 
@@ -2224,12 +2239,12 @@ After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lb
 - Yarn in a beam is calculated from ends, length and count; size pickup % from the typed weight.
 - Order closes when beams received reach No. of Beams, unless the box is set by hand.
 - Wastage (only on close) = sent − yarn in all beams − returned. Above `sizing_wastage_alert_pct` warns.
-- Bill: per beam = beams received × rate; per lb = lbs (beams + returned + wastage) × rate. A different bill warns.
+- Bill: per beam = beams received × rate; per Pound = Pounds (beams + returned + wastage) × rate. A different bill warns.
 - Warnings also for an order older than `sizing_open_alert_days`, and (switch `weaving_checks`) ends different from the
   quality or a beam much heavier than its yarn.
 - Stock: At sizing −, Beams ready +1 each, returned to Tana store, wastage to Waste (source sizing).
 
-Runtime [R]: 2 beams, 38 lbs returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 lbs (2.64%),
+Runtime [R]: 2 beams, 38 Pounds returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 Pounds (2.64%),
 ledger credit 40,000.
 
 #### 7. Calculations and Validations
@@ -2240,9 +2255,9 @@ ledger credit 40,000.
 | Size pickup % | (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
 | Wastage (on close) | Sent − yarn in all beams, this and earlier receipts − all returned |
 | Wastage % | Wastage ÷ Sent × 100 |
-| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per lb) |
+| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (blank) | Unreturned lbs × lot cost per lb |
+| Claim amount (blank) | Unreturned Pounds × lot cost per Pound |
 
 ##### All checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |
@@ -2278,7 +2293,7 @@ for old entries.
 |---|---|---|---|---|
 | `sizing_output` | Date | `date` | - | Confirmed from source |
 | `sizing_output` | Sizing Input | `input_id` | - | Confirmed from source |
-| `sizing_output` | Returned Yarn (lbs) | `returned` | - | Confirmed from source |
+| `sizing_output` | Returned Yarn (Pounds) | `returned` | - | Confirmed from source |
 | `sizing_output` | Close Sizing Input? | `close` | - | Confirmed from source |
 | `sizing_output` | Claim unreturned yarn | `claim_unreturned` | - | Confirmed from source |
 | `sizing_output` | Claim Amount | `claim_amount` | - | Confirmed from source |
@@ -2288,7 +2303,7 @@ for old entries.
 | `sizing_output` | Beam No (line) | `beam_no` | `beam.beam_no` | Confirmed from source |
 | `sizing_output` | Ends (line) | `ends` | `sizing_order.ends`, `beam.ends` | Confirmed from source |
 | `sizing_output` | Length (m) (line) | `length` | `beam.length` | Confirmed from source |
-| `sizing_output` | Weight (lbs) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
+| `sizing_output` | Weight (Pounds) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
 | `sizing_output` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` | Confirmed from source |
 | `sizing_output` | Pick-up % (line) | `pickup_pct` | - | Confirmed from source |
 
@@ -2463,7 +2478,7 @@ closing receipt locks earlier receipts of the same order.
 
 |  |  |
 |---|---|
-| Purpose | Yarn the sizing factory sent back, in lbs |
+| Purpose | Yarn the sizing factory sent back, in Pounds |
 | Input type | number |
 | Source | Needs Verification |
 | Required | Yes |
@@ -2530,7 +2545,7 @@ closing receipt locks earlier receipts of the same order.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Unreturned lbs × lot cost per lb |
+| Formula | Unreturned Pounds × lot cost per Pound |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -2620,7 +2635,7 @@ closing receipt locks earlier receipts of the same order.
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Rate × number of beams, or Rate × lbs charged |
+| Formula | Rate × number of beams, or Rate × Pounds charged |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -2703,7 +2718,7 @@ closing receipt locks earlier receipts of the same order.
 
 |  |  |
 |---|---|
-| Purpose | Weight of sized yarn on the beam, in lbs |
+| Purpose | Weight of sized yarn on the beam, in Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -2959,7 +2974,7 @@ closing receipt locks earlier receipts of the same order.
 
 |  |  |
 |---|---|
-| Purpose | Weight of sized yarn on the beam, in lbs |
+| Purpose | Weight of sized yarn on the beam, in Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -3120,7 +3135,7 @@ Full path from screen cell to table for the line fields: `Technical_Mapping.md` 
 | `direct_beam` | Ends (line) | `ends` | `beam.ends` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Length (m) (line) | `length` | `beam.length` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Count (line) | `count` | `beam.count` | Confirmed from source |
-| `direct_beam` | Weight (lbs) (line) | `weight` | `beam.weight` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
+| `direct_beam` | Weight (Pounds) (line) | `weight` | `beam.weight` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` (view); calculated, not typed | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Pick-up % (line) | `pickup_pct` | `document.data` only; calculated, not typed | UI and local DB: runtime-confirmed. Server: source only, not run |
 
@@ -3457,7 +3472,7 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 
 |  |  |
 |---|---|
-| Purpose | Weight of sized yarn on the beam, in lbs |
+| Purpose | Weight of sized yarn on the beam, in Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -3555,7 +3570,7 @@ List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Ba
 | Beam Finished | Yarn left on the beam | Waste, or Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason required; To Loom free |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Bana lot of the right count and owner |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Bana lot of the right count and owner |
 
 ##### Fields that need care
 - **Loom**: a double-beam loom takes two loads; then every later entry asks which **Beam**.
@@ -3582,23 +3597,23 @@ what happens to left yarn, OK.
 **Load:** New → choose a free loom → choose a Ready beam → check fitter and weavers → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish shown.
 
-**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 lbs of weft
+**Transfer:** open the load → Beam Transfer → To Loom → reason → Save. In the run, 1,047.6 m and 1.12 Pounds of weft
 moved.
 
 **Finish:** first doff the last than (or tick that it crosses) → open the load → **Beam Finished** → choose what
-happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 lbs to waste (beam end) and 10.14 lbs weft
+happens to the left yarn → OK. In the run: On loom −1,047.6 m, 217.67 Pounds to waste (beam end) and 10.14 Pounds weft
 waste.
 
 #### 6. Business Logic
 - Load: Beams ready −1, On loom + beam length. Fitter earning is posted when contract pay is on.
 - Expected Finish = date + cloth on beam ÷ expected meters per day.
 - Finish: refused while woven meters not doffed exceed `doffing_over_length_pct`, unless the last than crosses.
-  Beam end metres = length − cloth × (1 + crimp); its lbs go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
+  Beam end metres = length − cloth × (1 + crimp); its Pounds go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
   what the cloth needed becomes Waste; above `bana_wastage_alert_pct` warns.
 - Transfer: remaining meters and bana move to the new loom; cannot be dated before later entries of that beam.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 lbs bana moved. Finish (last than
-crosses) → On loom −1047.6, waste 217.67 lbs beam end and 10.14 lbs bana.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 Pounds bana moved. Finish (last than
+crosses) → On loom −1047.6, waste 217.67 Pounds beam end and 10.14 Pounds bana.
 
 #### 7. Calculations and Validations
 ##### Calculations
@@ -3608,7 +3623,7 @@ crosses) → On loom −1047.6, waste 217.67 lbs beam end and 10.14 lbs bana.
 | Expected Finish | Load date + cloth ÷ expected meters per day, rounded up |
 | Not doffed | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − cloth woven × (1 + crimp), not below 0 |
-| Beam end lbs | Beam yarn lbs in proportion to end meters (F-50) |
+| Beam end Pounds | Beam yarn Pounds in proportion to end meters (F-50) |
 
 ##### All checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -3661,7 +3676,7 @@ loom and On loom bana cleared, beam end to Waste or a new Tana lot, weft excess 
 | `bana_issue` | Loom | `loom_id` | - | Confirmed from source |
 | `bana_issue` | Beam (two-beam loom) | `beam_id` | - | Confirmed from source |
 | `bana_issue` | Bana Lot | `bana_lot_id` | `bana_issued.lot_id` | Confirmed from source |
-| `bana_issue` | Bana Issued (lbs) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
+| `bana_issue` | Bana Issued (Pounds) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets beams (Sizing Output, Direct Beam Receipt), looms, employees, Loom Status. Gives the running load to Daily
@@ -3681,7 +3696,7 @@ Production and Doffing.
 |---|---|---|
 | Double-beam loom | Two open loads; entries ask which beam | [S] |
 | Finish with undoffed cloth within the over-length tolerance | Allowed | [S] |
-| Reusable beam end of 0 lbs | No new lot | [S] |
+| Reusable beam end of 0 Pounds | No new lot | [S] |
 | Contract pay on but user may not see pay | Earning is left to the server | [S] |
 
 #### 13. Testing Scenarios
@@ -3909,15 +3924,15 @@ permission see only Entries.
 | Pick Counter | Optional, form only | Converts to meters when switch `pick_counter` is on |
 | Meters | Manual | Not above loom capacity for the shift |
 | Bana Lot | Dropdown | Bana lot with the beam's count and owner |
-| Bana Issued (lbs) / Bana lbs | Manual | Not above lot balance |
+| Bana Issued (Pounds) / Bana Pounds | Manual | Not above lot balance |
 | Stop Minutes / Stop Min | Manual | Not above shift length |
 | Stop Reason | List | Needed when stop minutes are entered |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculated | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculated | |
 
 ##### Fields that need care
 - **Shift** must be right: one entry per loom, date and shift.
 - **Meters** is cloth woven in this shift only, not a running total.
-- **Bana Issued (lbs)** is weft taken from the store to the loom now, with its **Bana Lot**.
+- **Bana Issued (Pounds)** is weft taken from the store to the loom now, with its **Bana Lot**.
 - **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
 
 #### 4. Buttons and Actions
@@ -3937,7 +3952,7 @@ meters are skipped. Each row is saved as its own entry; failed rows stay with th
 
 ##### Walk-through [R]
 1. Open Daily Production; set Date and Shift.
-2. For each loom type Meters (30), Bana (6 lbs), Stop Min (60) and the reason.
+2. For each loom type Meters (30), Bana (6 Pounds), Stop Min (60) and the reason.
 3. **Save shift**. Read any row that stayed and fix it.
 4. Result for that row: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
@@ -3948,7 +3963,7 @@ meters are skipped. Each row is saved as its own entry; failed rows stay with th
 - Warnings: more meters than the beam has left; (`weaving_checks`) stopped whole shift with meters, loom in Repair,
   weft yarn type differs, pick counter differs.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Calculations and Validations
 ##### Calculations
@@ -3959,7 +3974,7 @@ Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, r
 | Efficiency % | Meters ÷ Max meters × 100 |
 | Running efficiency % | Same, over shift minutes − stop minutes |
 | Tana used | Meters × (1 + tana crimp) |
-| Bana expected | Meters × bana lbs per meter of the quality |
+| Bana expected | Meters × bana Pounds per meter of the quality |
 | Picks | Meters × PPI (× 1.0936 when the pick rate is per yard) |
 
 ##### All checks (source: `Production.build`)
@@ -3999,7 +4014,7 @@ switch `daily_production`.
 | `production` | Pick Counter | `pick_counter` | - | Confirmed from source |
 | `production` | Meters | `meters` | `production_row.meters` | Confirmed from source |
 | `production` | Bana Lot | `bana_lot_id` | `production_row.bana_lot_id`, `bana_issued.lot_id` | Confirmed from source |
-| `production` | Bana Issued (lbs) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
+| `production` | Bana Issued (Pounds) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
 | `production` | Stop Minutes | `stop_min` | `production_row.stop_min` | Confirmed from source |
 | `production` | Stop Reason | `stop_reason` | `production_row.stop_reason` | Confirmed from source |
 
@@ -4260,7 +4275,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 
 |  |  |
 |---|---|
-| Purpose | Bana yarn given to the loom, in lbs |
+| Purpose | Bana yarn given to the loom, in Pounds |
 | Input type | number |
 | Source | Needs Verification |
 | Required | No |
@@ -4357,7 +4372,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Meters × bana lbs per meter |
+| Formula | Meters × bana Pounds per meter |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -4482,7 +4497,7 @@ Choose Loom, enter Meters and Grade, check the share split, Save, Print label.
 1. Choose the loom. 2. Type the measured meters (25). 3. Choose grade A. 4. Read the shares (Akram 100%). 5. Save and
 print the label.
 
-After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
+After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 Pounds.
 
 #### 6. Business Logic
 - Cloth goes to Grey cloth stock (than, quality, grade). Its bana leaves On loom bana.
@@ -4491,14 +4506,14 @@ After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
 - Warnings: doffed above Daily Production meters; GSM off by more than `gsm_alert_pct`; no weaver recorded.
 - Contract earnings are created from the split (contract pay on, rate card required).
 
-Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`.
+Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 Pounds, split `Akram 100%`.
 
 #### 7. Calculations and Validations
 ##### Calculations
 | Value | Formula |
 |---|---|
 | Measured GSM | Weight kg × 1000 ÷ (meters × width in inches × 0.0254) |
-| Bana leaving the loom | Meters of the current beam × bana lbs per meter |
+| Bana leaving the loom | Meters of the current beam × bana Pounds per meter |
 | Current beam meters | Meters − meters from previous beam |
 | Each share | By shift meters, equal, or typed percent (total 100) |
 
@@ -5271,7 +5286,7 @@ Order list with status; order form; on a saved order, **Return yarn to client**.
 | Processing by us allowed? | Checkbox | Blocks Process Issue when off |
 | Closed | Checkbox | Only when nothing is held |
 | Notes | Text | |
-| Return form: yarn lot, lbs, reason | | Lot of this order; lbs not above stock; reason required |
+| Return form: yarn lot, Pounds, reason | | Lot of this order; Pounds not above stock; reason required |
 
 ##### Fields that need care
 - **Conversion Rate** and **Basis** together decide the delivery bill. A per-pick rate multiplies by the quality's
@@ -5301,7 +5316,7 @@ Sales; return spare yarn; tick Closed.
 2. When the yarn arrives: Bora Entry with Owner = Client and this order.
 3. Size or receive beams, load, weave, doff: all stay the client's.
 4. Bill by Job Work Delivery (Sales).
-5. Return spare yarn: open the order, Return yarn to client, lot, lbs, reason (100 lbs gave CYR-001).
+5. Return spare yarn: open the order, Return yarn to client, lot, Pounds, reason (100 Pounds gave CYR-001).
 6. Tick **Closed** when nothing is held.
 
 #### 6. Business Logic
@@ -5309,7 +5324,7 @@ The order posts no stock or money itself. Status is Open, Partly delivered, Deli
 recorded, Client and Quality cannot change. The order may be edited while in use. Closing requires zero client yarn and
 zero undelivered cloth. A closed order accepts nothing more.
 
-Runtime [R]: order JW-001 (1000 m, 0.45); 500 lbs client yarn in without bill; close refused; 100 lbs returned
+Runtime [R]: order JW-001 (1000 m, 0.45); 500 Pounds client yarn in without bill; close refused; 100 Pounds returned
 (CYR-001, Tana store −100).
 
 #### 7. Calculations and Validations
@@ -5355,7 +5370,7 @@ Permission `operations.job_work_orders`; switch `job_work`.
 | `client_yarn_return` | Date | `date` | - | Confirmed from source |
 | `client_yarn_return` | Job Work Order | `order_id` | - | Confirmed from source |
 | `client_yarn_return` | Lot | `lot_id` | - | Confirmed from source |
-| `client_yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `client_yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `client_yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `client_yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 
@@ -8557,10 +8572,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |
-| F2 | Waste sold through Disposal is not in the "Sold lbs" column | "Sold lbs" shows 0 and "Received lbs" is too low by the sold quantity | [R][S] |
+| F2 | Waste sold through Disposal is not in the "Sold Pounds" column | "Sold Pounds" shows 0 and "Received Pounds" is too low by the sold quantity | [R][S] |
 | F3 | Opening yarn has no column in Yarn Stock | Balance is right, but the columns do not add up to it | [R][S] |
 | F4 | Thans that were processed, split or marked fent show status "Adjusted out" | The status misleads; the meters are right | [R][S] |
-| F5 | Where-Is shows a row with no quality and counts waste lbs under "Sold Awaiting Dispatch" | A total mixes lbs with meters and pieces | [R][U] |
+| F5 | Where-Is shows a row with no quality and counts waste Pounds under "Sold Awaiting Dispatch" | A total mixes Pounds with meters and pieces | [R][U] |
 | F6 | Opening Waste accepts Owner = Client but books the waste as Own | Client waste appears as ours | [R][S] |
 | F7 | Opening Stock has two tabs numbered "3." | Cosmetic | [U] |
 
@@ -8579,9 +8594,9 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F1 / PD-99 |
 | Module / submodule | Inventory / Stock Adjustment |
 | Description | Saving an edit of an old adjustment recalculates the difference against today's stock. |
-| Steps to reproduce | 1. Save an adjustment (system 275, counted 273). 2. Add 5 lbs to the lot by waste reuse. 3. Open the adjustment, change only the reason text, Save. |
+| Steps to reproduce | 1. Save an adjustment (system 275, counted 273). 2. Add 5 Pounds to the lot by waste reuse. 3. Open the adjustment, change only the reason text, Save. |
 | Expected behaviour | Only the wording changes; the difference stays -2. |
-| Actual behaviour | System becomes 280, difference -7, balance 273. The later 5 lbs are removed (they were removed again after the test). |
+| Actual behaviour | System becomes 280, difference -7, balance 273. The later 5 Pounds are removed (they were removed again after the test). |
 | Business impact | A harmless text correction can silently change stock. |
 | Data integrity impact | High: stock quantity changes without a new count. |
 | Potentially affected modules | All stock views, Sizing, Production, sales availability, Stock at Processors |
@@ -8590,14 +8605,14 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Verification status | Reproduced at runtime [R] |
 | Business decision required | Yes: should an edit keep the original system quantity, recalculate, or be blocked? |
 
-##### F2: waste sold through Disposal is missing from Sold lbs
+##### F2: waste sold through Disposal is missing from Sold Pounds
 
 | Item | Detail |
 |---|---|
 | Defect ID | F2 |
 | Module / submodule | Inventory / Waste (Waste Stock) |
-| Description | Waste sold with action Sell is not counted in the Sold lbs column. |
-| Steps to reproduce | 1. Have 13.19 lbs sizing waste. 2. Dispose 11 lbs by write off, reuse and give away. 3. Sell 1 lb with action Sell. 4. Open Waste Stock. |
+| Description | Waste sold with action Sell is not counted in the Sold Pounds column. |
+| Steps to reproduce | 1. Have 13.19 Pounds sizing waste. 2. Dispose 11 Pounds by write off, reuse and give away. 3. Sell 1 Pound with action Sell. 4. Open Waste Stock. |
 | Expected behaviour | Received 13.19, Sold 1.00, Disposed 11.00, Balance 1.19. |
 | Actual behaviour | Received 12.19, Sold 0.00, Disposed 11.00, Balance 1.19. |
 | Business impact | Waste sales and waste received are under-reported. |
@@ -8615,7 +8630,7 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F3 |
 | Module / submodule | Inventory / Yarn Stock |
 | Description | Yarn entered by Opening Stock is in the balance but in no movement column. |
-| Steps to reproduce | 1. Enter an opening yarn lot of 200 lbs. 2. Open Yarn Stock. |
+| Steps to reproduce | 1. Enter an opening yarn lot of 200 Pounds. 2. Open Yarn Stock. |
 | Expected behaviour | The columns add up to the balance. |
 | Actual behaviour | Received 0.00, Balance 200. |
 | Business impact | The row cannot be explained from its columns. |
@@ -8651,9 +8666,9 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Defect ID | F5 |
 | Module / submodule | Inventory / Cloth Stock (Where-Is) |
 | Description | Sold waste awaiting dispatch appears in the cloth table. |
-| Steps to reproduce | 1. Sell 1 lb of waste and do not make the gatepass. 2. Open Cloth Stock, Where-Is. |
+| Steps to reproduce | 1. Sell 1 Pound of waste and do not make the gatepass. 2. Open Cloth Stock, Where-Is. |
 | Expected behaviour | Only cloth quantities. |
-| Actual behaviour | A row with an empty quality; 1.00 (lbs) is added to Sold Awaiting Dispatch. |
+| Actual behaviour | A row with an empty quality; 1.00 (Pounds) is added to Sold Awaiting Dispatch. |
 | Business impact | The total cannot be read as cloth. |
 | Data integrity impact | No stored data is wrong; a total mixes units. |
 | Potentially affected modules | Where-Is view and exports |
@@ -8778,9 +8793,9 @@ is stuck (for example, much yarn at sizing, or much cloth at processors).
   cost is known. When some stock has no cost yet, the tile says **(yarn only)**. Read it as a minimum, not as the
   full value.
 
-**Practical example** [R]: before the test entries the screen showed Tana 38 lbs, Bana 295 lbs, 1 ready beam, grey
-cloth 500 m, waste 22.98 lbs. After the Inventory entries of this chapter set, including opening stock, it showed
-Tana 258 lbs, Bana 278 lbs, 2 ready beams, grey cloth 476 m, waste 27.98 lbs.
+**Practical example** [R]: before the test entries the screen showed Tana 38 Pounds, Bana 295 Pounds, 1 ready beam, grey
+cloth 500 m, waste 22.98 Pounds. After the Inventory entries of this chapter set, including opening stock, it showed
+Tana 258 Pounds, Bana 278 Pounds, 2 ready beams, grey cloth 476 m, waste 27.98 Pounds.
 
 **After saving:** nothing is saved.
 
@@ -8880,10 +8895,10 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
 1. Open **Inventory > Yarn Stock**. Each row is one lot.
 2. Narrow the list with **Owner**, **Lot**, **Count** (yarn count, for example 30) and **Up to**.
-3. Read the row from left to right: *Received lbs*, *Sent to Sizing*, *Returned* (came back from sizing),
+3. Read the row from left to right: *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
    *Issued to Looms*, *Purchase Return* (given back to the supplier or client), *Use Change* (moved between Tana
-   and Bana), *Adjusted* (count corrections), *Balance lbs*.
-4. Users with cost rights also see *Rate per lb* and *Value* = balance × rate.
+   and Bana), *Adjusted* (count corrections), *Balance Pounds*.
+4. Users with cost rights also see *Rate per Pound* and *Value* = balance × rate.
 5. *Days in Stock* counts from the lot's date to today.
 6. Click a row to open the lot's Detail View.
 7. **Search**, **Columns**, **Excel**, **PDF** and **Print** work on the list shown; they change no data.
@@ -8891,7 +8906,7 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 **Calculation** [S]: Balance = the sum of all movements of the lot in the Tana and Bana stores. Yarn that is at
 sizing is not in this balance.
 
-**Practical example** [R]: lot T-031 received 500 lbs, sent 500 to sizing, got 38 back: balance 38. Lot B-032
+**Practical example** [R]: lot T-031 received 500 Pounds, sent 500 to sizing, got 38 back: balance 38. Lot B-032
 received 500, issued 205 to looms: balance 295.
 
 **Saved data and later use:** the screen saves nothing. Sizing Input, Daily Production and Bana Issue take from
@@ -8906,8 +8921,8 @@ beam-finished and doffing returns, and waste reused into the lot.
 #### 7. Calculations and Validations
 | Value or check | Rule |
 |---|---|
-| Balance lbs | Sum of the lot's movements in Tana and Bana stores |
-| Value | Balance × rate per lb (cost rights only) |
+| Balance Pounds | Sum of the lot's movements in Tana and Bana stores |
+| Value | Balance × rate per Pound (cost rights only) |
 | Days in Stock | Today − lot date |
 
 #### 8. Data Flow
@@ -8944,7 +8959,7 @@ Read only, so no validation errors.
 and Balance 200. The same code has no column for yarn sold (source type `sale`) [S]; a yarn sale was not run here
 [NV].
 
-**Also [S]:** waste reused into a lot is counted under *Received lbs*. Lot B-032 showed 505 after 5 lbs of waste
+**Also [S]:** waste reused into a lot is counted under *Received Pounds*. Lot B-032 showed 505 after 5 Pounds of waste
 were reused into it [R].
 
 #### 15. Change-Impact Analysis
@@ -9062,7 +9077,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs received into this lot |
+| Purpose | Pounds received into this lot |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9077,7 +9092,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs sent to sizing |
+| Purpose | Pounds sent to sizing |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9092,7 +9107,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs sizing sent back |
+| Purpose | Pounds sizing sent back |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9107,7 +9122,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs given to looms |
+| Purpose | Pounds given to looms |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9122,7 +9137,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Yarn returned to the supplier or client, lbs |
+| Purpose | Yarn returned to the supplier or client, Pounds |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9137,7 +9152,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs moved between Tana and Bana |
+| Purpose | Pounds moved between Tana and Bana |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9167,7 +9182,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Lbs now in stock |
+| Purpose | Pounds now in stock |
 | Input type | Calc |
 | Source | Calculated |
 | Required | Needs Verification |
@@ -9182,7 +9197,7 @@ were reused into it [R].
 
 |  |  |
 |---|---|
-| Purpose | Cost of one lb of this lot |
+| Purpose | Cost of one Pound of this lot |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -9204,7 +9219,7 @@ were reused into it [R].
 | Default | — |
 | Editable | No |
 | Options | Needs Verification |
-| Formula | Balance lbs × rate per lb |
+| Formula | Balance Pounds × rate per Pound |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -9612,8 +9627,8 @@ Read only. With the Processing feature off, the Printed, Packed and Fents tabs a
 marked as fent (TH-0008) all show status **Adjusted out**. No adjustment was made to them. The status code only
 looks for sale, delivery and adjustment movements and uses "Adjusted out" when it finds none.
 
-**F5 [R][U]:** after 1 lb of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
-quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in lbs inside a cloth table.
+**F5 [R][U]:** after 1 Pound of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
+quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Pounds inside a cloth table.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -10141,10 +10156,10 @@ it: sold, used again, given away, returned to the client, or written off.
 | Date | Manual | |
 | Waste Type | Dropdown | Required |
 | Owner | Dropdown | Default Own |
-| Quantity (lbs) | Manual | Greater than 0, not above stock |
+| Quantity (Pounds) | Manual | Greater than 0, not above stock |
 | Action | Dropdown | Default Write off |
 | Receiver or Buyer | Dropdown | Required for Sell, Give away, Return to client (set from the owner) |
-| Rate per lb (Sell) | Manual | Required and above 0 for Sell |
+| Rate per Pound (Sell) | Manual | Required and above 0 for Sell |
 | Reuse into Lot | Dropdown | Required for Reuse; own Bana lot |
 | Reason | Manual | Required for Give away and Write off |
 | Notes | Manual | Optional |
@@ -10158,7 +10173,7 @@ than cuts, Opening Stock. You do not type waste in on this screen.
 
 **A. Check the waste (tab Waste Stock)**
 Six rows, one per source: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag. Columns:
-*Received lbs*, *Sold lbs*, *Disposed lbs*, *Adjusted*, *Balance lbs*. Filters: Owner, Up to. Double click a row to
+*Received Pounds*, *Sold Pounds*, *Disposed Pounds*, *Adjusted*, *Balance Pounds*. Filters: Owner, Up to. Double click a row to
 see waste movements (all sources) [S].
 
 **B. Dispose of waste (tab Disposal)**
@@ -10170,13 +10185,13 @@ see waste movements (all sources) [S].
 1. **Date** — the day the waste left. Starts as today.
 2. **Waste Type** — one of the six sources. Required, because each source has its own balance.
 3. **Owner** — Own, or a client. A client's waste is not ours: it can only be returned or written off.
-4. **Quantity (lbs)** — not more than that owner's stock of that type.
+4. **Quantity (Pounds)** — not more than that owner's stock of that type.
 5. **Action** — decides what else is asked:
 
 | Action | Also needed | What happens on Save |
 |---|---|---|
 | Write off | Reason | Waste goes down. Nothing else |
-| Sell | Receiver or Buyer, Rate per lb | An **Other Sale** is made with this entry; it moves the stock and raises the bill |
+| Sell | Receiver or Buyer, Rate per Pound | An **Other Sale** is made with this entry; it moves the stock and raises the bill |
 | Reuse | Reuse into Lot (an own Bana lot) | Waste goes down; the Bana lot goes up by the same weight |
 | Give away | Receiver or Buyer, Reason | Waste goes down |
 | Return to client | Owner = that client | Client waste goes down; the client is the receiver |
@@ -10191,15 +10206,15 @@ see waste movements (all sources) [S].
 first, so each keeps the lot or beam it came from [S]. A sale also writes the Other Sale, its bill and the party
 ledger; the cloth-side "Sold awaiting dispatch" holds the weight until a Dispatch Gatepass.
 
-**Practical examples** [R] (13.19 lbs of sizing waste in stock):
-- Write off 5 lbs, reason "Spoiled" → WD-001, waste −5.
-- Reuse 5 lbs into lot B-032 → WD-002, waste −5, Bana store +5.
-- Sell 1 lb at 40 → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
-- Give away 1 lb, "Charity" → WD-004, waste −1.
+**Practical examples** [R] (13.19 Pounds of sizing waste in stock):
+- Write off 5 Pounds, reason "Spoiled" → WD-001, waste −5.
+- Reuse 5 Pounds into lot B-032 → WD-002, waste −5, Bana store +5.
+- Sell 1 Pound at 40 → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
+- Give away 1 Pound, "Charity" → WD-004, waste −1.
 
 **Cancel** [R]: cancelling the reuse entry and the sale entry was accepted; cancel reverses the movements.
 
-**Exceptions** [R]: more than in stock: *"lbs: only 13.19 lbs of this waste are in stock"*. Write off without a
+**Exceptions** [R]: more than in stock: *"Pounds: only 13.19 Pounds of this waste are in stock"*. Write off without a
 reason: *"disposal_reason: required"*.
 
 **When Waste tracking is off** (Feature Control): new waste is written off at once by the entry that made it [S].
@@ -10213,7 +10228,7 @@ The **Waste Sale** entry of the older version is switched off (*"Waste Sale is s
 |---|---|
 | Balance per source and owner | Sum of waste movements |
 | Order of consumption | Oldest waste of the type first |
-| Sale amount | lbs × rate per lb |
+| Sale amount | Pounds × rate per Pound |
 | Quantity check | `lbs: only <n> lbs of this waste are in stock` |
 
 #### 8. Data Flow
@@ -10234,10 +10249,10 @@ Screen form → `DocumentService.save` (permission, switch, locks) → the type'
 | `waste_disposal` | Date | `date` | - | Confirmed from source |
 | `waste_disposal` | Waste Type | `waste_source` | - | Confirmed from source |
 | `waste_disposal` | Owner | `owner` | - | Confirmed from source |
-| `waste_disposal` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `waste_disposal` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `waste_disposal` | Action | `action` | - | Confirmed from source |
 | `waste_disposal` | Receiver or Buyer | `party_id` | - | Confirmed from source |
-| `waste_disposal` | Rate per lb (Sell) | `rate` | - | Confirmed from source |
+| `waste_disposal` | Rate per Pound (Sell) | `rate` | - | Confirmed from source |
 | `waste_disposal` | Reuse into Lot | `reuse_lot_id` | - | Confirmed from source |
 | `waste_disposal` | Reason | `disposal_reason` | - | Confirmed from source |
 | `waste_disposal` | Notes | `notes` | - | Confirmed from source |
@@ -10249,7 +10264,7 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 #### 11. Error Handling
 | Message | Cause |
 |---|---|
-| only … lbs of this waste are in stock | Weight above the balance of that type and owner |
+| only … Pounds of this waste are in stock | Weight above the balance of that type and owner |
 | disposal_reason: required | Write off or Give away without reason |
 | a client's waste can only be returned or written off | Sell, Reuse or Give away with a client owner |
 | choose whose waste goes back | Return to client with owner Own |
@@ -10259,22 +10274,22 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold lbs (F2) | [R] |
+| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F2 [R][S]:** waste sold through Sell is not counted in *Sold lbs*, which counts only the old Waste Sale entry.
-After selling 1 lb, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
+**F2 [R][S]:** waste sold through Sell is not counted in *Sold Pounds*, which counts only the old Waste Sale entry.
+After selling 1 Pound, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
 balance is right; the first two columns are not.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
 |---|---|
 | A new waste source | Six rows of Waste Stock, form list, adjustment list (three types today) |
-| Sell path | Other Sales, bills, gatepass, Sold lbs column |
+| Sell path | Other Sales, bills, gatepass, Sold Pounds column |
 
 #### 16. Verification Status
 **Needs Verification [NV]. Not yet checked:** Client waste return at runtime; server upload of a Sell entry; credit-limit message; printing.
@@ -10481,7 +10496,7 @@ balance is right; the first two columns are not.
 
 |  |  |
 |---|---|
-| Purpose | Price per lb when the waste is sold |
+| Purpose | Price per Pound when the waste is sold |
 | Input type | number |
 | Source | Needs Verification |
 | Required | No |
@@ -10919,7 +10934,7 @@ entry moves the weight between the two stores and keeps the lot's identity and o
 | Date | Manual | |
 | Lot | Dropdown | Required |
 | Move to | Dropdown | Default Tana store |
-| Quantity (lbs) | Manual | Above 0, not above the "from" store |
+| Quantity (Pounds) | Manual | Above 0, not above the "from" store |
 | Reason | Manual | Required |
 
 #### 4. Buttons and Actions
@@ -10933,7 +10948,7 @@ Save, New, Cancel entry, list tools [U].
 1. **Date.**
 2. **Lot** — choose the lot.
 3. **Move to** — Tana store or Bana store. The "from" store is the other one, so it is not asked.
-4. **Quantity (lbs)** — not more than the lot has in the "from" store.
+4. **Quantity (Pounds)** — not more than the lot has in the "from" store.
 5. **Reason** — required, because warp and weft yarn are not always interchangeable.
 6. **Save.**
 
@@ -10941,11 +10956,11 @@ Save, New, Cancel entry, list tools [U].
 chosen wherever the new store's lots are used (for example, a Bana lot moved to Tana can be sent to sizing) [S].
 The *Use Change* column of Yarn Stock shows the net effect on the two stores together.
 
-**Practical example** [R]: move 20 lbs of B-032 to Tana, "Short of warp" → Bana store −20, Tana store +20.
+**Practical example** [R]: move 20 Pounds of B-032 to Tana, "Short of warp" → Bana store −20, Tana store +20.
 
 **Exceptions** [R]
 - *"change_reason: required"*
-- *"lbs: only 295.00 lbs of this lot are in the Bana store"*
+- *"Pounds: only 295.00 Pounds of this lot are in the Bana store"*
 
 **Edit or cancel:** open the entry; give a reason; Save, or Cancel entry. Cancel of an unused move was accepted
 [R]. When the moved yarn was already used, the app is expected to refuse [NV].
@@ -10981,7 +10996,7 @@ Screen form → `DocumentService.save` (permission, switch, locks) → the type'
 | `use_change` | Date | `date` | - | Confirmed from source |
 | `use_change` | Lot | `lot_id` | - | Confirmed from source |
 | `use_change` | Move to | `to_use` | - | Confirmed from source |
-| `use_change` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `use_change` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `use_change` | Reason | `change_reason` | - | Confirmed from source |
 
 #### 10. Module Dependencies
@@ -11246,8 +11261,8 @@ bill or ledger entry is made [S].
 
 **Edit: read this first (F1).** Opening a saved adjustment shows System Quantity and Difference calculated against
 **today's** stock, not the values saved. Saving the edit posts the new difference. Example [R]: ADJ-001 was saved
-with difference −2. Later 5 lbs were reused into the lot. Editing only the wording of the reason saved
-system 280, difference −7, and the balance went to 273: the later 5 lbs were removed by the edit. To correct an old
+with difference −2. Later 5 Pounds were reused into the lot. Editing only the wording of the reason saved
+system 280, difference −7, and the balance went to 273: the later 5 Pounds were removed by the edit. To correct an old
 count, make a **new** adjustment instead of editing.
 
 **Cancel** reverses the adjustment; accepted at runtime [R].
@@ -11617,7 +11632,7 @@ that later entries can take from them. Only the Owner does this.
 #### 3. Field-by-Field Explanation
 | Tab | Header | Line columns |
 |---|---|---|
-| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Lbs, Cost / lb |
+| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Pounds, Cost / Pound |
 | Beams | Date, Owner, Client, Quality | Beam No, Ends, Meters Left, Weight, Count |
 | Grey Cloth | Date, Owner, Client, Quality | Than No, Meters, Grade, Cost / m |
 | Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |
@@ -11636,7 +11651,7 @@ and costs. Add the clients, parties and qualities in Masters first.
 entry, numbered OPN-001 and so on.
 
 **1. Yarn** — press **Add line** for each lot: *Lot No* (new, not used before), *Yarn Type*, *Count*,
-*Tana / Bana*, *Lbs*, *Cost / lb* (0 if unknown). Save: each lot is created and its weight enters its store.
+*Tana / Bana*, *Pounds*, *Cost / Pound* (0 if unknown). Save: each lot is created and its weight enters its store.
 
 **2. Beams** — choose **Quality** once, then one line per beam: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: each beam is Ready. A beam already on a loom is entered here and then loaded by Beam Loading.
@@ -11647,7 +11662,7 @@ entry, numbered OPN-001 and so on.
 (meters, or pieces for packed), *Colour Way*, *Grade* (fents are always "Fent"), *Cost / Unit*. For packed goods,
 **Piece Length (m)** lets the pieces be unpacked later.
 
-**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) and **Quantity (lbs)**. No lines.
+**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) and **Quantity (Pounds)**. No lines.
 
 **5, 6, 7** — these tabs only explain where to type money openings: on the party, on the cash or bank account, on
 the employee. Open bills are entered with their own dates in Finance.
@@ -11655,8 +11670,8 @@ the employee. Open bills are entered with their own dates in Finance.
 **When you finish:** switch **opening stock closed** on in Settings. It also closes by itself once a month is
 locked [S].
 
-**Practical examples** [R]: yarn OP-T1 200 lbs Tana at 300 → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1
-80 m → OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 lbs → OPN-005.
+**Practical examples** [R]: yarn OP-T1 200 Pounds Tana at 300 → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1
+80 m → OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 Pounds → OPN-005.
 
 **Exceptions** [R]
 - *"lines: add at least one line"*
@@ -11708,8 +11723,8 @@ Full path from screen cell to table for the line fields: `Technical_Mapping.md` 
 | `opening_yarn` | Yarn Type (line) | `yarn_type` | `yarn_lot.yarn_type` | Confirmed from source |
 | `opening_yarn` | Count (line) | `count` | `yarn_lot.count` | Confirmed from source |
 | `opening_yarn` | Tana / Bana (line) | `use` | `yarn_lot.use` | Confirmed from source |
-| `opening_yarn` | Lbs (line) | `total_lbs` | `yarn_lot.total_lbs` | Confirmed from source |
-| `opening_yarn` | Cost / lb (line) | `cost_per_lb` | `yarn_lot.cost_per_lb` | Confirmed from source |
+| `opening_yarn` | Pounds (line) | `total_lbs` | `yarn_lot.total_lbs` | Confirmed from source |
+| `opening_yarn` | Cost / Pound (line) | `cost_per_lb` | `yarn_lot.cost_per_lb` | Confirmed from source |
 | `opening_beams` | Date | `date` | - | Confirmed from source |
 | `opening_beams` | Owner | `owner` | `beam.owner` | Confirmed from source |
 | `opening_beams` | Client | `party_id` | - | Confirmed from source |
@@ -11742,7 +11757,7 @@ Full path from screen cell to table for the line fields: `Technical_Mapping.md` 
 | `opening_waste` | Owner | `owner` | - | Confirmed from source |
 | `opening_waste` | Client | `party_id` | - | Confirmed from source |
 | `opening_waste` | Waste Source | `waste_source` | - | Confirmed from source |
-| `opening_waste` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `opening_waste` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 
 #### 10. Module Dependencies
 Masters (quality, parties), Month Lock, Settings. An opening entry that has been used cannot be cancelled [NV].
@@ -11998,7 +12013,7 @@ See section 5.
 
 |  |  |
 |---|---|
-| Purpose | Cost of one lb |
+| Purpose | Cost of one Pound |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -12849,7 +12864,7 @@ Row click or Enter opens the source entry. Search, Columns, Excel, PDF, Print ac
 an export contains all filtered rows is [NV].
 
 #### 5. Step-by-Step Workflow
-**What you are trying to do:** explain a balance ("why is this lot 2 lbs short?").
+**What you are trying to do:** explain a balance ("why is this lot 2 Pounds short?").
 
 **Before you start:** know the lot, quality or date period.
 
@@ -13371,7 +13386,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What the buyer owes |
+| Purpose | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -14192,7 +14207,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What the buyer owes |
+| Purpose | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -14872,7 +14887,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What the buyer owes |
+| Purpose | Receivable from the buyer |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -15055,9 +15070,9 @@ its identifier).
 
 **Navigation path:** Finance → Payables · **Status:** Technical Verification Pending
 
-#### Tab: What We Owe
+#### Tab: Payables
 
-![Payables What We Owe](screenshots/finance_payables_0.png)
+![Payables Payables](screenshots/finance_payables_0.png)
 
 | No | Screen |
 |---|---|
@@ -15083,7 +15098,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | We owe / they owe |
+| Purpose | Payable / receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -15428,7 +15443,102 @@ its identifier).
 | Used in | — |
 | Database mapping | Needs Verification |
 
-### 8.2 Make Payment
+### 8.2 Payment Invoices
+
+**Navigation path:** Finance → Payment Invoices · **Status:** In Progress
+
+**Switch:** Feature Control → Payment authorization. It is off by default. While it is off this screen is hidden and payments are saved as before.
+
+**Purpose:** no money leaves the company without an authorization. This covers salaries, advances, reimbursements, supplier, contractor, sizing, processing, packing, job work and transport payments, expenses paid from an account, and customer refunds. Money received is not affected.
+
+**Steps**
+
+1. Click **New**. Enter the date, recipient type, recipient, category, amount, purpose and payment method.
+2. Click **Save**. The status is **Pending Verification**. **Save as draft** keeps it with you instead.
+3. For the owner's signature: click **Print**, get the paper signed, then **Attach signed copy** and confirm submission. The status becomes **Awaiting Approval**.
+4. An approver decides on the Payment Approval screen. A Manager or the Owner can also approve without a signed paper.
+5. After **Approved**, record the money on the usual screen (Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Final Settlement or Sales Return). The amount and recipient must match. The invoice then shows **Paid**.
+
+**Statuses:** Draft, Pending Verification, Awaiting Signed Invoice, Awaiting Approval, Approved, Rejected, Paid, Cancelled.
+
+**Rules**
+
+- An invoice can be edited only before it is printed or decided. To change an approved one, cancel it and make a new one.
+- Uploading a photo approves nothing.
+- Creating, printing and uploading work offline. Approval needs internet.
+- A second open invoice for the same recipient, amount and category asks you to confirm.
+
+| Category | Paid with |
+| --- | --- |
+| Supplier payment, Contractor payment, Other | Make Payment |
+| Advance | Advances and Loans |
+| Salary | Pay Worker or Final Settlement |
+| Expense, Reimbursement | Daily Expenses, paid from an account |
+| Refund | Sales Return with a refund |
+
+![Payment Invoices ](screenshots/finance_payment_invoices_0.png)
+
+| No | Screen |
+|---|---|
+| 1 | View signed copy |
+| 2 | New |
+| 3 | Edit |
+| 4 | Print |
+| 5 | Attach signed copy |
+| 6 | Cancel invoice |
+
+#### Buttons and actions
+
+| Action | What it does | Changes data |
+|---|---|---|
+| Attach signed copy | Attaches the photo or scan of the signed invoice and submits it. | Changes |
+| Cancel invoice | Cancels a payment invoice that is not paid. A reason is needed. | Changes |
+| Edit | Changes the selected invoice before it is printed or decided. | Changes |
+| New | Clears the form for a new entry. Unsaved typing is lost. | No |
+| Print | Prints the list. | No |
+| View signed copy | Opens the uploaded signed invoice. | No |
+
+### 8.3 Payment Approval
+
+**Navigation path:** Finance → Payment Approval · **Status:** In Progress
+
+**Switch:** Feature Control → Payment authorization. **Right:** Payment Approval (Owner by default; the Owner can give it to other roles).
+
+The list opens on the entries **Waiting for a decision**. Decisions need internet.
+
+| Action | What it does |
+| --- | --- |
+| View signed copy | Opens the uploaded signed invoice. |
+| Approve signed invoice | Approves as **Owner Signature**. Open the signed copy first. |
+| Approve Payment | Approves as **Direct Digital Approval**. No picture is needed. |
+| Reject | Needs a reason. |
+| Request new copy | Needs a reason. The invoice waits for a clearer picture. |
+
+- An accountant, or a role copied from Accountant, cannot use Approve Payment or decide their own entry.
+- Approval is not payment: the money is recorded afterwards.
+- The invoice keeps who did what and when.
+
+![Payment Approval ](screenshots/finance_payment_approval_0.png)
+
+| No | Screen |
+|---|---|
+| 1 | View signed copy |
+| 2 | Approve signed invoice |
+| 3 | Approve Payment |
+| 4 | Reject |
+| 5 | Request new copy |
+
+#### Buttons and actions
+
+| Action | What it does | Changes data |
+|---|---|---|
+| Approve Payment | Approves without a signed paper (Direct Digital Approval), after a confirmation. | Changes |
+| Approve signed invoice | Approves after the signed copy was opened (Owner Signature). | Changes |
+| Reject | Refuses the request. A reason is needed. | Changes |
+| Request new copy | Sends the invoice back for a clearer signed copy. A reason is needed. | Changes |
+| View signed copy | Opens the uploaded signed invoice. | No |
+
+### 8.4 Make Payment
 
 **Navigation path:** Finance → Make Payment · **Status:** Technical Verification Pending
 
@@ -15679,7 +15789,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | We owe / they owe |
+| Purpose | Payable / receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -15720,13 +15830,13 @@ its identifier).
 | Used in | — |
 | Database mapping | `document.data` lines `balance` (Inferred) |
 
-### 8.3 Receivables
+### 8.5 Receivables
 
 **Navigation path:** Finance → Receivables · **Status:** Technical Verification Pending
 
-#### Tab: What They Owe
+#### Tab: Receivables
 
-![Receivables What They Owe](screenshots/finance_receivables_0.png)
+![Receivables Receivables](screenshots/finance_receivables_0.png)
 
 | No | Screen |
 |---|---|
@@ -15887,7 +15997,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Most the party may owe |
+| Purpose | Highest receivable allowed |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -15913,7 +16023,7 @@ its identifier).
 | Used in | — |
 | Database mapping | Needs Verification |
 
-### 8.4 Receive Payment
+### 8.6 Receive Payment
 
 **Navigation path:** Finance → Receive Payment · **Status:** Technical Verification Pending
 
@@ -16221,7 +16331,7 @@ its identifier).
 | Used in | — |
 | Database mapping | `document.data` lines `balance` (Inferred) |
 
-### 8.5 Party Ledger
+### 8.7 Party Ledger
 
 **Navigation path:** Finance → Party Ledger · **Status:** Technical Verification Pending
 
@@ -16311,7 +16421,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | They owe more, or we paid |
+| Purpose | Receivable goes up, or we paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -16326,7 +16436,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | We owe more, or they paid |
+| Purpose | Payable goes up, or they paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -16356,7 +16466,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Who owes whom |
+| Purpose | Receivable or payable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -16477,7 +16587,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Debit raises what they owe, credit lowers it |
+| Purpose | Debit raises the receivable, credit lowers it |
 | Input type | choice |
 | Source | Needs Verification |
 | Required | Yes |
@@ -16518,7 +16628,7 @@ its identifier).
 | Used in | — |
 | Database mapping | `document.data['entry_reason']`, doc_type `ledger_entry` (Inferred) |
 
-### 8.6 Cheque Register
+### 8.8 Cheque Register
 
 **Navigation path:** Finance → Cheque Register · **Status:** Technical Verification Pending
 
@@ -16891,7 +17001,7 @@ its identifier).
 | Used in | — |
 | Database mapping | Needs Verification |
 
-### 8.7 Cash and Bank Book
+### 8.9 Cash and Bank Book
 
 **Navigation path:** Finance → Cash and Bank Book · **Status:** Technical Verification Pending
 
@@ -17231,7 +17341,7 @@ its identifier).
 | Used in | — |
 | Database mapping | Needs Verification |
 
-### 8.8 Daily Expenses
+### 8.10 Daily Expenses
 
 **Navigation path:** Finance → Daily Expenses · **Status:** Technical Verification Pending
 
@@ -17423,7 +17533,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Party owed when on credit |
+| Purpose | Party the amount is payable to, when on credit |
 | Input type | ref |
 | Source | Needs Verification (list: parties) |
 | Required | No |
@@ -17479,7 +17589,7 @@ its identifier).
 | Used in | — |
 | Database mapping | `document.data['loom_id']`, doc_type `expense` (Inferred) |
 
-### 8.9 Monthly Cost Sheet
+### 8.11 Monthly Cost Sheet
 
 **Navigation path:** Finance → Monthly Cost Sheet · **Status:** Technical Verification Pending
 
@@ -17883,7 +17993,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Wages owed (+) or advance outstanding (-) on go-live day |
+| Purpose | Wages payable (+) or advance receivable (-) on go-live day |
 | Input type | signed |
 | Source | Needs Verification |
 | Required | No |
@@ -17943,7 +18053,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What we owe the worker now; below zero means the worker owes us |
+| Purpose | Payable to the worker now; below zero is receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -18737,7 +18847,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Still owed by the worker |
+| Purpose | Still receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -18906,7 +19016,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Worker who owed it |
+| Purpose | Worker it was receivable from |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -19241,7 +19351,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Advances and loans still owed |
+| Purpose | Advances and loans still receivable |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
@@ -19518,7 +19628,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Still owed from before, less anything already paid |
+| Purpose | Payable from before, less anything already paid |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -19533,7 +19643,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Advances and loans still owed |
+| Purpose | Advances and loans still receivable |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
@@ -19578,7 +19688,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What the worker is owed after deductions |
+| Purpose | Payable to the worker after deductions |
 | Input type | Calc |
 | Source | Calculated |
 | Required | No |
@@ -19840,7 +19950,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Money handed over. Blank = the whole net payable. Less: the rest stays owed. More: kept as advance |
+| Purpose | Money handed over. Blank = the whole net payable. Less: the rest stays payable. More: kept as advance |
 | Input type | number |
 | Source | Needs Verification |
 | Required | No |
@@ -19900,7 +20010,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | What we owe the worker now; nothing if they owe us |
+| Purpose | Payable to the worker now; nothing if receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -19945,7 +20055,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Worker's balance after this payment; minus = the worker owes us |
+| Purpose | Worker's balance after this payment; minus = receivable from the worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -20091,7 +20201,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Who owes whom |
+| Purpose | Receivable or payable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -20304,7 +20414,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Amount owed when the party was added |
+| Purpose | Receivable or payable when the party was added |
 | Input type | number |
 | Source | Needs Verification |
 | Required | No |
@@ -20319,13 +20429,13 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Whether they owe us or we owe them |
+| Purpose | Receivable or payable |
 | Input type | choice |
 | Source | Needs Verification |
 | Required | No |
 | Default | — |
 | Editable | Needs Verification |
-| Options | They owe us, We owe them |
+| Options | Receivable, Payable |
 | Formula | — |
 | Used in | — |
 | Database mapping | `party.opening_side` |
@@ -20364,7 +20474,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Most a party may owe; days to pay |
+| Purpose | Highest receivable or payable; days to pay |
 | Input type | number |
 | Source | Needs Verification |
 | Required | No |
@@ -20379,7 +20489,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Most a party may owe; days to pay |
+| Purpose | Highest receivable or payable; days to pay |
 | Input type | int |
 | Source | Needs Verification |
 | Required | No |
@@ -20603,9 +20713,6 @@ its identifier).
 | 23 | rate_packed |
 | 24 | conversion_rate |
 | 25 | total_ends |
-| 26 | reed_width |
-| 27 | tana_lbs_m |
-| 28 | bana_lbs_m |
 
 #### Buttons and actions
 
@@ -21006,7 +21113,7 @@ its identifier).
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | (Tana + Bana lbs/m) × (1 + Wastage) |
+| Formula | (Tana + Bana Pounds/m) × (1 + Wastage) |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -21036,7 +21143,7 @@ its identifier).
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | (Tana + Bana lbs/m) × 453.59 ÷ (Width × 0.0254) |
+| Formula | (Tana + Bana Pounds/m) × 453.59 ÷ (Width × 0.0254) |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -22419,24 +22526,16 @@ its identifier).
 | 26 | Check |
 | 27 | Turn off |
 | 28 | Check |
-| 29 | Turn off |
+| 29 | Turn on |
 | 30 | Check |
-| 31 | Turn off |
+| 31 | Turn on |
 | 32 | Check |
-| 33 | Turn off |
+| 33 | Turn on |
 | 34 | Check |
 | 35 | Turn on |
 | 36 | Check |
 | 37 | Turn on |
 | 38 | Check |
-| 39 | Turn on |
-| 40 | Check |
-| 41 | Turn on |
-| 42 | Check |
-| 43 | Turn on |
-| 44 | Check |
-| 45 | Turn on |
-| 46 | Check |
 
 #### Buttons and actions
 
@@ -22469,7 +22568,7 @@ its identifier).
 | Action | What it does | Changes data |
 |---|---|---|
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
-| Edit | Needs Verification | Needs Verification |
+| Edit | Changes the selected invoice before it is printed or decided. | Changes |
 | Excel | Exports the list to an .xlsx file. | No |
 | History | Needs Verification | Needs Verification |
 | Import | Needs Verification | Needs Verification |
@@ -22714,7 +22813,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Bana yarn given to the loom, in lbs |
+| Purpose | Bana yarn given to the loom, in Pounds |
 | Input type | number |
 | Source | Needs Verification |
 | Required | Yes |
@@ -23249,7 +23348,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Total buyers owe |
+| Purpose | Total receivable |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -23264,7 +23363,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Total we owe parties |
+| Purpose | Total payable to parties |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -23459,7 +23558,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Net we owe workers |
+| Purpose | Net payable to workers |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -23474,7 +23573,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Money workers still owe |
+| Purpose | Total receivable from workers |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -23913,7 +24012,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Owner forgives what the worker still owes |
+| Purpose | Owner writes off what is still receivable from the worker |
 | Input type | check |
 | Source | Needs Verification |
 | Required | No |
@@ -24033,7 +24132,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Ledger balance before this entry; minus = worker owes |
+| Purpose | Ledger balance before this entry; minus = receivable from worker |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | No |
@@ -24337,7 +24436,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Waste sold, in lbs |
+| Purpose | Waste sold, in Pounds |
 | Input type | number |
 | Source | Needs Verification |
 | Required | Yes |
@@ -24352,7 +24451,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Price of one lb of waste |
+| Purpose | Price of one Pound of waste |
 | Input type | number |
 | Source | Needs Verification |
 | Required | Yes |
@@ -24449,7 +24548,7 @@ its identifier).
 | Default | — |
 | Editable | No |
 | Options | — |
-| Formula | Weight × Rate per lb |
+| Formula | Weight × Rate per Pound |
 | Used in | — |
 | Database mapping | Needs Verification |
 
@@ -24504,7 +24603,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Lbs that came into waste |
+| Purpose | Pounds that came into waste |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -24519,7 +24618,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Lbs sold |
+| Purpose | Pounds sold |
 | Input type | Needs Verification |
 | Source | Needs Verification |
 | Required | Needs Verification |
@@ -24564,7 +24663,7 @@ its identifier).
 
 |  |  |
 |---|---|
-| Purpose | Lbs of waste now held |
+| Purpose | Pounds of waste now held |
 | Input type | Calc |
 | Source | Calculated |
 | Required | Needs Verification |
@@ -24784,6 +24883,8 @@ its identifier).
 | owner | admin.audit_log | view |
 | owner | admin.integrity_check | view |
 | owner | finance.cheque_register | view, add, edit |
+| owner | finance.payment_invoices | view, add, edit, cancel |
+| owner | finance.payment_approval | view, edit |
 | owner | finance.cash_bank_book | view, add, edit, cancel |
 | owner | finance.daily_expenses | view, add, edit, cancel |
 | owner | finance.cost_sheet | view, add |
@@ -24861,6 +24962,8 @@ its identifier).
 | manager | admin.audit_log | none |
 | manager | admin.integrity_check | none |
 | manager | finance.cheque_register | view |
+| manager | finance.payment_invoices | view, add |
+| manager | finance.payment_approval | none |
 | manager | finance.cash_bank_book | none |
 | manager | finance.daily_expenses | view, add |
 | manager | finance.cost_sheet | none |
@@ -24938,6 +25041,8 @@ its identifier).
 | accountant | admin.audit_log | view |
 | accountant | admin.integrity_check | view |
 | accountant | finance.cheque_register | view, add, edit |
+| accountant | finance.payment_invoices | view, add, edit |
+| accountant | finance.payment_approval | none |
 | accountant | finance.cash_bank_book | view, add, edit, cancel |
 | accountant | finance.daily_expenses | view, add, edit |
 | accountant | finance.cost_sheet | view |
@@ -25015,6 +25120,8 @@ its identifier).
 | viewer | admin.audit_log | none |
 | viewer | admin.integrity_check | none |
 | viewer | finance.cheque_register | view |
+| viewer | finance.payment_invoices | none |
+| viewer | finance.payment_approval | none |
 | viewer | finance.cash_bank_book | none |
 | viewer | finance.daily_expenses | view |
 | viewer | finance.cost_sheet | none |
@@ -25048,6 +25155,7 @@ its identifier).
 | minimum_wage_check | Minimum wage check | Warns on low contract earnings. | No warning. |
 | multi_unit_packed | Multi-unit packed goods | Packed goods in pieces, packs, cartons and bales. | Packed goods are counted in pieces only. |
 | weaving_checks | Weaving entry warnings | Asks before saving when one weaving step does not agree with another: loom width, beam ends and weight, weft yarn type, meters against stops, repairs or Daily Production, and unwoven beams. | No question is asked. |
+| payment_authorization | Payment authorization | Money is paid only against a printed invoice, signed by the owner and approved in the app. | Payments are saved without an invoice. |
 | legacy_gatepasses | Inward, sizing and hand-made gatepasses | Old gatepasses for inward goods, sizing and hand-made passes. | No new gatepass of these kinds. Saved ones stay readable and can be cancelled. |
 | legacy_waste_sale | Waste Sale | The old Waste Sale entry. | No new Waste Sale. Saved ones stay readable and can be cancelled. |
 | legacy_production_pay | Weaver pay from Daily Production | Weaver pay taken from Daily Production. | Contract earnings come from Doffing. Saved records stay readable. |
@@ -25529,6 +25637,41 @@ its identifier).
 | rate_conversion_pick | DECTEXT | — | — | — |
 | delivery_addresses | TEXT | yes | — | — |
 
+### payment_invoice
+
+| Column | Type | Not null | Primary Key | Foreign Key |
+|---|---|---|---|---|
+| id | TEXT | yes | yes | — |
+| invoice_no | TEXT | yes | — | — |
+| invoice_date | TEXT | yes | — | — |
+| recipient_type | TEXT | yes | — | — |
+| recipient_id | TEXT | — | — | — |
+| recipient_name | TEXT | yes | — | — |
+| amount | TEXT | yes | — | — |
+| purpose | TEXT | yes | — | — |
+| category | TEXT | yes | — | — |
+| method | TEXT | yes | — | — |
+| reference | TEXT | yes | — | — |
+| remarks | TEXT | yes | — | — |
+| authorizer_name | TEXT | yes | — | — |
+| status | TEXT | yes | — | — |
+| prepared_by | TEXT | — | — | — |
+| prepared_by_name | TEXT | yes | — | — |
+| signed_path | TEXT | — | — | — |
+| uploaded_by_name | TEXT | — | — | — |
+| decided_by_name | TEXT | — | — | — |
+| decided_at | TEXT | — | — | — |
+| reason | TEXT | — | — | — |
+| paid_document_id | TEXT | — | — | — |
+| paid_doc_no | TEXT | — | — | — |
+| paid_at | TEXT | — | — | — |
+| history | TEXT | yes | — | — |
+| version | INTEGER | yes | — | — |
+| sync_state | TEXT | yes | — | — |
+| local_document_id | TEXT | — | — | — |
+| updated_at | TEXT | yes | — | — |
+| approval_method | TEXT | — | — | — |
+
 ### perm_cache
 
 | Column | Type | Not null | Primary Key | Foreign Key |
@@ -25687,6 +25830,12 @@ its identifier).
 | input_stage | TEXT | — | — | — |
 | sale_id | TEXT | — | — | — |
 
+### superseded_line
+
+| Column | Type | Not null | Primary Key | Foreign Key |
+|---|---|---|---|---|
+| id | TEXT | — | yes | — |
+
 ### sync_cursor
 
 | Column | Type | Not null | Primary Key | Foreign Key |
@@ -25738,6 +25887,7 @@ its identifier).
 | sf_inactive_users | p_ids uuid[] — `20261230000000_inactive_users.sql` |
 | sf_my_profile |  — `20270141000000_user_profile.sql` |
 | sf_password_changed |  — `20261221000000_password_change.sql` |
+| sf_payment_invoice | payload jsonb — `20270197000000_payment_authorization.sql` |
 | sf_pull_accounts | since bigint, max_rows integer default 500 — `20270107000000_posting.sql` |
 | sf_pull_bill_allocations | since bigint, max_rows integer default 500 — `20270137000000_field_enforcement.sql` |
 | sf_pull_bill_voids | since bigint, max_rows integer default 500 — `20270137000000_field_enforcement.sql` |
@@ -25757,6 +25907,7 @@ its identifier).
 | sf_pull_month_locks | since bigint, max_rows integer default 500 — `20270108000000_month_lock.sql` |
 | sf_pull_packing_specs | since bigint, max_rows integer default 500 — `20270146000000_process_masters.sql` |
 | sf_pull_parties | since bigint, max_rows integer default 500 — `20270144000000_parties_v3.sql` |
+| sf_pull_payment_invoices | since bigint, max_rows integer — `20270197000000_payment_authorization.sql` |
 | sf_pull_process_types | since bigint, max_rows integer default 500 — `20270146000000_process_masters.sql` |
 | sf_pull_qualities | since bigint, max_rows integer default 500 — `20270145000000_quality_v3.sql` |
 | sf_pull_rate_cards | since bigint, max_rows integer default 500 — `20270149000000_rate_card.sql` |

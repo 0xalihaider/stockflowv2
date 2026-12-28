@@ -92,7 +92,7 @@ class WasteSale(DocType):
         groups = waste_groups(conn)
         in_stock = sum((g["lbs"] for g in groups), ZERO)
         if weight > in_stock:
-            raise ValidationError("weight", f"more than the waste in stock ({display(in_stock)} lbs)")
+            raise ValidationError("weight", f"more than the waste in stock ({display(in_stock)} Pounds)")
         takes = take_waste(groups, weight)
         credit_days = int(number(data, "credit_days", default=party["credit_days"]))
         due = formulas.due_date(ctx.on, credit_days)

@@ -62,7 +62,7 @@ class WasteDisposal(DocType):
         groups = _groups(conn, source, owner, owner_party)
         have = sum((g["lbs"] for g in groups), ZERO)
         if lbs > have:
-            raise ValidationError("lbs", f"only {display(have)} lbs of this waste are in stock")
+            raise ValidationError("lbs", f"only {display(have)} Pounds of this waste are in stock")
         taken, left = [], lbs
         for group in [] if action == "sell" else groups:  # a sale moves the stock itself
             part = min(left, group["lbs"])

@@ -53,6 +53,11 @@ def places_of(column: str) -> int:
     return PLACES["money"]
 
 
+def unit_label(unit: object) -> str:
+    """The unit as a person reads it. Saved entries keep the short code "lbs"; it is never shown."""
+    return "Pounds" if unit == "lbs" else str(unit or "")
+
+
 def display(value: Decimal, places: int | None = None) -> str:
     """Display only: stored values keep full precision. Rounding mode for stored totals is EQ-01 (open)."""
     places = PLACES["money"] if places is None else places

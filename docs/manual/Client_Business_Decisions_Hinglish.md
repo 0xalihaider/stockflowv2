@@ -28,7 +28,7 @@ Yeh Operations, Processing aur Inventory ke hain. Doosre hisson (sales, paisa, m
 | Item | Tafseel |
 |---|---|
 | Module | Inventory: Stock Adjustment |
-| Software abhi kya karta hai | Edit save karne par farq aaj ke stock se dobara nikalta hai, chahe sirf alfaz badle hon. Test mein -2 lbs ki durusti -7 lbs ban gayi. |
+| Software abhi kya karta hai | Edit save karne par farq aaj ke stock se dobara nikalta hai, chahe sirf alfaz badle hon. Test mein -2 Pounds ki durusti -7 Pounds ban gayi. |
 | Aasan alfaz mein | Purani ginti ka muqabla us stock se hota hai jo ginti ke baad badal chuka hai. |
 | Yeh kyun zaroori hai | Kisi ke irade ke baghair stock badal sakta hai. |
 | Mumkin raaste | ☐ Ginti wale din ka farq hi rahe<br>☐ Saaf warning ke baad aaj ke stock se dobara nikale<br>☐ Edit band ho; nayi durusti banayi jaye<br>☐ Kuch aur (likhein): ______ |
@@ -137,7 +137,7 @@ Yeh Operations, Processing aur Inventory ke hain. Doosre hisson (sales, paisa, m
 
 ## Hissa B: mojooda tareeqe ki tasdeeq
 
-### OQ-01: Sizing ka charge per beam hai ya per lb?
+### OQ-01: Sizing ka charge per beam hai ya per Pound?
 
 | Item | Tafseel |
 |---|---|
@@ -145,8 +145,8 @@ Yeh Operations, Processing aur Inventory ke hain. Doosre hisson (sales, paisa, m
 | Software abhi kya karta hai | Dono chune ja sakte hain; pehle per beam bhara hota hai. |
 | Aasan alfaz mein | Sizing unit ka charge beam ki ginti se ya yarn ke wazan se lag sakta hai. |
 | Yeh kyun zaroori hai | Is se expected sizing bill aur har beam ki laagat banti hai. |
-| Mumkin raaste | ☐ Per beam<br>☐ Per lb<br>☐ Har sizing unit ka alag<br>☐ Kuch aur (likhein): ______ |
-| **Aap se sawal** | **Sizing ka charge per beam hai ya per lb?** |
+| Mumkin raaste | ☐ Per beam<br>☐ Per Pound<br>☐ Har sizing unit ka alag<br>☐ Kuch aur (likhein): ______ |
+| **Aap se sawal** | **Sizing ka charge per beam hai ya per Pound?** |
 | **Aap ka faisla** |   |
 | **Manzoori ki tareekh** |   |
 | **Manzoori dene wala (naam aur ohda)** |   |

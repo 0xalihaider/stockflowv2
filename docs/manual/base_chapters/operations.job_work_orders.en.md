@@ -23,7 +23,7 @@ List and form; a saved order adds **Return yarn to client**.
 | Processing by us allowed? | Checkbox | Blocks Process Issue when off |
 | Closed | Checkbox | Only when nothing is held |
 | Notes | Text | |
-| Return form: yarn lot, lbs, reason | | Lot of this order; lbs not above stock; reason required |
+| Return form: yarn lot, Pounds, reason | | Lot of this order; Pounds not above stock; reason required |
 
 #### 4. Workflow
 Create the order; receive client yarn with Bora Entry (Owner = Client, this order); size, weave and doff; deliver from
@@ -37,7 +37,7 @@ The order posts no stock or money itself. Status is Open, Partly delivered, Deli
 recorded, Client and Quality cannot change. The order may be edited while in use. Closing requires zero client yarn and
 zero undelivered cloth. A closed order accepts nothing more.
 
-Runtime [R]: order JW-001 (1000 m, 0.45); 500 lbs client yarn in without bill; close refused; 100 lbs returned
+Runtime [R]: order JW-001 (1000 m, 0.45); 500 Pounds client yarn in without bill; close refused; 100 Pounds returned
 (CYR-001, Tana store −100).
 
 #### 7. Technical mapping

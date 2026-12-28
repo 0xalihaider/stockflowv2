@@ -79,6 +79,8 @@ MENU: tuple[Module, ...] = (
         "finance",
         "Finance",
         ("payables", "Payables"),
+        ("payment_invoices", "Payment Invoices"),
+        ("payment_approval", "Payment Approval"),
         ("make_payment", "Make Payment"),
         ("receivables", "Receivables"),
         ("receive_payment", "Receive Payment"),

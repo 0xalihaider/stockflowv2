@@ -231,7 +231,7 @@ REPORTS = (
         "yarn_stock_ageing", "stock", "Yarn Stock and Ageing",
         (
             Column("lot_no", "Lot"), Column("owner", "Owner"), Column("yarn_type", "Yarn"), Column("count", "Count"),
-            Column("use", "Use"), Column("balance", "Balance lbs", total=True, field="yarn_stock.balance"),
+            Column("use", "Use"), Column("balance", "Balance Pounds", total=True, field="yarn_stock.balance"),
             Column("days", "Age (days)", number=True, field="yarn_stock.days"), Column("ageing", "Ageing"),
             Column("value", "Value Rs", total=True, field="yarn_stock.value"),
         ),

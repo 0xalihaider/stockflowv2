@@ -55,7 +55,7 @@ Choose Loom, enter Meters and Grade, check the share split, Save, Print label.
 1. Choose the loom. 2. Type the measured meters (25). 3. Choose grade A. 4. Read the shares (Akram 100%). 5. Save and
 print the label.
 
-After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
+After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 Pounds.
 
 #### 6. Business Logic
 - Cloth goes to Grey cloth stock (than, quality, grade). Its bana leaves On loom bana.
@@ -64,14 +64,14 @@ After saving: Grey cloth +25 m as TH-…; weft on the loom −4.88 lbs.
 - Warnings: doffed above Daily Production meters; GSM off by more than `gsm_alert_pct`; no weaver recorded.
 - Contract earnings are created from the split (contract pay on, rate card required).
 
-Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`.
+Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 Pounds, split `Akram 100%`.
 
 #### 7. Calculations and Validations
 ##### Calculations
 | Value | Formula |
 |---|---|
 | Measured GSM | Weight kg × 1000 ÷ (meters × width in inches × 0.0254) |
-| Bana leaving the loom | Meters of the current beam × bana lbs per meter |
+| Bana leaving the loom | Meters of the current beam × bana Pounds per meter |
 | Current beam meters | Meters − meters from previous beam |
 | Each share | By shift meters, equal, or typed percent (total 100) |
 

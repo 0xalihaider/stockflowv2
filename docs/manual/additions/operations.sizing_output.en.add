@@ -29,15 +29,15 @@ order raised in Sizing Input.
 | Save / New / Cancel entry | Cancel removes the beams and restores At sizing; refused if a beam is already used |
 === 5
 ##### Walk-through [R]
-**Goal:** receive both beams of the 500 lbs order, with 38 lbs of yarn returned.
+**Goal:** receive both beams of the 500 Pounds order, with 38 Pounds of yarn returned.
 
 1. **New**; choose the Sizing Input.
 2. **Add line** twice: beam number, ends, length, weight.
 3. Type 38 in Returned Yarn. The close box is on because 2 of 2 beams are in.
-4. Check wastage (13.19 lbs, 2.64%) and the bill (40,000).
+4. Check wastage (13.19 Pounds, 2.64%) and the bill (40,000).
 5. **Save**.
 
-After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lbs (sizing); the unit is owed 40,000.
+After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); the unit is owed 40,000.
 
 **Part receipt:** receive one beam now and leave the box off. No wastage is posted until the closing receipt.
 === 7
@@ -48,9 +48,9 @@ After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lb
 | Size pickup % | (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
 | Wastage (on close) | Sent − yarn in all beams, this and earlier receipts − all returned |
 | Wastage % | Wastage ÷ Sent × 100 |
-| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per lb) |
+| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (blank) | Unreturned lbs × lot cost per lb |
+| Claim amount (blank) | Unreturned Pounds × lot cost per Pound |
 
 ##### All checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |

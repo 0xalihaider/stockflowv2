@@ -11,7 +11,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 |---|---|---|---|
 | Date | Manual; today | A date | Bill, stock |
 | Sizing Input | Dropdown of open orders | Not Closed | Party, rate, lots |
-| Returned Yarn (lbs) | Manual | 0 or more | Back to Tana store |
+| Returned Yarn (Pounds) | Manual | 0 or more | Back to Tana store |
 | Close Sizing Input? | Checkbox; set automatically when all beams are in | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Needs wastage (closing) | Debit Note |
 | Claim Amount | Manual; blank = yarn at lot cost | Above 0 | Debit Note |
@@ -20,7 +20,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 | Vehicle No | Manual | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number unused; ends and length above 0 | Beam stock |
 
-Calculated: Wastage (lbs), Wastage %, Expected Bill and other summary rows.
+Calculated: Wastage (Pounds), Wastage %, Expected Bill and other summary rows.
 
 #### 4. Workflow
 Choose Sizing Input, add one line per beam received, enter returned yarn and the bill, tick Close when nothing more
@@ -34,12 +34,12 @@ refused with a suggested suffix (such as `BM-0101-2`).
 - Yarn in a beam is calculated from ends, length and count; size pickup % from the typed weight.
 - Order closes when beams received reach No. of Beams, unless the box is set by hand.
 - Wastage (only on close) = sent − yarn in all beams − returned. Above `sizing_wastage_alert_pct` warns.
-- Bill: per beam = beams received × rate; per lb = lbs (beams + returned + wastage) × rate. A different bill warns.
+- Bill: per beam = beams received × rate; per Pound = Pounds (beams + returned + wastage) × rate. A different bill warns.
 - Warnings also for an order older than `sizing_open_alert_days`, and (switch `weaving_checks`) ends different from the
   quality or a beam much heavier than its yarn.
 - Stock: At sizing −, Beams ready +1 each, returned to Tana store, wastage to Waste (source sizing).
 
-Runtime [R]: 2 beams, 38 lbs returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 lbs (2.64%),
+Runtime [R]: 2 beams, 38 Pounds returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 Pounds (2.64%),
 ledger credit 40,000.
 
 #### 7. Technical mapping

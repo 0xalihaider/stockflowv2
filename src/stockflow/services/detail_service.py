@@ -17,7 +17,7 @@ from typing import Any, cast
 
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.fields import FIELDS
-from stockflow.domain.money import display, places_of
+from stockflow.domain.money import display, places_of, unit_label
 from stockflow.domain.pay import PAY_CASH
 from stockflow.domain.session import Session
 from stockflow.services import approvals, masters
@@ -571,7 +571,7 @@ def _stock_table(
             "place": PLACES.get(r["place"], r["place"]),
             "item": _name(conn, r["lot_id"] or r["beam_id"] or r["than_id"] or "") or SOURCES.get(r["source_type"], ""),
             "quantity": f"{Decimal(str(r['quantity'])):+,.2f}",
-            "unit": r["unit"],
+            "unit": unit_label(r["unit"]),
             "reference": _ref_no(r),
             "link": _source_ref(conn, session, r["source_id"], own) or (_item_ref(conn, session, r) if own else None),
         }
@@ -639,7 +639,7 @@ def _effects(conn: sqlite3.Connection, session: Session, sources: list[str], gon
             "date": _day(r["pass_date"]),
             "number": r["gatepass_no"],
             "direction": r["direction"],
-            "quantity": f"{r['quantity']} {r['unit'] or ''}".strip() if r["quantity"] else BLANK,
+            "quantity": f"{r['quantity']} {unit_label(r['unit'])}".strip() if r["quantity"] else BLANK,
             "status": ", ".join(
                 e[0].replace("_", " ")
                 for e in conn.execute("SELECT kind FROM gatepass_event_live WHERE gatepass_id=?", (r["id"],))

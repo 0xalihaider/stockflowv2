@@ -90,7 +90,7 @@ def cloth_from_beam(beam_length_m: Number, tana_crimp: Number) -> Decimal:  # F-
 def expected_sizing_bill(rate: Number, basis: str, *, beams: Number, total_lbs: Number) -> Decimal:
     """OQ-01: the sizing unit charges per beam or per lb."""
     if basis not in ("beam", "lb"):
-        raise ValidationError("basis", "must be 'beam' or 'lb'")
+        raise ValidationError("basis", "must be 'beam' or 'Pound'")
     return _d(rate) * _d(beams if basis == "beam" else total_lbs)
 
 

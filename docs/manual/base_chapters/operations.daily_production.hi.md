@@ -19,10 +19,10 @@ permission nahi usay sirf Entries dikhta hai.
 | Pick Counter | Ikhtiyari, sirf form | `pick_counter` switch on ho to meters banata hai |
 | Meters | Haath se | Shift mein loom ki capacity se zyada nahi |
 | Bana Lot | Dropdown | Beam ke count aur owner wala bana lot |
-| Bana Issued (lbs) / Bana lbs | Haath se | Lot balance se zyada nahi |
+| Bana Issued (Pounds) / Bana Pounds | Haath se | Lot balance se zyada nahi |
 | Stop Minutes / Stop Min | Haath se | Shift se lamba nahi |
 | Stop Reason | List | Stop minutes hon to zaroori |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculate hote hain | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculate hote hain | |
 
 #### 4. Workflow
 Daily Production kholen, Date aur Shift set karen, har row mein meters (bana, stops) likhen, Save shift. Bina meters wali
@@ -38,7 +38,7 @@ Grid mein Add line nahi: rows load hue looms se aati hain. [S]
 - Warnings: beam ke bache se zyada meters; (`weaving_checks`) poori shift band magar meters, loom Repair mein, weft
   yarn type alag, pick counter alag.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Technical mapping
 `ui/pages/production.py` (`ProductionPage`, `save_all`), `SPECS["production"]`; `services/ops/weaving.py`

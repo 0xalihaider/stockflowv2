@@ -28,16 +28,16 @@ Baayen filters wali list; daayen form jisme Save, New, Cancel entry aur saved en
 | Supplier | Dropdown | Bora Entry wala supplier ho | Ledger |
 | Against Bora Entry | Dropdown | Zaroori; sirf apne yarn ki entry | Lot aur bill |
 | Lot | Dropdown | Usi entry ka lot | Store, rate |
-| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | lbs Returned ka default |
-| lbs Returned | Haath se; khali = bags × lbs/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
+| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | Pounds Returned ka default |
+| Pounds Returned | Haath se; khali = bags × Pounds/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
 | Reason | Haath se | Zaroori | Record |
 | Vehicle No, Driver | Haath se, ikhtiyari | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
 
 ##### Jure hue fields ka behaviour
 Pehle **Supplier** chunein. Phir **Against Bora Entry** us supplier ki entries dikhata hai, aur **Lot** chuni hui
-entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: lbs
-Returned khali chhorein to lbs = bags × lot ka lbs/Bag. Adhe bags ke liye lbs seedha likhein.
+entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: Pounds
+Returned khali chhorein to Pounds = bags × lot ka Pounds/Bag. Adhe bags ke liye Pounds seedha likhein.
 
 #### 4. Buttons and Actions (buttons aur kaam)
 Line grid nahi: ek entry mein ek lot. Zyada lots ke liye alag entries. [S]
@@ -53,36 +53,36 @@ Lines nahi hain. Ek entry ek lot se wapsi karti hai.
 
 #### 5. Step-by-Step Workflow (qadam ba qadam)
 1. Supplier, phir Against Bora Entry, phir Lot chunen.
-2. Bags ya lbs aur Reason likhen. Save karen.
+2. Bags ya Pounds aur Reason likhen. Save karen.
 
 ##### Walk-through [R]
-**Maqsad:** weft lot B-032 ke 50 lbs wapas bhejna.
+**Maqsad:** weft lot B-032 ke 50 Pounds wapas bhejna.
 
 **Shuru karne se pehle:** supplier, woh Bora Entry jis par yarn aaya, wazan aur wajah maloom ho.
 
 1. **New** dabayein, date rakhein, supplier chunein.
 2. Bora Entry chunein, phir lot B-032.
-3. lbs Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
+3. Pounds Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
 4. Reason likhein; challan ke liye vehicle aur driver dalein.
 5. **Save**, phir **Print challan**.
 
-Save ke baad: Bana store −50 lbs; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
+Save ke baad: Bana store −50 Pounds; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
 
 #### 6. Business Logic (kaam ke rules)
-- Raqam = lbs × lot ka rate per lb.
+- Raqam = Pounds × lot ka rate per Pound.
 - Stock lot ke Use ke mutabiq Tana ya Bana store se nikalta hai.
 - Supplier ke ledger mein debit; raqam usi Bora Entry ke bill par lagti hai. Jo bill mein na samaye woh supplier
   advance rehta hai, warning ke sath.
 - Is PC par yarn cost na aayi ho to warning aati hai ke raqam server par nikalegi.
 
-Runtime [R]: B-032 se 50 lbs → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: B-032 se 50 Pounds → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| lbs (khali ho to) | Bags × lot ka lbs/Bag |
-| Return Amount | lbs × billed rate per lb |
+| Pounds (khali ho to) | Bags × lot ka Pounds/Bag |
+| Return Amount | Pounds × billed rate per Pound |
 | Bill ke khilaf lagna | Return Amount aur bill balance mein se chhota |
 
 ##### Saare checks (source: `YarnReturn.build`)
@@ -121,7 +121,7 @@ Permission `operations.purchase_return`.
 | `yarn_return` | Against Bora Entry | `entry_id` | - | Confirmed from source |
 | `yarn_return` | Lot | `lot_id` | - | Confirmed from source |
 | `yarn_return` | Bags Returned | `bags` | - | Confirmed from source |
-| `yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 | `yarn_return` | Driver | `driver_name` | - | Confirmed from source |
@@ -146,12 +146,12 @@ Bora Entry se lots aur bills leta hai. Yarn Stock, Party Ledger, Payables ko det
 | Cost ka haq na rakhne wala user | Amount server post karta hai, warning ke saath | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
-50 lbs return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
+50 Pounds return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
 Cancel: stock aur balance wapas.
 
 | # | Kya karein | Kya ho |
 |---|---|---|
-| 1 | 2 bags wapas, lbs khali, 100 lbs/Bag | 200 lbs bahar |
+| 1 | 2 bags wapas, Pounds khali, 100 Pounds/Bag | 200 Pounds bahar |
 | 2 | Client ki entry chunein | Refuse |
 | 3 | Poori payment ke baad return | Warning; advance |
 

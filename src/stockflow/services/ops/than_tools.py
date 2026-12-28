@@ -194,7 +194,7 @@ class UseChange(DocType):
         lbs = number(data, "lbs", positive=True)
         have = books.stock_balance(conn, STORE[from_use], lot_id=lot["id"], owner=lot["owner"])
         if lbs > have:
-            raise ValidationError("lbs", f"only {display(have)} lbs of this lot are in the {from_use} store")
+            raise ValidationError("lbs", f"only {display(have)} Pounds of this lot are in the {from_use} store")
         out = {
             "date": ctx.on.isoformat(),
             "lot_id": lot["id"],

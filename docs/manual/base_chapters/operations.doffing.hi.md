@@ -37,7 +37,7 @@ Share grid sirf Manual % par dikhti hai. Har line ek worker aur percentage hai, 
 - Warnings: Daily Production se zyada utara; GSM `gsm_alert_pct` se zyada alag; weaver record nahi.
 - Split se contract earnings banti hain (contract pay on, rate card zaroori).
 
-Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`.
+Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 Pounds, split `Akram 100%`.
 
 #### 7. Technical mapping
 `SPECS["doffing"]`, `DoffingPage`, `ui/label.py`; `services/ops/weaving.py` (`Doffing`, `_tana`),

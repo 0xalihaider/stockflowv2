@@ -12,10 +12,10 @@ it: sold, used again, given away, returned to the client, or written off.
 | Date | Manual | |
 | Waste Type | Dropdown | Required |
 | Owner | Dropdown | Default Own |
-| Quantity (lbs) | Manual | Greater than 0, not above stock |
+| Quantity (Pounds) | Manual | Greater than 0, not above stock |
 | Action | Dropdown | Default Write off |
 | Receiver or Buyer | Dropdown | Required for Sell, Give away, Return to client (set from the owner) |
-| Rate per lb (Sell) | Manual | Required and above 0 for Sell |
+| Rate per Pound (Sell) | Manual | Required and above 0 for Sell |
 | Reuse into Lot | Dropdown | Required for Reuse; own Bana lot |
 | Reason | Manual | Required for Give away and Write off |
 | Notes | Manual | Optional |
@@ -29,7 +29,7 @@ than cuts, Opening Stock. You do not type waste in on this screen.
 
 **A. Check the waste (tab Waste Stock)**
 Six rows, one per source: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag. Columns:
-*Received lbs*, *Sold lbs*, *Disposed lbs*, *Adjusted*, *Balance lbs*. Filters: Owner, Up to. Double click a row to
+*Received Pounds*, *Sold Pounds*, *Disposed Pounds*, *Adjusted*, *Balance Pounds*. Filters: Owner, Up to. Double click a row to
 see waste movements (all sources) [S].
 
 **B. Dispose of waste (tab Disposal)**
@@ -41,13 +41,13 @@ see waste movements (all sources) [S].
 1. **Date** — the day the waste left. Starts as today.
 2. **Waste Type** — one of the six sources. Required, because each source has its own balance.
 3. **Owner** — Own, or a client. A client's waste is not ours: it can only be returned or written off.
-4. **Quantity (lbs)** — not more than that owner's stock of that type.
+4. **Quantity (Pounds)** — not more than that owner's stock of that type.
 5. **Action** — decides what else is asked:
 
 | Action | Also needed | What happens on Save |
 |---|---|---|
 | Write off | Reason | Waste goes down. Nothing else |
-| Sell | Receiver or Buyer, Rate per lb | An **Other Sale** is made with this entry; it moves the stock and raises the bill |
+| Sell | Receiver or Buyer, Rate per Pound | An **Other Sale** is made with this entry; it moves the stock and raises the bill |
 | Reuse | Reuse into Lot (an own Bana lot) | Waste goes down; the Bana lot goes up by the same weight |
 | Give away | Receiver or Buyer, Reason | Waste goes down |
 | Return to client | Owner = that client | Client waste goes down; the client is the receiver |
@@ -62,15 +62,15 @@ see waste movements (all sources) [S].
 first, so each keeps the lot or beam it came from [S]. A sale also writes the Other Sale, its bill and the party
 ledger; the cloth-side "Sold awaiting dispatch" holds the weight until a Dispatch Gatepass.
 
-**Practical examples** [R] (13.19 lbs of sizing waste in stock):
-- Write off 5 lbs, reason "Spoiled" → WD-001, waste −5.
-- Reuse 5 lbs into lot B-032 → WD-002, waste −5, Bana store +5.
-- Sell 1 lb at 40 → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
-- Give away 1 lb, "Charity" → WD-004, waste −1.
+**Practical examples** [R] (13.19 Pounds of sizing waste in stock):
+- Write off 5 Pounds, reason "Spoiled" → WD-001, waste −5.
+- Reuse 5 Pounds into lot B-032 → WD-002, waste −5, Bana store +5.
+- Sell 1 Pound at 40 → WD-003, Other Sale OS-001, bill 40.00, waste −1, sold awaiting dispatch +1.
+- Give away 1 Pound, "Charity" → WD-004, waste −1.
 
 **Cancel** [R]: cancelling the reuse entry and the sale entry was accepted; cancel reverses the movements.
 
-**Exceptions** [R]: more than in stock: *"lbs: only 13.19 lbs of this waste are in stock"*. Write off without a
+**Exceptions** [R]: more than in stock: *"Pounds: only 13.19 Pounds of this waste are in stock"*. Write off without a
 reason: *"disposal_reason: required"*.
 
 **When Waste tracking is off** (Feature Control): new waste is written off at once by the entry that made it [S].
@@ -84,7 +84,7 @@ The **Waste Sale** entry of the older version is switched off (*"Waste Sale is s
 |---|---|
 | Balance per source and owner | Sum of waste movements |
 | Order of consumption | Oldest waste of the type first |
-| Sale amount | lbs × rate per lb |
+| Sale amount | Pounds × rate per Pound |
 | Quantity check | `lbs: only <n> lbs of this waste are in stock` |
 
 #### 8. Data Flow
@@ -105,10 +105,10 @@ Screen form → `DocumentService.save` (permission, switch, locks) → the type'
 | `waste_disposal` | Date | `date` | - | Confirmed from source |
 | `waste_disposal` | Waste Type | `waste_source` | - | Confirmed from source |
 | `waste_disposal` | Owner | `owner` | - | Confirmed from source |
-| `waste_disposal` | Quantity (lbs) | `lbs` | - | Confirmed from source |
+| `waste_disposal` | Quantity (Pounds) | `lbs` | - | Confirmed from source |
 | `waste_disposal` | Action | `action` | - | Confirmed from source |
 | `waste_disposal` | Receiver or Buyer | `party_id` | - | Confirmed from source |
-| `waste_disposal` | Rate per lb (Sell) | `rate` | - | Confirmed from source |
+| `waste_disposal` | Rate per Pound (Sell) | `rate` | - | Confirmed from source |
 | `waste_disposal` | Reuse into Lot | `reuse_lot_id` | - | Confirmed from source |
 | `waste_disposal` | Reason | `disposal_reason` | - | Confirmed from source |
 | `waste_disposal` | Notes | `notes` | - | Confirmed from source |
@@ -120,7 +120,7 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 #### 11. Error Handling
 | Message | Cause |
 |---|---|
-| only … lbs of this waste are in stock | Weight above the balance of that type and owner |
+| only … Pounds of this waste are in stock | Weight above the balance of that type and owner |
 | disposal_reason: required | Write off or Give away without reason |
 | a client's waste can only be returned or written off | Sell, Reuse or Give away with a client owner |
 | choose whose waste goes back | Return to client with owner Own |
@@ -130,22 +130,22 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold lbs (F2) | [R] |
+| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F2 [R][S]:** waste sold through Sell is not counted in *Sold lbs*, which counts only the old Waste Sale entry.
-After selling 1 lb, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
+**F2 [R][S]:** waste sold through Sell is not counted in *Sold Pounds*, which counts only the old Waste Sale entry.
+After selling 1 Pound, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
 balance is right; the first two columns are not.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
 |---|---|
 | A new waste source | Six rows of Waste Stock, form list, adjustment list (three types today) |
-| Sell path | Other Sales, bills, gatepass, Sold lbs column |
+| Sell path | Other Sales, bills, gatepass, Sold Pounds column |
 
 #### 16. Verification Status
 **Needs Verification [NV]. Not yet checked:** Client waste return at runtime; server upload of a Sell entry; credit-limit message; printing.

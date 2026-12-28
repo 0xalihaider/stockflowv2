@@ -33,6 +33,13 @@ _TRANSIENT_PG_CODES |= {"PGRST000", "PGRST001", "PGRST002", "PGRST003", "PGRST20
 _NUMBER_USED = "another PC already used this entry number. Give each PC its own PC code in Settings."
 
 
+def _status_of(answer: Any) -> str:
+    try:
+        return str(answer.json().get("status"))
+    except ValueError, AttributeError:
+        return ""
+
+
 class SupabaseGateway:
     def __init__(self, config: AppConfig) -> None:
         if not config.online_configured:
@@ -122,13 +129,26 @@ class SupabaseGateway:
         if answer.status_code >= 500:
             raise TransientError("server error")
         if answer.status_code == 401:
-            raise WrongPassword
+            # The function says "rejected" for a wrong password. Any other 401 comes from the gateway in front of
+            # it (deployed without --no-verify-jwt, or a wrong key): calling that a wrong password misleads.
+            if _status_of(answer) == "rejected":
+                raise WrongPassword
+            raise SignInError("User name sign-in is not set up on the server. Sign in with your email.")
         if answer.status_code == 429:
             raise SignInError("Too many attempts. Wait a few minutes and try again.")
         if answer.status_code != 200:
             raise SignInError("User name sign-in is not set up on the server. Sign in with your email.")
         tokens = answer.json()
         return self._get_client().auth.set_session(tokens["access_token"], tokens["refresh_token"])
+
+    def download(self, path: str) -> bytes:
+        """One file of the private bucket; the storage policy decides who may read it."""
+        with self._lock:
+            self._require_session()
+            try:
+                return bytes(self._get_client().storage.from_("attachments").download(path))
+            except httpx.TransportError as exc:
+                raise TransientError("cannot reach server") from exc
 
     def resume_session(self, user_id: str | None = None) -> bool:
         """Sign in again from the saved token of this user (default: the current or last one)."""

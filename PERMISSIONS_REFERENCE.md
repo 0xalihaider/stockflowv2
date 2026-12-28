@@ -92,6 +92,7 @@ Three levels, each narrowing the one above (Part 4 §4.2): Feature (company, Fea
 | PERM-17 | **Approval requests**: large expense by a Manager (approve_large_expense), large advance (approve_advance), processor over-receipt above the allowance, credit override (override_credit_limit) go to an Owner queue on the dashboard (PD-55); approve or reject with reason; both audited; the requested entry does not post until approved. | §10.2 "Approvals"; Part 10 §6.8; Part 11 §7.5; Part 7 §3.2; CC-71 |
 | PERM-18 | Opening a Detail View is read-only and not audited, except "viewed by" on sensitive screens (salary sheets, cost sheet) when the setting is on. | Part 4 §4.1 |
 | PERM-19 | Earning Adjustments by hand: Owner or Accountant only. Than Tools and Yarn Use Change: Manager may Add. Loom Status (Stopped/Repair) and Beam Finished: Manager or Owner (answers PD-16). | Part 11 §7.4; §10.2; Part 6 §2.9 |
+| PERM-20 | Payment authorization (switch, off by default; PD-100): money leaves only against an approved payment invoice. Payment Approval permission decides; an accountant or a role copied from it never approves directly nor decides their own. See `docs/PAYMENT_AUTHORIZATION.md`. | Not in PRD v3 |
 
 ## 6. Engineering enforcement **[ENG]**
 

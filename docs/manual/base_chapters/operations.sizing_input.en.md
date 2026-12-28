@@ -18,12 +18,12 @@ List on the left; form with yarn-lot grid on the right. A saved entry adds **Pri
 | Beam Length (m) | Manual | Above 0 | Yarn needed, expected cloth |
 | No. of Beams | Manual | Whole number above 0 | Closing the order |
 | Sizing Rate | Manual; blank = party default rate | 0 or more | Expected bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill method |
+| Rate Basis | Per beam (default) / Per Pound | | Bill method |
 | Job Work Order | Optional; taken from the lots if one | Open, same client | Job work |
 | Vehicle No, Driver | Manual | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, no repeats; same count, yarn type, owner | Stock |
 | Bags Sent | Line | 0 or more | Default weight |
-| Weight (lbs, part bags) | Line; blank = bags × lbs/Bag | Above 0, not above lot balance | Stock moved |
+| Weight (Pounds, part bags) | Line; blank = bags × Pounds/Bag | Above 0, not above lot balance | Stock moved |
 
 Calculated: Count, Yarn Type, Owner, Total Bags and other summary rows.
 
@@ -37,10 +37,10 @@ use and wastage are taken from the first line first; the last line takes any rem
 #### 6. Business logic [S]
 - Yarn needed = yarn in one beam (ends, length, count) × beams. Spare = weight − needed. Short yarn warns.
 - Expected cloth = beam length reduced by the quality's tana crimp.
-- Expected bill = beams × rate, or lbs × rate.
+- Expected bill = beams × rate, or Pounds × rate.
 - Stock: Tana store −, At sizing +. No money is posted here.
 
-Runtime [R]: 500 lbs, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 Pounds, spare 51.19,
 expected cloth 1000 m, expected bill 40,000.
 
 #### 7. Technical mapping
@@ -66,7 +66,7 @@ Sizing Output reads `count`, `ends`, `rate`, `rate_basis`, `lines`, `quality_id`
 affects wastage, sizing bill, claims and Stock at sizing.
 
 #### 11. Test cases
-Send 500 lbs: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
+Send 500 Pounds: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
 yarn returns to Tana store.
 
 #### 12. Needs Verification [NV]

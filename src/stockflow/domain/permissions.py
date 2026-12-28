@@ -128,6 +128,8 @@ PRD_TABLE: tuple[TableRow, ...] = (
 
 AS_V2_TABLE: tuple[TableRow, ...] = (
     _row("Finance: Cheque Register status", "finance.cheque_register", "A V E", "V", "A V E", "V"),
+    _row("Finance: Payment Invoices", "finance.payment_invoices", "A V E C", "A V", "A V E", "—"),
+    _row("Finance: Payment Approval", "finance.payment_approval", "V E", "—", "—", "—"),
     _row("Finance: Cash and Bank Book", "finance.cash_bank_book", "A V E C", "—", "A V E C", "—"),
     _row("Finance: Daily Expenses", "finance.daily_expenses", "A V E C", "A V", "A V E", "V"),
     _row("Finance: Monthly Cost Sheet", "finance.cost_sheet", "A V", "—", "V", "—"),

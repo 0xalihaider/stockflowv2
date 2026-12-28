@@ -14,7 +14,7 @@ record drives loom efficiency, warp and weft consumption, wastage and weaver ear
 ##### Fields that need care
 - **Shift** must be right: one entry per loom, date and shift.
 - **Meters** is cloth woven in this shift only, not a running total.
-- **Bana Issued (lbs)** is weft taken from the store to the loom now, with its **Bana Lot**.
+- **Bana Issued (Pounds)** is weft taken from the store to the loom now, with its **Bana Lot**.
 - **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
 === 4
 | Control | Result |
@@ -27,7 +27,7 @@ The grid has no Add line: its rows are the looms that hold a beam.
 === 5
 ##### Walk-through [R]
 1. Open Daily Production; set Date and Shift.
-2. For each loom type Meters (30), Bana (6 lbs), Stop Min (60) and the reason.
+2. For each loom type Meters (30), Bana (6 Pounds), Stop Min (60) and the reason.
 3. **Save shift**. Read any row that stayed and fix it.
 4. Result for that row: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 === 7
@@ -39,7 +39,7 @@ The grid has no Add line: its rows are the looms that hold a beam.
 | Efficiency % | Meters ÷ Max meters × 100 |
 | Running efficiency % | Same, over shift minutes − stop minutes |
 | Tana used | Meters × (1 + tana crimp) |
-| Bana expected | Meters × bana lbs per meter of the quality |
+| Bana expected | Meters × bana Pounds per meter of the quality |
 | Picks | Meters × PPI (× 1.0936 when the pick rate is per yard) |
 
 ##### All checks (source: `Production.build`)

@@ -24,7 +24,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 |---|---|---|---|
 | Date | Haath se; aaj | Sahi date | Bill, stock |
 | Sizing Input | Khule orders ka dropdown | Closed na ho | Party, rate, lots |
-| Returned Yarn (lbs) | Haath se | 0 ya zyada | Tana store mein wapas |
+| Returned Yarn (Pounds) | Haath se | 0 ya zyada | Tana store mein wapas |
 | Close Sizing Input? | Checkbox; sab beam aa jayen to khud tick | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Wastage zaroori (close) | Debit Note |
 | Claim Amount | Haath se; khali = lot cost par yarn | 0 se zyada | Debit Note |
@@ -33,7 +33,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 | Vehicle No | Haath se | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number naya; ends aur length 0 se zyada | Beam stock |
 
-Calculate hone wale: Wastage (lbs), Wastage %, Expected Bill aur doosri summary rows.
+Calculate hone wale: Wastage (Pounds), Wastage %, Expected Bill aur doosri summary rows.
 
 ##### Dhyan wale fields
 - **Close Sizing Input?** Tick ho to jo na beam mein hai na wapas, woh wastage ban jata hai aur aur receipts qabool
@@ -58,15 +58,15 @@ hai aur suffix tajweez hota hai (jaise `BM-0101-2`).
 Sizing Input chunen, har aaye beam ki ek line, wapas yarn aur bill likhen, aur kuch na aana ho to Close tick, Save.
 
 ##### Walk-through [R]
-**Maqsad:** 500 lbs wale order ke dono beams lena, 38 lbs yarn wapas.
+**Maqsad:** 500 Pounds wale order ke dono beams lena, 38 Pounds yarn wapas.
 
 1. **New**; Sizing Input chunein.
 2. Do dafa **Add line**: beam number, ends, length, weight.
 3. Returned Yarn mein 38. 2 mein se 2 beams aa gaye is liye close box on hai.
-4. Wastage (13.19 lbs, 2.64%) aur bill (40,000) check karein.
+4. Wastage (13.19 Pounds, 2.64%) aur bill (40,000) check karein.
 5. **Save**.
 
-Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs (sizing); unit ko 40,000 dena hai.
+Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); unit ko 40,000 dena hai.
 
 **Part receipt:** abhi ek beam lein aur box off rakhein. Band karne wali receipt tak wastage post nahi hota.
 
@@ -74,12 +74,12 @@ Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs
 - Beam mein yarn ends, length aur count se nikalta hai; size pickup % likhe wazan se.
 - Aaye beam No. of Beams tak pahunchen to order band, jab tak box haath se set na ho.
 - Wastage (sirf close par) = bheja − sab beams ka yarn − wapas. `sizing_wastage_alert_pct` se zyada par warning.
-- Bill: per beam = aaye beam × rate; per lb = (beams + wapas + wastage) lbs × rate. Alag bill par warning.
+- Bill: per beam = aaye beam × rate; per Pound = (beams + wapas + wastage) Pounds × rate. Alag bill par warning.
 - `sizing_open_alert_days` se purane order par, aur (switch `weaving_checks`) ends quality se alag ya beam apne yarn se
   bohat bhari hone par bhi warning.
 - Stock: At sizing −, har beam Beams ready +1, wapas yarn Tana store, wastage Waste (source sizing).
 
-Runtime [R]: 2 beam, 38 lbs wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 lbs (2.64%), ledger
+Runtime [R]: 2 beam, 38 Pounds wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 Pounds (2.64%), ledger
 credit 40,000.
 
 #### 7. Calculations and Validations (hisaab aur checks)
@@ -90,9 +90,9 @@ credit 40,000.
 | Size pickup % | (Beam wazan − beam mein yarn) ÷ beam mein yarn × 100 |
 | Wastage (close par) | Bheja − is aur pehli receipts ke saare beams mein yarn − saara wapas |
 | Wastage % | Wastage ÷ Bheja × 100 |
-| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per lb) |
+| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (khali) | Wapas na aaye lbs × lot cost per lb |
+| Claim amount (khali) | Wapas na aaye Pounds × lot cost per Pound |
 
 ##### Saare checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |
@@ -127,7 +127,7 @@ Client Beams form bhi hai.
 |---|---|---|---|---|
 | `sizing_output` | Date | `date` | - | Confirmed from source |
 | `sizing_output` | Sizing Input | `input_id` | - | Confirmed from source |
-| `sizing_output` | Returned Yarn (lbs) | `returned` | - | Confirmed from source |
+| `sizing_output` | Returned Yarn (Pounds) | `returned` | - | Confirmed from source |
 | `sizing_output` | Close Sizing Input? | `close` | - | Confirmed from source |
 | `sizing_output` | Claim unreturned yarn | `claim_unreturned` | - | Confirmed from source |
 | `sizing_output` | Claim Amount | `claim_amount` | - | Confirmed from source |
@@ -137,7 +137,7 @@ Client Beams form bhi hai.
 | `sizing_output` | Beam No (line) | `beam_no` | `beam.beam_no` | Confirmed from source |
 | `sizing_output` | Ends (line) | `ends` | `sizing_order.ends`, `beam.ends` | Confirmed from source |
 | `sizing_output` | Length (m) (line) | `length` | `beam.length` | Confirmed from source |
-| `sizing_output` | Weight (lbs) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
+| `sizing_output` | Weight (Pounds) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
 | `sizing_output` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` | Confirmed from source |
 | `sizing_output` | Pick-up % (line) | `pickup_pct` | - | Confirmed from source |
 

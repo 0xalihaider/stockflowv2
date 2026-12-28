@@ -59,8 +59,8 @@ bill or ledger entry is made [S].
 
 **Edit: read this first (F1).** Opening a saved adjustment shows System Quantity and Difference calculated against
 **today's** stock, not the values saved. Saving the edit posts the new difference. Example [R]: ADJ-001 was saved
-with difference −2. Later 5 lbs were reused into the lot. Editing only the wording of the reason saved
-system 280, difference −7, and the balance went to 273: the later 5 lbs were removed by the edit. To correct an old
+with difference −2. Later 5 Pounds were reused into the lot. Editing only the wording of the reason saved
+system 280, difference −7, and the balance went to 273: the later 5 Pounds were removed by the edit. To correct an old
 count, make a **new** adjustment instead of editing.
 
 **Cancel** reverses the adjustment; accepted at runtime [R].

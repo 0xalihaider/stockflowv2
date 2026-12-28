@@ -116,7 +116,7 @@ Line fields ka screen cell se table tak poora raasta: `Technical_Mapping.md` sec
 | `direct_beam` | Ends (line) | `ends` | `beam.ends` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Length (m) (line) | `length` | `beam.length` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Count (line) | `count` | `beam.count` | Confirmed from source |
-| `direct_beam` | Weight (lbs) (line) | `weight` | `beam.weight` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
+| `direct_beam` | Weight (Pounds) (line) | `weight` | `beam.weight` (view) | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` (view); calculate hota hai, type nahi hota | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 | `direct_beam` | Pick-up % (line) | `pickup_pct` | sirf `document.data`; calculate hota hai, type nahi hota | UI aur local DB: runtime par confirm. Server: sirf source, chalaya nahi |
 

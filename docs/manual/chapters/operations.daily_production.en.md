@@ -31,15 +31,15 @@ permission see only Entries.
 | Pick Counter | Optional, form only | Converts to meters when switch `pick_counter` is on |
 | Meters | Manual | Not above loom capacity for the shift |
 | Bana Lot | Dropdown | Bana lot with the beam's count and owner |
-| Bana Issued (lbs) / Bana lbs | Manual | Not above lot balance |
+| Bana Issued (Pounds) / Bana Pounds | Manual | Not above lot balance |
 | Stop Minutes / Stop Min | Manual | Not above shift length |
 | Stop Reason | List | Needed when stop minutes are entered |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculated | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculated | |
 
 ##### Fields that need care
 - **Shift** must be right: one entry per loom, date and shift.
 - **Meters** is cloth woven in this shift only, not a running total.
-- **Bana Issued (lbs)** is weft taken from the store to the loom now, with its **Bana Lot**.
+- **Bana Issued (Pounds)** is weft taken from the store to the loom now, with its **Bana Lot**.
 - **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
 
 #### 4. Buttons and Actions
@@ -59,7 +59,7 @@ meters are skipped. Each row is saved as its own entry; failed rows stay with th
 
 ##### Walk-through [R]
 1. Open Daily Production; set Date and Shift.
-2. For each loom type Meters (30), Bana (6 lbs), Stop Min (60) and the reason.
+2. For each loom type Meters (30), Bana (6 Pounds), Stop Min (60) and the reason.
 3. **Save shift**. Read any row that stayed and fix it.
 4. Result for that row: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
@@ -70,7 +70,7 @@ meters are skipped. Each row is saved as its own entry; failed rows stay with th
 - Warnings: more meters than the beam has left; (`weaving_checks`) stopped whole shift with meters, loom in Repair,
   weft yarn type differs, pick counter differs.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Calculations and Validations
 ##### Calculations
@@ -81,7 +81,7 @@ Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, r
 | Efficiency % | Meters ÷ Max meters × 100 |
 | Running efficiency % | Same, over shift minutes − stop minutes |
 | Tana used | Meters × (1 + tana crimp) |
-| Bana expected | Meters × bana lbs per meter of the quality |
+| Bana expected | Meters × bana Pounds per meter of the quality |
 | Picks | Meters × PPI (× 1.0936 when the pick rate is per yard) |
 
 ##### All checks (source: `Production.build`)
@@ -121,7 +121,7 @@ switch `daily_production`.
 | `production` | Pick Counter | `pick_counter` | - | Confirmed from source |
 | `production` | Meters | `meters` | `production_row.meters` | Confirmed from source |
 | `production` | Bana Lot | `bana_lot_id` | `production_row.bana_lot_id`, `bana_issued.lot_id` | Confirmed from source |
-| `production` | Bana Issued (lbs) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
+| `production` | Bana Issued (Pounds) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
 | `production` | Stop Minutes | `stop_min` | `production_row.stop_min` | Confirmed from source |
 | `production` | Stop Reason | `stop_reason` | `production_row.stop_reason` | Confirmed from source |
 

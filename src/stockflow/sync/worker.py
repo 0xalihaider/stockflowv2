@@ -19,6 +19,7 @@ from stockflow.services import (
     masters,
     ops,
     party_service,
+    payment_auth,
     reconciliation,
     settings_service,
 )
@@ -38,6 +39,7 @@ APPLIERS: dict[str, Applier] = {  # register every synced entity here
     "field_rule": field_service.apply_server_result,
     "field_help": field_help_service.apply_server_result,
     "document": documents.apply_server_result,
+    "payment_invoice": payment_auth.apply_server_result,
 }
 STREAMS = (  # ... and what is downloaded for them
     party_service.STREAM,
@@ -50,6 +52,7 @@ STREAMS = (  # ... and what is downloaded for them
     ops.STREAM,
     *book_sync.STREAMS,
     reconciliation.STREAM,
+    payment_auth.STREAM,
 )
 
 

@@ -114,7 +114,7 @@ Full path from screen cell to table for the line fields: `Technical_Mapping.md` 
 | `direct_beam` | Ends (line) | `ends` | `beam.ends` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Length (m) (line) | `length` | `beam.length` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Count (line) | `count` | `beam.count` | Confirmed from source |
-| `direct_beam` | Weight (lbs) (line) | `weight` | `beam.weight` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
+| `direct_beam` | Weight (Pounds) (line) | `weight` | `beam.weight` (view) | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` (view); calculated, not typed | UI and local DB: runtime-confirmed. Server: source only, not run |
 | `direct_beam` | Pick-up % (line) | `pickup_pct` | `document.data` only; calculated, not typed | UI and local DB: runtime-confirmed. Server: source only, not run |
 

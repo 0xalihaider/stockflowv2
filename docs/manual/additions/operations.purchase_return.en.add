@@ -15,7 +15,7 @@ with the goods.
 ##### How the linked fields behave
 Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
 the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
-leave lbs Returned blank, lbs = bags × the lot's lbs/Bag. Type lbs directly for part bags.
+leave Pounds Returned blank, Pounds = bags × the lot's Pounds/Bag. Type Pounds directly for part bags.
 === 4
 | Control | Result |
 |---|---|
@@ -27,23 +27,23 @@ leave lbs Returned blank, lbs = bags × the lot's lbs/Bag. Type lbs directly for
 There are no lines. One entry returns from one lot.
 === 5
 ##### Walk-through [R]
-**Goal:** send 50 lbs of weft lot B-032 back.
+**Goal:** send 50 Pounds of weft lot B-032 back.
 
 **Before you start:** know the supplier, the Bora Entry it arrived on, the weight and why.
 
 1. Press **New**, set the date, choose the supplier.
 2. Choose the Bora Entry, then lot B-032.
-3. Type 50 in lbs Returned. The rate (300) and amount (15,000) are worked out.
+3. Type 50 in Pounds Returned. The rate (300) and amount (15,000) are worked out.
 4. Type the reason; add vehicle and driver for the challan.
 5. **Save**, then **Print challan**.
 
-After saving: Bana store −50 lbs; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
+After saving: Bana store −50 Pounds; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
 === 7
 ##### Calculations
 | Value | Formula |
 |---|---|
-| lbs (when blank) | Bags × lbs/Bag of the lot |
-| Return Amount | lbs × rate per lb as billed |
+| Pounds (when blank) | Bags × Pounds/Bag of the lot |
+| Return Amount | Pounds × rate per Pound as billed |
 | Set against the bill | The smaller of Return Amount and the bill balance |
 
 ##### All checks (source: `YarnReturn.build`)
@@ -70,7 +70,7 @@ and a bill allocation. No cash moves: a refund received in money is a separate f
 === 13
 | # | Do | Expect |
 |---|---|---|
-| 1 | Return 2 bags, lbs blank, 100 lbs/Bag | 200 lbs out |
+| 1 | Return 2 bags, Pounds blank, 100 Pounds/Bag | 200 Pounds out |
 | 2 | Choose a client's entry | Refused |
 | 3 | Return after full payment | Warning; advance |
 === 14

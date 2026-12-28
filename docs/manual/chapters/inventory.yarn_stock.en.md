@@ -26,10 +26,10 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
 1. Open **Inventory > Yarn Stock**. Each row is one lot.
 2. Narrow the list with **Owner**, **Lot**, **Count** (yarn count, for example 30) and **Up to**.
-3. Read the row from left to right: *Received lbs*, *Sent to Sizing*, *Returned* (came back from sizing),
+3. Read the row from left to right: *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
    *Issued to Looms*, *Purchase Return* (given back to the supplier or client), *Use Change* (moved between Tana
-   and Bana), *Adjusted* (count corrections), *Balance lbs*.
-4. Users with cost rights also see *Rate per lb* and *Value* = balance × rate.
+   and Bana), *Adjusted* (count corrections), *Balance Pounds*.
+4. Users with cost rights also see *Rate per Pound* and *Value* = balance × rate.
 5. *Days in Stock* counts from the lot's date to today.
 6. Click a row to open the lot's Detail View.
 7. **Search**, **Columns**, **Excel**, **PDF** and **Print** work on the list shown; they change no data.
@@ -37,7 +37,7 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 **Calculation** [S]: Balance = the sum of all movements of the lot in the Tana and Bana stores. Yarn that is at
 sizing is not in this balance.
 
-**Practical example** [R]: lot T-031 received 500 lbs, sent 500 to sizing, got 38 back: balance 38. Lot B-032
+**Practical example** [R]: lot T-031 received 500 Pounds, sent 500 to sizing, got 38 back: balance 38. Lot B-032
 received 500, issued 205 to looms: balance 295.
 
 **Saved data and later use:** the screen saves nothing. Sizing Input, Daily Production and Bana Issue take from
@@ -52,8 +52,8 @@ beam-finished and doffing returns, and waste reused into the lot.
 #### 7. Calculations and Validations
 | Value or check | Rule |
 |---|---|
-| Balance lbs | Sum of the lot's movements in Tana and Bana stores |
-| Value | Balance × rate per lb (cost rights only) |
+| Balance Pounds | Sum of the lot's movements in Tana and Bana stores |
+| Value | Balance × rate per Pound (cost rights only) |
 | Days in Stock | Today − lot date |
 
 #### 8. Data Flow
@@ -90,7 +90,7 @@ Read only, so no validation errors.
 and Balance 200. The same code has no column for yarn sold (source type `sale`) [S]; a yarn sale was not run here
 [NV].
 
-**Also [S]:** waste reused into a lot is counted under *Received lbs*. Lot B-032 showed 505 after 5 lbs of waste
+**Also [S]:** waste reused into a lot is counted under *Received Pounds*. Lot B-032 showed 505 after 5 Pounds of waste
 were reused into it [R].
 
 #### 15. Change-Impact Analysis

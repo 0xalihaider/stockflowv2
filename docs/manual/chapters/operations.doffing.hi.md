@@ -56,7 +56,7 @@ Loom chunen, Meters aur Grade likhen, share split dekhen, Save, Print label.
 1. Loom chunein. 2. Napay hue meters (25) likhein. 3. Grade A. 4. Shares parhein (Akram 100%). 5. Save karein aur
 label print karein.
 
-Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 lbs.
+Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 Pounds.
 
 #### 6. Business Logic (kaam ke rules)
 - Kapra Grey cloth stock mein (than, quality, grade). Uska bana On loom bana se nikalta hai.
@@ -65,14 +65,14 @@ Save ke baad: Grey cloth +25 m, TH-… ke naam se; loom ka weft −4.88 lbs.
 - Warnings: Daily Production se zyada utara; GSM `gsm_alert_pct` se zyada alag; weaver record nahi.
 - Split se contract earnings banti hain (contract pay on, rate card zaroori).
 
-Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 lbs, split `Akram 100%`.
+Runtime [R]: 25 m grade A → Grey cloth +25 m, On loom bana −4.88 Pounds, split `Akram 100%`.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
 | Value | Formula |
 |---|---|
 | Measured GSM | Weight kg × 1000 ÷ (meters × width inches × 0.0254) |
-| Loom se nikla bana | Maujooda beam ke meters × fi meter bana lbs |
+| Loom se nikla bana | Maujooda beam ke meters × fi meter bana Pounds |
 | Maujooda beam ke meters | Meters − pichle beam ke meters |
 | Har share | Shift meters se, barabar, ya likha percent (total 100) |
 

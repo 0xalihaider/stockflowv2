@@ -39,9 +39,9 @@ Use Change aur Waste reuse (Inventory).
 | Yarn Type, Count | Bag ke label se | Count tay karta hai lot kis sizing aur quality ke kaam ka hai |
 | Use | **Tana** (warp) ya **Bana** (weft) | Store tay hota hai, aur sirf Tana lots sizing ja sakte hain |
 | Lot No | Agla T-### ya B-### ke liye khali chhorein, ya apna likhein | Baad ki har entry lot ko isi number se chunti hai |
-| Bags, lbs/Bag | Aaye bags; ek bag ka wazan | Bill lbs banta hai, jis ke paise lagte hain |
-| Weighed lbs | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
-| Rate per 10 lbs | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
+| Bags, Pounds/Bag | Aaye bags; ek bag ka wazan | Bill Pounds banta hai, jis ke paise lagte hain |
+| Weighed Pounds | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
+| Rate per 10 Pounds | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
 === 4
 ##### Har control
 | Control | Kab | Natija |
@@ -57,25 +57,25 @@ Use Change aur Waste reuse (Inventory).
 | List row click | Entry parhna | History aur Effects wala Detail View |
 
 ##### Line level par behaviour
-- Bags, lbs/Bag ya Weighed lbs type karte hi Bill lbs aur Short / Excess dobara calculate hote hain.
-- Weighed lbs khali chhora jaye to Bill lbs ke barabar save hota hai. Entry dobara kholne par box phir khali
+- Bags, Pounds/Bag ya Weighed Pounds type karte hi Bill Pounds aur Short / Excess dobara calculate hote hain.
+- Weighed Pounds khali chhora jaye to Bill Pounds ke barabar save hota hai. Entry dobara kholne par box phir khali
   dikhta hai, is liye Bags badalne se wazan bhi badalta hai.
 - Do lines mein same yarn aur count ho sakta hai; phir bhi woh alag numbers wale alag lots hain.
 - Har line ka ek chhupa identifier hota hai. Edit wohi identifier rakhta hai, is liye baad ki entries lot se juri
   rehti hain.
 === 5
 ##### Asli figures ke saath walk-through [R]
-**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 lbs par udhaar deta hai.
+**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 Pounds par udhaar deta hai.
 
 1. **New** dabayein. Delivery date rakhein aur supplier chunein. Owner Own rahega.
 2. Pehle list mein Invoice No dhoondein, phir type karein.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. lbs/Bag khali (100) ho to Bill lbs 500 dikhta hai.
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Pounds/Bag khali (100) ho to Bill Pounds 500 dikhta hai.
 4. Rate 3000 type karein. Line amount 500 ÷ 10 × 3000 = 150,000.
 5. Bana ke liye inhi figures se dobara **Add line**.
-6. **Save** dabayein. Natija: do lots, Tana store +500 lbs, Bana store +500 lbs, supplier ko 300,000 dena hai.
+6. **Save** dabayein. Natija: do lots, Tana store +500 Pounds, Bana store +500 Pounds, supplier ko 300,000 dena hai.
 
-**Doosri soorat, kam wazan:** ek lot kante par 480 lbs nikla. Weighed lbs mein 480 likhein. Save par warning aati
-hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 lbs ×
+**Doosri soorat, kam wazan:** ek lot kante par 480 Pounds nikla. Weighed Pounds mein 480 likhein. Save par warning aati
+hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 Pounds ×
 300 = 6,000 ka Debit Note DN-001 banta hai.
 
 **Doosri soorat, client yarn:** Owner = Client, client aur order chunein, rate 0 rehne dein. Stock client ke naam;
@@ -94,15 +94,15 @@ online hone tak intezar karti hai.
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Lot ki cost per lb | Amount ÷ Weighed lbs |
-| Claim | Kam wali lines ka total: short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Lot ki cost per Pound | Amount ÷ Weighed Pounds |
+| Claim | Kam wali lines ka total: short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### Saare checks (source: `BoraEntry.build`)
 | Check | Message |

@@ -16,7 +16,7 @@ entry moves the weight between the two stores and keeps the lot's identity and o
 1. **Date.**
 2. **Lot** — choose the lot.
 3. **Move to** — Tana store or Bana store. The "from" store is the other one, so it is not asked.
-4. **Quantity (lbs)** — not more than the lot has in the "from" store.
+4. **Quantity (Pounds)** — not more than the lot has in the "from" store.
 5. **Reason** — required, because warp and weft yarn are not always interchangeable.
 6. **Save.**
 
@@ -24,11 +24,11 @@ entry moves the weight between the two stores and keeps the lot's identity and o
 chosen wherever the new store's lots are used (for example, a Bana lot moved to Tana can be sent to sizing) [S].
 The *Use Change* column of Yarn Stock shows the net effect on the two stores together.
 
-**Practical example** [R]: move 20 lbs of B-032 to Tana, "Short of warp" → Bana store −20, Tana store +20.
+**Practical example** [R]: move 20 Pounds of B-032 to Tana, "Short of warp" → Bana store −20, Tana store +20.
 
 **Exceptions** [R]
 - *"change_reason: required"*
-- *"lbs: only 295.00 lbs of this lot are in the Bana store"*
+- *"Pounds: only 295.00 Pounds of this lot are in the Bana store"*
 
 **Edit or cancel:** open the entry; give a reason; Save, or Cancel entry. Cancel of an unused move was accepted
 [R]. When the moved yarn was already used, the app is expected to refuse [NV].
@@ -41,7 +41,7 @@ The *Use Change* column of Yarn Stock shows the net effect on the two stores tog
 | Date | Manual | |
 | Lot | Dropdown | Required |
 | Move to | Dropdown | Default Tana store |
-| Quantity (lbs) | Manual | Above 0, not above the "from" store |
+| Quantity (Pounds) | Manual | Above 0, not above the "from" store |
 | Reason | Manual | Required |
 
 #### 5. Buttons and actions

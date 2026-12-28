@@ -18,7 +18,7 @@ from stockflow.domain.pay import PAY_DOCS
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.infrastructure.images import Prepared
-from stockflow.services import approvals, books
+from stockflow.services import approvals, books, payment_auth
 from stockflow.services.feature_service import require_client_stock, require_document
 from stockflow.services.field_service import LINE_KEYS, Locks, hidden, without
 from stockflow.services.month_lock import check_month_open
@@ -562,6 +562,8 @@ class DocumentService:
             f"ON CONFLICT (id) DO UPDATE SET {updates}",
             list(row.values()),
         )
+        if status == "active":  # pending and cancelled entries pay nothing
+            payment_auth.claim(self.conn, doc_id, doc_type, data, party_id, parent_id, old)
 
     def _debit_note(self, ctx: Context, data: dict[str, Any], version: int) -> None:
         """A claim made with the entry, against the bill it posted (FIN-19)."""

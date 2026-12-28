@@ -32,12 +32,12 @@ Baayen list; daayen yarn lot ki grid wala form. Saved entry par **Print challan*
 | Beam Length (m) | Haath se | 0 se zyada | Zaroori yarn, andazan kapra |
 | No. of Beams | Haath se | Poora number, 0 se zyada | Order band karna |
 | Sizing Rate | Haath se; khali = party ka default rate | 0 ya zyada | Andazan bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill ka tareeqa |
+| Rate Basis | Per beam (default) / Per Pound | | Bill ka tareeqa |
 | Job Work Order | Ikhtiyari; lots ka ek hi order ho to wahi | Khula, wahi client | Job work |
 | Vehicle No, Driver | Haath se | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, repeat nahi; count, yarn type, owner same | Stock |
 | Bags Sent | Line | 0 ya zyada | Default wazan |
-| Weight (lbs, part bags) | Line; khali = bags × lbs/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
+| Weight (Pounds, part bags) | Line; khali = bags × Pounds/Bag | 0 se zyada, lot balance se zyada nahi | Stock move |
 
 Calculate hone wale: Count, Yarn Type, Owner, Total Bags aur doosri summary rows.
 
@@ -68,14 +68,14 @@ aane par pehle pehli line se liya jata hai; bacha hua aakhri line leti hai.
 Sizing Party aur Quality chunen, length, beams aur rate likhen, har lot ke liye Add line, Save, Print challan.
 
 ##### Walk-through [R]
-**Maqsad:** count 30 warp ke 500 lbs se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
+**Maqsad:** count 30 warp ke 500 Pounds se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
 
 **Shuru karne se pehle:** Sizing Unit Parties mein ho; lot mein stock ho; quality bani ho.
 
 1. **New**; sizing party aur quality chunein (ends quality se bharte hain).
 2. Beam length 1080, beams 2, rate 20000, basis Per beam.
 3. **Add line**, lot T-031 chunein, weight 500 likhein.
-4. Figures parhein: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+4. Figures parhein: yarn needed 448.81 Pounds, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
 5. **Save**, phir **Print challan** aur yarn ke saath bhejein.
 
 Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order Sizing Output mein open dikhta hai.
@@ -83,10 +83,10 @@ Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order
 #### 6. Business Logic (kaam ke rules)
 - Zaroori yarn = ek beam ka yarn (ends, length, count) × beams. Spare = wazan − zaroori. Kam yarn par warning.
 - Andazan kapra = beam length, quality ke tana crimp ke hisaab se kam.
-- Andazan bill = beams × rate, ya lbs × rate.
+- Andazan bill = beams × rate, ya Pounds × rate.
 - Stock: Tana store −, At sizing +. Yahan koi paisa post nahi hota.
 
-Runtime [R]: 500 lbs, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 1080 m ke 2 beam, 4788 ends, rate 20,000 per beam → zaroori yarn 448.81 Pounds, spare 51.19,
 andazan kapra 1000 m, andazan bill 40,000.
 
 #### 7. Calculations and Validations (hisaab aur checks)
@@ -96,7 +96,7 @@ andazan kapra 1000 m, andazan bill 40,000.
 | Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
 | Spare | Bheja wazan − Yarn needed |
 | Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
-| Expected bill | Rate × beams (per beam) ya Rate × bheje lbs (per lb) |
+| Expected bill | Rate × beams (per beam) ya Rate × bheje Pounds (per Pound) |
 
 ##### Saare checks (source: `SizingInput.build`, `_lots`, `_order`)
 | Check | Message |
@@ -143,7 +143,7 @@ hai. View `sizing_order` order aur status dikhata hai. Bill ya ledger row nahi.
 | `sizing_input` | Driver | `driver_name` | - | Confirmed from source |
 | `sizing_input` | Yarn Lot (line) | `lot_id` | `sizing_order.lot_id` | Confirmed from source |
 | `sizing_input` | Bags Sent (line) | `bags` | - | Confirmed from source |
-| `sizing_input` | Weight (lbs, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
+| `sizing_input` | Weight (Pounds, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Lots (Bora Entry, client yarn), Quality, Parties leta hai. Khula order Sizing Output ko deta hai.
@@ -167,7 +167,7 @@ Lots (Bora Entry, client yarn), Quality, Parties leta hai. Khula order Sizing Ou
 | Receipt ke baad cancel | Pehle receipt cancel karni hogi | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)
-500 lbs bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
+500 Pounds bhejen: Tana −500, At sizing +500. Balance se zyada: refuse. Do alag count: refuse. Receipt se pehle cancel:
 yarn Tana store mein wapas.
 
 #### 14. Known Issues (maloom masail)

@@ -23,7 +23,7 @@ jab `daily_production` switch off ho.
 | Beam Finished | Yarn left on the beam | Waste, ya Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason zaroori; To Loom khali |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Sahi count aur owner wala bana lot |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Sahi count aur owner wala bana lot |
 
 #### 4. Workflow
 Load: Loom aur Beam chunen, weavers dekhen, Save. Finish: aakhri than utaren, load kholen, Beam Finished dabayen, bache
@@ -36,12 +36,12 @@ Line grid nahi. [S]
 - Load: Beams ready −1, On loom + beam length. Contract pay on ho to fitter ki kamai post hoti hai.
 - Expected Finish = date + beam ka kapra ÷ rozana expected meters.
 - Finish: jab tak buna hua bina-utara kapra `doffing_over_length_pct` se zyada ho refuse, siwaye jab aakhri than agle
-  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska lbs Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
+  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska Pounds Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
   se zyada issue hua bana Waste banta hai; `bana_wastage_alert_pct` se zyada par warning.
 - Transfer: baqi meters aur bana naye loom par; us beam ki baad wali entries se pehle ki date nahi ho sakti.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 lbs bana muntaqil. Finish (aakhri
-than cross) → On loom −1047.6, beam end waste 217.67 lbs aur bana waste 10.14 lbs.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 Pounds bana muntaqil. Finish (aakhri
+than cross) → On loom −1047.6, beam end waste 217.67 Pounds aur bana waste 10.14 Pounds.
 
 #### 7. Technical mapping
 `SPECS["beam_loading"]`, `BeamLoadingPage`, `BeamEndDialog`; `services/ops/weaving.py` (`BeamLoading`, `BeamFinish`,

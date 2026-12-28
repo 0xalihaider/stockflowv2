@@ -86,7 +86,7 @@ class ProductionPage(QWidget):
                 queries.choices(self.conn, "bana_lots"),
                 row_options=lambda row: queries.bana_lots_for(self.conn, row["loom_id"], beam_id=row.get("beam_id")),
             ),  # fmt: skip
-            Column("bana_lbs", "Bana lbs", "number", total=True),
+            Column("bana_lbs", "Bana Pounds", "number", total=True),
             Column("stop_min", "Stop Min", "number"),
             Column("stop_reason", "Stop Reason", "dropdown", masters.list_options(self.conn, "stop_reason")),
         ]

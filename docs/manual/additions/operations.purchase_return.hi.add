@@ -13,8 +13,8 @@ wazan kam ho aur supplier ke khate se us ki value ghate, aur maal ke saath chall
 === 3
 ##### Jure hue fields ka behaviour
 Pehle **Supplier** chunein. Phir **Against Bora Entry** us supplier ki entries dikhata hai, aur **Lot** chuni hui
-entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: lbs
-Returned khali chhorein to lbs = bags × lot ka lbs/Bag. Adhe bags ke liye lbs seedha likhein.
+entry ke lots. Upar wala field badalne se neeche ki choices saaf ho jati hain. **Bags Returned** sahulat hai: Pounds
+Returned khali chhorein to Pounds = bags × lot ka Pounds/Bag. Adhe bags ke liye Pounds seedha likhein.
 === 4
 | Control | Natija |
 |---|---|
@@ -26,23 +26,23 @@ Returned khali chhorein to lbs = bags × lot ka lbs/Bag. Adhe bags ke liye lbs s
 Lines nahi hain. Ek entry ek lot se wapsi karti hai.
 === 5
 ##### Walk-through [R]
-**Maqsad:** weft lot B-032 ke 50 lbs wapas bhejna.
+**Maqsad:** weft lot B-032 ke 50 Pounds wapas bhejna.
 
 **Shuru karne se pehle:** supplier, woh Bora Entry jis par yarn aaya, wazan aur wajah maloom ho.
 
 1. **New** dabayein, date rakhein, supplier chunein.
 2. Bora Entry chunein, phir lot B-032.
-3. lbs Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
+3. Pounds Returned mein 50 likhein. Rate (300) aur amount (15,000) khud nikalte hain.
 4. Reason likhein; challan ke liye vehicle aur driver dalein.
 5. **Save**, phir **Print challan**.
 
-Save ke baad: Bana store −50 lbs; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
+Save ke baad: Bana store −50 Pounds; supplier ledger debit 15,000; Bora bill ka baqaya 15,000 kam.
 === 7
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| lbs (khali ho to) | Bags × lot ka lbs/Bag |
-| Return Amount | lbs × billed rate per lb |
+| Pounds (khali ho to) | Bags × lot ka Pounds/Bag |
+| Return Amount | Pounds × billed rate per Pound |
 | Bill ke khilaf lagna | Return Amount aur bill balance mein se chhota |
 
 ##### Saare checks (source: `YarnReturn.build`)
@@ -69,7 +69,7 @@ allocation. Cash nahi hilta: paise mein refund mile to woh alag finance entry ha
 === 13
 | # | Kya karein | Kya ho |
 |---|---|---|
-| 1 | 2 bags wapas, lbs khali, 100 lbs/Bag | 200 lbs bahar |
+| 1 | 2 bags wapas, Pounds khali, 100 Pounds/Bag | 200 Pounds bahar |
 | 2 | Client ki entry chunein | Refuse |
 | 3 | Poori payment ke baad return | Warning; advance |
 === 14

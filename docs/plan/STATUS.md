@@ -53,6 +53,12 @@ Reports `docs/qa/Offline_*.md`, `Sync_Bug_Register.md`, `Supabase_Data_Mapping.m
 
 Second pass, same day: SYNC-02/03/05/06 and BUG-01/02/03/04(part)/06/07/08/14/15/18 fixed. Real upload, photo and offline sign-in verified on the development project. Full pytest 1919 passed, 1 failed (number limit, fixed; its 31 targeted tests passed, full suite not rerun), 103 skipped, 1 deselected. Migrations 20270193 to 20270195 not applied.
 
+## Payment authorization and Pounds, 2026-12-28 (not committed)
+Built: payment authorization (switch off by default, PD-100, `docs/PAYMENT_AUTHORIZATION.md`), "Pounds" instead of "lbs", clearer User Name sign-in error, WebP logo. Server migrations 20270197 and 20270198 are not applied anywhere. Server SQL, ruff, mypy, validate_pack and the new tests passed; the full pytest result is not yet recorded. Not checked: new screens and printing by eye, Windows, a real approval against a Supabase server.
+
+## Contract Rates, 2026-12-28 (not committed)
+Quality Master's Contract Rates fixed: one line per job, basis, grade and loom type, All qualities included, hidden without View Salaries or with Contract pay off, also in Quality Info; no migration. Full pytest 1953 passed (one a temporary screenshot test, since removed), 13 failed, 101 skipped. The 13 are tests not yet updated for payment authorization, Pounds and the WebP logo.
+
 ## Known broken or risky
 **Data and server**
 - The commits after `ba988f0` exist only on this PC until pushed.

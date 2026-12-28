@@ -27,6 +27,7 @@ from stockflow.services.feature_service import is_on
 from stockflow.services.field_service import Locks, hidden, same, states, without
 from stockflow.services.month_lock import check_month_open
 from stockflow.services.posting import Posting
+from stockflow.services.rates import quality_rates
 from stockflow.services.settings_service import read
 from stockflow.sync import uploads
 from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
@@ -551,16 +552,19 @@ def _decorate_quality(conn: sqlite3.Connection, session: Session, row: dict[str,
         from stockflow.services.ops.finance import latest_cost  # ops imports this module
 
         row["latest_cost"] = latest_cost(conn, date.today().isoformat())
-    if "contract_rate" not in hidden(conn, session, "quality"):
-        rows = conn.execute(
-            "SELECT job, grade, rate FROM rate_card WHERE active=1 AND quality_id=:id AND effective_from<=:today "
-            "AND coalesce(effective_to, :today)>=:today ORDER BY job, grade, effective_from",
-            {"id": row.get("id"), "today": date.today().isoformat()},
-        )
-        latest = {(r["job"], r["grade"]): r["rate"] for r in rows}
-        row["contract_rate"] = " · ".join(
-            f"{job} {grade or 'all grades'} {rate}" for (job, grade), rate in latest.items()
-        )
+    if may_see_rates(conn, session):
+        row["contract_rate"] = quality_rates(conn, row.get("id"), date.today())
+
+
+def may_see_rates(conn: sqlite3.Connection, session: Session) -> bool:
+    """Contract pay is on, and the user has View Salaries, the Rate Card view right and no rule hiding it (the
+    server's own condition on `rate_card`)."""
+    return (
+        is_on(conn, "contract_pay")
+        and session.permissions.has_flag("view_salaries")
+        and session.permissions.can("payroll.rate_card")
+        and "contract_rate" not in hidden(conn, session, "quality")
+    )
 
 
 def _setting(key: str) -> Callable[[sqlite3.Connection], Any]:
@@ -601,7 +605,7 @@ QUALITY = Master(
         ("quality_name", "Quality"),
         ("total_ends", "Total Ends"),
         ("gsm", "GSM"),
-        ("yarn_lbs_m", "Yarn lbs/m"),
+        ("yarn_lbs_m", "Yarn Pounds/m"),
         ("sale_rate", "Grey Rate"),
     ),
     "quality_name",

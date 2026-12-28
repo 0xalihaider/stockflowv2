@@ -24,7 +24,7 @@ PRD v3 has ten modules: Dashboard, Operations, Processing (printing and packing)
    ```
 3. To connect a Supabase project (use a **staging** project first):
    - Apply `supabase/migrations/*.sql` (Supabase CLI `supabase db push`, or the SQL editor).
-   - Create users in Supabase Auth, then add a row per user to `public.app_user` with role owner / manager / accountant / viewer.
+   - Create the first admin (role `owner`): see [First admin](supabase/README.md#first-admin-owner). Add later users in the app (Admin > Users).
    - Copy `config.example.toml` to the config path shown by `uv run stockflow --paths` and fill in the project URL and the **publishable** key. Never the secret/service_role key: the app refuses it.
 
 ## What is in the starter

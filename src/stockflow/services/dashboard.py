@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Any
 
 from stockflow.domain.errors import PermissionDenied
-from stockflow.domain.money import display
+from stockflow.domain.money import display, unit_label
 from stockflow.domain.session import Session
 from stockflow.services import books, reconciliation
 from stockflow.services.detail_service import DOCUMENT, Ref
@@ -233,7 +233,7 @@ def _where_is(conn: sqlite3.Connection) -> Card:
         for (stage, unit), total in sorted(found.items(), key=lambda x: order.index(x[0][0]))
         if total
     ]
-    value = "\n".join(f"{r['stage']}: {display(r['amount'])} {r['unit']}" for r in rows) or "-"
+    value = "\n".join(f"{r['stage']}: {display(r['amount'])} {unit_label(r['unit'])}" for r in rows) or "-"
     columns = (("stage", "Stage"), ("amount", "Quantity"), ("unit", "Unit"))
     return Card("where_is", "Cloth Where-Is", value, columns, rows)
 
@@ -258,7 +258,7 @@ def _boras(conn: sqlite3.Connection) -> Card:
     ).fetchall():
         if Decimal(r["total"] or 0) > 0:
             rows.append({"doc_no": r["lot_no"], "amount": Decimal(r["total"]), "ref": Ref(DOCUMENT, r["doc_id"])})
-    return Card("pending_boras", "Pending Boras", str(len(rows)), (("doc_no", "Lot"), ("amount", "Lbs")), rows)
+    return Card("pending_boras", "Pending Boras", str(len(rows)), (("doc_no", "Lot"), ("amount", "Pounds")), rows)
 
 
 def _sizings(conn: sqlite3.Connection) -> Card:

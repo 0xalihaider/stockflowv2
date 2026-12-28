@@ -61,7 +61,7 @@ def _lots(ctx: Context, data: dict[str, Any]) -> list[tuple[dict[str, Any], Deci
         weight = number(line, "weight", default=bags * Decimal(lot["lbs_per_bag"]), positive=True)
         balance = books.stock_balance(ctx.conn, "tana_store", lot_id=lot["id"])
         if weight > balance:
-            raise ValidationError("weight", f"more than the lot balance ({display(balance)} lbs)")
+            raise ValidationError("weight", f"more than the lot balance ({display(balance)} Pounds)")
         out.append((lot, bags, weight))
     return out
 
@@ -129,7 +129,7 @@ class SizingInput(DocType):
         rate = number(data, "rate", default=party["default_rate"] or "0")
         needed = q6(formulas.yarn_in_beam(ends, length, Decimal(lot["count"])) * beams)
         if weight < needed:
-            ctx.warnings.append(f"the yarn sent is {display(needed - weight)} lbs short of what is needed")
+            ctx.warnings.append(f"the yarn sent is {display(needed - weight)} Pounds short of what is needed")
         out = {
             "date": ctx.on.isoformat(),
             "party_id": party["id"],

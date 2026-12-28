@@ -12,7 +12,8 @@ from typing import Any
 from PySide6.QtGui import QPageSize, QTextDocument
 from PySide6.QtPrintSupport import QPrinter
 
-from stockflow.domain.money import display, places_of
+from stockflow.domain.money import display, places_of, unit_label
+from stockflow.domain.words import rupees_in_words
 from stockflow.services.ops.worker_ledger import TYPES
 
 
@@ -56,7 +57,7 @@ def html_of(data: dict[str, Any]) -> str:
         ("Vehicle No", data["vehicle_no"]),
         ("Driver", data["driver_name"]),
     ]
-    lots = [_row(["Lot No", "Yarn Type", "Count", "Bags", "Weight (lbs)"], "th")]
+    lots = [_row(["Lot No", "Yarn Type", "Count", "Bags", "Weight (Pounds)"], "th")]
     for x in data["lots"]:
         cells = [x.get("lot_no", ""), x.get("yarn_type", ""), x.get("count", "")]
         lots.append(
@@ -90,7 +91,7 @@ def return_html(data: dict[str, Any]) -> str:
         ("Against Bora Entry", data["entry_no"]),
         ("Lot No", data["lot_no"]),
         ("Bags", display(Decimal(data["bags"] or 0), places_of("bags"))),
-        ("Weight (lbs)", display(Decimal(data["lbs"] or 0), places_of("lbs"))),
+        ("Weight (Pounds)", display(Decimal(data["lbs"] or 0), places_of("lbs"))),
         ("Reason", data["return_reason"]),
         ("Vehicle No", data["vehicle_no"]),
         ("Driver", data["driver_name"]),
@@ -135,8 +136,8 @@ def waste_html(data: dict[str, Any]) -> str:
         ("Sale No", data["doc_no"]),
         ("Date", data["date"]),
         ("Buyer", data["party"]),
-        ("Weight (lbs)", display(Decimal(data["weight"]), places_of("weight_lbs"))),
-        ("Rate per lb", display(Decimal(data["rate"]))),
+        ("Weight (Pounds)", display(Decimal(data["weight"]), places_of("weight_lbs"))),
+        ("Rate per Pound", display(Decimal(data["rate"]))),
         ("Amount", display(Decimal(data["amount"]))),
         ("Vehicle No", data["vehicle_no"]),
         ("Gatepass", data["gatepass_no"]),
@@ -304,7 +305,10 @@ def sale_html(data: dict[str, Any]) -> str:
     keep = (0, 1, 2, 3) if gate else (0, 2, 3, 4, 5)
     head = ("Item", "Party", "Quantity", "Unit", "Rate", "Amount")
     rows = [_row([head[i] for i in keep], "th")]
-    rows += [_row(["" if line[i] is None else line[i] for i in keep]) for line in data["lines"]]
+    rows += [
+        _row(["" if line[i] is None else unit_label(line[i]) if i == 3 else line[i] for i in keep])
+        for line in data["lines"]
+    ]
     names = (
         ("vehicle_no", "Vehicle"), ("driver_name", "Driver"), ("driver_phone", "Phone"), ("driver_cnic", "CNIC"),
         ("transporter", "Transporter"), ("bilty_no", "Bilty / LR"), ("packages", "Packages"),
@@ -320,3 +324,32 @@ def sale_html(data: dict[str, Any]) -> str:
     if data["party"]:
         top += f"<p>Party: {escape(data['party'])}</p>"
     return top + _table(rows) + info
+
+
+def invoice_html(data: dict[str, Any]) -> str:
+    """The payment invoice the owner signs. Printing it approves nothing."""
+    amount = Decimal(data["amount"])
+    rows = [
+        ("Invoice No", data["invoice_no"]),
+        ("Date", f"{date.fromisoformat(data['invoice_date']):%d-%m-%Y}"),
+        ("Recipient", f"{data['recipient_name']} ({data['recipient_type']})"),
+        ("Amount", f"Rs {display(amount)}"),
+        ("Amount in words", rupees_in_words(amount)),
+        ("Purpose", data["purpose"]),
+        ("Category", data["category"]),
+        ("Payment method", data["method"]),
+        ("Reference", data["reference"]),
+        ("Remarks", data["remarks"]),
+    ]
+    signatures = [
+        ("Prepared by", data["prepared_by_name"]),
+        ("Authorized by (Owner)", data["authorizer_name"]),
+        ("Approved in StockFlow by", data.get("decided_by_name") if data["status"] in ("approved", "paid") else ""),
+    ]
+    return (
+        f"{_top(data)}<h3>Payment Authorization Invoice</h3>"
+        + _table([_row(list(pair)) for pair in rows])
+        + "<br>"
+        + _table([_row([label, name or "", "Signature: ______________________"]) for label, name in signatures])
+        + "<p>This paper is not a payment. It needs the owner's signature and approval in StockFlow.</p>"
+    )

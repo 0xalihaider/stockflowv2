@@ -32,12 +32,12 @@ List on the left; form with yarn-lot grid on the right. A saved entry adds **Pri
 | Beam Length (m) | Manual | Above 0 | Yarn needed, expected cloth |
 | No. of Beams | Manual | Whole number above 0 | Closing the order |
 | Sizing Rate | Manual; blank = party default rate | 0 or more | Expected bill |
-| Rate Basis | Per beam (default) / Per lb | | Bill method |
+| Rate Basis | Per beam (default) / Per Pound | | Bill method |
 | Job Work Order | Optional; taken from the lots if one | Open, same client | Job work |
 | Vehicle No, Driver | Manual | Text | Challan |
 | Yarn Lot | Line dropdown | Tana lot, no repeats; same count, yarn type, owner | Stock |
 | Bags Sent | Line | 0 or more | Default weight |
-| Weight (lbs, part bags) | Line; blank = bags × lbs/Bag | Above 0, not above lot balance | Stock moved |
+| Weight (Pounds, part bags) | Line; blank = bags × Pounds/Bag | Above 0, not above lot balance | Stock moved |
 
 Calculated: Count, Yarn Type, Owner, Total Bags and other summary rows.
 
@@ -68,14 +68,14 @@ returns come back, they are taken from the first line first; the last line takes
 Choose Sizing Party and Quality, enter length, beams and rate, Add line per lot, Save, Print challan.
 
 ##### Walk-through [R]
-**Goal:** order 2 beams of 1,080 m, 4,788 ends, from 500 lbs of count 30 warp, at 20,000 per beam.
+**Goal:** order 2 beams of 1,080 m, 4,788 ends, from 500 Pounds of count 30 warp, at 20,000 per beam.
 
 **Before you start:** the Sizing Unit exists in Parties; the lot has stock; the quality exists.
 
 1. **New**; choose the sizing party and the quality (ends fill from it).
 2. Enter beam length 1080, beams 2, rate 20000, basis Per beam.
 3. **Add line**, choose lot T-031, type the weight 500.
-4. Read the figures: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+4. Read the figures: yarn needed 448.81 Pounds, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
 5. **Save**, then **Print challan** and send it with the yarn.
 
 After saving: Tana store −500, At sizing +500. No money is posted. The order shows as open in Sizing Output.
@@ -83,10 +83,10 @@ After saving: Tana store −500, At sizing +500. No money is posted. The order s
 #### 6. Business Logic
 - Yarn needed = yarn in one beam (ends, length, count) × beams. Spare = weight − needed. Short yarn warns.
 - Expected cloth = beam length reduced by the quality's tana crimp.
-- Expected bill = beams × rate, or lbs × rate.
+- Expected bill = beams × rate, or Pounds × rate.
 - Stock: Tana store −, At sizing +. No money is posted here.
 
-Runtime [R]: 500 lbs, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 lbs, spare 51.19,
+Runtime [R]: 500 Pounds, 2 beams of 1080 m, 4788 ends, rate 20,000 per beam → yarn needed 448.81 Pounds, spare 51.19,
 expected cloth 1000 m, expected bill 40,000.
 
 #### 7. Calculations and Validations
@@ -96,7 +96,7 @@ expected cloth 1000 m, expected bill 40,000.
 | Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
 | Spare | Weight sent − Yarn needed |
 | Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
-| Expected bill | Rate × beams (per beam) or Rate × lbs sent (per lb) |
+| Expected bill | Rate × beams (per beam) or Rate × Pounds sent (per Pound) |
 
 ##### All checks (source: `SizingInput.build`, `_lots`, `_order`)
 | Check | Message |
@@ -143,7 +143,7 @@ entry. View `sizing_order` shows the order and its status. No bill or ledger row
 | `sizing_input` | Driver | `driver_name` | - | Confirmed from source |
 | `sizing_input` | Yarn Lot (line) | `lot_id` | `sizing_order.lot_id` | Confirmed from source |
 | `sizing_input` | Bags Sent (line) | `bags` | - | Confirmed from source |
-| `sizing_input` | Weight (lbs, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
+| `sizing_input` | Weight (Pounds, part bags) (line) | `weight` | `sizing_order.weight` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets lots (Bora Entry, client yarn), Quality, Parties. Gives the open order to Sizing Output.
@@ -167,7 +167,7 @@ Gets lots (Bora Entry, client yarn), Quality, Parties. Gives the open order to S
 | Cancel after a receipt | Refused until the receipt is cancelled | [S] |
 
 #### 13. Testing Scenarios
-Send 500 lbs: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
+Send 500 Pounds: Tana −500, At sizing +500. Send above balance: refused. Two counts: refused. Cancel before any receipt:
 yarn returns to Tana store.
 
 #### 14. Known Issues

@@ -12,7 +12,7 @@ Row click ya Enter source entry kholta hai. Search, Columns, Excel, PDF, Print s
 hain; export mein saari filtered rows aati hain ya nahi, yeh [NV] hai.
 
 #### 5. Step-by-Step Workflow (qadam ba qadam)
-**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 lbs kam kyun hai?").
+**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 Pounds kam kyun hai?").
 
 **Shuru karne se pehle:** lot, quality ya date ka arsa maloom ho.
 

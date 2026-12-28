@@ -19,7 +19,7 @@ from PySide6.QtCore import QAbstractTableModel, QModelIndex, QPersistentModelInd
 from PySide6.QtGui import QBrush, QColor
 
 from stockflow.domain.errors import DomainError
-from stockflow.domain.money import display, places_of
+from stockflow.domain.money import display, places_of, unit_label
 
 _Index = QModelIndex | QPersistentModelIndex
 _DMY = re.compile(r"(\d{2})-(\d{2})-(\d{4})$")
@@ -52,7 +52,7 @@ def date_of(value: Any) -> date | None:
 def text_of(value: Any, column: str = "") -> str:
     if isinstance(value, Decimal):
         return display(value, places_of(column))
-    return "" if value is None else str(value)
+    return "" if value is None else unit_label(value) if value == "lbs" else str(value)
 
 
 def _sort_key(value: Any) -> tuple[int, Any]:

@@ -110,7 +110,7 @@ _QUALITY = {  # Part 12 §8.2; PPI is the pop-up example of Part 4 §4.4
     "yarn_lbs_m": HelpText(
         "Total yarn to buy for one meter",
         "ایک میٹر کے لیے کل دھاگہ، ضیاع سمیت",
-        "0.4322", formula="(Tana + Bana lbs/m) × (1 + Wastage)", type="Calc",
+        "0.4322", formula="(Tana + Bana Pounds/m) × (1 + Wastage)", type="Calc",
     ),
     "picks_per_m": HelpText(
         "Picks in one meter; used for pick-based pay and conversion bills",
@@ -120,7 +120,7 @@ _QUALITY = {  # Part 12 §8.2; PPI is the pop-up example of Part 4 §4.4
     "gsm": HelpText(
         "Weight of one square meter of cloth in grams",
         "ایک مربع میٹر کپڑے کا وزن گرام میں",
-        "119", formula="(Tana + Bana lbs/m) × 453.59 ÷ (Width × 0.0254)", type="Calc",
+        "119", formula="(Tana + Bana Pounds/m) × 453.59 ÷ (Width × 0.0254)", type="Calc",
     ),
     "than_length": HelpText(
         "Normal length of one roll",
@@ -164,7 +164,7 @@ _QUALITY = {  # Part 12 §8.2; PPI is the pop-up example of Part 4 §4.4
 }  # fmt: skip
 
 # Part 19: "These definitions are also the default help text for the related fields."
-_BORA = HelpText("Yarn bag, usually 100 lbs", "بوری: دھاگے کا تھیلا، عام طور پر 100 پاؤنڈ")
+_BORA = HelpText("Yarn bag, usually 100 Pounds", "بوری: دھاگے کا تھیلا، عام طور پر 100 پاؤنڈ")
 _COUNT = HelpText("Yarn thickness; higher = finer", "کاؤنٹ: دھاگے کی موٹائی؛ زیادہ کاؤنٹ = باریک دھاگہ")
 _LOT = HelpText("One batch of yarn from one bill", "لاٹ: ایک بل سے آنے والے دھاگے کی کھیپ")
 _BEAM = HelpText("Roller holding sized tana", "بیم: سائز شدہ تانے والا بیلن")
@@ -252,35 +252,37 @@ _WRITTEN_KEYS = {
     "bora_entry.claim_supplier": _t("Claim the short weight from the supplier", "کم وزن کا کلیم سپلائر پر ڈالیں"),
     "bora_entry.total_bags": _t("Bags in all lines", "تمام سطروں کی کل بوریاں", "Sum of bags of all lines"),
     "bora_entry.total_lbs": _t(
-        "Weight that goes into stock", "اسٹاک میں جانے والا کل وزن", "Sum of weighed lbs of all lines"
+        "Weight that goes into stock", "اسٹاک میں جانے والا کل وزن", "Sum of weighed Pounds of all lines"
     ),
     "bora_entry.short_excess_lbs": _t(
         "Difference from the billed weight; minus means short",
         "بل کے وزن سے فرق؛ منفی کا مطلب کمی",
-        "Weighed lbs − Bill lbs",
+        "Weighed Pounds − Bill Pounds",
     ),
     "bora_entry.bill_total": _t("Amount of the supplier's bill", "سپلائر کے بل کی رقم", "Sum of line amounts"),
     "bora_entry.claim_amount": _t(
-        "Value of the short weight claimed", "کم وزن کے کلیم کی رقم", "Short lbs ÷ 10 × Rate per 10 lbs"
+        "Value of the short weight claimed", "کم وزن کے کلیم کی رقم", "Short Pounds ÷ 10 × Rate per 10 Pounds"
     ),
-    "bora_entry.lbs_per_bag": _t("Weight of one bag in lbs", "ایک بوری کا وزن، پاؤنڈ میں"),
+    "bora_entry.lbs_per_bag": _t("Weight of one bag in Pounds", "ایک بوری کا وزن، پاؤنڈ میں"),
     "bora_entry.bill_lbs": _t(
-        "Weight the supplier charges for", "وہ وزن جس کا سپلائر پیسہ لیتا ہے", "Bags × lbs per bag"
+        "Weight the supplier charges for", "وہ وزن جس کا سپلائر پیسہ لیتا ہے", "Bags × Pounds per bag"
     ),
     "bora_entry.weighed_lbs": _t("Weight found on our scale", "ہمارے کانٹے پر تولا گیا وزن"),
-    "bora_entry.rate_per_10": _t("Price of 10 lbs of yarn", "10 پاؤنڈ دھاگے کا ریٹ"),
+    "bora_entry.rate_per_10": _t("Price of 10 Pounds of yarn", "10 پاؤنڈ دھاگے کا ریٹ"),
     "bora_entry.rate_per_bag": _t("Price of one bag", "ایک بوری کا ریٹ", "Amount ÷ Bags"),
-    "bora_entry.rate_per_lb": _t("Price of one lb", "ایک پاؤنڈ کا ریٹ", "Rate per 10 lbs ÷ 10"),
-    "bora_entry.cost_per_lb": _t("Cost of one lb in stock", "اسٹاک میں ایک پاؤنڈ کی لاگت", "Amount ÷ Weighed lbs"),
-    "bora_entry.amount": _t("Amount of this line", "اس سطر کی رقم", "Bill lbs ÷ 10 × Rate per 10 lbs"),
+    "bora_entry.rate_per_lb": _t("Price of one Pound", "ایک پاؤنڈ کا ریٹ", "Rate per 10 Pounds ÷ 10"),
+    "bora_entry.cost_per_lb": _t(
+        "Cost of one Pound in stock", "اسٹاک میں ایک پاؤنڈ کی لاگت", "Amount ÷ Weighed Pounds"
+    ),
+    "bora_entry.amount": _t("Amount of this line", "اس سطر کی رقم", "Bill Pounds ÷ 10 × Rate per 10 Pounds"),
     "sizing_input.party_id": _t("Sizing factory that receives the yarn", "دھاگہ لینے والی سائزنگ فیکٹری"),
     "sizing_input.beam_length": _t(
         "Tana length wanted on each beam, in meters", "ہر بیم پر مطلوبہ تانے کی لمبائی، میٹر"
     ),
     "sizing_input.beams": _t("Number of beams to be made", "کتنے بیم بنانے ہیں"),
-    "sizing_input.rate": _t("Sizing charge per beam or per lb", "سائزنگ کی اجرت، فی بیم یا فی پاؤنڈ"),
-    "sizing_input.rate_basis": _t("Whether the rate is per beam or per lb", "ریٹ فی بیم ہے یا فی پاؤنڈ"),
-    "sizing_input.weight": _t("Yarn sent, in lbs", "بھیجا گیا دھاگہ، پاؤنڈ میں"),
+    "sizing_input.rate": _t("Sizing charge per beam or per Pound", "سائزنگ کی اجرت، فی بیم یا فی پاؤنڈ"),
+    "sizing_input.rate_basis": _t("Whether the rate is per beam or per Pound", "ریٹ فی بیم ہے یا فی پاؤنڈ"),
+    "sizing_input.weight": _t("Yarn sent, in Pounds", "بھیجا گیا دھاگہ، پاؤنڈ میں"),
     "sizing_input.yarn_needed": _t(
         "Yarn the ordered beams need",
         "مطلوبہ بیموں کے لیے درکار دھاگہ",
@@ -295,21 +297,21 @@ _WRITTEN_KEYS = {
         "Cloth one beam should give", "ایک بیم سے متوقع کپڑا", "Beam Length ÷ (1 + Tana Crimp)"
     ),
     "sizing_input.expected_bill": _t(
-        "Sizing charge expected", "متوقع سائزنگ بل", "Rate × number of beams, or Rate × lbs sent"
+        "Sizing charge expected", "متوقع سائزنگ بل", "Rate × number of beams, or Rate × Pounds sent"
     ),
     "sizing_output.input_id": _t("Sizing Input these beams came from", "جس سائزنگ ان پٹ سے یہ بیم آئے"),
-    "sizing_output.returned": _t("Yarn the sizing factory sent back, in lbs", "سائزنگ سے واپس آیا دھاگہ، پاؤنڈ میں"),
+    "sizing_output.returned": _t("Yarn the sizing factory sent back, in Pounds", "سائزنگ سے واپس آیا دھاگہ، پاؤنڈ میں"),
     "sizing_output.close": _t("Tick when nothing more will come back", "جب مزید کچھ واپس نہ آنا ہو تو نشان لگائیں"),
     "sizing_output.claim_unreturned": _t(
         "Claim the missing yarn from the sizing factory", "کم دھاگے کا کلیم سائزنگ والے پر ڈالیں"
     ),
     "sizing_output.claim_amount": _t("Amount claimed for missing yarn", "کم دھاگے کے کلیم کی رقم"),
     "sizing_output.claim_expected": _t(
-        "Value of the unreturned yarn", "واپس نہ آنے والے دھاگے کی قیمت", "Unreturned lbs × lot cost per lb"
+        "Value of the unreturned yarn", "واپس نہ آنے والے دھاگے کی قیمت", "Unreturned Pounds × lot cost per Pound"
     ),
     "sizing_output.bill": _t("Sizing factory's bill amount", "سائزنگ والے کے بل کی رقم"),
     "sizing_output.expected_bill": _t(
-        "Sizing charge expected", "متوقع سائزنگ بل", "Rate × number of beams, or Rate × lbs charged"
+        "Sizing charge expected", "متوقع سائزنگ بل", "Rate × number of beams, or Rate × Pounds charged"
     ),
     "sizing_output.wastage": _t(
         "Yarn lost in sizing, found when the order is closed",
@@ -319,18 +321,18 @@ _WRITTEN_KEYS = {
     "sizing_output.wastage_pct": _t(
         "Sizing wastage as a percentage", "سائزنگ کا ضیاع فیصد میں", "Wastage ÷ Sent × 100"
     ),
-    "sizing_output.weight": _t("Weight of sized yarn on the beam, in lbs", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
+    "sizing_output.weight": _t("Weight of sized yarn on the beam, in Pounds", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
     "direct_beam.party_id": _t(
         "Client who sent the beams, or who sold them", "بیم بھیجنے والا گاہک، یا بیچنے والی پارٹی"
     ),
-    "direct_beam.weight": _t("Weight of sized yarn on the beam, in lbs", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
+    "direct_beam.weight": _t("Weight of sized yarn on the beam, in Pounds", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
     "direct_beam.rate": _t("Price of one bought beam", "خریدے گئے ایک بیم کی قیمت"),
     "direct_beam.amount": _t(
         "Supplier bill for bought beams", "خریدے گئے بیموں کا سپلائر بل", "Rate per beam × number of beams"
     ),
     "direct_beam.due_date": _t("Date the bill must be paid", "بل ادا کرنے کی تاریخ", "Date + credit days"),
     "client_beams.party_id": _t("Client who sent the beams", "بیم بھیجنے والا گاہک"),
-    "client_beams.weight": _t("Weight of sized yarn on the beam, in lbs", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
+    "client_beams.weight": _t("Weight of sized yarn on the beam, in Pounds", "بیم پر مایہ لگے دھاگے کا وزن، پاؤنڈ"),
     "beam_loading.fitter_id": _t("Fitter who knotted the beam on the loom", "لوم پر بیم جوڑنے والا فٹر (گنڈھائی)"),
     "beam_loading.weavers": _t("Weaver of each shift for this beam", "اس بیم پر ہر شفٹ کا کاریگر"),
     "beam_loading.expected_finish": _t("Date the beam is expected to finish", "بیم ختم ہونے کی متوقع تاریخ"),
@@ -342,7 +344,7 @@ _WRITTEN_KEYS = {
     "bana_issue.loom_id": _t("Loom that receives the bana", "جس لوم کو بانا دیا گیا"),
     "bana_issue.beam_id": _t("Which beam, on a two-beam loom", "دو بیم والے لوم پر کون سا بیم"),
     "bana_issue.bana_lot_id": _t("Bana yarn lot given to the loom", "لوم کو دیا گیا بانے کا لاٹ"),
-    "bana_issue.bana_lbs": _t("Bana yarn given to the loom, in lbs", "لوم کو دیا گیا بانا، پاؤنڈ"),
+    "bana_issue.bana_lbs": _t("Bana yarn given to the loom, in Pounds", "لوم کو دیا گیا بانا، پاؤنڈ"),
     "beam_finish.load_id": _t("Beam loading that is being finished", "جو لوڈ شدہ بیم ختم ہو رہا ہے"),
     "beam_finish.meters_left": _t("Tana left on the beam, in meters", "بیم پر بچا ہوا تانا، میٹر میں"),
     "beam_finish.beam_end": _t(
@@ -355,7 +357,7 @@ _WRITTEN_KEYS = {
     "production.pick_counter": _t("Reading of the loom's pick counter", "لوم کے پک میٹر کی ریڈنگ"),
     "production.meters": _t("Cloth woven in this shift, in meters", "اس شفٹ میں بُنا گیا کپڑا، میٹر"),
     "production.bana_lot_id": _t("Bana yarn lot given to the loom", "لوم کو دیا گیا بانے کا لاٹ"),
-    "production.bana_lbs": _t("Bana yarn given to the loom, in lbs", "لوم کو دیا گیا بانا، پاؤنڈ"),
+    "production.bana_lbs": _t("Bana yarn given to the loom, in Pounds", "لوم کو دیا گیا بانا، پاؤنڈ"),
     "production.stop_min": _t("Minutes the loom was stopped", "لوم کتنے منٹ بند رہا"),
     "production.max_meters": _t(
         "Most the loom can weave in this shift",
@@ -368,7 +370,7 @@ _WRITTEN_KEYS = {
         "Meters ÷ (RPM × (shift minutes − stop minutes) ÷ (PPI × 39.37)) × 100",
     ),
     "production.bana_expected": _t(
-        "Bana these meters should use", "ان میٹروں پر متوقع بانا", "Meters × bana lbs per meter"
+        "Bana these meters should use", "ان میٹروں پر متوقع بانا", "Meters × bana Pounds per meter"
     ),
     "production.picks": _t("Picks woven", "بُنے گئے پک", "Meters × PPI (× 1.0936 if the pick rate is per yard)"),
     "production.tana_used": _t("Tana used from the beam", "بیم سے استعمال ہوا تانا", "Meters × (1 + Tana Crimp)"),
@@ -402,9 +404,9 @@ _WRITTEN_KEYS = {
     ),
     "job_work_delivery.credit_days": _t("Days the client has to pay", "گاہک کو ادائیگی کی مہلت، دن"),
     "waste_sale.party_id": _t("Buyer of the waste", "ویسٹ خریدنے والا"),
-    "waste_sale.weight": _t("Waste sold, in lbs", "بیچا گیا ویسٹ، پاؤنڈ"),
-    "waste_sale.rate": _t("Price of one lb of waste", "ایک پاؤنڈ ویسٹ کا ریٹ"),
-    "waste_sale.amount": _t("Sale amount", "فروخت کی رقم", "Weight × Rate per lb"),
+    "waste_sale.weight": _t("Waste sold, in Pounds", "بیچا گیا ویسٹ، پاؤنڈ"),
+    "waste_sale.rate": _t("Price of one Pound of waste", "ایک پاؤنڈ ویسٹ کا ریٹ"),
+    "waste_sale.amount": _t("Sale amount", "فروخت کی رقم", "Weight × Rate per Pound"),
     "waste_sale.credit_days": _t("Days the buyer has to pay", "خریدار کو ادائیگی کی مہلت، دن"),
     "waste_sale.received_now": _t("Money received at the time of sale", "فروخت کے وقت وصول شدہ رقم"),
     "waste_sale.received_into": _t("Cash or bank account that got the money", "جس نقد یا بینک کھاتے میں رقم آئی"),
@@ -433,12 +435,12 @@ _WRITTEN_KEYS = {
     "yarn_return.party_id": _t("Supplier the yarn goes back to", "وہ سپلائر جسے دھاگہ واپس جا رہا ہے"),
     "yarn_return.lot_id": _t("Lot that is being returned", "جو لاٹ واپس کی جا رہی ہے"),
     "yarn_return.bags": _t("Number of bags returned", "واپس کی گئی بوریوں کی تعداد"),
-    "yarn_return.lbs": _t("Weight returned in pounds", "واپس کیا گیا وزن (پاؤنڈ)", "Bags × lbs per bag of the lot"),
+    "yarn_return.lbs": _t("Weight returned in pounds", "واپس کیا گیا وزن (پاؤنڈ)", "Bags × Pounds per bag of the lot"),
     "yarn_return.rate_per_lb": _t("Rate of the lot per pound", "لاٹ کا ریٹ فی پاؤنڈ"),
     "yarn_return.amount": _t(
         "Value of the yarn returned; the payable to the supplier goes down by this much",
         "واپس کیے گئے دھاگے کی قیمت؛ سپلائر کا اتنا قرض کم ہوگا",
-        "lbs × rate per lb",
+        "Pounds × rate per Pound",
     ),
     "yarn_return.return_reason": _t("Why the yarn goes back", "دھاگہ واپس کرنے کی وجہ"),
     "process_issue.process_type_id": _t(
@@ -583,9 +585,9 @@ _WRITTEN_KEYS = {
     "inhouse_packing.output_unit": _t("Unit the lot is counted in", "لاٹ کس یونٹ میں گنی جائے"),
     "inhouse_packing.pieces_per_unit": _t("Pieces in one unit of the lot", "لاٹ کے ایک یونٹ میں پیس"),
     "yarn_stock.purchase_return": _t(
-        "Yarn returned to the supplier or client, lbs", "سپلائر یا گاہک کو واپس دیا گیا دھاگہ، پاؤنڈ"
+        "Yarn returned to the supplier or client, Pounds", "سپلائر یا گاہک کو واپس دیا گیا دھاگہ، پاؤنڈ"
     ),
-    "yarn_stock.use_change": _t("Lbs moved between Tana and Bana", "تانا اور بانا کے درمیان منتقل پاؤنڈ"),
+    "yarn_stock.use_change": _t("Pounds moved between Tana and Bana", "تانا اور بانا کے درمیان منتقل پاؤنڈ"),
     "beam_stock.source": _t("Made by sizing or received ready", "سائزنگ سے بنا یا تیار وصول ہوا"),
     "grey_cloth_stock.design": _t("Printed design", "پرنٹ ڈیزائن"),
     "grey_cloth_stock.lots": _t("Number of lots", "لاٹوں کی تعداد"),
@@ -606,7 +608,7 @@ _WRITTEN_KEYS = {
     "waste_disposal.lbs": _t("Weight disposed of", "کتنا وزن نکالا"),
     "waste_disposal.action": _t("What is done with it", "اس کے ساتھ کیا کیا جائے"),
     "waste_disposal.party_id": _t("Who receives it", "کس کو دیا"),
-    "waste_disposal.rate": _t("Price per lb when the waste is sold", "بیچنے پر فی پاؤنڈ قیمت"),
+    "waste_disposal.rate": _t("Price per Pound when the waste is sold", "بیچنے پر فی پاؤنڈ قیمت"),
     "waste_disposal.reuse_lot_id": _t("Bana lot it goes into", "کس بانا لاٹ میں ڈالا"),
     "waste_disposal.disposal_reason": _t("Why", "وجہ"),
     "waste_disposal.notes": _t("Any note about this entry", "اس اندراج سے متعلق نوٹ"),
@@ -634,7 +636,7 @@ _WRITTEN_KEYS = {
     "opening_yarn.yarn_type": _t("Yarn type", "دھاگے کی قسم"),
     "opening_yarn.count": _t("Yarn count", "دھاگے کا کاؤنٹ"),
     "opening_yarn.total_lbs": _t("Weight in stock", "اسٹاک میں وزن"),
-    "opening_yarn.cost_per_lb": _t("Cost of one lb", "ایک پاؤنڈ کی لاگت"),
+    "opening_yarn.cost_per_lb": _t("Cost of one Pound", "ایک پاؤنڈ کی لاگت"),
     "opening_beams.owner": _t("Own stock or a client's", "اپنا مال یا کلائنٹ کا"),
     "opening_beams.party_id": _t("The client, for their stock", "کلائنٹ، اگر اس کا مال ہے"),
     "opening_beams.quality_id": _t("Cloth quality", "کپڑے کی کوالٹی"),
@@ -1005,13 +1007,13 @@ _WRITTEN_KEYS = {
         "Grade's sale price as a percentage of grade A", "گریڈ اے کے مقابلے میں فروخت ریٹ، فیصد"
     ),
     "list_item.disposal_action": _t("Usual way to dispose of this waste", "اس ویسٹ کو نمٹانے کا معمول کا طریقہ"),
-    "yarn_stock.received": _t("Lbs received into this lot", "اس لاٹ میں آئے ہوئے پاؤنڈ"),
-    "yarn_stock.sent": _t("Lbs sent to sizing", "سائزنگ کو بھیجے گئے پاؤنڈ"),
-    "yarn_stock.returned": _t("Lbs sizing sent back", "سائزنگ سے واپس آئے پاؤنڈ"),
-    "yarn_stock.issued": _t("Lbs given to looms", "لومز کو دیے گئے پاؤنڈ"),
-    "yarn_stock.balance": _t("Lbs now in stock", "اس وقت اسٹاک میں پاؤنڈ", "Sum of stock movements"),
-    "yarn_stock.rate_per_lb": _t("Cost of one lb of this lot", "اس لاٹ کے ایک پاؤنڈ کی لاگت"),
-    "yarn_stock.value": _t("Value of the balance", "بقایا اسٹاک کی قیمت", "Balance lbs × rate per lb"),
+    "yarn_stock.received": _t("Pounds received into this lot", "اس لاٹ میں آئے ہوئے پاؤنڈ"),
+    "yarn_stock.sent": _t("Pounds sent to sizing", "سائزنگ کو بھیجے گئے پاؤنڈ"),
+    "yarn_stock.returned": _t("Pounds sizing sent back", "سائزنگ سے واپس آئے پاؤنڈ"),
+    "yarn_stock.issued": _t("Pounds given to looms", "لومز کو دیے گئے پاؤنڈ"),
+    "yarn_stock.balance": _t("Pounds now in stock", "اس وقت اسٹاک میں پاؤنڈ", "Sum of stock movements"),
+    "yarn_stock.rate_per_lb": _t("Cost of one Pound of this lot", "اس لاٹ کے ایک پاؤنڈ کی لاگت"),
+    "yarn_stock.value": _t("Value of the balance", "بقایا اسٹاک کی قیمت", "Balance Pounds × rate per Pound"),
     "beam_stock.lot_no": _t("Yarn lot(s) used in the beam", "بیم میں استعمال ہوئے دھاگے کے لاٹ"),
     "beam_stock.sizing_output": _t("Entry that brought the beam in", "جس اندراج سے بیم آیا"),
     "beam_stock.status": _t("Where the beam is: in store, on loom or finished", "بیم کہاں ہے: گودام، لوم پر یا ختم"),
@@ -1028,9 +1030,9 @@ _WRITTEN_KEYS = {
     "grey_cloth_stock.doffed_on": _t("Date the than was cut from the loom", "تھان لوم سے اترنے کی تاریخ"),
     "grey_cloth_stock.status": _t("Whether the than is still in stock", "تھان ابھی اسٹاک میں ہے یا نہیں"),
     "waste_stock.label": _t("Type of waste", "ویسٹ کی قسم"),
-    "waste_stock.in_lbs": _t("Lbs that came into waste", "ویسٹ میں آئے پاؤنڈ"),
-    "waste_stock.sold": _t("Lbs sold", "بیچے گئے پاؤنڈ"),
-    "waste_stock.balance": _t("Lbs of waste now held", "اس وقت موجود ویسٹ، پاؤنڈ", "Sum of stock movements"),
+    "waste_stock.in_lbs": _t("Pounds that came into waste", "ویسٹ میں آئے پاؤنڈ"),
+    "waste_stock.sold": _t("Pounds sold", "بیچے گئے پاؤنڈ"),
+    "waste_stock.balance": _t("Pounds of waste now held", "اس وقت موجود ویسٹ، پاؤنڈ", "Sum of stock movements"),
     "movement_history.place": _t("Store or stage that changed", "جس گودام یا مرحلے میں تبدیلی ہوئی"),
     "movement_history.item": _t("Lot, beam or than that moved", "لاٹ، بیم یا تھان جو منتقل ہوا"),
     "movement_history.quantity": _t("Plus came in, minus went out", "جمع آمد ہے، منفی اخراج"),

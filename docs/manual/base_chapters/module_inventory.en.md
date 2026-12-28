@@ -46,10 +46,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |
-| F2 | Waste sold through Disposal is not in the "Sold lbs" column | "Sold lbs" shows 0 and "Received lbs" is too low by the sold quantity | [R][S] |
+| F2 | Waste sold through Disposal is not in the "Sold Pounds" column | "Sold Pounds" shows 0 and "Received Pounds" is too low by the sold quantity | [R][S] |
 | F3 | Opening yarn has no column in Yarn Stock | Balance is right, but the columns do not add up to it | [R][S] |
 | F4 | Thans that were processed, split or marked fent show status "Adjusted out" | The status misleads; the meters are right | [R][S] |
-| F5 | Where-Is shows a row with no quality and counts waste lbs under "Sold Awaiting Dispatch" | A total mixes lbs with meters and pieces | [R][U] |
+| F5 | Where-Is shows a row with no quality and counts waste Pounds under "Sold Awaiting Dispatch" | A total mixes Pounds with meters and pieces | [R][U] |
 | F6 | Opening Waste accepts Owner = Client but books the waste as Own | Client waste appears as ours | [R][S] |
 | F7 | Opening Stock has two tabs numbered "3." | Cosmetic | [U] |
 

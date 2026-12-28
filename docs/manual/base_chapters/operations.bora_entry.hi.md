@@ -29,20 +29,20 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, haath se | 0 se zyada | Lot; baad mein quality se milna chahiye |
 | Use | Line dropdown | Tana ya Bana | Tana ya Bana store |
 | Lot No | Line, haath se ya khali | Khali = agla T-### / B-###; pehle use na hua ho | Lot ki pehchan |
-| Bags | Line, haath se | 0 se zyada | Bill lbs |
-| lbs/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill lbs |
-| Bill lbs | Calculate hota hai | Bags × lbs/Bag | Bill ki raqam |
-| Weighed lbs | Line; khali = Bill lbs | 0 se zyada | Yahi wazan stock mein jata hai |
+| Bags | Line, haath se | 0 se zyada | Bill Pounds |
+| Pounds/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill Pounds |
+| Bill Pounds | Calculate hota hai | Bags × Pounds/Bag | Bill ki raqam |
+| Weighed Pounds | Line; khali = Bill Pounds | 0 se zyada | Yahi wazan stock mein jata hai |
 | Short / Excess | Calculate hota hai | Weighed − Bill (minus = kam) | Warning, claim |
-| Rate per 10 lbs | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
+| Rate per 10 Pounds | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
 
-Calculate hone wali summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note,
+Calculate hone wali summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note,
 Due Date, Gatepass (sirf jab `legacy_gatepasses` on ho).
 
 #### 4. Workflow
 1. Operations → Bora Entry kholen. Purani entry dikh rahi ho to New dabayen.
 2. Date, Supplier, Owner chunen; client ke yarn ke liye Job Work Order chunen.
-3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 lbs, aur tola ho to Weighed lbs.
+3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, aur tola ho to Weighed Pounds.
 4. Chahen to Paid Now ke sath Paid From, ya Claim from supplier tick karen.
 5. Zaroorat ho to photo lagayen, Save dabayen, warning popup aaye to jawab den.
 6. Entry ko number milta hai (BE-0001), Saved dikhti hai, aur online hone par upload hoti hai.
@@ -53,16 +53,16 @@ jiska apna `id` hai, `document.data.lines[]` mein save hoti hai; view `yarn_lot`
 line ka alag post hota hai; bill lines ki raqam ka jor hai. Lot number form ya database mein dobara nahi ho sakta.
 
 #### 6. Business logic [S]
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (bill wala wazan, tola hua kabhi nahi).
-- Lot cost per lb = Amount ÷ Weighed lbs, isliye kam wazan se yarn mehenga parta hai.
-- Warning jab |Short / Excess|, Bill lbs ke `weight_tolerance_pct` (default 1%) se zyada ho.
-- Claim = kam lbs × rate ÷ 10, sirf kam wazan wali lines par.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (bill wala wazan, tola hua kabhi nahi).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, isliye kam wazan se yarn mehenga parta hai.
+- Warning jab |Short / Excess|, Bill Pounds ke `weight_tolerance_pct` (default 1%) se zyada ho.
+- Claim = kam Pounds × rate ÷ 10, sirf kam wazan wali lines par.
 - Bill aur ledger credit sirf jab bill 0 se zyada ho. Paid Now = 0 ho to supplier ke purane advance adjust hote hain.
 - Paid Now asal Make Payment entry banata hai; bill se bacha hissa advance rehta hai.
   `paid_now_needs_payment_permission` setting on ho to jo payment nahi kar sakta usay dono fields nahi dikhte.
-- Edit mein Bags aur lbs/Bag na badlen to purana Bill lbs rehta hai.
+- Edit mein Bags aur Pounds/Bag na badlen to purana Bill Pounds rehta hai.
 
-Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. 500 ke bajaye 480
+Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. 500 ke bajaye 480
 tola aur claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 #### 7. Technical mapping
@@ -117,7 +117,7 @@ claim ki value badalti hai. Python aur server SQL sath badlen aur `zz_parity_tes
 #### 11. Test cases
 | # | Karen | Nateeja |
 |---|---|---|
-| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill wahi |
 | 3 | Wahi, claim tick | Debit Note 6,000 |
 | 4 | Client owner ke sath rate | Refuse: `job work yarn has no rate` |

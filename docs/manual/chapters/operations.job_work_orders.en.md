@@ -30,7 +30,7 @@ Order list with status; order form; on a saved order, **Return yarn to client**.
 | Processing by us allowed? | Checkbox | Blocks Process Issue when off |
 | Closed | Checkbox | Only when nothing is held |
 | Notes | Text | |
-| Return form: yarn lot, lbs, reason | | Lot of this order; lbs not above stock; reason required |
+| Return form: yarn lot, Pounds, reason | | Lot of this order; Pounds not above stock; reason required |
 
 ##### Fields that need care
 - **Conversion Rate** and **Basis** together decide the delivery bill. A per-pick rate multiplies by the quality's
@@ -60,7 +60,7 @@ Sales; return spare yarn; tick Closed.
 2. When the yarn arrives: Bora Entry with Owner = Client and this order.
 3. Size or receive beams, load, weave, doff: all stay the client's.
 4. Bill by Job Work Delivery (Sales).
-5. Return spare yarn: open the order, Return yarn to client, lot, lbs, reason (100 lbs gave CYR-001).
+5. Return spare yarn: open the order, Return yarn to client, lot, Pounds, reason (100 Pounds gave CYR-001).
 6. Tick **Closed** when nothing is held.
 
 #### 6. Business Logic
@@ -68,7 +68,7 @@ The order posts no stock or money itself. Status is Open, Partly delivered, Deli
 recorded, Client and Quality cannot change. The order may be edited while in use. Closing requires zero client yarn and
 zero undelivered cloth. A closed order accepts nothing more.
 
-Runtime [R]: order JW-001 (1000 m, 0.45); 500 lbs client yarn in without bill; close refused; 100 lbs returned
+Runtime [R]: order JW-001 (1000 m, 0.45); 500 Pounds client yarn in without bill; close refused; 100 Pounds returned
 (CYR-001, Tana store −100).
 
 #### 7. Calculations and Validations
@@ -114,7 +114,7 @@ Permission `operations.job_work_orders`; switch `job_work`.
 | `client_yarn_return` | Date | `date` | - | Confirmed from source |
 | `client_yarn_return` | Job Work Order | `order_id` | - | Confirmed from source |
 | `client_yarn_return` | Lot | `lot_id` | - | Confirmed from source |
-| `client_yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `client_yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `client_yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `client_yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 

@@ -23,7 +23,7 @@ List aur form; saved order par **Return yarn to client** aata hai.
 | Processing by us allowed? | Checkbox | Off ho to Process Issue band |
 | Closed | Checkbox | Sirf jab kuch baqi na ho |
 | Notes | Text | |
-| Return form: yarn lot, lbs, reason | | Is order ka lot; lbs stock se zyada nahi; reason zaroori |
+| Return form: yarn lot, Pounds, reason | | Is order ka lot; Pounds stock se zyada nahi; reason zaroori |
 
 #### 4. Workflow
 Order banayen; Bora Entry se client yarn lein (Owner = Client, yeh order); sizing, bunai, doffing; Sales se delivery;
@@ -37,7 +37,7 @@ Order khud koi stock ya paisa post nahi karta. Status Open, Partly delivered, De
 hone ke baad Client aur Quality nahi badalte. Use hone ke dauran bhi order edit ho sakta hai. Band karne ke liye client
 ka yarn zero aur bina-delivery kapra zero ho. Band order mein kuch aur nahi jata.
 
-Runtime [R]: order JW-001 (1000 m, 0.45); 500 lbs client yarn bina bill aaya; close refuse; 100 lbs wapas (CYR-001,
+Runtime [R]: order JW-001 (1000 m, 0.45); 500 Pounds client yarn bina bill aaya; close refuse; 100 Pounds wapas (CYR-001,
 Tana store −100).
 
 #### 7. Technical mapping

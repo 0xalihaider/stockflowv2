@@ -28,15 +28,15 @@ order ka hisaab karti hai.
 | Save / New / Cancel entry | Cancel beams hatata aur At sizing bahaal karta hai; beam istemal ho chuka ho to inkaar |
 === 5
 ##### Walk-through [R]
-**Maqsad:** 500 lbs wale order ke dono beams lena, 38 lbs yarn wapas.
+**Maqsad:** 500 Pounds wale order ke dono beams lena, 38 Pounds yarn wapas.
 
 1. **New**; Sizing Input chunein.
 2. Do dafa **Add line**: beam number, ends, length, weight.
 3. Returned Yarn mein 38. 2 mein se 2 beams aa gaye is liye close box on hai.
-4. Wastage (13.19 lbs, 2.64%) aur bill (40,000) check karein.
+4. Wastage (13.19 Pounds, 2.64%) aur bill (40,000) check karein.
 5. **Save**.
 
-Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs (sizing); unit ko 40,000 dena hai.
+Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); unit ko 40,000 dena hai.
 
 **Part receipt:** abhi ek beam lein aur box off rakhein. Band karne wali receipt tak wastage post nahi hota.
 === 7
@@ -47,9 +47,9 @@ Save ke baad: At sizing −500; do beams Ready; Tana store +38; Waste +13.19 lbs
 | Size pickup % | (Beam wazan − beam mein yarn) ÷ beam mein yarn × 100 |
 | Wastage (close par) | Bheja − is aur pehli receipts ke saare beams mein yarn − saara wapas |
 | Wastage % | Wastage ÷ Bheja × 100 |
-| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per lb) |
+| Charged quantity | Aaye beams (per beam), ya beams ka yarn + wapas + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (khali) | Wapas na aaye lbs × lot cost per lb |
+| Claim amount (khali) | Wapas na aaye Pounds × lot cost per Pound |
 
 ##### Saare checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |

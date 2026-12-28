@@ -33,14 +33,14 @@ Saari lines ka count, yarn type aur owner ek hona chahiye, kyun ke woh beams ka 
 aane par pehle pehli line se liya jata hai; bacha hua aakhri line leti hai.
 === 5
 ##### Walk-through [R]
-**Maqsad:** count 30 warp ke 500 lbs se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
+**Maqsad:** count 30 warp ke 500 Pounds se 1,080 m ke 2 beams, 4,788 ends, 20,000 fi beam par order karna.
 
 **Shuru karne se pehle:** Sizing Unit Parties mein ho; lot mein stock ho; quality bani ho.
 
 1. **New**; sizing party aur quality chunein (ends quality se bharte hain).
 2. Beam length 1080, beams 2, rate 20000, basis Per beam.
 3. **Add line**, lot T-031 chunein, weight 500 likhein.
-4. Figures parhein: yarn needed 448.81 lbs, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
+4. Figures parhein: yarn needed 448.81 Pounds, spare 51.19, expected cloth 1,000 m, expected bill 40,000.
 5. **Save**, phir **Print challan** aur yarn ke saath bhejein.
 
 Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order Sizing Output mein open dikhta hai.
@@ -51,7 +51,7 @@ Save ke baad: Tana store −500, At sizing +500. Koi paisa post nahi hota. Order
 | Yarn needed | Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams |
 | Spare | Bheja wazan − Yarn needed |
 | Expected cloth | Beam Length ÷ (1 + Tana Crimp) |
-| Expected bill | Rate × beams (per beam) ya Rate × bheje lbs (per lb) |
+| Expected bill | Rate × beams (per beam) ya Rate × bheje Pounds (per Pound) |
 
 ##### Saare checks (source: `SizingInput.build`, `_lots`, `_order`)
 | Check | Message |

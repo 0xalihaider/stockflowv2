@@ -584,7 +584,7 @@ def _sizing_closed(conn: sqlite3.Connection) -> Iterator[Finding]:
                 "INV-R2",
                 f"{order['doc_no']}: yarn sent is not yarn in beams, returned and wastage",
                 _document(order["id"], order["doc_no"]),
-                f"sent {sent} lbs, accounted {received} lbs, {left} lbs at sizing",
+                f"sent {sent} Pounds, accounted {received} Pounds, {left} Pounds at sizing",
                 sent - received,
             )
 
@@ -603,7 +603,7 @@ def _bana_beam(conn: sqlite3.Connection) -> Iterator[Finding]:
         if total:
             record = _item(conn, "beam", "beam", "beam_no", row["beam_id"])
             subject = f"beam {record.label}: bana issued is not bana in the cloth and wastage"
-            yield Finding("INV-R3", subject, (record,), f"{total} lbs left", total)
+            yield Finding("INV-R3", subject, (record,), f"{total} Pounds left", total)
 
 
 @check("finished_beam", "Finished beams add up", fields=("beam_stock.length", "beam_stock.meters_left"))

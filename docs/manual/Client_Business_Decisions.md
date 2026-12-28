@@ -28,7 +28,7 @@ These cover Operations, Processing and Inventory. Questions for other areas (sal
 | Item | Detail |
 |---|---|
 | Affected module | Inventory: Stock Adjustment |
-| What the software does now | Saving an edit works out the difference again from today's stock, even if only the wording was changed. In a test, a correction of -2 lbs became -7 lbs. |
+| What the software does now | Saving an edit works out the difference again from today's stock, even if only the wording was changed. In a test, a correction of -2 Pounds became -7 Pounds. |
 | In simple words | The old count is compared with stock that has changed since the count. |
 | Why it matters | Stock can change without anyone meaning to change it. |
 | Possible choices | ☐ Keep the difference found on the day of the count<br>☐ Recalculate from today's stock, after a clear warning<br>☐ Do not allow editing; make a new correction instead<br>☐ Something else (please write): ______ |
@@ -137,7 +137,7 @@ These cover Operations, Processing and Inventory. Questions for other areas (sal
 
 ## Part B: please confirm how it works now
 
-### OQ-01: Is sizing charged per beam or per lb?
+### OQ-01: Is sizing charged per beam or per Pound?
 
 | Item | Detail |
 |---|---|
@@ -145,8 +145,8 @@ These cover Operations, Processing and Inventory. Questions for other areas (sal
 | What the software does now | Both can be chosen; per beam is filled in first. |
 | In simple words | The sizing unit's charge can be counted by the number of beams or by the weight of yarn. |
 | Why it matters | It decides the expected sizing bill and the cost of each beam. |
-| Possible choices | ☐ Per beam<br>☐ Per lb<br>☐ It differs by sizing unit<br>☐ Something else (please write): ______ |
-| **Question for you** | **Is sizing charged per beam or per lb?** |
+| Possible choices | ☐ Per beam<br>☐ Per Pound<br>☐ It differs by sizing unit<br>☐ Something else (please write): ______ |
+| **Question for you** | **Is sizing charged per beam or per Pound?** |
 | **Your decision** |   |
 | **Approval date** |   |
 | **Approved by (name and role)** |   |

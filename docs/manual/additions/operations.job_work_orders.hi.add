@@ -27,7 +27,7 @@ Status wali order list; order form; saved order par **Return yarn to client**.
 2. Yarn aane par: Owner = Client aur is order ke saath Bora Entry.
 3. Sizing ya beams, load, bunai, doff: sab client ka rehta hai.
 4. Bill Job Work Delivery (Sales) se.
-5. Bacha yarn wapas: order kholein, Return yarn to client, lot, lbs, reason (100 lbs se CYR-001 bana).
+5. Bacha yarn wapas: order kholein, Return yarn to client, lot, Pounds, reason (100 Pounds se CYR-001 bana).
 6. Kuch na bache to **Closed** tick.
 === 7
 | Value ya check | Rule |

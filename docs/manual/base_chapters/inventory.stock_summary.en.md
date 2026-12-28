@@ -31,9 +31,9 @@ is stuck (for example, much yarn at sizing, or much cloth at processors).
   cost is known. When some stock has no cost yet, the tile says **(yarn only)**. Read it as a minimum, not as the
   full value.
 
-**Practical example** [R]: before the test entries the screen showed Tana 38 lbs, Bana 295 lbs, 1 ready beam, grey
-cloth 500 m, waste 22.98 lbs. After the Inventory entries of this chapter set, including opening stock, it showed
-Tana 258 lbs, Bana 278 lbs, 2 ready beams, grey cloth 476 m, waste 27.98 lbs.
+**Practical example** [R]: before the test entries the screen showed Tana 38 Pounds, Bana 295 Pounds, 1 ready beam, grey
+cloth 500 m, waste 22.98 Pounds. After the Inventory entries of this chapter set, including opening stock, it showed
+Tana 258 Pounds, Bana 278 Pounds, 2 ready beams, grey cloth 476 m, waste 27.98 Pounds.
 
 **After saving:** nothing is saved.
 

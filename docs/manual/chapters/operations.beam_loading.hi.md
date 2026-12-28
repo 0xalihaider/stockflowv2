@@ -36,7 +36,7 @@ jab `daily_production` switch off ho.
 | Beam Finished | Yarn left on the beam | Waste, ya Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason zaroori; To Loom khali |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Sahi count aur owner wala bana lot |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Sahi count aur owner wala bana lot |
 
 ##### Dhyan wale fields
 - **Loom**: double-beam loom do loads leta hai; phir har baad ki entry **Beam** poochhti hai.
@@ -64,21 +64,21 @@ yarn ka faisla karen, OK.
 **Load:** New → khali loom chunein → Ready beam chunein → fitter aur weavers check → Save. Beams ready −1, On loom
 +1,080 m; Expected Finish dikhta hai.
 
-**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 lbs weft gaya.
+**Transfer:** load kholein → Beam Transfer → To Loom → reason → Save. Run mein 1,047.6 m aur 1.12 Pounds weft gaya.
 
 **Finish:** pehle aakhri than doff karein (ya cross wala box tick) → load kholein → **Beam Finished** → bache yarn ka
-faisla → OK. Run mein: On loom −1,047.6 m, 217.67 lbs waste (beam end) aur 10.14 lbs weft waste.
+faisla → OK. Run mein: On loom −1,047.6 m, 217.67 Pounds waste (beam end) aur 10.14 Pounds weft waste.
 
 #### 6. Business Logic (kaam ke rules)
 - Load: Beams ready −1, On loom + beam length. Contract pay on ho to fitter ki kamai post hoti hai.
 - Expected Finish = date + beam ka kapra ÷ rozana expected meters.
 - Finish: jab tak buna hua bina-utara kapra `doffing_over_length_pct` se zyada ho refuse, siwaye jab aakhri than agle
-  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska lbs Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
+  beam par jaye. Beam end meters = length − kapra × (1 + crimp); uska Pounds Waste ya naye lot `BE-yarn <beam>` mein. Zarurat
   se zyada issue hua bana Waste banta hai; `bana_wastage_alert_pct` se zyada par warning.
 - Transfer: baqi meters aur bana naye loom par; us beam ki baad wali entries se pehle ki date nahi ho sakti.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 lbs bana muntaqil. Finish (aakhri
-than cross) → On loom −1047.6, beam end waste 217.67 lbs aur bana waste 10.14 lbs.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m aur 1.12 Pounds bana muntaqil. Finish (aakhri
+than cross) → On loom −1047.6, beam end waste 217.67 Pounds aur bana waste 10.14 Pounds.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
@@ -88,7 +88,7 @@ than cross) → On loom −1047.6, beam end waste 217.67 lbs aur bana waste 10.1
 | Expected Finish | Load date + kapra ÷ rozana expected meters, upar round |
 | Doff nahi hua | Daily Production meters − doffed meters |
 | Beam end meters | Beam length − buna kapra × (1 + crimp), 0 se kam nahi |
-| Beam end lbs | End meters ke tanasub se beam yarn lbs (F-50) |
+| Beam end Pounds | End meters ke tanasub se beam yarn Pounds (F-50) |
 
 ##### Saare checks (source: `BeamLoading`, `BeamTransfer`, `BeamFinish`, `BanaIssue`)
 | Check | Message |
@@ -141,7 +141,7 @@ aur On loom bana saaf, beam end Waste ya naye Tana lot mein, faltu weft Waste me
 | `bana_issue` | Loom | `loom_id` | - | Confirmed from source |
 | `bana_issue` | Beam (two-beam loom) | `beam_id` | - | Confirmed from source |
 | `bana_issue` | Bana Lot | `bana_lot_id` | `bana_issued.lot_id` | Confirmed from source |
-| `bana_issue` | Bana Issued (lbs) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
+| `bana_issue` | Bana Issued (Pounds) | `bana_lbs` | `bana_issued.lbs` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Beam (Sizing Output, Direct Beam Receipt), looms, employees, Loom Status leta hai. Chalta load Daily Production aur
@@ -161,7 +161,7 @@ Doffing ko deta hai.
 |---|---|---|
 | Double-beam loom | Do open loads; entries beam poochhti hain | [S] |
 | Over-length tolerance ke andar undoffed kapre ke saath finish | Ijazat | [S] |
-| 0 lbs reusable beam end | Naya lot nahi | [S] |
+| 0 Pounds reusable beam end | Naya lot nahi | [S] |
 | Contract pay on magar user pay nahi dekh sakta | Earning server par chhori jati hai | [S] |
 
 #### 13. Testing Scenarios (test ke tareeqe)

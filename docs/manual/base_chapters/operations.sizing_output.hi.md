@@ -11,7 +11,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 |---|---|---|---|
 | Date | Haath se; aaj | Sahi date | Bill, stock |
 | Sizing Input | Khule orders ka dropdown | Closed na ho | Party, rate, lots |
-| Returned Yarn (lbs) | Haath se | 0 ya zyada | Tana store mein wapas |
+| Returned Yarn (Pounds) | Haath se | 0 ya zyada | Tana store mein wapas |
 | Close Sizing Input? | Checkbox; sab beam aa jayen to khud tick | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Wastage zaroori (close) | Debit Note |
 | Claim Amount | Haath se; khali = lot cost par yarn | 0 se zyada | Debit Note |
@@ -20,7 +20,7 @@ List aur beam grid wala form; purane khule orders form ke neeche alert ke taur p
 | Vehicle No | Haath se | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number naya; ends aur length 0 se zyada | Beam stock |
 
-Calculate hone wale: Wastage (lbs), Wastage %, Expected Bill aur doosri summary rows.
+Calculate hone wale: Wastage (Pounds), Wastage %, Expected Bill aur doosri summary rows.
 
 #### 4. Workflow
 Sizing Input chunen, har aaye beam ki ek line, wapas yarn aur bill likhen, aur kuch na aana ho to Close tick, Save.
@@ -33,12 +33,12 @@ hai aur suffix tajweez hota hai (jaise `BM-0101-2`).
 - Beam mein yarn ends, length aur count se nikalta hai; size pickup % likhe wazan se.
 - Aaye beam No. of Beams tak pahunchen to order band, jab tak box haath se set na ho.
 - Wastage (sirf close par) = bheja − sab beams ka yarn − wapas. `sizing_wastage_alert_pct` se zyada par warning.
-- Bill: per beam = aaye beam × rate; per lb = (beams + wapas + wastage) lbs × rate. Alag bill par warning.
+- Bill: per beam = aaye beam × rate; per Pound = (beams + wapas + wastage) Pounds × rate. Alag bill par warning.
 - `sizing_open_alert_days` se purane order par, aur (switch `weaving_checks`) ends quality se alag ya beam apne yarn se
   bohat bhari hone par bhi warning.
 - Stock: At sizing −, har beam Beams ready +1, wapas yarn Tana store, wastage Waste (source sizing).
 
-Runtime [R]: 2 beam, 38 lbs wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 lbs (2.64%), ledger
+Runtime [R]: 2 beam, 38 Pounds wapas, close → At sizing −500, do beam ready, Tana +38, waste 13.19 Pounds (2.64%), ledger
 credit 40,000.
 
 #### 7. Technical mapping

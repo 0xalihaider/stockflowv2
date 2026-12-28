@@ -35,7 +35,7 @@ class ClientYarnReturn(DocType):
         held = [(p, books.stock_balance(conn, p, lot_id=lot["id"], owner="client")) for p in STORES[lot["use"]]]
         have = sum((q for _, q in held), ZERO)
         if lbs > have:
-            raise ValidationError("lbs", f"only {display(have)} lbs of lot {lot['lot_no']} are in store")
+            raise ValidationError("lbs", f"only {display(have)} Pounds of lot {lot['lot_no']} are in store")
         out = {
             "date": ctx.on.isoformat(),
             "order_id": order["id"],

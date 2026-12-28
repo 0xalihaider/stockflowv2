@@ -19,10 +19,10 @@ permission see only Entries.
 | Pick Counter | Optional, form only | Converts to meters when switch `pick_counter` is on |
 | Meters | Manual | Not above loom capacity for the shift |
 | Bana Lot | Dropdown | Bana lot with the beam's count and owner |
-| Bana Issued (lbs) / Bana lbs | Manual | Not above lot balance |
+| Bana Issued (Pounds) / Bana Pounds | Manual | Not above lot balance |
 | Stop Minutes / Stop Min | Manual | Not above shift length |
 | Stop Reason | List | Needed when stop minutes are entered |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculated | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculated | |
 
 #### 4. Workflow
 Open Daily Production, set Date and Shift, type meters (and bana, stops) in each row, press Save shift. Rows without
@@ -38,7 +38,7 @@ The grid has no Add line: rows come from loaded looms. [S]
 - Warnings: more meters than the beam has left; (`weaving_checks`) stopped whole shift with meters, loom in Repair,
   weft yarn type differs, pick counter differs.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Technical mapping
 `ui/pages/production.py` (`ProductionPage`, `save_all`), `SPECS["production"]`; `services/ops/weaving.py`

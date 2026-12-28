@@ -43,7 +43,7 @@ class YarnReturn(DocType):
         lbs = number(data, "lbs", default=q6(bags * per_bag) if bags and per_bag else None, positive=True)
         have = books.stock_balance(conn, place, lot_id=line["id"], owner="own")
         if lbs > have:
-            raise ValidationError("lbs", f"only {display(have)} lbs of lot {line['lot_no']} are in store")
+            raise ValidationError("lbs", f"only {display(have)} Pounds of lot {line['lot_no']} are in store")
         reason = text(data, "return_reason", required=True)
         rate = _rate(line)
         amount = None if rate is None else q6(formulas.purchase_return_amount(lbs, rate))

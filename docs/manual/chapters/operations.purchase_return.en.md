@@ -29,16 +29,16 @@ List with filters on the left; form on the right with Save, New, Cancel entry an
 | Supplier | Dropdown | Must be the Bora Entry's supplier | Ledger |
 | Against Bora Entry | Dropdown | Required; own-yarn entry only | Lot and bill |
 | Lot | Dropdown | A lot of that entry | Store, rate |
-| Bags Returned | Manual, optional | 0 or more | Default for lbs Returned |
-| lbs Returned | Manual; blank = bags × lbs/Bag | Above 0, not above stock | Stock out, amount |
+| Bags Returned | Manual, optional | 0 or more | Default for Pounds Returned |
+| Pounds Returned | Manual; blank = bags × Pounds/Bag | Above 0, not above stock | Stock out, amount |
 | Reason | Manual | Required | Record |
 | Vehicle No, Driver | Manual, optional | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculated | Rate as billed on the lot | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculated | Rate as billed on the lot | Ledger |
 
 ##### How the linked fields behave
 Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
 the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
-leave lbs Returned blank, lbs = bags × the lot's lbs/Bag. Type lbs directly for part bags.
+leave Pounds Returned blank, Pounds = bags × the lot's Pounds/Bag. Type Pounds directly for part bags.
 
 #### 4. Buttons and Actions
 No line grid: one lot per entry. Several lots need several entries. [S]
@@ -54,36 +54,36 @@ There are no lines. One entry returns from one lot.
 
 #### 5. Step-by-Step Workflow
 1. Choose Supplier, then Against Bora Entry, then Lot.
-2. Enter bags or lbs and the Reason. Save.
+2. Enter bags or Pounds and the Reason. Save.
 
 ##### Walk-through [R]
-**Goal:** send 50 lbs of weft lot B-032 back.
+**Goal:** send 50 Pounds of weft lot B-032 back.
 
 **Before you start:** know the supplier, the Bora Entry it arrived on, the weight and why.
 
 1. Press **New**, set the date, choose the supplier.
 2. Choose the Bora Entry, then lot B-032.
-3. Type 50 in lbs Returned. The rate (300) and amount (15,000) are worked out.
+3. Type 50 in Pounds Returned. The rate (300) and amount (15,000) are worked out.
 4. Type the reason; add vehicle and driver for the challan.
 5. **Save**, then **Print challan**.
 
-After saving: Bana store −50 lbs; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
+After saving: Bana store −50 Pounds; supplier ledger debit 15,000; the Bora bill's unpaid amount falls by 15,000.
 
 #### 6. Business Logic
-- Amount = lbs × rate per lb of the lot.
+- Amount = Pounds × rate per Pound of the lot.
 - Stock leaves Tana or Bana store by the lot's Use.
 - Ledger debit to the supplier; the amount is set against that Bora Entry's bill. What the bill cannot take remains
   a supplier advance, with a warning.
 - If this PC was not sent the yarn cost, a warning says the amount is worked out on the server.
 
-Runtime [R]: 50 lbs of B-032 → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: 50 Pounds of B-032 → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Calculations and Validations
 ##### Calculations
 | Value | Formula |
 |---|---|
-| lbs (when blank) | Bags × lbs/Bag of the lot |
-| Return Amount | lbs × rate per lb as billed |
+| Pounds (when blank) | Bags × Pounds/Bag of the lot |
+| Return Amount | Pounds × rate per Pound as billed |
 | Set against the bill | The smaller of Return Amount and the bill balance |
 
 ##### All checks (source: `YarnReturn.build`)
@@ -122,7 +122,7 @@ Permission `operations.purchase_return`.
 | `yarn_return` | Against Bora Entry | `entry_id` | - | Confirmed from source |
 | `yarn_return` | Lot | `lot_id` | - | Confirmed from source |
 | `yarn_return` | Bags Returned | `bags` | - | Confirmed from source |
-| `yarn_return` | lbs Returned | `lbs` | - | Confirmed from source |
+| `yarn_return` | Pounds Returned | `lbs` | - | Confirmed from source |
 | `yarn_return` | Reason | `return_reason` | - | Confirmed from source |
 | `yarn_return` | Vehicle No | `vehicle_no` | - | Confirmed from source |
 | `yarn_return` | Driver | `driver_name` | - | Confirmed from source |
@@ -147,12 +147,12 @@ Gets lots and bills from Bora Entry. Gives to Yarn Stock, Party Ledger, Payables
 | User without cost rights | Amount is posted by the server, with a warning | [S] |
 
 #### 13. Testing Scenarios
-Return 50 lbs: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
+Return 50 Pounds: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
 rest is advance. Cancel: stock and balance restored.
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Return 2 bags, lbs blank, 100 lbs/Bag | 200 lbs out |
+| 1 | Return 2 bags, Pounds blank, 100 Pounds/Bag | 200 Pounds out |
 | 2 | Choose a client's entry | Refused |
 | 3 | Return after full payment | Warning; advance |
 

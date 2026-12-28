@@ -17,13 +17,13 @@ Any remark you want to keep	Koi bhi note jo aap rakhna chahen
 Bags in all lines	Saari lines ke bags
 Sum of bags of all lines	Saari lines ke bags ka total
 Weight that goes into stock	Wazan jo stock mein jata hai
-Sum of weighed lbs of all lines	Saari lines ke weighed lbs ka total
+Sum of weighed Pounds of all lines	Saari lines ke weighed Pounds ka total
 Difference from the billed weight; minus means short	Billed wazan se farq; minus ka matlab kam
-Weighed lbs − Bill lbs	Weighed lbs − Bill lbs
+Weighed Pounds − Bill Pounds	Weighed Pounds − Bill Pounds
 Amount of the supplier's bill	Supplier ke bill ki raqam
 Sum of line amounts	Lines ki raqam ka total
 Value of the short weight claimed	Claim kiye gaye kam wazan ki value
-Short lbs ÷ 10 × Rate per 10 lbs	Short lbs ÷ 10 × 10 lbs ka rate
+Short Pounds ÷ 10 × Rate per 10 Pounds	Short Pounds ÷ 10 × 10 Pounds ka rate
 Number of the debit note made for the claim	Claim ke liye bane debit note ka number
 Last date to pay	Ada karne ki aakhri date
 Bill date plus credit days	Bill date jama credit days
@@ -32,27 +32,27 @@ Material of the yarn	Yarn ka material
 Yarn thickness; higher = finer	Yarn ki motai; bara number = bareek
 Whether the yarn is for tana or bana	Yarn tana ke liye hai ya bana ke liye
 One batch of yarn from one bill	Ek bill se aaye yarn ka ek batch
-Yarn bag, usually 100 lbs	Yarn ka bag, aam tor par 100 lbs
-Weight of one bag in lbs	Ek bag ka wazan lbs mein
+Yarn bag, usually 100 Pounds	Yarn ka bag, aam tor par 100 Pounds
+Weight of one bag in Pounds	Ek bag ka wazan Pounds mein
 Weight the supplier charges for	Wazan jis ke supplier paise leta hai
-Bags × lbs per bag	Bags × fi bag lbs
+Bags × Pounds per bag	Bags × fi bag Pounds
 Weight found on our scale	Hamare kante par nikla wazan
-Price of 10 lbs of yarn	10 lbs yarn ki qeemat
-Price of one lb	Ek lb ki qeemat
-Rate per 10 lbs ÷ 10	10 lbs ka rate ÷ 10
-Cost of one lb in stock	Stock mein ek lb ki cost
-Amount ÷ Weighed lbs	Amount ÷ Weighed lbs
+Price of 10 Pounds of yarn	10 Pounds yarn ki qeemat
+Price of one Pound	Ek Pound ki qeemat
+Rate per 10 Pounds ÷ 10	10 Pounds ka rate ÷ 10
+Cost of one Pound in stock	Stock mein ek Pound ki cost
+Amount ÷ Weighed Pounds	Amount ÷ Weighed Pounds
 Amount of this line	Is line ki raqam
-Bill lbs ÷ 10 × Rate per 10 lbs	Bill lbs ÷ 10 × 10 lbs ka rate
+Bill Pounds ÷ 10 × Rate per 10 Pounds	Bill Pounds ÷ 10 × 10 Pounds ka rate
 Supplier the yarn goes back to	Supplier jise yarn wapas jata hai
 Bora Entry the yarn came in on	Bora Entry jis par yarn aaya tha
 Lot that is being returned	Lot jo wapas ho raha hai
 Number of bags returned	Wapas kiye gaye bags
 Weight returned in pounds	Wapas kiya gaya wazan pounds mein
-Bags × lbs per bag of the lot	Bags × lot ke fi bag lbs
+Bags × Pounds per bag of the lot	Bags × lot ke fi bag Pounds
 Rate of the lot per pound	Lot ka fi pound rate
 Value of the yarn returned; we owe the supplier this much less	Wapas yarn ki value; supplier ko utna kam dena hai
-lbs × rate per lb	lbs × fi lb rate
+Pounds × rate per Pound	Pounds × fi Pound rate
 Why the yarn goes back	Yarn wapas jane ki wajah
 Job Work Order the yarn came in for	Job Work Order jis ke liye yarn aaya tha
 Client the yarn goes back to	Client jise yarn wapas jata hai
@@ -167,9 +167,9 @@ Sizing factory that receives the yarn	Sizing factory jise yarn milta hai
 Tana threads; per inch	Tana ke dhaage; fi inch
 Tana length wanted on each beam, in meters	Har beam par chahiye tana lambai, meters mein
 Number of beams to be made	Banne wale beams ki tadad
-Sizing charge per beam or per lb	Sizing charge fi beam ya fi lb
-Whether the rate is per beam or per lb	Rate fi beam hai ya fi lb
-Yarn sent, in lbs	Bheja gaya yarn, lbs mein
+Sizing charge per beam or per Pound	Sizing charge fi beam ya fi Pound
+Whether the rate is per beam or per Pound	Rate fi beam hai ya fi Pound
+Yarn sent, in Pounds	Bheja gaya yarn, Pounds mein
 Yarn the ordered beams need	Order kiye beams ko chahiye yarn
 Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams	Ends × Beam Length × 1.0936 ÷ (840 × Count) × Beams
 Yarn sent above the need; minus means short	Zaroorat se zyada bheja yarn; minus ka matlab kam
@@ -177,22 +177,22 @@ Weight sent − Yarn needed	Bheja wazan − chahiye yarn
 Cloth one beam should give	Ek beam se banne wala kapra
 Beam Length ÷ (1 + Tana Crimp)	Beam Length ÷ (1 + Tana Crimp)
 Sizing charge expected	Mutawaqqa sizing charge
-Rate × number of beams, or Rate × lbs sent	Rate × beams ki tadad, ya Rate × bheje lbs
+Rate × number of beams, or Rate × Pounds sent	Rate × beams ki tadad, ya Rate × bheje Pounds
 Sizing Input these beams came from	Sizing Input jis se yeh beams aaye
-Yarn the sizing factory sent back, in lbs	Sizing factory ka wapas bheja yarn, lbs mein
+Yarn the sizing factory sent back, in Pounds	Sizing factory ka wapas bheja yarn, Pounds mein
 Claim the missing yarn from the sizing factory	Gum yarn ka claim sizing factory se karna
 Amount claimed for missing yarn	Gum yarn ke liye claim ki gayi raqam
 Value of the unreturned yarn	Wapas na aaye yarn ki value
-Unreturned lbs × lot cost per lb	Wapas na aaye lbs × lot ki fi lb cost
+Unreturned Pounds × lot cost per Pound	Wapas na aaye Pounds × lot ki fi Pound cost
 Sizing factory's bill amount	Sizing factory ke bill ki raqam
 Yarn lost in sizing, found when the order is closed	Sizing mein zaya yarn, order band hone par nikalta hai
 Sent − yarn in all beams − all returned	Bheja − saare beams mein yarn − saara wapas
 Sizing wastage as a percentage	Sizing wastage percent mein
 Wastage ÷ Sent × 100	Wastage ÷ Bheja × 100
-Rate × number of beams, or Rate × lbs charged	Rate × beams ki tadad, ya Rate × charged lbs
+Rate × number of beams, or Rate × Pounds charged	Rate × beams ki tadad, ya Rate × charged Pounds
 Roller holding sized tana	Sized tana wala roller
 Tana length on the beam, in meters	Beam par tana lambai, meters mein
-Weight of sized yarn on the beam, in lbs	Beam par sized yarn ka wazan, lbs mein
+Weight of sized yarn on the beam, in Pounds	Beam par sized yarn ka wazan, Pounds mein
 Raw yarn in the beam, without size	Beam mein kacha yarn, size ke baghair
 Ends × Beam Length × 1.0936 ÷ (840 × Count)	Ends × Beam Length × 1.0936 ÷ (840 × Count)
 Weight added by size	Size se barha wazan
@@ -215,7 +215,7 @@ Tana left on the beam when moved	Shift karte waqt beam par baqi tana
 Why the beam is moved	Beam shift karne ki wajah
 Loom that receives the bana	Loom jise bana milta hai
 Bana yarn lot given to the loom	Loom ko diya gaya bana yarn lot
-Bana yarn given to the loom, in lbs	Loom ko diya gaya bana yarn, lbs mein
+Bana yarn given to the loom, in Pounds	Loom ko diya gaya bana yarn, Pounds mein
 Beam loading that is being finished	Khatam ki ja rahi beam loading
 Tana left on the beam, in meters	Beam par baqi tana, meters mein
 What to do with the left yarn: waste or reuse	Baqi yarn ka kya karein: waste ya reuse
@@ -232,7 +232,7 @@ Real meters ÷ possible meters	Asal meters ÷ mumkin meters
 Efficiency counting only the running time	Sirf chalne ke waqt ki efficiency
 Meters ÷ (RPM × (shift minutes − stop minutes) ÷ (PPI × 39.37)) × 100	Meters ÷ (RPM × (shift minutes − stop minutes) ÷ (PPI × 39.37)) × 100
 Bana these meters should use	In meters par lagna chahiye bana
-Meters × bana lbs per meter	Meters × fi meter bana lbs
+Meters × bana Pounds per meter	Meters × fi meter bana Pounds
 Picks woven	Bune gaye picks
 Meters × PPI (× 1.0936 if the pick rate is per yard)	Meters × PPI (pick rate fi yard ho to × 1.0936)
 Tana used from the beam	Beam se laga tana
@@ -264,13 +264,13 @@ Yarn wastage the client allows	Client kitni yarn wastage allow karta hai
 Whether we may print or pack this client's cloth	Kya hum is client ka kapra print ya pack kar sakte hain
 Tick when the order is finished	Order khatam hone par tick karein
 Buyer of the waste	Waste ka buyer
-Waste sold, in lbs	Becha gaya waste, lbs mein
-Price of one lb of waste	Ek lb waste ki qeemat
+Waste sold, in Pounds	Becha gaya waste, Pounds mein
+Price of one Pound of waste	Ek Pound waste ki qeemat
 Days the buyer has to pay	Buyer ko ada karne ke liye din
 Money received at the time of sale	Sale ke waqt mila paisa
 Cash or bank account that got the money	Cash ya bank account jis mein paisa aaya
 Sale amount	Sale ki raqam
-Weight × Rate per lb	Weight × fi lb rate
+Weight × Rate per Pound	Weight × fi Pound rate
 Record of sold goods leaving the factory in a vehicle	Factory se gari mein bahar jane wale beche maal ka record
 Store or stage where the stock was counted	Store ya stage jahan stock gina gaya
 Roll of grey cloth	Grey kapre ka roll
@@ -287,17 +287,17 @@ Counted − System	Counted − System
 Party the claim is against	Party jis par claim hai
 Amount claimed from the party	Party se claim ki gayi raqam
 Bill that the claim reduces	Bill jo claim se kam hota hai
-Lbs received into this lot	Is lot mein aaye lbs
-Lbs sent to sizing	Sizing bheje gaye lbs
-Lbs sizing sent back	Sizing se wapas aaye lbs
-Lbs given to looms	Looms ko diye gaye lbs
-Yarn returned to the supplier or client, lbs	Supplier ya client ko wapas yarn, lbs
-Lbs moved between Tana and Bana	Tana aur Bana ke darmiyan shift hue lbs
+Pounds received into this lot	Is lot mein aaye Pounds
+Pounds sent to sizing	Sizing bheje gaye Pounds
+Pounds sizing sent back	Sizing se wapas aaye Pounds
+Pounds given to looms	Looms ko diye gaye Pounds
+Yarn returned to the supplier or client, Pounds	Supplier ya client ko wapas yarn, Pounds
+Pounds moved between Tana and Bana	Tana aur Bana ke darmiyan shift hue Pounds
 Quantity changed by stock adjustments	Stock adjustments se badli quantity
-Lbs now in stock	Abhi stock mein lbs
-Cost of one lb of this lot	Is lot ke ek lb ki cost
+Pounds now in stock	Abhi stock mein Pounds
+Cost of one Pound of this lot	Is lot ke ek Pound ki cost
 Value of the balance	Balance ki value
-Balance lbs × rate per lb	Balance lbs × fi lb rate
+Balance Pounds × rate per Pound	Balance Pounds × fi Pound rate
 Days it has been in stock	Stock mein kitne din se hai
 Yarn lot(s) used in the beam	Beam mein laga yarn lot
 Made by sizing or received ready	Sizing se bana ya tayyar mila
@@ -328,17 +328,17 @@ Packed pieces	Packed pieces
 Short lengths in meters	Chhoti lambaiyan meters mein
 Sold, not yet dispatched	Bik chuka, dispatch nahi hua
 Type of waste	Waste ki qism
-Lbs that came into waste	Waste mein aaye lbs
-Lbs sold	Beche gaye lbs
+Pounds that came into waste	Waste mein aaye Pounds
+Pounds sold	Beche gaye Pounds
 Waste disposed of	Nikala gaya waste
-Lbs of waste now held	Abhi maujood waste lbs
+Pounds of waste now held	Abhi maujood waste Pounds
 Own stock or a client's	Apna stock ya client ka
 The client, for their stock	Client, un ke stock ke liye
 Tana or Bana	Tana ya Bana
 Yarn type	Yarn ki qism
 Yarn count	Yarn count
 Weight in stock	Stock mein wazan
-Cost of one lb	Ek lb ki cost
+Cost of one Pound	Ek Pound ki cost
 Beam number	Beam number
 Ends on the beam	Beam par ends
 Meters left on the beam	Beam par baqi meters
@@ -365,7 +365,7 @@ Our waste or a client's	Hamara waste ya client ka
 Weight disposed of	Nikala gaya wazan
 What is done with it	Us ke saath kya kiya
 Who receives it	Kise milta hai
-Price per lb when the waste is sold	Waste bechne par fi lb qeemat
+Price per Pound when the waste is sold	Waste bechne par fi Pound qeemat
 Bana lot it goes into	Bana lot jis mein jata hai
 Store or stage that changed	Store ya stage jo badli
 Lot, beam or than that moved	Lot, beam ya than jo hila

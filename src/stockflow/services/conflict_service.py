@@ -21,6 +21,7 @@ from stockflow.services import (
     field_service,
     masters,
     party_service,
+    payment_auth,
     settings_service,
 )
 from stockflow.services.ops import service as documents
@@ -36,6 +37,7 @@ HANDLERS: dict[str, tuple[Callable[..., None], Callable[..., None]]] = {
     "field_rule": (field_service.on_resend, field_service.on_cancel),
     "field_help": (field_help_service.on_resend, field_help_service.on_cancel),
     "document": (documents.on_resend, documents.on_cancel),
+    "payment_invoice": (payment_auth.on_resend, payment_auth.on_cancel),
 }
 
 

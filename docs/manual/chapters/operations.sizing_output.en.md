@@ -24,7 +24,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 |---|---|---|---|
 | Date | Manual; today | A date | Bill, stock |
 | Sizing Input | Dropdown of open orders | Not Closed | Party, rate, lots |
-| Returned Yarn (lbs) | Manual | 0 or more | Back to Tana store |
+| Returned Yarn (Pounds) | Manual | 0 or more | Back to Tana store |
 | Close Sizing Input? | Checkbox; set automatically when all beams are in | | Wastage posting |
 | Claim unreturned yarn | Checkbox | Needs wastage (closing) | Debit Note |
 | Claim Amount | Manual; blank = yarn at lot cost | Above 0 | Debit Note |
@@ -33,7 +33,7 @@ List and form with a beam grid; old open orders are shown as alerts under the fo
 | Vehicle No | Manual | Text | Record |
 | Beam lines: beam number, ends, length, weight | Line grid | Number unused; ends and length above 0 | Beam stock |
 
-Calculated: Wastage (lbs), Wastage %, Expected Bill and other summary rows.
+Calculated: Wastage (Pounds), Wastage %, Expected Bill and other summary rows.
 
 ##### Fields that need care
 - **Close Sizing Input?** When ticked, whatever is not in a beam or returned becomes wastage, and no more receipts
@@ -60,15 +60,15 @@ Choose Sizing Input, add one line per beam received, enter returned yarn and the
 will come, Save.
 
 ##### Walk-through [R]
-**Goal:** receive both beams of the 500 lbs order, with 38 lbs of yarn returned.
+**Goal:** receive both beams of the 500 Pounds order, with 38 Pounds of yarn returned.
 
 1. **New**; choose the Sizing Input.
 2. **Add line** twice: beam number, ends, length, weight.
 3. Type 38 in Returned Yarn. The close box is on because 2 of 2 beams are in.
-4. Check wastage (13.19 lbs, 2.64%) and the bill (40,000).
+4. Check wastage (13.19 Pounds, 2.64%) and the bill (40,000).
 5. **Save**.
 
-After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lbs (sizing); the unit is owed 40,000.
+After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 Pounds (sizing); the unit is owed 40,000.
 
 **Part receipt:** receive one beam now and leave the box off. No wastage is posted until the closing receipt.
 
@@ -76,12 +76,12 @@ After saving: At sizing −500; two beams Ready; Tana store +38; Waste +13.19 lb
 - Yarn in a beam is calculated from ends, length and count; size pickup % from the typed weight.
 - Order closes when beams received reach No. of Beams, unless the box is set by hand.
 - Wastage (only on close) = sent − yarn in all beams − returned. Above `sizing_wastage_alert_pct` warns.
-- Bill: per beam = beams received × rate; per lb = lbs (beams + returned + wastage) × rate. A different bill warns.
+- Bill: per beam = beams received × rate; per Pound = Pounds (beams + returned + wastage) × rate. A different bill warns.
 - Warnings also for an order older than `sizing_open_alert_days`, and (switch `weaving_checks`) ends different from the
   quality or a beam much heavier than its yarn.
 - Stock: At sizing −, Beams ready +1 each, returned to Tana store, wastage to Waste (source sizing).
 
-Runtime [R]: 2 beams, 38 lbs returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 lbs (2.64%),
+Runtime [R]: 2 beams, 38 Pounds returned, closed → At sizing −500, two beams ready, Tana +38, waste 13.19 Pounds (2.64%),
 ledger credit 40,000.
 
 #### 7. Calculations and Validations
@@ -92,9 +92,9 @@ ledger credit 40,000.
 | Size pickup % | (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
 | Wastage (on close) | Sent − yarn in all beams, this and earlier receipts − all returned |
 | Wastage % | Wastage ÷ Sent × 100 |
-| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per lb) |
+| Charged quantity | Beams received (per beam), or beams yarn + returned + wastage (per Pound) |
 | Expected bill | Rate × charged quantity |
-| Claim amount (blank) | Unreturned lbs × lot cost per lb |
+| Claim amount (blank) | Unreturned Pounds × lot cost per Pound |
 
 ##### All checks (source: `SizingOutput.build`, `beam_rows`, `_claim`)
 | Check | Message |
@@ -130,7 +130,7 @@ for old entries.
 |---|---|---|---|---|
 | `sizing_output` | Date | `date` | - | Confirmed from source |
 | `sizing_output` | Sizing Input | `input_id` | - | Confirmed from source |
-| `sizing_output` | Returned Yarn (lbs) | `returned` | - | Confirmed from source |
+| `sizing_output` | Returned Yarn (Pounds) | `returned` | - | Confirmed from source |
 | `sizing_output` | Close Sizing Input? | `close` | - | Confirmed from source |
 | `sizing_output` | Claim unreturned yarn | `claim_unreturned` | - | Confirmed from source |
 | `sizing_output` | Claim Amount | `claim_amount` | - | Confirmed from source |
@@ -140,7 +140,7 @@ for old entries.
 | `sizing_output` | Beam No (line) | `beam_no` | `beam.beam_no` | Confirmed from source |
 | `sizing_output` | Ends (line) | `ends` | `sizing_order.ends`, `beam.ends` | Confirmed from source |
 | `sizing_output` | Length (m) (line) | `length` | `beam.length` | Confirmed from source |
-| `sizing_output` | Weight (lbs) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
+| `sizing_output` | Weight (Pounds) (line) | `weight` | `sizing_order.weight`, `beam.weight` | Confirmed from source |
 | `sizing_output` | Yarn in Beam (line) | `yarn_lbs` | `beam.yarn_lbs` | Confirmed from source |
 | `sizing_output` | Pick-up % (line) | `pickup_pct` | - | Confirmed from source |
 

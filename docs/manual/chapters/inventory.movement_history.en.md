@@ -12,7 +12,7 @@ Row click or Enter opens the source entry. Search, Columns, Excel, PDF, Print ac
 an export contains all filtered rows is [NV].
 
 #### 5. Step-by-Step Workflow
-**What you are trying to do:** explain a balance ("why is this lot 2 lbs short?").
+**What you are trying to do:** explain a balance ("why is this lot 2 Pounds short?").
 
 **Before you start:** know the lot, quality or date period.
 

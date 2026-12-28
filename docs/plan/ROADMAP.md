@@ -78,6 +78,8 @@ Every phase has acceptance tests as of 24 Dec. What is left needs the owner or a
 
 "Built by default" is what the steps build; the other options must be reachable from the place named without rewriting saved data, unless marked "new work".
 
+**Payment authorization (28 Dec, PD-100):** off by default in Feature Control; approval right is the Payment Approval permission, so it can be given to other roles; see `docs/PAYMENT_AUTHORIZATION.md`.
+
 **Phase IV, built without tests (23 Dec):** automatic waste write-off is posted on the source entry, not as a child disposal; Opening Stock is one page of entry tabs, not a step wizard; beams on a loom and cloth at processors are opened as ready beams and thans, then loaded or issued normally.
 
 **Weaving links (24 Dec):** one switch "Weaving entry warnings" covers reed width against loom width, beam received after the loading date, unwoven tana at Beam Finished (Settings, 5%), doffed over Daily Production, beam ends, beam weight over yarn (Settings, 20%), weft yarn type, meters on a stopped or repaired loom, and pick counter against typed meters (Settings, 1%); one switch per warning is new work. A loom in Repair is refused, one Stopped is not. The provisional than cost and the quality's Latest Cost per Meter are the latest locked month's grey cost, blank before the first lock; showing an unlocked Cost Sheet figure is new work.

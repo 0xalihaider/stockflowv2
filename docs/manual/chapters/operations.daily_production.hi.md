@@ -31,15 +31,15 @@ permission nahi usay sirf Entries dikhta hai.
 | Pick Counter | Ikhtiyari, sirf form | `pick_counter` switch on ho to meters banata hai |
 | Meters | Haath se | Shift mein loom ki capacity se zyada nahi |
 | Bana Lot | Dropdown | Beam ke count aur owner wala bana lot |
-| Bana Issued (lbs) / Bana lbs | Haath se | Lot balance se zyada nahi |
+| Bana Issued (Pounds) / Bana Pounds | Haath se | Lot balance se zyada nahi |
 | Stop Minutes / Stop Min | Haath se | Shift se lamba nahi |
 | Stop Reason | List | Stop minutes hon to zaroori |
-| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (lbs), Picks, Tana Used (m) | Calculate hote hain | |
+| Max Meters, Efficiency %, Running Efficiency %, Bana Expected (Pounds), Picks, Tana Used (m) | Calculate hote hain | |
 
 ##### Dhyan wale fields
 - **Shift** sahi ho: har loom, date aur shift ki ek hi entry.
 - **Meters** sirf is shift ka buna kapra hai, running total nahi.
-- **Bana Issued (lbs)** woh weft hai jo abhi store se loom par gaya, apne **Bana Lot** ke saath.
+- **Bana Issued (Pounds)** woh weft hai jo abhi store se loom par gaya, apne **Bana Lot** ke saath.
 - **Stop Minutes** aur **Stop Reason** running efficiency ko shift efficiency se alag karte hain.
 
 #### 4. Buttons and Actions (buttons aur kaam)
@@ -59,7 +59,7 @@ row chhor di jati hai. Har row alag entry banti hai; fail row wajah ke sath grid
 
 ##### Walk-through [R]
 1. Daily Production kholein; Date aur Shift rakhein.
-2. Har loom ke liye Meters (30), Bana (6 lbs), Stop Min (60) aur wajah.
+2. Har loom ke liye Meters (30), Bana (6 Pounds), Stop Min (60) aur wajah.
 3. **Save shift**. Jo row reh jaye use parh kar theek karein.
 4. Us row ka natija: max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
@@ -70,7 +70,7 @@ row chhor di jati hai. Har row alag entry banti hai; fail row wajah ke sath grid
 - Warnings: beam ke bache se zyada meters; (`weaving_checks`) poori shift band magar meters, loom Repair mein, weft
   yarn type alag, pick counter alag.
 
-Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
+Runtime [R]: 30 m, 6 Pounds bana, 60 stop min → max 37.65 m, efficiency 79.68%, running 86.92%, tana used 32.4 m.
 
 #### 7. Calculations and Validations (hisaab aur checks)
 ##### Hisaab
@@ -81,7 +81,7 @@ Runtime [R]: 30 m, 6 lbs bana, 60 stop min → max 37.65 m, efficiency 79.68%, r
 | Efficiency % | Meters ÷ Max meters × 100 |
 | Running efficiency % | Wohi, shift minutes − stop minutes par |
 | Tana used | Meters × (1 + tana crimp) |
-| Bana expected | Meters × quality ka fi meter bana lbs |
+| Bana expected | Meters × quality ka fi meter bana Pounds |
 | Picks | Meters × PPI (pick rate fi yard ho to × 1.0936) |
 
 ##### Saare checks (source: `Production.build`)
@@ -121,7 +121,7 @@ switch `daily_production`.
 | `production` | Pick Counter | `pick_counter` | - | Confirmed from source |
 | `production` | Meters | `meters` | `production_row.meters` | Confirmed from source |
 | `production` | Bana Lot | `bana_lot_id` | `production_row.bana_lot_id`, `bana_issued.lot_id` | Confirmed from source |
-| `production` | Bana Issued (lbs) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
+| `production` | Bana Issued (Pounds) | `bana_lbs` | `production_row.bana_lbs`, `bana_issued.lbs` | Confirmed from source |
 | `production` | Stop Minutes | `stop_min` | `production_row.stop_min` | Confirmed from source |
 | `production` | Stop Reason | `stop_reason` | `production_row.stop_reason` | Confirmed from source |
 

@@ -62,7 +62,7 @@ _TABS: tuple[tuple[str, tuple[Spec, ...]], ...] = (
         ("factory_logo", "Logo", LOGO),
     )),
     ("Yarn and weaving", (
-        ("weight_per_bag_lbs", "Weight per bag, if hidden from the user (lbs)", NUMBER),
+        ("weight_per_bag_lbs", "Weight per bag, if hidden from the user (Pounds)", NUMBER),
         ("weight_tolerance_pct", "Weighed vs bill weight tolerance %", NUMBER),
         ("tana_crimp_pct", "Tana crimp %", NUMBER), ("bana_crimp_pct", "Bana crimp %", NUMBER),
         ("wastage_pct", "Wastage %", NUMBER), ("sizing_wastage_alert_pct", "Sizing wastage alert %", NUMBER),
@@ -113,7 +113,7 @@ _TABS: tuple[tuple[str, tuple[Spec, ...]], ...] = (
         ("dashboard_pending_exits", "Show the Pending Exits card", YES_NO),
     )),
     ("Display, access and PCs", (
-        ("rounding", "Decimal places shown (money, lbs, meters, pieces)", PAIRS),
+        ("rounding", "Decimal places shown (money, Pounds, meters, pieces)", PAIRS),
         ("label_language", "Labels language", (("en", "English"), ("ur", "Urdu"), ("both", "Both"))),
         ("help_order", "Help order", (("en_first", "English first"), ("ur_first", "Urdu first"))),
         ("manager_edit_own_same_day", "Manager can edit own entries the same day", YES_NO),
@@ -128,7 +128,7 @@ _TABS: tuple[tuple[str, tuple[Spec, ...]], ...] = (
 
 
 def logo_url(path: str) -> str:
-    """An image file as a small PNG data: URL."""
+    """An image file as a small WebP data: URL."""
     image = QImage(path)
     if image.isNull():
         raise ValidationError("factory_logo", "that file is not an image")
@@ -138,8 +138,8 @@ def logo_url(path: str) -> str:
     data = QByteArray()
     buffer = QBuffer(data)
     buffer.open(QIODevice.OpenModeFlag.WriteOnly)
-    image.save(buffer, "PNG")  # type: ignore[call-overload]  # PySide6 wants str here
-    return "data:image/png;base64," + bytes(data.toBase64().data()).decode("ascii")
+    image.save(buffer, "WEBP", 90)  # type: ignore[call-overload]  # PySide6 wants str here
+    return "data:image/webp;base64," + bytes(data.toBase64().data()).decode("ascii")
 
 
 class _Logo(QWidget):

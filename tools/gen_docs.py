@@ -8,16 +8,15 @@ empty throw-away database. What cannot be read from the app or code is printed a
 
 from __future__ import annotations
 
+import os  # noqa: E402
 import re
+import sys  # noqa: E402
 import tempfile
 from pathlib import Path
 
 from PySide6.QtCore import QPoint, QRect, Qt
 from PySide6.QtGui import QColor, QFont, QPainter
 from PySide6.QtWidgets import QAbstractButton, QApplication, QComboBox, QTabWidget, QToolButton, QWidget
-
-import os  # noqa: E402
-import sys  # noqa: E402
 
 if sys.platform == "win32":  # offscreen has no fonts on Windows: every letter is drawn as a box
     os.environ.pop("QT_QPA_PLATFORM", None)
@@ -30,7 +29,7 @@ from stockflow.domain import features, permissions  # noqa: E402
 from stockflow.domain.field_help import DEFAULTS  # noqa: E402
 from stockflow.domain.fields import FIELDS  # noqa: E402
 from stockflow.domain.menu import MENU  # noqa: E402
-from stockflow.infrastructure.db.connection import connect  # noqa: E402
+from stockflow.infrastructure.db.connection import connect, transaction  # noqa: E402
 from stockflow.infrastructure.db.migrations import migrate  # noqa: E402
 from stockflow.services import masters  # noqa: E402
 from stockflow.ui import responsive, theme  # noqa: E402
@@ -72,6 +71,22 @@ BUTTONS = {
     "Excel": ("Exports the list to an .xlsx file.", "List ko .xlsx file mein export karta hai.", "No"),
     "PDF": ("Exports the list to a PDF file.", "List ko PDF file mein export karta hai.", "No"),
     "Print": ("Prints the list.", "List print karta hai.", "No"),
+    "View signed copy": ('Opens the uploaded signed invoice.',
+        'Upload ki hui signed invoice kholta hai.', "No"),
+    "Attach signed copy": ('Attaches the photo or scan of the signed invoice and submits it.',
+        'Signed invoice ki photo ya scan lagata aur submit karta hai.', "Changes"),
+    "Cancel invoice": ('Cancels a payment invoice that is not paid. A reason is needed.',
+        'Ada na hui invoice cancel karta hai. Reason zaroori hai.', "Changes"),
+    "Approve signed invoice": ('Approves after the signed copy was opened (Owner Signature).',
+        'Signed copy dekhne ke baad approve (Owner Signature).', "Changes"),
+    "Approve Payment": ('Approves without a signed paper (Direct Digital Approval), after a confirmation.',
+        'Bina signed kaghaz approve (Direct Digital Approval), confirm ke baad.', "Changes"),
+    "Request new copy": ('Sends the invoice back for a clearer signed copy. A reason is needed.',
+        'Saaf signed copy ke liye wapas bhejta hai. Reason zaroori hai.', "Changes"),
+    "Edit": ('Changes the selected invoice before it is printed or decided.',
+        'Print ya faisle se pehle chuni hui invoice badalta hai.', "Changes"),
+    "Reject": ('Refuses the request. A reason is needed.',
+        'Request na-manzoor karta hai. Reason zaroori hai.', "Changes"),
 }  # fmt: skip
 
 # Words used by the two files: (English, Hinglish)
@@ -245,6 +260,11 @@ def main() -> None:
     migrate(conn)
     names = [r[0] for r in conn.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")]
     columns = {t: {r[1] for r in conn.execute(f"PRAGMA table_info({t})")} for t in names}
+    with transaction(conn):  # off by default: switched on so the manual can show its two screens
+        conn.execute(
+            "INSERT INTO feature_switch (key, enabled, version, updated_at) "
+            "VALUES ('payment_authorization', 1, 1, 'docs')"
+        )
     window = MainWindow(conn, session)
     window.setAttribute(Qt.WidgetAttribute.WA_DontShowOnScreen)
     window.show()
@@ -365,7 +385,9 @@ def document(lang: int, captured: list, columns: dict, prefixes: list[str], conn
     out.append("\n## E. API (server functions)\n")
     functions: dict[str, str] = {}
     for path in sorted((ROOT / "supabase" / "migrations").glob("*.sql")):
-        for match in re.finditer(r"(?im)^create (?:or replace )?function\s+public\.(\w+)\s*\(([^)]*)\)", path.read_text(encoding="utf-8")):
+        for match in re.finditer(
+            r"(?im)^create (?:or replace )?function\s+public\.(\w+)\s*\(([^)]*)\)", path.read_text(encoding="utf-8")
+        ):
             functions[match[1]] = f"{' '.join(match[2].split())} — `{path.name}`"
     out.append(table(["Function", "Parameters — latest migration"], [[f, d] for f, d in sorted(functions.items())]))
     out.append(hand)

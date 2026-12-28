@@ -23,7 +23,7 @@ List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Ba
 | Beam Finished | Yarn left on the beam | Waste, or Reusable beam-end yarn (Tana store) |
 | Beam Finished | The last than runs onto the next beam | Checkbox |
 | Transfer | From Loom, Beam (two-beam loom), To Loom, Reason for moving | Reason required; To Loom free |
-| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (lbs) | Bana lot of the right count and owner |
+| Bana Issue | Loom, Beam (two-beam loom), Bana Lot, Bana Issued (Pounds) | Bana lot of the right count and owner |
 
 #### 4. Workflow
 Load: choose Loom and Beam, check weavers, Save. Finish: doff the last than, open the load, press Beam Finished, choose
@@ -36,12 +36,12 @@ No line grid. [S]
 - Load: Beams ready −1, On loom + beam length. Fitter earning is posted when contract pay is on.
 - Expected Finish = date + cloth on beam ÷ expected meters per day.
 - Finish: refused while woven meters not doffed exceed `doffing_over_length_pct`, unless the last than crosses.
-  Beam end metres = length − cloth × (1 + crimp); its lbs go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
+  Beam end metres = length − cloth × (1 + crimp); its Pounds go to Waste or a new lot `BE-yarn <beam>`. Bana issued above
   what the cloth needed becomes Waste; above `bana_wastage_alert_pct` warns.
 - Transfer: remaining meters and bana move to the new loom; cannot be dated before later entries of that beam.
 
-Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 lbs bana moved. Finish (last than
-crosses) → On loom −1047.6, waste 217.67 lbs beam end and 10.14 lbs bana.
+Runtime [R]: load → Beams ready −1, On loom +1080 m. Transfer → 1047.6 m and 1.12 Pounds bana moved. Finish (last than
+crosses) → On loom −1047.6, waste 217.67 Pounds beam end and 10.14 Pounds bana.
 
 #### 7. Technical mapping
 `SPECS["beam_loading"]`, `BeamLoadingPage`, `BeamEndDialog`; `services/ops/weaving.py` (`BeamLoading`, `BeamFinish`,

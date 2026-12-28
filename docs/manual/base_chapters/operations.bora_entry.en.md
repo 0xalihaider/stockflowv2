@@ -29,20 +29,20 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, manual | Above 0 | Lot; must match quality later |
 | Use | Line dropdown | Tana or Bana | Tana or Bana store |
 | Lot No | Line, manual or blank | Blank = next T-### / B-###; unused | Lot identity |
-| Bags | Line, manual | Above 0 | Bill lbs |
-| lbs/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill lbs |
-| Bill lbs | Calculated | Bags × lbs/Bag | Bill amount |
-| Weighed lbs | Line; blank = Bill lbs | Above 0 | Weight that enters stock |
+| Bags | Line, manual | Above 0 | Bill Pounds |
+| Pounds/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill Pounds |
+| Bill Pounds | Calculated | Bags × Pounds/Bag | Bill amount |
+| Weighed Pounds | Line; blank = Bill Pounds | Above 0 | Weight that enters stock |
 | Short / Excess | Calculated | Weighed − Bill (negative = short) | Warning, claim |
-| Rate per 10 lbs | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
+| Rate per 10 Pounds | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
 
-Calculated summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note, Due
+Calculated summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note, Due
 Date, Gatepass (filled only while `legacy_gatepasses` is on).
 
 #### 4. Workflow
 1. Open Operations → Bora Entry. Press New if an old entry is shown.
 2. Set Date, Supplier, Owner; for client yarn choose the Job Work Order.
-3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 lbs, and Weighed lbs if weighed.
+3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, and Weighed Pounds if weighed.
 4. Optionally enter Paid Now with Paid From, or tick Claim from supplier.
 5. Attach a photo if needed, press Save, answer the warning popup if shown.
 6. The entry gets a number (BE-0001), shows as Saved, and uploads when online.
@@ -53,16 +53,16 @@ with its own `id`, stored in `document.data.lines[]`; view `yarn_lot` is built f
 line; the bill is the sum of line amounts. A lot number cannot repeat in the form or the database.
 
 #### 6. Business logic [S]
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (billed, never weighed weight).
-- Lot cost per lb = Amount ÷ Weighed lbs, so short weight makes the yarn dearer.
-- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill lbs.
-- Claim = short lbs × rate ÷ 10, over short lines only.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (billed, never weighed weight).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, so short weight makes the yarn dearer.
+- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill Pounds.
+- Claim = short Pounds × rate ÷ 10, over short lines only.
 - Bill and ledger credit only when the bill is above 0. With Paid Now = 0, earlier supplier advances are applied.
 - Paid Now makes a real Make Payment entry; any part above the bill balance is an advance. With setting
   `paid_now_needs_payment_permission`, users who cannot make payments do not see the two fields.
-- An edit keeps the old Bill lbs if Bags and lbs/Bag did not change.
+- An edit keeps the old Bill Pounds if Bags and Pounds/Bag did not change.
 
-Runtime [R]: 2 lines of 5 bags at 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. Weighed 480 against 500
+Runtime [R]: 2 lines of 5 bags at 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. Weighed 480 against 500
 with claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 #### 7. Technical mapping
@@ -117,7 +117,7 @@ Change the Python and server SQL together and regenerate `zz_parity_test.sql`.
 #### 11. Test cases
 | # | Do | Expect |
 |---|---|---|
-| 1 | Own, 5 bags × 100 at 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100 at 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill unchanged |
 | 3 | Same, claim ticked | Debit Note 6,000 |
 | 4 | Client owner with a rate | Refused: `job work yarn has no rate` |

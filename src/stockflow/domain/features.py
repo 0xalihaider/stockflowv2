@@ -15,13 +15,14 @@ class Switch:
     name: str
     parent: str | None = None  # switching the parent off switches this one off (§10.4)
     legacy: bool = False  # shown apart from the 16 PRD switches
+    starts_off: bool = False
     description: str = ""
     description_ur: str = ""
     off_behaviour: str = ""
 
     @property
     def default(self) -> bool:
-        return not self.legacy
+        return not (self.legacy or self.starts_off)
 
 
 SWITCHES: dict[str, Switch] = {
@@ -42,6 +43,7 @@ SWITCHES: dict[str, Switch] = {
     "minimum_wage_check": Switch("Minimum wage check"),
     "multi_unit_packed": Switch("Multi-unit packed goods"),
     "weaving_checks": Switch("Weaving entry warnings"),
+    "payment_authorization": Switch("Payment authorization", starts_off=True),
     "legacy_gatepasses": Switch("Inward, sizing and hand-made gatepasses", legacy=True),
     "legacy_waste_sale": Switch("Waste Sale", legacy=True),
     "legacy_production_pay": Switch("Weaver pay from Daily Production", legacy=True),
@@ -57,6 +59,11 @@ _TEXT: dict[str, tuple[str, str, str]] = {
         "weft yarn type, meters against stops, repairs or Daily Production, and unwoven beams.",
         "بُنائی کا ایک اندراج دوسرے سے نہ ملے تو محفوظ کرنے سے پہلے پوچھا جاتا ہے۔",
         "No question is asked.",
+    ),
+    "payment_authorization": (
+        "Money is paid only against a printed invoice, signed by the owner and approved in the app.",
+        "رقم صرف چھپی ہوئی، مالک کی دستخط شدہ اور ایپ میں منظور شدہ انوائس پر ادا ہوتی ہے۔",
+        "Payments are saved without an invoice.",
     ),
     "waste_tracking": (
         "Waste goes into Waste Stock; you decide to sell, reuse, give away, write off or return it.",
@@ -224,6 +231,8 @@ MENU_SWITCHES: dict[str, str] = {  # menu key -> switch: the screen is not built
     "processing.processor_stock": "processing",
     "sales.dispatch_gatepass": "dispatch_gatepass",
     "finance.cheque_register": "cheques",
+    "finance.payment_invoices": "payment_authorization",
+    "finance.payment_approval": "payment_authorization",
     "payroll.rate_card": "contract_pay",
     "payroll.earnings": "contract_pay",
     "payroll.contract_sheet": "contract_pay",

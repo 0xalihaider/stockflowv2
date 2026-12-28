@@ -46,10 +46,10 @@ Adjustment aur Opening Stock par Manager ka inkaar runtime par confirm hua [R].
 | # | Finding | Asar | Evidence |
 |---|---|---|---|
 | F1 | Saved Stock Adjustment edit karne par difference aaj ke stock se dobara calculate hota hai (PD-99) | Sirf alfaz badalne se bhi stock badal sakta hai | [R] |
-| F2 | Disposal se becha gaya waste "Sold lbs" column mein nahi aata | "Sold lbs" 0 dikhata hai aur "Received lbs" bechi hui quantity jitna kam | [R][S] |
+| F2 | Disposal se becha gaya waste "Sold Pounds" column mein nahi aata | "Sold Pounds" 0 dikhata hai aur "Received Pounds" bechi hui quantity jitna kam | [R][S] |
 | F3 | Opening yarn ka Yarn Stock mein koi column nahi | Balance sahi hai, magar columns ka jor us ke barabar nahi | [R][S] |
 | F4 | Processed, split ya fent mark kiye gaye thans ka status "Adjusted out" aata hai | Status gumrah karta hai; meters sahi hain | [R][S] |
-| F5 | Where-Is mein bina quality wali row aati hai aur waste lbs "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein lbs, meters aur pieces mil jate hain | [R][U] |
+| F5 | Where-Is mein bina quality wali row aati hai aur waste Pounds "Sold Awaiting Dispatch" mein gine jate hain | Ek total mein Pounds, meters aur pieces mil jate hain | [R][U] |
 | F6 | Opening Waste Owner = Client qabool karta hai magar waste Own book karta hai | Client ka waste hamara dikhta hai | [R][S] |
 | F7 | Opening Stock mein do tabs ka number "3." hai | Sirf dikhawat | [U] |
 

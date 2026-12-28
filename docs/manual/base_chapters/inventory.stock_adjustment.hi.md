@@ -46,8 +46,8 @@ bill ya ledger entry nahi banti [S].
 
 **Edit: pehle yeh parhein (F1).** Saved adjustment kholne par System Quantity aur Difference **aaj ke** stock se
 calculate hote hain, saved values se nahi. Edit save karne par naya difference post hota hai. Misaal [R]: ADJ-001
-difference −2 ke saath save hua. Baad mein lot mein 5 lbs reuse hue. Sirf reason ke alfaz edit karne par system
-280, difference −7 save hua, aur balance 273 ho gaya: baad wale 5 lbs edit ne hata diye. Purana count theek karne
+difference −2 ke saath save hua. Baad mein lot mein 5 Pounds reuse hue. Sirf reason ke alfaz edit karne par system
+280, difference −7 save hua, aur balance 273 ho gaya: baad wale 5 Pounds edit ne hata diye. Purana count theek karne
 ke liye edit ke bajaye **nayi** adjustment banayein.
 
 **Cancel** adjustment ulta karta hai; runtime par qabool hua [R].

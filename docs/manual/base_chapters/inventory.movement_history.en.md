@@ -5,7 +5,7 @@ The proof behind every stock figure: each plus and minus, when, where, by which 
 ![Movement History](screenshots/inv_movement_history.png)
 
 #### 3. Step-by-step workflow
-**What you are trying to do:** explain a balance ("why is this lot 2 lbs short?").
+**What you are trying to do:** explain a balance ("why is this lot 2 Pounds short?").
 
 **Before you start:** know the lot, quality or date period.
 

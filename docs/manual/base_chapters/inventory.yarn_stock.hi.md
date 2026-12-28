@@ -11,10 +11,10 @@ Lot ba lot dikhata hai ke kitna yarn aaya, kahan gaya aur kitna bacha.
 
 1. **Inventory > Yarn Stock** kholein. Har row ek lot hai.
 2. **Owner**, **Lot**, **Count** (yarn count, maslan 30) aur **Up to** se list chhoti karein.
-3. Row bayen se dayen parhein: *Received lbs*, *Sent to Sizing*, *Returned* (sizing se wapas),
+3. Row bayen se dayen parhein: *Received Pounds*, *Sent to Sizing*, *Returned* (sizing se wapas),
    *Issued to Looms*, *Purchase Return* (supplier ya client ko wapas), *Use Change* (Tana aur Bana ke darmiyan),
-   *Adjusted* (count corrections), *Balance lbs*.
-4. Cost haq wale users ko *Rate per lb* aur *Value* = balance × rate bhi dikhta hai.
+   *Adjusted* (count corrections), *Balance Pounds*.
+4. Cost haq wale users ko *Rate per Pound* aur *Value* = balance × rate bhi dikhta hai.
 5. *Days in Stock* lot ki date se aaj tak ke din hain.
 6. Row par click karein to lot ka Detail View khulta hai.
 7. **Search**, **Columns**, **Excel**, **PDF** aur **Print** dikhayi ja rahi list par kaam karte hain; data nahi
@@ -23,7 +23,7 @@ Lot ba lot dikhata hai ke kitna yarn aaya, kahan gaya aur kitna bacha.
 **Calculation** [S]: Balance = Tana aur Bana stores mein lot ki saari movements ka total. Sizing par para yarn is
 balance mein nahi.
 
-**Amli misaal** [R]: lot T-031 ko 500 lbs mila, 500 sizing gaya, 38 wapas: balance 38. Lot B-032 ko 500 mila, 205
+**Amli misaal** [R]: lot T-031 ko 500 Pounds mila, 500 sizing gaya, 38 wapas: balance 38. Lot B-032 ko 500 mila, 205
 looms ko issue: balance 295.
 
 **Saved data aur aage istemal:** screen kuch save nahi karti. Sizing Input, Daily Production aur Bana Issue inhi
@@ -70,7 +70,7 @@ Read only, is liye validation errors nahi.
 0.00 aur Balance 200 dikhaya. Isi code mein beche gaye yarn (source type `sale`) ka bhi column nahi [S]; yahan
 yarn sale nahi chalayi gayi [NV].
 
-**Yeh bhi [S]:** lot mein reuse hua waste *Received lbs* mein gina jata hai. Lot B-032 ne 5 lbs waste reuse ke
+**Yeh bhi [S]:** lot mein reuse hua waste *Received Pounds* mein gina jata hai. Lot B-032 ne 5 Pounds waste reuse ke
 baad 505 dikhaya [R].
 
 #### 12. Needs Verification [NV]

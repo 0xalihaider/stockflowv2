@@ -16,27 +16,27 @@ Baayen filters wali list; daayen form jisme Save, New, Cancel entry aur saved en
 | Supplier | Dropdown | Bora Entry wala supplier ho | Ledger |
 | Against Bora Entry | Dropdown | Zaroori; sirf apne yarn ki entry | Lot aur bill |
 | Lot | Dropdown | Usi entry ka lot | Store, rate |
-| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | lbs Returned ka default |
-| lbs Returned | Haath se; khali = bags × lbs/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
+| Bags Returned | Haath se, ikhtiyari | 0 ya zyada | Pounds Returned ka default |
+| Pounds Returned | Haath se; khali = bags × Pounds/Bag | 0 se zyada, stock se zyada nahi | Stock out, raqam |
 | Reason | Haath se | Zaroori | Record |
 | Vehicle No, Driver | Haath se, ikhtiyari | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculate hote hain | Lot ka bill wala rate | Ledger |
 
 #### 4. Workflow
 1. Supplier, phir Against Bora Entry, phir Lot chunen.
-2. Bags ya lbs aur Reason likhen. Save karen.
+2. Bags ya Pounds aur Reason likhen. Save karen.
 
 #### 5. Add line
 Line grid nahi: ek entry mein ek lot. Zyada lots ke liye alag entries. [S]
 
 #### 6. Business logic [S]
-- Raqam = lbs × lot ka rate per lb.
+- Raqam = Pounds × lot ka rate per Pound.
 - Stock lot ke Use ke mutabiq Tana ya Bana store se nikalta hai.
 - Supplier ke ledger mein debit; raqam usi Bora Entry ke bill par lagti hai. Jo bill mein na samaye woh supplier
   advance rehta hai, warning ke sath.
 - Is PC par yarn cost na aayi ho to warning aati hai ke raqam server par nikalegi.
 
-Runtime [R]: B-032 se 50 lbs → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: B-032 se 50 Pounds → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Technical mapping
 Screen `SPECS["yarn_return"]`, `YarnReturnPage`. Rules `services/ops/purchase_return.py` (`YarnReturn`). Server
@@ -59,7 +59,7 @@ Rate ka rule supplier balance aur Payables par asar karta hai. Yeh Bora line se 
 hai, isliye naam badalne se purani entries ke return toot jayenge. `private.doc_yarn_return` sath badlen.
 
 #### 11. Test cases
-50 lbs return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
+50 Pounds return: stock −50, debit 50 × rate. Stock se zyada: refuse. Baqi bill se zyada return: warning, baqi advance.
 Cancel: stock aur balance wapas.
 
 #### 12. Needs Verification [NV]

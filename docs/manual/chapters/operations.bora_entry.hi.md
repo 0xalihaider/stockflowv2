@@ -52,14 +52,14 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, haath se | 0 se zyada | Lot; baad mein quality se milna chahiye |
 | Use | Line dropdown | Tana ya Bana | Tana ya Bana store |
 | Lot No | Line, haath se ya khali | Khali = agla T-### / B-###; pehle use na hua ho | Lot ki pehchan |
-| Bags | Line, haath se | 0 se zyada | Bill lbs |
-| lbs/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill lbs |
-| Bill lbs | Calculate hota hai | Bags × lbs/Bag | Bill ki raqam |
-| Weighed lbs | Line; khali = Bill lbs | 0 se zyada | Yahi wazan stock mein jata hai |
+| Bags | Line, haath se | 0 se zyada | Bill Pounds |
+| Pounds/Bag | Line; khali = setting `weight_per_bag_lbs` (100) | 0 se zyada | Bill Pounds |
+| Bill Pounds | Calculate hota hai | Bags × Pounds/Bag | Bill ki raqam |
+| Weighed Pounds | Line; khali = Bill Pounds | 0 se zyada | Yahi wazan stock mein jata hai |
 | Short / Excess | Calculate hota hai | Weighed − Bill (minus = kam) | Warning, claim |
-| Rate per 10 lbs | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
+| Rate per 10 Pounds | Line, haath se | Own mein zaroori; Client mein 0 | Bill aur lot cost |
 
-Calculate hone wali summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note,
+Calculate hone wali summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note,
 Due Date, Gatepass (sirf jab `legacy_gatepasses` on ho).
 
 ##### Har field ka matlab aur bharne ka tareeqa
@@ -79,9 +79,9 @@ Due Date, Gatepass (sirf jab `legacy_gatepasses` on ho).
 | Yarn Type, Count | Bag ke label se | Count tay karta hai lot kis sizing aur quality ke kaam ka hai |
 | Use | **Tana** (warp) ya **Bana** (weft) | Store tay hota hai, aur sirf Tana lots sizing ja sakte hain |
 | Lot No | Agla T-### ya B-### ke liye khali chhorein, ya apna likhein | Baad ki har entry lot ko isi number se chunti hai |
-| Bags, lbs/Bag | Aaye bags; ek bag ka wazan | Bill lbs banta hai, jis ke paise lagte hain |
-| Weighed lbs | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
-| Rate per 10 lbs | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
+| Bags, Pounds/Bag | Aaye bags; ek bag ka wazan | Bill Pounds banta hai, jis ke paise lagte hain |
+| Weighed Pounds | Apne kante ki reading; tola na ho to khali | Wazan jo asal mein stock mein jata hai |
+| Rate per 10 Pounds | Supplier ke bill par jo likha hai | Amount aur lot cost isi se |
 
 #### 4. Buttons and Actions (buttons aur kaam)
 Add line khali row jorta hai; Remove line selected row hatata hai. Kam az kam ek line zaroori hai. Har line ek lot hai
@@ -102,8 +102,8 @@ line ka alag post hota hai; bill lines ki raqam ka jor hai. Lot number form ya d
 | List row click | Entry parhna | History aur Effects wala Detail View |
 
 ##### Line level par behaviour
-- Bags, lbs/Bag ya Weighed lbs type karte hi Bill lbs aur Short / Excess dobara calculate hote hain.
-- Weighed lbs khali chhora jaye to Bill lbs ke barabar save hota hai. Entry dobara kholne par box phir khali
+- Bags, Pounds/Bag ya Weighed Pounds type karte hi Bill Pounds aur Short / Excess dobara calculate hote hain.
+- Weighed Pounds khali chhora jaye to Bill Pounds ke barabar save hota hai. Entry dobara kholne par box phir khali
   dikhta hai, is liye Bags badalne se wazan bhi badalta hai.
 - Do lines mein same yarn aur count ho sakta hai; phir bhi woh alag numbers wale alag lots hain.
 - Har line ka ek chhupa identifier hota hai. Edit wohi identifier rakhta hai, is liye baad ki entries lot se juri
@@ -112,23 +112,23 @@ line ka alag post hota hai; bill lines ki raqam ka jor hai. Lot number form ya d
 #### 5. Step-by-Step Workflow (qadam ba qadam)
 1. Operations → Bora Entry kholen. Purani entry dikh rahi ho to New dabayen.
 2. Date, Supplier, Owner chunen; client ke yarn ke liye Job Work Order chunen.
-3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 lbs, aur tola ho to Weighed lbs.
+3. Har lot ke liye Add line: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, aur tola ho to Weighed Pounds.
 4. Chahen to Paid Now ke sath Paid From, ya Claim from supplier tick karen.
 5. Zaroorat ho to photo lagayen, Save dabayen, warning popup aaye to jawab den.
 6. Entry ko number milta hai (BE-0001), Saved dikhti hai, aur online hone par upload hoti hai.
 
 ##### Asli figures ke saath walk-through [R]
-**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 lbs par udhaar deta hai.
+**Maqsad:** supplier 5 bags warp aur 5 bags weft 3,000 fi 10 Pounds par udhaar deta hai.
 
 1. **New** dabayein. Delivery date rakhein aur supplier chunein. Owner Own rahega.
 2. Pehle list mein Invoice No dhoondein, phir type karein.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. lbs/Bag khali (100) ho to Bill lbs 500 dikhta hai.
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Pounds/Bag khali (100) ho to Bill Pounds 500 dikhta hai.
 4. Rate 3000 type karein. Line amount 500 ÷ 10 × 3000 = 150,000.
 5. Bana ke liye inhi figures se dobara **Add line**.
-6. **Save** dabayein. Natija: do lots, Tana store +500 lbs, Bana store +500 lbs, supplier ko 300,000 dena hai.
+6. **Save** dabayein. Natija: do lots, Tana store +500 Pounds, Bana store +500 Pounds, supplier ko 300,000 dena hai.
 
-**Doosri soorat, kam wazan:** ek lot kante par 480 lbs nikla. Weighed lbs mein 480 likhein. Save par warning aati
-hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 lbs ×
+**Doosri soorat, kam wazan:** ek lot kante par 480 Pounds nikla. Weighed Pounds mein 480 likhein. Save par warning aati
+hai. Jari rakhne ke liye Yes. Stock 480, bill 150,000 hi rehta hai. **Claim from supplier** tick karein to 20 Pounds ×
 300 = 6,000 ka Debit Note DN-001 banta hai.
 
 **Doosri soorat, client yarn:** Owner = Client, client aur order chunein, rate 0 rehne dein. Stock client ke naam;
@@ -139,16 +139,16 @@ List naya number dikhati hai. Payables mein bill due date ke saath. Yarn Stock m
 online hone tak intezar karti hai.
 
 #### 6. Business Logic (kaam ke rules)
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (bill wala wazan, tola hua kabhi nahi).
-- Lot cost per lb = Amount ÷ Weighed lbs, isliye kam wazan se yarn mehenga parta hai.
-- Warning jab |Short / Excess|, Bill lbs ke `weight_tolerance_pct` (default 1%) se zyada ho.
-- Claim = kam lbs × rate ÷ 10, sirf kam wazan wali lines par.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (bill wala wazan, tola hua kabhi nahi).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, isliye kam wazan se yarn mehenga parta hai.
+- Warning jab |Short / Excess|, Bill Pounds ke `weight_tolerance_pct` (default 1%) se zyada ho.
+- Claim = kam Pounds × rate ÷ 10, sirf kam wazan wali lines par.
 - Bill aur ledger credit sirf jab bill 0 se zyada ho. Paid Now = 0 ho to supplier ke purane advance adjust hote hain.
 - Paid Now asal Make Payment entry banata hai; bill se bacha hissa advance rehta hai.
   `paid_now_needs_payment_permission` setting on ho to jo payment nahi kar sakta usay dono fields nahi dikhte.
-- Edit mein Bags aur lbs/Bag na badlen to purana Bill lbs rehta hai.
+- Edit mein Bags aur Pounds/Bag na badlen to purana Bill Pounds rehta hai.
 
-Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. 500 ke bajaye 480
+Runtime [R]: 5-5 bags ki 2 lines, rate 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. 500 ke bajaye 480
 tola aur claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 ##### Rules aise kyun hain
@@ -161,15 +161,15 @@ tola aur claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 ##### Hisaab
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Lot ki cost per lb | Amount ÷ Weighed lbs |
-| Claim | Kam wali lines ka total: short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Lot ki cost per Pound | Amount ÷ Weighed Pounds |
+| Claim | Kam wali lines ka total: short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Misaal [R]: 500 billed, 480 tola, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### Saare checks (source: `BoraEntry.build`)
 | Check | Message |
@@ -238,11 +238,11 @@ data deta hai.
 | `bora_entry` | Use (line) | `use` | `yarn_lot.use` | Confirmed from source |
 | `bora_entry` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
 | `bora_entry` | Bags (line) | `bags` | `yarn_lot.bags` | Confirmed from source |
-| `bora_entry` | lbs/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
-| `bora_entry` | Bill lbs (line) | `bill_lbs` | - | Confirmed from source |
-| `bora_entry` | Weighed lbs (line) | `weighed_lbs` | - | Confirmed from source |
+| `bora_entry` | Pounds/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
+| `bora_entry` | Bill Pounds (line) | `bill_lbs` | - | Confirmed from source |
+| `bora_entry` | Weighed Pounds (line) | `weighed_lbs` | - | Confirmed from source |
 | `bora_entry` | Short / Excess (line) | `short_excess_lbs` | - | Confirmed from source |
-| `bora_entry` | Rate per 10 lbs (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
+| `bora_entry` | Rate per 10 Pounds (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
 
 #### 10. Module Dependencies (doosre modules se taluq)
 Leta hai: Parties, Accounts, Job Work Orders, Settings. Deta hai: Sizing Input, Daily Production, Bana Issue, Yarn
@@ -286,7 +286,7 @@ aati hai aur wahin hal hoti hai.
 #### 13. Testing Scenarios (test ke tareeqe)
 | # | Karen | Nateeja |
 |---|---|---|
-| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100, rate 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill wahi |
 | 3 | Wahi, claim tick | Debit Note 6,000 |
 | 4 | Client owner ke sath rate | Refuse: `job work yarn has no rate` |

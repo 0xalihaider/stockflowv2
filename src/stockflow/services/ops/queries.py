@@ -587,7 +587,7 @@ def client_lots(conn: sqlite3.Connection, order_id: str | None, keep: str | None
             (books.stock_balance(conn, p, lot_id=lot["id"], owner="client") for p in ("tana_store", "bana_store")), ZERO
         )
         if have > 0 or lot["id"] == keep:
-            out.append((lot["id"], f"{lot['lot_no']} ({lot['use']}, {display(have)} lbs)"))
+            out.append((lot["id"], f"{lot['lot_no']} ({lot['use']}, {display(have)} Pounds)"))
     return out
 
 
@@ -617,7 +617,7 @@ def return_lots(conn: sqlite3.Connection, entry_id: str | None, keep: str | None
         place = "tana_store" if lot["use"] == "Tana" else "bana_store"
         balance = books.stock_balance(conn, place, lot_id=lot["id"], owner="own")
         if balance > 0 or lot["id"] == keep:
-            label = f"{lot['lot_no']} {lot['yarn_type']} {lot['count']}s ({display(balance)} lbs)"
+            label = f"{lot['lot_no']} {lot['yarn_type']} {lot['count']}s ({display(balance)} Pounds)"
             out.append((lot["id"], label))
     return out
 
@@ -678,7 +678,7 @@ def choices(conn: sqlite3.Connection, key: str, keep: str | None = None) -> list
         for lot in lots.fetchall():
             balance = books.stock_balance(conn, place, lot_id=lot["id"])
             if balance > 0 or lot["id"] == keep:
-                out.append((lot["id"], f"{lot['lot_no']} ({display(balance)} lbs)"))
+                out.append((lot["id"], f"{lot['lot_no']} ({display(balance)} Pounds)"))
         return out
     if key == "cheques":  # cheques whose status may still change
         rows = conn.execute(

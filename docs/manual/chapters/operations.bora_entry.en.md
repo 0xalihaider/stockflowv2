@@ -52,14 +52,14 @@ History; buttons Prev, Next, Print / PDF, Edit, Cancel entry.
 | Count | Line, manual | Above 0 | Lot; must match quality later |
 | Use | Line dropdown | Tana or Bana | Tana or Bana store |
 | Lot No | Line, manual or blank | Blank = next T-### / B-###; unused | Lot identity |
-| Bags | Line, manual | Above 0 | Bill lbs |
-| lbs/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill lbs |
-| Bill lbs | Calculated | Bags × lbs/Bag | Bill amount |
-| Weighed lbs | Line; blank = Bill lbs | Above 0 | Weight that enters stock |
+| Bags | Line, manual | Above 0 | Bill Pounds |
+| Pounds/Bag | Line; blank = setting `weight_per_bag_lbs` (100) | Above 0 | Bill Pounds |
+| Bill Pounds | Calculated | Bags × Pounds/Bag | Bill amount |
+| Weighed Pounds | Line; blank = Bill Pounds | Above 0 | Weight that enters stock |
 | Short / Excess | Calculated | Weighed − Bill (negative = short) | Warning, claim |
-| Rate per 10 lbs | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
+| Rate per 10 Pounds | Line, manual | Required for Own; 0 for Client | Bill and lot cost |
 
-Calculated summary rows: Total Bags, Total Weight (lbs), Short / Excess (lbs), Bill Amount, Claim, Debit Note, Due
+Calculated summary rows: Total Bags, Total Weight (Pounds), Short / Excess (Pounds), Bill Amount, Claim, Debit Note, Due
 Date, Gatepass (filled only while `legacy_gatepasses` is on).
 
 ##### What each field means and how to fill it
@@ -79,9 +79,9 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Yarn Type, Count | From the bag label | Count decides which sizing and qualities the lot suits |
 | Use | **Tana** (warp) or **Bana** (weft) | Decides the store, and only Tana lots can be sized |
 | Lot No | Leave blank for the next T-### or B-###, or type your own | Every later entry picks the lot by this number |
-| Bags, lbs/Bag | Bags delivered; weight of one bag | Gives Bill lbs, the weight you are charged for |
-| Weighed lbs | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
-| Rate per 10 lbs | As printed on the supplier's bill | Gives the amount and the lot cost |
+| Bags, Pounds/Bag | Bags delivered; weight of one bag | Gives Bill Pounds, the weight you are charged for |
+| Weighed Pounds | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
+| Rate per 10 Pounds | As printed on the supplier's bill | Gives the amount and the lot cost |
 
 #### 4. Buttons and Actions
 Add line adds an empty row; Remove line removes the selected one. At least one line is required. Each line is one lot
@@ -102,8 +102,8 @@ line; the bill is the sum of line amounts. A lot number cannot repeat in the for
 | List row click | Read an entry | Detail View with History and Effects |
 
 ##### Line-level behaviour
-- Bill lbs and Short / Excess recalculate as you type Bags, lbs/Bag or Weighed lbs.
-- Weighed lbs left blank is stored as equal to Bill lbs. When the entry is reopened the box is shown blank again, so
+- Bill Pounds and Short / Excess recalculate as you type Bags, Pounds/Bag or Weighed Pounds.
+- Weighed Pounds left blank is stored as equal to Bill Pounds. When the entry is reopened the box is shown blank again, so
   changing Bags changes the weight too.
 - Two lines may have the same yarn and count; they are still separate lots with separate numbers.
 - Each line keeps a hidden identifier. An edit keeps that identifier, so later entries stay attached to the lot.
@@ -111,24 +111,24 @@ line; the bill is the sum of line amounts. A lot number cannot repeat in the for
 #### 5. Step-by-Step Workflow
 1. Open Operations → Bora Entry. Press New if an old entry is shown.
 2. Set Date, Supplier, Owner; for client yarn choose the Job Work Order.
-3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 lbs, and Weighed lbs if weighed.
+3. Add line for each lot: Yarn Type, Count, Use, Bags, Rate per 10 Pounds, and Weighed Pounds if weighed.
 4. Optionally enter Paid Now with Paid From, or tick Claim from supplier.
 5. Attach a photo if needed, press Save, answer the warning popup if shown.
 6. The entry gets a number (BE-0001), shows as Saved, and uploads when online.
 
 ##### Walk-through with real figures [R]
-**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 lbs, on credit.
+**Goal:** a supplier delivers 5 bags of warp and 5 bags of weft at 3,000 per 10 Pounds, on credit.
 
 1. Press **New**. Set the delivery date and pick the supplier. Owner stays Own.
 2. Type the Invoice No after searching the list for it.
-3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill lbs shows 500 when lbs/Bag is left blank (100).
+3. **Add line**: Cotton, count 30, Tana, 5 bags. Bill Pounds shows 500 when Pounds/Bag is left blank (100).
 4. Type the rate 3000. The line amount is 500 ÷ 10 × 3000 = 150,000.
 5. **Add line** again for Bana with the same figures.
-6. Press **Save**. Result: two lots, Tana store +500 lbs, Bana store +500 lbs, the supplier is owed 300,000.
+6. Press **Save**. Result: two lots, Tana store +500 Pounds, Bana store +500 Pounds, the supplier is owed 300,000.
 
-**Variation, short weight:** the scale shows 480 lbs for one lot. Type 480 in Weighed lbs. On Save the warning
+**Variation, short weight:** the scale shows 480 Pounds for one lot. Type 480 in Weighed Pounds. On Save the warning
 appears. Answer Yes to continue. Stock is 480, the bill stays 150,000. Tick **Claim from supplier** to raise Debit
-Note DN-001 for 20 lbs × 300 = 6,000.
+Note DN-001 for 20 Pounds × 300 = 6,000.
 
 **Variation, client yarn:** Owner = Client, pick the client and the order, leave the rate 0. Stock enters under the
 client; no bill, no ledger line.
@@ -138,16 +138,16 @@ The list shows the new number. Payables shows the bill with its due date. Yarn S
 waits in the upload queue until the PC is online.
 
 #### 6. Business Logic
-- Bill lbs = Bags × lbs/Bag. Amount = Bill lbs ÷ 10 × Rate per 10 lbs (billed, never weighed weight).
-- Lot cost per lb = Amount ÷ Weighed lbs, so short weight makes the yarn dearer.
-- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill lbs.
-- Claim = short lbs × rate ÷ 10, over short lines only.
+- Bill Pounds = Bags × Pounds/Bag. Amount = Bill Pounds ÷ 10 × Rate per 10 Pounds (billed, never weighed weight).
+- Lot cost per Pound = Amount ÷ Weighed Pounds, so short weight makes the yarn dearer.
+- Warning when |Short / Excess| is above `weight_tolerance_pct` (default 1%) of Bill Pounds.
+- Claim = short Pounds × rate ÷ 10, over short lines only.
 - Bill and ledger credit only when the bill is above 0. With Paid Now = 0, earlier supplier advances are applied.
 - Paid Now makes a real Make Payment entry; any part above the bill balance is an advance. With setting
   `paid_now_needs_payment_permission`, users who cannot make payments do not see the two fields.
-- An edit keeps the old Bill lbs if Bags and lbs/Bag did not change.
+- An edit keeps the old Bill Pounds if Bags and Pounds/Bag did not change.
 
-Runtime [R]: 2 lines of 5 bags at 3000 → 500 lbs Tana, 500 lbs Bana, supplier credit 300,000. Weighed 480 against 500
+Runtime [R]: 2 lines of 5 bags at 3000 → 500 Pounds Tana, 500 Pounds Bana, supplier credit 300,000. Weighed 480 against 500
 with claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 
 ##### Why the rules are so
@@ -160,15 +160,15 @@ with claim → stock 480, bill 150,000, claim 6,000, Debit Note DN-001.
 ##### Calculations
 | Value | Formula |
 |---|---|
-| Bill lbs | Bags × lbs/Bag |
-| Short / Excess | Weighed lbs − Bill lbs |
-| Line amount | Bill lbs ÷ 10 × Rate per 10 lbs |
-| Rate per lb | Rate per 10 lbs ÷ 10 |
-| Cost per lb of the lot | Amount ÷ Weighed lbs |
-| Claim | Sum over short lines of short lbs × Rate per 10 lbs ÷ 10 |
+| Bill Pounds | Bags × Pounds/Bag |
+| Short / Excess | Weighed Pounds − Bill Pounds |
+| Line amount | Bill Pounds ÷ 10 × Rate per 10 Pounds |
+| Rate per Pound | Rate per 10 Pounds ÷ 10 |
+| Cost per Pound of the lot | Amount ÷ Weighed Pounds |
+| Claim | Sum over short lines of short Pounds × Rate per 10 Pounds ÷ 10 |
 | Due Date | Date + Credit Days |
 
-Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per lb 312.50, claim 6,000.
+Example [R]: 500 billed, 480 weighed, rate 3000 → amount 150,000, cost per Pound 312.50, claim 6,000.
 
 ##### All checks (source: `BoraEntry.build`)
 | Check | Message |
@@ -236,11 +236,11 @@ Screen form → `DocumentService.save` (permission, switch, locks) → the type'
 | `bora_entry` | Use (line) | `use` | `yarn_lot.use` | Confirmed from source |
 | `bora_entry` | Lot No (line) | `lot_no` | `yarn_lot.lot_no` | Confirmed from source |
 | `bora_entry` | Bags (line) | `bags` | `yarn_lot.bags` | Confirmed from source |
-| `bora_entry` | lbs/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
-| `bora_entry` | Bill lbs (line) | `bill_lbs` | - | Confirmed from source |
-| `bora_entry` | Weighed lbs (line) | `weighed_lbs` | - | Confirmed from source |
+| `bora_entry` | Pounds/Bag (line) | `lbs_per_bag` | `yarn_lot.lbs_per_bag` | Confirmed from source |
+| `bora_entry` | Bill Pounds (line) | `bill_lbs` | - | Confirmed from source |
+| `bora_entry` | Weighed Pounds (line) | `weighed_lbs` | - | Confirmed from source |
 | `bora_entry` | Short / Excess (line) | `short_excess_lbs` | - | Confirmed from source |
-| `bora_entry` | Rate per 10 lbs (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
+| `bora_entry` | Rate per 10 Pounds (line) | `rate_per_10` | `yarn_lot.rate_per_10` | Confirmed from source |
 
 #### 10. Module Dependencies
 Gets: Parties, Accounts, Job Work Orders, Settings. Gives: lots to Sizing Input, Daily Production, Bana Issue, Yarn
@@ -284,7 +284,7 @@ Conflicts and is settled there.
 #### 13. Testing Scenarios
 | # | Do | Expect |
 |---|---|---|
-| 1 | Own, 5 bags × 100 at 3000 | Stock +500 lbs, bill 150,000 |
+| 1 | Own, 5 bags × 100 at 3000 | Stock +500 Pounds, bill 150,000 |
 | 2 | Weighed 480 | Warning; stock 480; bill unchanged |
 | 3 | Same, claim ticked | Debit Note 6,000 |
 | 4 | Client owner with a rate | Refused: `job work yarn has no rate` |

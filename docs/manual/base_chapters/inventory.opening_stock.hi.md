@@ -22,7 +22,7 @@ costs paas rakhein. Masters mein pehle clients, parties aur qualities banayein.
 number OPN-001 waghera.
 
 **1. Yarn** — har lot ke liye **Add line**: *Lot No* (naya, pehle istemal na hua), *Yarn Type*, *Count*,
-*Tana / Bana*, *Lbs*, *Cost / lb* (maloom na ho to 0). Save: har lot banta hai aur wazan apne store mein jata hai.
+*Tana / Bana*, *Pounds*, *Cost / Pound* (maloom na ho to 0). Save: har lot banta hai aur wazan apne store mein jata hai.
 
 **2. Beams** — **Quality** ek baar chunein, phir har beam ki ek line: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: har beam Ready. Loom par charha hua beam yahan dalein aur phir Beam Loading se load karein.
@@ -33,7 +33,7 @@ number OPN-001 waghera.
 (meters, ya packed ke liye pieces), *Colour Way*, *Grade* (fents hamesha "Fent"), *Cost / Unit*. Packed goods ke
 liye **Piece Length (m)** se baad mein unpack ho sakta hai.
 
-**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) aur **Quantity (lbs)**. Lines nahi.
+**4. Waste** — **Waste Source** (Sizing, Bana, Beam ends) aur **Quantity (Pounds)**. Lines nahi.
 
 **5, 6, 7** — yeh tabs sirf batate hain ke paise ke openings kahan type karne hain: party par, cash ya bank account
 par, employee par. Open bills apni dates ke saath Finance mein dalte hain.
@@ -41,8 +41,8 @@ par, employee par. Open bills apni dates ke saath Finance mein dalte hain.
 **Khatam hone par:** Settings mein **opening stock closed** on karein. Koi month lock hone par khud bhi band ho
 jata hai [S].
 
-**Amli misalein** [R]: yarn OP-T1 200 lbs Tana 300 par → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1 80 m →
-OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 lbs → OPN-005.
+**Amli misalein** [R]: yarn OP-T1 200 Pounds Tana 300 par → OPN-001; beam OP-BM1 900 m → OPN-002; than OP-TH1 80 m →
+OPN-003; packed lot OP-PK1 20 pcs, piece 2.5 m → OPN-004; bana waste 15 Pounds → OPN-005.
 
 **Exceptions** [R]
 - *"lines: add at least one line"*
@@ -58,7 +58,7 @@ istemal ke qabil.
 #### 4. Fields [S]
 | Tab | Header | Line columns |
 |---|---|---|
-| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Lbs, Cost / lb |
+| Yarn | Date, Owner, Client | Lot No, Yarn Type, Count, Tana / Bana, Pounds, Cost / Pound |
 | Beams | Date, Owner, Client, Quality | Beam No, Ends, Meters Left, Weight, Count |
 | Grey Cloth | Date, Owner, Client, Quality | Than No, Meters, Grade, Cost / m |
 | Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |

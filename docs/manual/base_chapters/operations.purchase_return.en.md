@@ -16,27 +16,27 @@ List with filters on the left; form on the right with Save, New, Cancel entry an
 | Supplier | Dropdown | Must be the Bora Entry's supplier | Ledger |
 | Against Bora Entry | Dropdown | Required; own-yarn entry only | Lot and bill |
 | Lot | Dropdown | A lot of that entry | Store, rate |
-| Bags Returned | Manual, optional | 0 or more | Default for lbs Returned |
-| lbs Returned | Manual; blank = bags × lbs/Bag | Above 0, not above stock | Stock out, amount |
+| Bags Returned | Manual, optional | 0 or more | Default for Pounds Returned |
+| Pounds Returned | Manual; blank = bags × Pounds/Bag | Above 0, not above stock | Stock out, amount |
 | Reason | Manual | Required | Record |
 | Vehicle No, Driver | Manual, optional | Text | Challan |
-| Weight Returned (lbs), Rate per lb, Return Amount | Calculated | Rate as billed on the lot | Ledger |
+| Weight Returned (Pounds), Rate per Pound, Return Amount | Calculated | Rate as billed on the lot | Ledger |
 
 #### 4. Workflow
 1. Choose Supplier, then Against Bora Entry, then Lot.
-2. Enter bags or lbs and the Reason. Save.
+2. Enter bags or Pounds and the Reason. Save.
 
 #### 5. Add line
 No line grid: one lot per entry. Several lots need several entries. [S]
 
 #### 6. Business logic [S]
-- Amount = lbs × rate per lb of the lot.
+- Amount = Pounds × rate per Pound of the lot.
 - Stock leaves Tana or Bana store by the lot's Use.
 - Ledger debit to the supplier; the amount is set against that Bora Entry's bill. What the bill cannot take remains
   a supplier advance, with a warning.
 - If this PC was not sent the yarn cost, a warning says the amount is worked out on the server.
 
-Runtime [R]: 50 lbs of B-032 → Bana store −50, ledger debit 15,000 (300 per lb).
+Runtime [R]: 50 Pounds of B-032 → Bana store −50, ledger debit 15,000 (300 per Pound).
 
 #### 7. Technical mapping
 Screen `SPECS["yarn_return"]`, `YarnReturnPage`. Rules `services/ops/purchase_return.py` (`YarnReturn`). Server
@@ -59,7 +59,7 @@ The rate rule affects supplier balance and Payables. It reads `rate_per_lb` (or 
 renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in step.
 
 #### 11. Test cases
-Return 50 lbs: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
+Return 50 Pounds: stock −50, debit 50 × rate. Return more than stock: refused. Return above the unpaid bill: warning,
 rest is advance. Cancel: stock and balance restored.
 
 #### 12. Needs Verification [NV]

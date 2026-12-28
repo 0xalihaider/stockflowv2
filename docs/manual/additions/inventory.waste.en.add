@@ -3,19 +3,19 @@
 |---|---|
 | Balance per source and owner | Sum of waste movements |
 | Order of consumption | Oldest waste of the type first |
-| Sale amount | lbs × rate per lb |
+| Sale amount | Pounds × rate per Pound |
 | Quantity check | `lbs: only <n> lbs of this waste are in stock` |
 === 12
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold lbs (F2) | [R] |
+| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 === 15
 | If you change | Also check |
 |---|---|
 | A new waste source | Six rows of Waste Stock, form list, adjustment list (three types today) |
-| Sell path | Other Sales, bills, gatepass, Sold lbs column |
+| Sell path | Other Sales, bills, gatepass, Sold Pounds column |
 === 16
 | Area | State |
 |---|---|

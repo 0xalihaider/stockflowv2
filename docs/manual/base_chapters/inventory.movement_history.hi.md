@@ -5,7 +5,7 @@ Har stock figure ka saboot: har plus aur minus, kab, kahan, kis entry se aur kis
 ![Movement History](screenshots/inv_movement_history.png)
 
 #### 3. Step-by-step workflow
-**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 lbs kam kyun hai?").
+**Aap kya karna chahte hain:** balance ki wajah samajhna ("yeh lot 2 Pounds kam kyun hai?").
 
 **Shuru karne se pehle:** lot, quality ya date ka arsa maloom ho.
 

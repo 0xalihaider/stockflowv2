@@ -13,7 +13,8 @@ declare r jsonb; d jsonb; e jsonb;
 begin
     assert (select count(*) from public.feature_switch where not legacy and enabled) = 17, '16 PRD switches and weaving warnings on';
     assert (select count(*) from public.feature_switch where legacy and not enabled) = 6, '6 legacy switches off';
-    assert (select count(*) from public.feature_switch where version = 1 and change_id > 0) = 23, 'seed versions';
+    assert not (select enabled from public.feature_switch where key = 'payment_authorization'), 'starts off';
+    assert (select count(*) from public.feature_switch where version = 1 and change_id > 0) = 24, 'seed versions';
     assert private.feature_on('in_house_packing') and not private.feature_on('legacy_waste_sale')
         and not private.feature_on('no_such_switch'), 'server read';
 
@@ -21,7 +22,7 @@ begin
     update public.role_flag set manage_features = true where role = 'manager';
     perform set_config('request.jwt.claim.sub', 'ffffffff-0000-0000-0000-0000000000b1', true);
     set local role authenticated;
-    assert (select count(*) from public.sf_pull_feature_switches(0)) = 23, 'a Manager cannot read the switches';
+    assert (select count(*) from public.sf_pull_feature_switches(0)) = 24, 'a Manager cannot read the switches';
     r := public.sf_set_feature_switch(jsonb_build_object('client_doc_id', gen_random_uuid(), 'key', 'cheques',
         'enabled', false, 'base_version', 1));
     assert r ->> 'status' = 'rejected' and r ->> 'reason' like 'PERM:%', 'a Manager switched: ' || r::text;

@@ -266,6 +266,24 @@ class LinkedField(Field):
         self.changed.emit()
 
 
+class LinesText(Field):
+    """Read-only text of several lines, wrapped, such as the rates of a quality."""
+
+    def __init__(self) -> None:
+        label = QLabel()
+        label.setWordWrap(True)
+        label.setTextFormat(Qt.TextFormat.PlainText)
+        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        super().__init__(label)
+
+    def value(self) -> Any:
+        return self.editor.text()
+
+    def set_value(self, value: Any) -> None:
+        self.editor.setText(str(value or ""))
+        self.changed.emit()
+
+
 class CalcField(LinkedField):
     """`calc` gets the other values; return None while an input is missing."""
 
