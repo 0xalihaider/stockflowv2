@@ -1035,3 +1035,4 @@ v3 removes the Gate module; the Dispatch Gatepass and Gatepass Register live in 
 | 23 Dec 2026 | Closed the coding gaps in the steps above (server 20270176 to 20270178). Only testing, manual release steps and translation are left. |
 | 24 Dec 2026 | Acceptance tests for every phase (MS, PF, PY, OP, PC, IV, 7, 8, 10 to 14); product bugs fixed; server migrations 20270181 to 20270192 (applied to stockflowdev the same day). |
 | 24 Dec 2026 | Weaving links: loom in Repair refused, meters from the pick counter, provisional than cost, Latest Cost per Meter, new switch and three settings for eight warnings (`tests/test_weaving_bridges.py`, server 20270193, not applied to stockflowdev). No step status changed. |
+| 27 Dec 2026 | Fixed Ubuntu CI test job: processed-lot delivery choices now group by the stock-movement lot key; regression coverage added in `tests/test_ops_delivery.py`. Full pytest 1924 passed, 101 skipped; test-job checks and CodeQL passed. |

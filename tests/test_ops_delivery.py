@@ -88,3 +88,20 @@ def test_order_shows_delivered_meters_and_status(w):
     deliver(w, order, doff)
     assert queries.job_reconciliation(w.conn, order)["delivered_meters"] == 40
     assert w.svc.entries("job_order")[0]["status_text"] == "Partly delivered"
+
+
+def test_client_processed_lot_with_stock_is_a_delivery_choice(w):
+    doc = w.save(
+        "opening_lot",
+        {
+            "date": date(2026, 12, 1),
+            "quality_id": w.quality,
+            "kind": "printed",
+            "owner": "client",
+            "party_id": w.client,
+            "lots": [{"lot_no": "CLIENT-PRINTED", "quantity": "25", "grade": "A"}],
+        },
+    )
+    lot_id = w.svc.get(doc)["data"]["lots"][0]["id"]
+
+    assert dict(queries.choices(w.conn, "client_thans"))[lot_id] == "CLIENT-PRINTED"
