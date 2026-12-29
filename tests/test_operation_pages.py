@@ -116,7 +116,7 @@ def test_sizing_screens(qtbot, w):
     w.bora()
     win = window(qtbot, w.conn)
     page = page_of(win, "operations.sizing_input")
-    assert [label for _, label in page.grid.model.columns[0].options] == ["T-031 (500.00 lbs)"]
+    assert [label for _, label in page.grid.model.columns[0].options] == ["T-031 (500.00 Pounds)"]
     add_line(page.grid, lot_id=w.lot("T-031"), weight="500")
     put(page, date=date(2026, 12, 3), party_id=w.sizer,
         quality_id=w.quality, beam_length="1080", beams="2", rate="20000")  # fmt: skip

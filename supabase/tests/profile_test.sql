@@ -44,6 +44,10 @@ begin
     perform set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-0000000000a5', true);
     set local role authenticated;
     assert (public.sf_my_profile() ->> 'must_change_password')::boolean;
+    assert public.sf_password_changed() ->> 'status' = 'rejected', 'cleared without a new password (SEC-01)';
+    reset role;
+    update auth.users set encrypted_password = 'chosen' where id = '00000000-0000-0000-0000-0000000000a5';
+    set local role authenticated;
     r := public.sf_password_changed();
     assert r ->> 'status' = 'ok', r::text;
     assert not (public.sf_my_profile() ->> 'must_change_password')::boolean;

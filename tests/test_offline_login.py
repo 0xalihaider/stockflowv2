@@ -113,3 +113,20 @@ def test_no_offline_login_until_the_owner_password_has_been_changed(conn, db_pat
     server.offline = True
     with pytest.raises(SignInError, match="first sign-in"):
         service.sign_in("new@x.pk", "temp")
+
+
+def test_sec05_five_wrong_passwords_offline_lock_this_pc_for_a_while(vault):
+    clock = Clock()
+    offline = OfflineLogin("test", now=clock)
+    offline.remember("ali", "right", "u1")
+    for _ in range(4):
+        with pytest.raises(WrongPassword):
+            offline.verify("ali", "wrong")
+    assert offline.verify("ali", "right") == "u1"  # four mistakes, then in: the count starts again
+    for _ in range(5):
+        with pytest.raises(WrongPassword):
+            offline.verify("ali", "wrong")
+    with pytest.raises(SignInError, match="Too many attempts"):
+        offline.verify("ali", "right")
+    clock.now += timedelta(minutes=16)
+    assert offline.verify("ali", "right") == "u1"

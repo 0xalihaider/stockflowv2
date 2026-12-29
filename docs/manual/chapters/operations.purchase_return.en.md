@@ -7,6 +7,17 @@ Yarn is found defective, of the wrong count or surplus after it was received. It
 must lose the weight and the supplier's account must be reduced by its value, in one entry, with a challan to travel
 with the goods.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Own yarn goes back to the supplier because it is faulty, wrong or too much.
+- **Before you start:** The Bora Entry is saved and the lot still has enough yarn in the store.
+- **Example (DEMO DATA):** 1 bag of lot T-031 (100 Pounds) goes back to Demo Yarn Supplier. Stock falls by 100 Pounds and Payable falls by its value.
+
+Common mistakes:
+
+- Using this screen for yarn of a client. Use **Return yarn to client** on the Job Work Order.
+- Choosing the wrong lot when one Bora Entry has several lots.
+
 #### 2. UI Overview
 List with filters on the left; form on the right with Save, New, Cancel entry and, on a saved entry, a challan print.
 
@@ -39,6 +50,26 @@ List with filters on the left; form on the right with Save, New, Cancel entry an
 Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
 the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
 leave Pounds Returned blank, Pounds = bags × the lot's Pounds/Bag. Type Pounds directly for part bags.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Return | Filled by the app, can be changed | Date | Date of the entry |
+| **Supplier** | Return | No | Choose from the list | Supplier the yarn goes back to |
+| **Against Bora Entry** | Return | Yes | Choose from the list | Bora Entry the yarn came in on |
+| **Lot** | Return | Yes | Choose from the list | Lot that is being returned |
+| **Bags Returned** | Return | No | Number | Number of bags returned |
+| **Pounds Returned** | Return | Filled by the app, can be changed | Number | Weight returned in pounds. Formula: Bags × Pounds per bag of the lot |
+| **Reason** | Return | Yes | Text | Why the yarn goes back |
+| **Vehicle No** | Transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Transport | No | Text | Name of the vehicle driver |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid: one lot per entry. Several lots need several entries. [S]

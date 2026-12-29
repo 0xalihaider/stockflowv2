@@ -5,6 +5,16 @@ Opens packed pieces again, to sell them loose or pack them to a different length
 A customer wants another piece length, or loose cloth. Packed pieces are opened. The stock must move back from
 "pieces" to meters, or into a new packed lot, without losing the trace to the original rolls.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Packed goods must be opened, because of a new order, damage or another pack size.
+- **Before you start:** A packed lot with stock.
+- **Example (DEMO DATA):** 8 pieces of 2.5 m are opened. Packed stock falls by 8 and printed stock rises by 20 m.
+
+Common mistakes:
+
+- Forgetting **Pack again now** when the goods are repacked at once.
+
 #### 2. UI Overview
 ![With data](screenshots/unpack_data.png)
 ![Detail View](screenshots/unpack_detail.png)
@@ -31,6 +41,34 @@ Calculated: Meters Opened, Loss, Lot Cost per Meter and per Piece.
 - **Pieces / Packs to Open** is in the unit of the lot.
 - **Reason** is compulsory and shows in history.
 - **New Piece Length** and **New Pieces Packed** must fit within the meters opened.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Unpack | Filled by the app, can be changed | Date | Date of the entry |
+| **Packed Lot** | Unpack | Yes | Choose from the list | Packed lot to open |
+| **Pieces / Packs to Open** | Unpack | Yes | Number | How many pieces or packs to open |
+| **Reason** | Unpack | Yes | Text | Why the goods are opened |
+| **Pack again now** | Unpack | No | Tick box | Pack the cloth again in this entry |
+| **New Piece Length (m)** | Repacking | Only if repacking | Number | Length of one new piece in meters |
+| **New Pieces Packed** | Repacking | Only if repacking | Number | Pieces packed again |
+| **Fents (m)** | Repacking | No | Number | Short leftover lengths, in meters |
+| **Packing Material Cost** | Repacking | No | Number | Poly bags, cartons and labels |
+| **Notes** | Repacking | No | Text | Any note about this entry |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Packer (repack only)** | Choose from the list | Worker who packed, and how many pieces |
+| **Pieces** | Number | Pieces packed again |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Packer lines only, used when repacking.
@@ -134,24 +172,12 @@ Gets packed lots. Returns cloth to Grey or Printed stock, or makes new packed lo
 Open loose; repack shorter; open more than stock; cancel and check the original lot returns.
 
 #### 14. Known Issues
-Defect P1 below was found later. Not verified: client-owned lots.
+Defect P1 is fixed, see below. Not verified: client-owned lots.
 
-**Defect P1: internal ID shown instead of a processed lot number**
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Packed Lot* shows an ID such as `b249d548-ce64-49ff-9cee-a65906ff8f24`; the Lines tab column *Sources* shows `packed_lot_id: <ID>`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The packed lot number, for example PK-0001, in both places. |
-| Steps to reproduce | 1. Unpack / Re-process: open a packed lot and save. 2. Click the entry in the list. 3. Read Summary and Lines. |
-| Affected views | Unpack Detail View: Summary and Lines. |
-| User impact | The user cannot read which lot was opened from those places. The Summary also has a *Lot no* row with the number. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
-
-![P1](screenshots/unpack_detail.png)
+![Detail View before the fix of P1](screenshots/unpack_detail.png)
 
 #### 15. Change-Impact Analysis
 Affects lot tracing (`source_thans`), stock and wages.

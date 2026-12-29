@@ -12,8 +12,10 @@ from stockflow.domain.fields import FIELDS
 from stockflow.domain.permissions import Permissions
 from stockflow.domain.session import Session
 from stockflow.services.conflict_service import ConflictService
-from stockflow.services.field_help_service import FieldHelpService, entry, help_for
+from stockflow.services.field_help_service import FieldHelpService, entry, help_for, stamp
 from stockflow.services.field_service import FieldService
+
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
 
 KEY = "quality.ppi"
 QUALITY_HELP = (
@@ -193,3 +195,14 @@ def test_a_clash_with_two_unsent_edits_leaves_none_pending(qtbot, conn, db_path,
     expected = "Third." if decision == "resend" else "First PC."
     assert entry(other_conn, KEY).english == expected and entry(other_conn, KEY).example == "70"
     assert {s for _, s in states(other_conn)} <= {"synced", "cancelled"}
+
+
+def test_bug21_an_old_sheet_does_not_undo_a_later_edit(conn):
+    service = FieldHelpService(conn, OWNER)
+    exported = {"key": KEY, "english": entry(conn, KEY).english, "stamp": stamp(entry(conn, KEY))}
+    service.edit(KEY, english="Edited on screen after the export")
+    assert service.import_texts([exported]) == (0, [], [KEY])
+    assert entry(conn, KEY).english == "Edited on screen after the export"
+    fresh = exported | {"stamp": stamp(entry(conn, KEY)), "english": "From a new sheet"}
+    assert service.import_texts([fresh]) == (1, [], [])
+    assert service.import_texts([{"key": KEY, "english": "A sheet without a stamp"}]) == (1, [], [])

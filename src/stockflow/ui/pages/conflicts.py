@@ -79,6 +79,7 @@ class ConflictsDialog(QDialog):
         self.resize(900, 520)
         self.service = ConflictService(conn, session)
         self._items: list[Item] = []
+        self._held: dict[int, str] = {}  # seq of a waiting entry -> the listed entry it waits for
         self._rows: list[dict[str, Any]] = []
         self._fields: list[dict[str, str]] = []
 
@@ -125,13 +126,17 @@ class ConflictsDialog(QDialog):
         self.refresh()
 
     def refresh(self) -> None:
-        self._items = self.service.list_open()
+        held = self.service.held()
+        self._held = {child.seq: record_label(root) for child, root in held}
+        self._items = []
+        for item in self.service.list_open():  # each entry, then what waits for it
+            self._items += [item, *(child for child, root in held if root.seq == item.seq)]
         self._rows = [
             {
                 "seq": item.seq,
                 "record": record_label(item),
-                "status": _status(item),
-                "reason": _reason(item),
+                "status": f"Waiting for {self._held[item.seq]}" if item.seq in self._held else _status(item),
+                "reason": "" if item.seq in self._held else _reason(item),
                 "author": item.author_name or "Another user",
                 "when": _when(item.created_at),
             }
@@ -162,7 +167,7 @@ class ConflictsDialog(QDialog):
         self.detail.resizeColumnsToContents()
         self.approve_btn.setEnabled(item is not None and item.needs_approval)
         self.resend_btn.setEnabled(item is not None and item.status in REFUSED)
-        self.cancel_btn.setEnabled(item is not None)
+        self.cancel_btn.setEnabled(item is not None and item.seq not in self._held)
 
     def _cancel(self) -> None:
         answer = QMessageBox.question(self, "Cancel entry", "Cancel this entry? It will not be uploaded.")

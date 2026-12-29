@@ -11,6 +11,7 @@ version; a cancelled edit is kept and ignored.
 
 from __future__ import annotations
 
+import hashlib
 import sqlite3
 from dataclasses import dataclass
 from typing import Any
@@ -44,6 +45,11 @@ class HelpEntry:
     edited: bool
     version: int
     editable: bool | None = None  # may this user edit the field itself; None = no user asked
+
+
+def stamp(item: HelpEntry) -> str:
+    """Marks the texts an exported sheet was made from, so an old sheet cannot undo a later edit (BUG-21)."""
+    return "v" + hashlib.sha256("\x1f".join(getattr(item, n) for n in EDITABLE).encode()).hexdigest()[:10]
 
 
 def _current(conn: sqlite3.Connection, key: str) -> sqlite3.Row | None:
@@ -137,11 +143,12 @@ class FieldHelpService:
         sql = f"SELECT * FROM field_help WHERE field_key=? {_NEWEST_FIRST}"  # noqa: S608
         return [dict(row) for row in self.conn.execute(sql, (key,))]
 
-    def import_texts(self, rows: list[dict[str, str]]) -> tuple[int, list[str]]:
+    def import_texts(self, rows: list[dict[str, str]]) -> tuple[int, list[str], list[str]]:
         """A translator's sheet, one dict of `key` and EDITABLE texts per row. An empty cell leaves the text as it
-        is; an unchanged one adds no version. Returns (fields changed, unknown keys)."""
+        is; an unchanged one adds no version. A row whose `stamp` is not the current one was exported before a later
+        edit and is left out. Returns (fields changed, unknown keys, keys edited since the export)."""
         self._require_owner()
-        changed, unknown = 0, []
+        changed, unknown, stale = 0, [], []
         for row in rows:
             key = row.get("key", "").strip()
             if key not in FIELDS:
@@ -149,9 +156,15 @@ class FieldHelpService:
                     unknown.append(key)
                 continue
             before = entry(self.conn, key)
-            self.edit(key, **{n: row[n] for n in EDITABLE if row.get(n, "").strip()})  # type: ignore[arg-type]
+            texts = {n: row[n] for n in EDITABLE if row.get(n, "").strip()}
+            made_from = row.get("stamp", "").strip()
+            if made_from and made_from != stamp(before):
+                if any(value != getattr(before, n) for n, value in texts.items()):
+                    stale.append(key)
+                continue
+            self.edit(key, **texts)  # type: ignore[arg-type]
             changed += entry(self.conn, key) != before
-        return changed, unknown
+        return changed, unknown, stale
 
     def _save(self, key: str, changes: dict[str, str | None]) -> None:
         with transaction(self.conn):

@@ -27,23 +27,15 @@ PRD v3 has ten modules: Dashboard, Operations, Processing (printing and packing)
    - Create the first admin (role `owner`): see [First admin](supabase/README.md#first-admin-owner). Add later users in the app (Admin > Users).
    - Copy `config.example.toml` to the config path shown by `uv run stockflow --paths` and fill in the project URL and the **publishable** key. Never the secret/service_role key: the app refuses it.
 
-## What is in the starter
+## Current state
 
-This table shows the original starter (17 Dec 2026). For current progress against PRD v3, see `docs/plan/STATUS.md`.
-
-| Part | Status |
-| --- | --- |
-| App shell: sidebar with the 9 PRD v2 modules, status bar with sync state | Done (PRD v3 has 10 modules; the menu is reworked in the roadmap) |
-| Local SQLite: pragmas, migrations with backup, outbox, audit, attachments tables | Done, tested |
-| Sync engine: ordered per record, idempotent, backoff with jitter, conflicts and rejections kept | Done, tested with a fake server |
-| Supabase: RLS, role permissions, idempotent `sf_upsert_party` RPC, pull function | Done, tested on PostgreSQL 16 |
-| Parties master (a subset of PRD v2 §7.1, now PRD v3 Part 12 §8.1) as the worked example | Done |
-| Sign-in screen, role loading, pull sync, WebP image pipeline, Sync Conflicts screen, all other PRD screens | To build (see `stockflow-feature-builder` skill) |
-| Windows installer | Built on CI (`packaging/windows`); not yet installed on a clean machine |
+Version 0.2.0. All ten PRD modules are built. For progress and known limits read `docs/plan/STATUS.md`; for the latest
+verification read `docs/qa/Production_Readiness_2026-12-29.md`. For installing at a client, backups, restore, upgrade
+and handover read `docs/DEPLOYMENT.md`.
 
 ## Build an installer
 
-- Windows: `packaging\windows\build.ps1` (needs Inno Setup 6) → `packaging\windows\Output\StockFlow-Setup-<version>.exe`
+- Windows: `packaging\windows\build.ps1 -EnvFile .env.production` (needs Inno Setup 6) → `packaging\windows\Output\StockFlow-Setup-<version>.exe`. Name the settings file every time: it decides which Supabase project the installer connects to.
 - Linux: `packaging/linux/build.sh` → `dist/StockFlow-<version>-linux-x86_64.tar.gz`
 
 Then follow `RELEASE_CHECKLIST.md` on a clean machine.

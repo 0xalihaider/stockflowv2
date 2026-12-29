@@ -64,7 +64,7 @@ After saving: Tana store −500, At sizing +500. No money is posted. The order s
 | Stock enough | `weight: more than the lot balance (<n> lbs)` |
 | Whole beams | `beams: a whole number` |
 | Order belongs to the yarn's client | `order_id: is not this client's order` |
-| Warning: not enough yarn | `the yarn sent is <n> lbs short of what is needed` |
+| Warning: not enough yarn | `the yarn sent is <n> Pounds short of what is needed` |
 === 8
 Movements per lot (source `sizing_in`): Tana store −, At sizing +, the latter tagged with the sizing party and this
 entry. View `sizing_order` shows the order and its status. No bill or ledger row.

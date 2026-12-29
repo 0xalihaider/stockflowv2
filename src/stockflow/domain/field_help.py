@@ -1007,6 +1007,7 @@ _WRITTEN_KEYS = {
         "Grade's sale price as a percentage of grade A", "گریڈ اے کے مقابلے میں فروخت ریٹ، فیصد"
     ),
     "list_item.disposal_action": _t("Usual way to dispose of this waste", "اس ویسٹ کو نمٹانے کا معمول کا طریقہ"),
+    "yarn_stock.opening": _t("Pounds brought in by Opening Stock", "ابتدائی اسٹاک سے آئے پاؤنڈ"),
     "yarn_stock.received": _t("Pounds received into this lot", "اس لاٹ میں آئے ہوئے پاؤنڈ"),
     "yarn_stock.sent": _t("Pounds sent to sizing", "سائزنگ کو بھیجے گئے پاؤنڈ"),
     "yarn_stock.returned": _t("Pounds sizing sent back", "سائزنگ سے واپس آئے پاؤنڈ"),

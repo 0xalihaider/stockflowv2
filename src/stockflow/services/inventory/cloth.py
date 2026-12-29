@@ -134,6 +134,8 @@ def where_is(conn: sqlite3.Connection, session: Session, f: StockFilter = NONE) 
     parties = _names(conn, "SELECT id, party_name FROM party")
     groups: dict[tuple[Any, ...], dict[str, Any]] = {}
     for r in _balances(conn, f):
+        if r["item"] is None and r["place"] == "sold_awaiting_dispatch":
+            continue  # sold waste or yarn waiting for dispatch is not cloth
         row = groups.setdefault(
             (r["quality_id"], r["owner"], r["owner_party_id"]),
             {

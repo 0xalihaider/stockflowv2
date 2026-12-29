@@ -32,12 +32,30 @@ class TransientError(Exception):
     """Network/timeout/5xx/429: the outcome is unknown, retry with the same client_doc_id."""
 
 
+class ServerFault(TransientError):
+    """The server broke while handling one entry. The entry is retried a few times, the queue goes on (SYNC-04)."""
+
+
+SERVER_FAULT_TRIES = 5
+
+
 class AuthRequired(Exception):
     """No valid session: stop pushing until the user signs in again (outbox is kept)."""
 
 
+class PasswordChangeRequired(AuthRequired):
+    """The signed-in user is on a temporary password: the server refuses them, so nothing is sent (SEC-01)."""
+
+
 class OtherUser(Exception):
     """The signed-in person did not save this entry, so it must not go up in their name (SYNC-22)."""
+
+
+class ReceiptUnavailable(Exception):
+    """The server holds no such file, or this user may not read it."""
+
+    def __init__(self) -> None:
+        super().__init__("it is missing on the server or you may not view it")
 
 
 class PullRefused(Exception):
@@ -134,6 +152,14 @@ class SyncEngine:
             except AuthRequired:
                 report.stopped_reason = "auth"
                 break
+            except ServerFault as exc:
+                if self._server_fault(row, str(exc), now):
+                    report.rejected += 1
+                else:
+                    report.retry += 1
+                tried += 1
+                blocked.add(key)
+                continue
             except TransientError as exc:
                 self._schedule_retry(row, str(exc), now)
                 report.retry += 1
@@ -173,6 +199,17 @@ class SyncEngine:
                 (attempts, when.isoformat(timespec="milliseconds"), error[:500], row["seq"]),
             )
         log.warning("sync retry #%s for %s %s in %s", attempts, row["rpc"], row["client_doc_id"], when)
+
+    def _server_fault(self, row: sqlite3.Row, error: str, now: datetime) -> bool:
+        """Schedule another try, or park the entry in Sync Conflicts. True when parked."""
+        mark = "server fault "
+        last = str(row["last_error"] or "")
+        count = int(last[len(mark) :].split(":")[0]) + 1 if last.startswith(mark) else 1
+        if count < SERVER_FAULT_TRIES:
+            self._schedule_retry(row, f"{mark}{count}: {error}", now)
+            return False
+        self._apply(row, {"status": "rejected", "reason": f"the server failed {count} times: {error}"[:500]})
+        return True
 
     def _apply(self, row: sqlite3.Row, result: dict[str, Any]) -> str:
         """Record the server answer locally and return the outcome that was acted on."""

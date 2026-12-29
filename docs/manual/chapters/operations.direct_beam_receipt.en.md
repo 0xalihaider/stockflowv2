@@ -5,6 +5,16 @@ Records ready beams that did not come from our own Sizing Input: beams bought re
 Not every beam comes from our own sizing order. A factory may buy a ready beam, or a client may send their own warp
 to be woven. Both must appear in Beam Stock so that they can be loaded, and only bought beams create a debt.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A ready beam arrives that was not made from your own Sizing Input.
+- **Before you start:** The party and the quality exist. For a client, the Job Work Order.
+- **Example (DEMO DATA):** Demo Beam Supplier sells one beam of 900 m. It appears in Beam Stock as ready, and the price is a bill.
+
+Common mistakes:
+
+- Entering beams of your own sizing order here. Use Sizing Output, otherwise the yarn stays At sizing.
+
 #### 2. UI Overview
 ![With data](screenshots/direct_beam_receipt_data.png)
 ![Detail View](screenshots/direct_beam_receipt_detail.png)
@@ -30,6 +40,38 @@ Header (party, owner, order, quality, money, transport), beam grid with its own 
 - **From Party** decides the default **Owner**: a Job Work Client with job work on gives Client, otherwise Own.
 - **Quality** gives the default ends and count of the beams.
 - **Rate per beam** or **Amount**: give one for a bought beam. Leave both empty for client beams.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **From Party** | Receipt | Yes | Choose from the list | Client who sent the beams, or who sold them |
+| **Owner** | Receipt | Filled by the app, can be changed | Choose from the list: Own (bought), Client (job work) | Whose goods these are: our own or a job-work client's |
+| **Job Work Order** | Receipt | No | Choose from the list | Job Work Order this entry belongs to |
+| **Quality** | Receipt | Yes | Choose from the list | Cloth quality (recipe) |
+| **Rate per beam** | Price and transport | No | Number | Price of one bought beam |
+| **Amount** | Price and transport | Filled by the app, can be changed | Number | Supplier bill for bought beams. Formula: Rate per beam × number of beams |
+| **Vehicle No** | Price and transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Price and transport | No | Text | Name of the vehicle driver |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Count** | Number | Yarn thickness; higher = finer |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 One line per beam in `document.data.beams_in[]`. At least one is required.
@@ -140,22 +182,10 @@ Gets Parties, Quality, Job Work Orders. Gives beams to Beam Loading; bill to Pay
 Bought beam with rate: bill. Client beam: no bill. Duplicate number: refused. Cancel unloaded beam: removed from stock.
 
 #### 14. Known Issues
-Defect P2 below was found later. Not verified: client-owned receipt at runtime.
+Defect P2 is fixed, see below. Not verified: client-owned receipt at runtime.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Direct Beam Receipt: save a beam. 2. Cancel the entry before the beam is used. 3. Effects tab. |
-| Affected views | Cancelled Direct Beam Receipt Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 Same beam structure as Sizing Output, so a beam key change affects both and everything that reads view `beam`.

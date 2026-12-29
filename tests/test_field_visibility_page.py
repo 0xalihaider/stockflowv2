@@ -16,6 +16,8 @@ from stockflow.ui.main_window import MainWindow
 from stockflow.ui.pages.field_visibility import FieldVisibilityPage
 from stockflow.ui.pages.master_page import MasterPage
 
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
+
 OWNER = Session.builtin("owner", "u1")
 MANAGER = Session.builtin("manager", "u2")
 MANAGER2 = Session.builtin("manager", "u9")

@@ -29,7 +29,7 @@ Use Change and Waste reuse (Inventory).
 | Supplier | Pick the party. If missing, add it in Masters > Parties first. For client yarn only Job Work Clients are accepted | The money and the ownership are tied to this party |
 | Owner | Leave **Own** for bought yarn. Choose **Client (job work)** when the yarn stays the client's | A wrong choice gives the factory stock and a bill it should not have |
 | Job Work Order | Only for client yarn. Choose the client's open order | Links the yarn to the order for reconciliation and client returns |
-| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app does **not** check it for repeats (PD-98) |
+| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app warns when the same supplier already has this number, and you decide (PD-98) |
 | Vehicle No, Driver Name, Driver Phone | From the lorry | Reference in disputes |
 | Credit Days | Leave blank to use the party's days | Sets the Due Date and so Payables |
 | Paid Now | Only money handed over now | Creates a real payment; do not enter the same money again in Make Payment |
@@ -159,7 +159,7 @@ Conflicts and is settled there.
 |---|---|---|
 | 7 | No lines, Save | `lines: add at least one line` |
 | 8 | Two lines with the same Lot No | Second refused |
-| 9 | Same Invoice No again | Saved (current behaviour, PD-98) |
+| 9 | Same Invoice No again | Warning `already has invoice ...`; saved only after Save anyway (PD-98) |
 | 10 | Paid Now above the bill | Refused with the bill amount |
 === 14
 | ID | Issue | Status |

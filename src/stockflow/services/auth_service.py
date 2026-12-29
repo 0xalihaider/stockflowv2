@@ -17,7 +17,7 @@ from stockflow.infrastructure.db.connection import connect, transaction
 from stockflow.services import permission_service, settings_service
 from stockflow.services.offline_login import NEVER_HERE, OfflineLogin
 from stockflow.services.user_admin_service import AdminGateway
-from stockflow.sync.engine import TransientError
+from stockflow.sync.engine import PasswordChangeRequired, TransientError
 
 log = logging.getLogger(__name__)
 
@@ -134,6 +134,7 @@ class AuthService:
             self._keep(session)
             if session.must_change_password:
                 self.offline.forget(user_id)
+                raise PasswordChangeRequired
             self._drop_deactivated(user_id)
         return True
 

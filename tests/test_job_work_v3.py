@@ -59,7 +59,7 @@ def test_a_new_order_takes_the_pick_unit_setting_and_no_processing(w):
 def test_cc22_close_is_refused_while_client_yarn_is_held(w):
     order = order_of(w)
     w.bora(party_id=w.client, owner="client", order_id=order, lines=[w.line("C-1", "Bana", rate="0")])
-    with pytest.raises(ValidationError, match="500.00 lbs"):
+    with pytest.raises(ValidationError, match="500.00 Pounds"):
         close(w, order)
     assert w.svc.get(order)["data"]["closed"] is False
     w.save("stock_adjustment", {"date": date(2026, 12, 12), "place": "bana_store", "lot_id": w.lot("C-1"),

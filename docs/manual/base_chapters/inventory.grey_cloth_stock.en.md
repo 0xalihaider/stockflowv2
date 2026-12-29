@@ -76,12 +76,8 @@ Read only. With the Processing feature off, the Printed, Packed and Fents tabs a
 `tests/test_inventory.py`, `test_inventory_pages.py`, `test_stock_movements.py` passed [R].
 
 #### 11. Findings
-**F4 [R][S]:** a than sent for processing and received (TH-0001), a than that was split (TH-0007) and a than
-marked as fent (TH-0008) all show status **Adjusted out**. No adjustment was made to them. The status code only
-looks for sale, delivery and adjustment movements and uses "Adjusted out" when it finds none.
-
-**F5 [R][U]:** after 1 Pound of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
-quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Pounds inside a cloth table.
+None open. Two defects of older versions are fixed in version 0.2.0 [R]: processed, split and fent thans no longer show
+**Adjusted out** (F4), and sold waste no longer appears in **Where-Is** (F5).
 
 #### 12. Needs Verification [NV]
 By Item tabs for processed lots and Where-Is for client cloth on screen; statuses Sold and Delivered; large lists.

@@ -15,6 +15,18 @@ Bora Entry is the start of the chain: **Bora Entry** → Sizing Input → Sizing
 Production → Doffing. Side paths from it: Yarn Purchase Return (send yarn back), Bana Issue (weft to a loom), Yarn
 Use Change and Waste reuse (Inventory).
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Yarn arrives at the factory, bought by you or sent by a job work client.
+- **Before you start:** The supplier or client exists in **Masters > Parties**. For client yarn, open the Job Work Order first.
+- **Example (DEMO DATA):** Demo Yarn Supplier delivers 5 bags of 100 Pounds, count 30, use Tana, at Rs 3,000 per 10 Pounds. The bill is 500 ÷ 10 × 3,000 = Rs 150,000 and lot T-031 holds 500 Pounds.
+
+Common mistakes:
+
+- Typing the rate per Pound in the box for the rate per 10 Pounds. Compare with the calculated Rate per Bag.
+- Leaving Owner on Own for yarn of a client. The stock would then count as yours.
+- Pressing "Save anyway" on the repeated-invoice warning without comparing the two entries.
+
 #### 2. UI Overview
 Left: saved entries with Search, From, To, Party and Status filters, Columns, Excel, PDF, Print. Right: form **New Bora
 Entry** / **Edit Bora Entry**: header fields, line grid with Add line and Remove line, totals, photo, and Save, New,
@@ -69,7 +81,7 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Supplier | Pick the party. If missing, add it in Masters > Parties first. For client yarn only Job Work Clients are accepted | The money and the ownership are tied to this party |
 | Owner | Leave **Own** for bought yarn. Choose **Client (job work)** when the yarn stays the client's | A wrong choice gives the factory stock and a bill it should not have |
 | Job Work Order | Only for client yarn. Choose the client's open order | Links the yarn to the order for reconciliation and client returns |
-| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app does **not** check it for repeats (PD-98) |
+| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app warns when the same supplier already has this number, and you decide (PD-98) |
 | Vehicle No, Driver Name, Driver Phone | From the lorry | Reference in disputes |
 | Credit Days | Leave blank to use the party's days | Sets the Due Date and so Payables |
 | Paid Now | Only money handed over now | Creates a real payment; do not enter the same money again in Make Payment |
@@ -82,6 +94,50 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Bags, Pounds/Bag | Bags delivered; weight of one bag | Gives Bill Pounds, the weight you are charged for |
 | Weighed Pounds | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
 | Rate per 10 Pounds | As printed on the supplier's bill | Gives the amount and the lot cost |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Purchase | Filled by the app, can be changed | Date | Date of the entry |
+| **Supplier** | Purchase | Yes | Choose from the list | Supplier or job-work client who sent the yarn |
+| **Owner** | Purchase | No | Choose from the list: Own, Client (job work) | Whose goods these are: our own or a job-work client's |
+| **Job Work Order** | Purchase | No | Choose from the list | Job Work Order this entry belongs to |
+| **Invoice No** | Purchase | No | Text | Supplier's own bill or challan number |
+| **Vehicle No** | Payment and transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver Name** | Payment and transport | No | Text | Name of the vehicle driver |
+| **Driver Phone** | Driver phone and credit days (closed at first) | No | Text | Driver's phone number |
+| **Credit Days** | Driver phone and credit days (closed at first) | No | Number | Days allowed to pay this bill |
+| **Paid Now** | Payment and transport | No | Number | Money paid at the time of entry |
+| **Paid From** | Payment and transport | Only if paid now | Choose from the list | Cash or bank account that paid |
+| **Claim from supplier** | Payment and transport | No | Tick box | Claim the short weight from the supplier |
+| **Notes** | Payment and transport | No | Text | Any remark you want to keep |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Yarn Type** | Choose from the list: Cotton, PC, Polyester, Other | Material of the yarn |
+| **Count** | Number | Yarn thickness; higher = finer |
+| **Use** | Choose from the list: Tana, Bana | Whether the yarn is for tana or bana |
+| **Lot No** | Text | One batch of yarn from one bill |
+| **Bags** | Number | Yarn bag, usually 100 Pounds |
+| **Pounds/Bag** | Number | Weight of one bag in Pounds |
+| **Total Pounds** | Calculated or linked, read only | Weight the supplier charges for. Formula: Bags × Pounds per bag |
+| **Weighed Pounds** | Number | Weight found on our scale |
+| **Short / Excess** | Calculated or linked, read only | Difference from the billed weight; minus means short. Formula: Weighed Pounds − Bill Pounds |
+| **Rate per 10 Pounds** | Number | Price of 10 Pounds of yarn |
+| **Rate per Bag** | Number | Price of one bag. Formula: Amount ÷ Bags |
+| **Amount** | Number | Amount of this line. Formula: Bill Pounds ÷ 10 × Rate per 10 Pounds |
+
+The line grid also shows two calculated columns: **Total Pounds** = bags × Pounds per bag + loose Pounds, and **Rate per Bag** = what one
+bag costs at the typed rate. The boxes under **Driver phone and credit days** are closed at first. Click the heading to open them.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Add line adds an empty row; Remove line removes the selected one. At least one line is required. Each line is one lot
@@ -298,53 +354,29 @@ Automated tests: `tests/test_bora_v3.py`.
 |---|---|---|
 | 7 | No lines, Save | `lines: add at least one line` |
 | 8 | Two lines with the same Lot No | Second refused |
-| 9 | Same Invoice No again | Saved (current behaviour, PD-98) |
+| 9 | Same Invoice No again | Warning `already has invoice ...`; saved only after Save anyway (PD-98) |
 | 10 | Paid Now above the bill | Refused with the bill amount |
 
 #### 14. Known Issues
 ##### Duplicate supplier invoice risk
-**Confirmed** [S][R]: saving Invoice No `INV-77` twice for one supplier created BE-0001 and BE-0002, two bills of
-150,000 and twice the stock, with no warning.
+**Changed in version 0.2.0** [R]: when you save an Invoice No that the same supplier or client already has on another
+Bora Entry, StockFlow warns `looks like a repeat: ... already has invoice ... from this party`. Capital letters and spaces at the
+ends make no difference. You can still press Save anyway, because one invoice may arrive on several lorries.
 
-- `services/ops/purchase.py` stores `invoice_no` as plain text and never searches it.
-- `services/duplicates.py` has rules for `payment` and `purchase_bill` only, none for `bora_entry`.
-- No unique constraint on `bill` in SQLite (`0013_bills.sql`) or on the server (`20270105000000_bills.sql`).
-- The bill is numbered with the Bora number (BE-), so the supplier's invoice number is not on the bill.
-- Purchase Bill's warning compares supplier, total and date, not the supplier invoice number.
-- Rule SYNC-25 asks for a possible-duplicate warning on the same supplier bill. Bora Entry does not do it.
-
-**Possible consequences:** supplier balance overstated, the same bill paid twice, yarn stock that is not in the store,
-wrong lot cost, and sizing or returns drawn from stock that does not exist.
-
-**May a repeat be legitimate?** [NV] Possibly: one invoice delivered in several lorries and entered per lorry, or a
-supplier who restarts numbering each year. The client must decide: warn, block, or allow (OPEN_QUESTIONS PD-98).
-The application was not changed.
-
-**Until decided:** before saving, search the Bora Entry list and check the supplier's statement.
+**What a real repeat would do:** Payable to the supplier too high, the same bill paid twice, and yarn in stock that is not
+in the store. Open the first entry and compare it before you save.
 
 | ID | Issue | Status |
 |---|---|---|
-| PD-98 | No warning for a repeated supplier invoice | Open; behaviour unchanged |
+| PD-98 | Warn, block or allow a repeated supplier invoice | Built as a warning; the client has not confirmed it |
 
 Limitations: no printed Bora challan; lists are printed only; a shared PC keeps another user's queued entries until
 that user signs in.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Bora Entry: save a lot. 2. Cancel the entry with a reason. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Bora Entry Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
-
-![P2](screenshots/bora_entry_cancelled_effects.png)
+![Effects tab before the fix of P2](screenshots/bora_entry_cancelled_effects.png)
 
 #### 15. Change-Impact Analysis
 A line key change affects view `yarn_lot` (local migrations), the server function, edit/reload of old entries, stock

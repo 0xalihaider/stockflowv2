@@ -243,7 +243,11 @@ class FieldVisibilityPage(QWidget):
 
     def _refusal(self, key: str) -> str:
         role = self.role.currentData()
-        return refusal(key, "hidden", for_owner=role == "owner", cost_fields=self._cost_fields())
+        user_id = self.user.currentData()
+        if user_id:
+            found = self.conn.execute("SELECT role FROM session_profile WHERE user_id=?", (user_id,)).fetchone()
+            role = found["role"] if found else role
+        return refusal(key, "hidden", for_owner=role == "owner", cost_fields=self._cost_fields(), role=role or "")
 
     def _rules(self, column: str, value: str | None) -> dict[str, str]:
         rows = self.conn.execute(
@@ -269,7 +273,7 @@ class FieldVisibilityPage(QWidget):
                 mine[key] = level
         cost = self._cost_fields()
         flags = self._flags.get(role, frozenset())
-        return {key: resolve(key, flags=flags, cost_fields=cost, **rules) for key in keys}
+        return {key: resolve(key, flags=flags, cost_fields=cost, role=role, **rules) for key in keys}
 
     def radio(self, name: str, level: str) -> QRadioButton:
         return self._radios[name][level]

@@ -98,6 +98,26 @@ class ConflictService:
         rows = self.conn.execute(f"{_OPEN_ROWS} ORDER BY o.seq").fetchall()
         return [i for i in map(_item, rows) if i.status in REFUSED or i.waiting_on or i.needs_approval]
 
+    def held(self) -> list[tuple[Item, Item]]:
+        """Entries waiting behind a listed one, each with that entry (SYNC-08, SYNC-24). Nothing to do on them."""
+        rows = [_item(r) for r in self.conn.execute(f"{_OPEN_ROWS} ORDER BY o.seq").fetchall()]
+        needs = {
+            r["seq"]: set(json.loads(r["depends_on"]))
+            for r in self.conn.execute("SELECT seq, depends_on FROM outbox WHERE status NOT IN ('done', 'cancelled')")
+        }
+        roots = self.list_open()
+        placed = {(root.entity, root.entity_id) for root in roots}
+        out: list[tuple[Item, Item]] = []
+        for root in roots:
+            ahead = {r.client_doc_id for r in rows if (r.entity, r.entity_id) == (root.entity, root.entity_id)}
+            for row in rows:  # in save order, so a chain is met link by link
+                record = (row.entity, row.entity_id)
+                if record not in placed and needs[row.seq] & ahead:
+                    placed.add(record)
+                    ahead |= {r.client_doc_id for r in rows if (r.entity, r.entity_id) == record}
+                    out.append((row, root))
+        return out
+
     def approve(self, seq: int, reason: str) -> None:
         """Send an orphaned record's entries in the Owner's name; the server records both names."""
         reason = self._check(reason)

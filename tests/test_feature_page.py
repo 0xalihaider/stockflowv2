@@ -69,7 +69,7 @@ def test_the_list_shows_each_switch_and_legacy_ones_apart(qtbot, conn):
         assert cell(page, key, 0) == switch.name
         assert cell(page, key, 1) == switch.description
         assert cell(page, key, 2) == switch.description_ur
-        assert status(page, key).startswith("Off" if switch.legacy else "On")
+        assert status(page, key).startswith("On" if switch.default else "Off")
         assert cell(page, key, 5) == switch.off_behaviour
     assert cell(page, "in_house_packing", 4) == SWITCHES["processing"].name
     assert cell(page, "cheques", 4) == "—"

@@ -5,6 +5,7 @@ import pytest
 from stockflow.domain import permissions as perms
 from stockflow.domain.menu import MENU
 from stockflow.domain.session import Session
+from stockflow.services.feature_service import menu_on
 from stockflow.ui.columns import visible_columns
 from stockflow.ui.main_window import MainWindow
 
@@ -34,7 +35,7 @@ def test_only_permitted_menus_are_visible(qtbot, conn, session):
     qtbot.addWidget(window)
     expected = {}
     for module in MENU:
-        subs = [s.label for s in module.subs if session.permissions.can(s.key)]
+        subs = [s.label for s in module.subs if session.permissions.can(s.key) and menu_on(conn, s.key)]
         if subs or (not module.subs and session.permissions.can(module.key)):
             expected[module.label] = subs
     assert visible(window) == expected

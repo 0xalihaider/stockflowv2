@@ -2,6 +2,16 @@
 All finished-side stock: grey cloth, printed cloth, packed goods, fents (rags and remnants), and one table that
 shows where each quality is.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You answer a buyer or look for a than.
+- **Before you start:** Cloth exists from Doffing, processing or Opening Stock.
+- **Example (DEMO DATA):** Q-01 grade A: 5 thans, 376 m.
+
+Common mistakes:
+
+- Reading the column Meters under **By Item** as free stock. A than that left still has its row. Read **Status** too.
+
 #### 2. UI Overview
 ![Grey by quality](screenshots/inv_grey_cloth_stock.png)
 ![Printed](screenshots/inv_grey_cloth_stock_printed.png)
@@ -11,6 +21,12 @@ shows where each quality is.
 
 #### 3. Field-by-Field Explanation
 Owner, Quality, Up to (date).
+
+##### Columns
+
+Columns of **By Item**: for grey cloth **Than No**, Quality, Grade, Owner, Meters, Loom, Beam, **Doffed On**, Days in Stock and
+Status. For printed cloth, packed goods and fents **Lot No**, Quality, Design, Grade, Owner, Quantity, Unit, Source, **Made On**, Days in
+Stock and Status.
 
 #### 4. Buttons and Actions
 | Action | Result |
@@ -49,8 +65,8 @@ meters left.
 **Practical example** [R]: after re-grading one than to B, the screen showed grade A: 5 thans, 376 m; grade B: 1
 than, 100 m; total 476 m.
 
-**Than status** [S]: *In stock*, *Returned*, *At processor*, *Sold*, *Delivered*, *Adjusted out*. See section 14
-before trusting "Adjusted out".
+**Than status** [S]: *In stock*, *Returned*, *At processor*, *Sent for processing*, *Split*, *Marked fent*, *Packed*,
+*Sold*, *Delivered*, *Adjusted out*. *At processor* changes to *Sent for processing* when nothing of the than is left there.
 
 **Saved data:** nothing is saved. Sales, Processing and Job Work Delivery take from these balances.
 
@@ -89,20 +105,16 @@ Read only. With the Processing feature off, the Printed, Packed and Fents tabs a
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Processed, split or fent than | Shows Adjusted out (F4) | [R] |
-| Sold waste | Row with blank quality in Where-Is (F5) | [R] |
+| Processed, split or fent than | Shows Sent for processing, Split or Marked fent | [R] |
+| Sold waste | Not shown in Where-Is, because it is not cloth | [R] |
 | Processing off | Only grey views | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_inventory.py`, `test_inventory_pages.py`, `test_stock_movements.py` passed [R].
 
 #### 14. Known Issues
-**F4 [R][S]:** a than sent for processing and received (TH-0001), a than that was split (TH-0007) and a than
-marked as fent (TH-0008) all show status **Adjusted out**. No adjustment was made to them. The status code only
-looks for sale, delivery and adjustment movements and uses "Adjusted out" when it finds none.
-
-**F5 [R][U]:** after 1 Pound of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
-quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Pounds inside a cloth table.
+None open. Two defects of older versions are fixed in version 0.2.0 [R]: processed, split and fent thans no longer show
+**Adjusted out** (F4), and sold waste no longer appears in **Where-Is** (F5).
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

@@ -8,6 +8,8 @@ from stockflow.domain import permissions as perms
 MIGRATIONS = Path(__file__).resolve().parents[1] / "supabase" / "migrations"
 V2 = (MIGRATIONS / "20261218000000_permissions.sql").read_text(encoding="utf-8")
 V3 = (MIGRATIONS / "20270115000000_permissions_v3.sql").read_text(encoding="utf-8")
+PAYMENTS = (MIGRATIONS / "20270197000000_payment_authorization.sql").read_text(encoding="utf-8")
+PAYMENT_ROW = re.compile(r"^    \('(\w+)', '(finance\.payment_\w+)', " + ", ".join(["(true|false)"] * 4) + r"\)", re.M)
 CELLS = ", ".join(["(true|false)"] * 5)
 ROW = re.compile(rf"^    \('(\w+)', '([\w.]+)', {CELLS}\)", re.M)
 
@@ -34,7 +36,8 @@ def _expected():
 def test_a_migrated_database_holds_the_v3_table():
     dropped = re.search(r"delete from public\.permission_item where sub_menu in \((.*)\);", V3)[1]
     retired = set(re.findall(r"'([\w.]+)'", dropped))
-    assert (_items(V2) - retired) | _items(V3) == set(perms.ALL_KEYS)
+    later = set(re.findall(r"\('(finance\.payment_\w+)'\)", PAYMENTS))
+    assert (_items(V2) - retired) | _items(V3) | later == set(perms.ALL_KEYS)
     assert not _items(V3) & _items(V2)
 
     rows = {k: v for k, v in _rows(V2).items() if k[1] not in retired}
@@ -51,6 +54,8 @@ def test_a_migrated_database_holds_the_v3_table():
     ]:
         rows[key] = (True, True, True, True, False)  # 20270172: purchase bills and cash entries (PD-26)
     rows["owner", "finance.cost_sheet"] = (True, True, False, False, False)  # 20270172: the month lock
+    for role, key, *cells in PAYMENT_ROW.findall(PAYMENTS):  # 20270197, no is_setting cell
+        rows.setdefault((role, key), (*(v == "true" for v in cells), False))
     assert rows == _expected()
 
 

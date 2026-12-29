@@ -20,6 +20,8 @@ from stockflow.services import reconciliation
 from stockflow.services.field_service import FieldService
 from stockflow.services.reconciliation import CHECKS, Record, run_checks
 
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
+
 ACCOUNTANT = Session.builtin("accountant", "u2")
 
 

@@ -20,7 +20,15 @@ from keyring.errors import KeyringError
 
 from stockflow.config import AppConfig, assert_client_safe_key
 from stockflow.domain.errors import SignInError, WrongPassword
-from stockflow.sync.engine import AuthRequired, OtherUser, PullRefused, TransientError, UploadRefused
+from stockflow.sync.engine import (
+    AuthRequired,
+    OtherUser,
+    PullRefused,
+    ReceiptUnavailable,
+    ServerFault,
+    TransientError,
+    UploadRefused,
+)
 
 log = logging.getLogger(__name__)
 KEYRING_SERVICE = "StockFlow"
@@ -141,14 +149,55 @@ class SupabaseGateway:
         tokens = answer.json()
         return self._get_client().auth.set_session(tokens["access_token"], tokens["refresh_token"])
 
-    def download(self, path: str) -> bytes:
+    def download(self, path: str, *, as_user: str | None = None) -> bytes:
         """One file of the private bucket; the storage policy decides who may read it."""
         with self._lock:
-            self._require_session()
-            try:
-                return bytes(self._get_client().storage.from_("attachments").download(path))
-            except httpx.TransportError as exc:
-                raise TransientError("cannot reach server") from exc
+            self._require_user(as_user)
+            return self._refreshing(lambda: self._read_file(path))
+
+    def attachment_paths(self, record_id: str, *, as_user: str) -> list[str]:
+        """The files of one record that the server's row policy lets this user see."""
+        with self._lock:
+            self._require_user(as_user)
+            return self._refreshing(lambda: self._read_paths(record_id))
+
+    def _require_user(self, as_user: str | None) -> None:
+        """Signed in, and as the person at the screen: never with another user's saved token."""
+        if as_user is not None and self.user_id is not None and as_user != self.user_id:
+            raise OtherUser
+        self._require_session()
+        if as_user is not None and as_user != self.user_id:
+            raise OtherUser
+
+    def _read_file(self, path: str) -> bytes:
+        from storage3.exceptions import StorageApiError
+
+        try:
+            return bytes(self._get_client().storage.from_("attachments").download(path))
+        except httpx.TransportError as exc:
+            raise TransientError("cannot reach server") from exc
+        except StorageApiError as exc:
+            status = str(exc.status)
+            if status == "401" or "jwt" in str(exc.message).lower():
+                raise AuthRequired(status) from exc
+            if status == "429" or status.startswith("5"):
+                raise TransientError(status) from exc
+            # the policy answers "not found" for a file this user may not read
+            raise ReceiptUnavailable from exc
+
+    def _read_paths(self, record_id: str) -> list[str]:
+        from postgrest.exceptions import APIError
+
+        try:
+            query = self._get_client().table("document_attachment").select("path").eq("entity_id", record_id)
+            rows: Any = query.order("created_at").execute().data
+        except httpx.TransportError as exc:
+            raise TransientError("cannot reach server") from exc
+        except APIError as exc:
+            if str(exc.code) == "PGRST301" or "jwt" in str(exc.message).lower():
+                raise AuthRequired(str(exc.code)) from exc
+            raise TransientError(str(exc.code)) from exc
+        return [str(row["path"]) for row in rows]
 
     def resume_session(self, user_id: str | None = None) -> bool:
         """Sign in again from the saved token of this user (default: the current or last one)."""
@@ -342,6 +391,8 @@ class SupabaseGateway:
         except APIError as exc:
             if "document_number_idx" in str(exc.message):
                 return {"status": "rejected", "reason": _NUMBER_USED}
+            if str(exc.code).startswith("XX"):  # PostgreSQL internal error (SYNC-04): not a refusal of the entry
+                raise ServerFault(f"{exc.code}: {exc.message}") from exc
             return {"status": "rejected", "reason": f"{exc.code}: {exc.message}"}
         if not isinstance(data, dict):
             return {"status": "rejected", "reason": f"unexpected RPC result type {type(data).__name__}"}

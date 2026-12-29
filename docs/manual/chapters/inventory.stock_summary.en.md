@@ -2,6 +2,16 @@
 One look at everything the factory holds: one tile for each stock place. The Owner uses it to see where material
 is stuck (for example, much yarn at sizing, or much cloth at processors).
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You want the whole stock on one page.
+- **Before you start:** Nothing is entered here. Opening Stock and the daily entries fill it.
+- **Example (DEMO DATA):** The tile for Tana shows 38 Pounds. Open it to see the lots.
+
+Common mistakes:
+
+- Adding tiles with different units, such as Pounds and meters.
+
 #### 2. UI Overview
 ![Stock Summary](screenshots/inv_stock_summary.png)
 

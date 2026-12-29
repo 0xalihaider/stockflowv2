@@ -36,13 +36,20 @@ begin
            and r #>> '{data,lines,0,rate_per_lb}' = '300', 'a cost role gets the costs: ' || r::text;
     end loop;
 
-    -- Manager: the document and its quantities, no cost key at any depth
+    -- Manager: the entry's own amounts and rates since PD-91 (20270205)
+    r := pg_temp.pull('e0000000-0000-0000-0000-0000000000b2');
+    assert r #>> '{data,bill_total}' = '300000' and r #>> '{data,lines,0,amount}' = '150000'
+       and r #>> '{data,lines,0,rate_per_lb}' = '300', 'a manager gets the entry amounts: ' || r::text;
+
+    -- Viewer: the document and its quantities, no cost key at any depth
+    update public.app_user set role = 'viewer' where user_id = 'e0000000-0000-0000-0000-0000000000b2';
     r := pg_temp.pull('e0000000-0000-0000-0000-0000000000b2');
     assert r ->> 'doc_no' = 'BE-C001' and r #>> '{data,lines,0,lot_no}' = 'T-031'
-       and r #>> '{data,lines,0,total_lbs}' = '500', 'a manager still gets the document: ' || r::text;
+       and r #>> '{data,lines,0,total_lbs}' = '500', 'a viewer still gets the document: ' || r::text;
     assert not (r -> 'data' ? 'bill_total') and not (r -> 'data' ? 'paid_now')
        and not (r #> '{data,lines,0}' ? 'amount') and not (r #> '{data,lines,0}' ? 'rate_per_lb'),
-        'a manager gets no costs: ' || r::text;
+        'a viewer gets no costs: ' || r::text;
+    update public.app_user set role = 'manager' where user_id = 'e0000000-0000-0000-0000-0000000000b2';
 end $$;
 
 -- nobody reads the table directly
@@ -77,11 +84,17 @@ begin
     assert r ->> 'status' = 'applied', 'owner edits the list: ' || r::text;
     reset role;
 
+    -- the list cannot hide an entry's own amounts from a Manager (PD-91); it still applies to a Viewer
+    r := pg_temp.pull('e0000000-0000-0000-0000-0000000000b2');
+    assert r #>> '{data,bill_total}' = '300000' and r #>> '{data,lines,0,amount}' = '150000',
+        'the manager keeps the entry amounts: ' || r::text;
+    update public.app_user set role = 'viewer' where user_id = 'e0000000-0000-0000-0000-0000000000b2';
     r := pg_temp.pull('e0000000-0000-0000-0000-0000000000b2');
     -- the amount would be worked out from the bill total, so that goes with it (PF-06, PERM-15)
     assert r #>> '{data,paid_now}' = '1000' and r #>> '{data,lines,0,rate_per_lb}' = '300'
        and not (r -> 'data' ? 'bill_total') and not (r #> '{data,lines,0}' ? 'amount'),
-        'the manager follows the new list: ' || r::text;
+        'the viewer follows the new list: ' || r::text;
+    update public.app_user set role = 'manager' where user_id = 'e0000000-0000-0000-0000-0000000000b2';
 
     perform set_config('request.jwt.claim.sub', 'e0000000-0000-0000-0000-0000000000b2', true);
     set local role authenticated;

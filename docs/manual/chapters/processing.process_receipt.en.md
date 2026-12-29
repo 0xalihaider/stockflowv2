@@ -6,6 +6,17 @@ Processed cloth comes back in one or more lorries, some good, some rejected, som
 pieces, and shorter than it left. This entry turns that into sellable lots, measures the loss, and creates the
 processor's bill and any claim.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Cloth comes back from the processor.
+- **Before you start:** The issue is saved and still open.
+- **Example (DEMO DATA):** Of 500 m, 480 m come back good. With the last lorry you tick Close, and 20 m are booked as loss.
+
+Common mistakes:
+
+- Ticking Close too early. All cloth that is still out becomes loss.
+- Typing rejected meters as good. They need their own box.
+
 #### 2. UI Overview
 List and form; a Quality Info panel sits on the right. The summary shows what is still at the processor while typing.
 
@@ -48,6 +59,32 @@ Rate, Processor Bill, Claim, Debit Note, Lot Cost per Meter and per Unit. A phot
 | Returned Unprocessed | Comes back as it left, to its own thans or lots |
 | Fents / Cut Pieces | Short ends; lot with `-F` |
 | Close this issue ticked | Whatever remains becomes loss |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Against Issue** | Receipt | Yes | Choose from the list | Process Issue the cloth is coming back from |
+| **Quality** | Receipt | Filled by the app, can be changed | Choose from the list | Which cloth quality came back |
+| **Good Output (m or pieces)** | Output | No | Number | Processed goods received in good condition: meters or pieces |
+| **Rejected Output (m or pieces)** | Output | No | Number | Processed but faulty goods: meters or pieces |
+| **Returned Unprocessed (m)** | Output | No | Number | Meters sent back without processing |
+| **Fents / Cut Pieces (m)** | Output | No | Number | Short leftover lengths, in meters |
+| **Packing Spec (pieces)** | Output | No | Choose from the list | Piece length and packing of the goods |
+| **Close this issue** | Output | No | Tick box | Tick when nothing more will come back |
+| **Claim from processor** | Claim and notes | No | Tick box | Charge the processor for loss above the allowance |
+| **Claim Amount** | Claim and notes | Filled by the app, can be changed | Number | Amount claimed by debit note |
+| **Processor Bill (blank = from rate)** | Bill | Filled by the app, can be changed | Number | Processor's bill amount |
+| **Bill No** | Bill | No | Text | Number on the processor's bill |
+| **Due Date** | Bill | Filled by the app, can be changed | Date, may be empty | Date the bill is to be paid |
+| **Notes** | Claim and notes | No | Text | Any note about this entry |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]

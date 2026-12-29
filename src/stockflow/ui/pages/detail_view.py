@@ -4,12 +4,13 @@ from __future__ import annotations
 
 import sqlite3
 from collections.abc import Callable
+from dataclasses import replace
 from html import escape
 from pathlib import Path
 from typing import Any
 
-from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QPdfWriter, QPixmap, QTextDocument
+from PySide6.QtCore import Qt, QUrl, Signal
+from PySide6.QtGui import QDesktopServices, QPdfWriter, QPixmap, QTextDocument
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QDialog,
@@ -28,10 +29,12 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import DomainError
 from stockflow.domain.session import Session
-from stockflow.services import detail_service, view_log
+from stockflow.services import detail_service, receipts, view_log
 from stockflow.services.detail_service import DOCUMENT, Detail, Layout, Link, Ref, Table
 from stockflow.services.ops import TYPES, DocumentService
+from stockflow.sync.engine import AuthRequired, OtherUser, TransientError
 from stockflow.ui.field_help import HelpHeader, ScreenHelp, row_help
+from stockflow.ui.workers import run_in_background
 
 _BAND = "background: #b71c1c; color: white; font-weight: bold; padding: 6px; border: 2px solid red;"
 
@@ -265,13 +268,15 @@ class DetailView(QDialog):
         links.activated.connect(lambda index: self.open_link(self.data.links[index.row()]))
         self.tabs.addTab(links, "Linked entries")
 
-        files = _grid(["File", "Size (KB)", "Status"], [[a.name, str(a.size_kb), a.status] for a in d.attachments])
-        files.cellDoubleClicked.connect(lambda row, _column: self.open_attachment(row))
-        self.tabs.addTab(files, f"Attachments ({len(d.attachments)})")
+        self.files = _grid(["File", "Size (KB)", "Status"], [])
+        self.files.cellDoubleClicked.connect(lambda row, _column: self.open_attachment(row))
+        self.files_tab = self.tabs.addTab(self.files, "Attachments")
+        self._fill_files()
         history = _grid(["When", "Who", "Action", "Field", "Old", "New", "Reason"], [list(h) for h in d.history])
         self.tabs.addTab(history, f"History ({len(d.history)})")
         self.tabs.setCurrentIndex(tab)
         self._set_buttons()
+        self._ask_server_for_files()
 
     def _table(self, table: Table) -> QWidget:
         if not table.rows:
@@ -320,14 +325,94 @@ class DetailView(QDialog):
     def open_link(self, link: Link) -> None:
         self.open_ref(link.ref)
 
+    def _fill_files(self) -> None:
+        rows = [[a.name, str(a.size_kb) if a.size_kb else "-", a.status] for a in self.data.attachments]
+        self.files.setRowCount(len(rows))
+        for r, row in enumerate(rows):
+            for c, value in enumerate(row):
+                self.files.setItem(r, c, QTableWidgetItem(value))
+        self.files.resizeColumnsToContents()
+        self.tabs.setTabText(self.files_tab, f"Attachments ({len(rows)})")
+
+    def _held(self, name: str) -> Any:
+        """The gateway or the photo folder: the main window has them, this window hangs under one of its pages."""
+        widget: QWidget | None = self
+        while widget is not None:
+            if (found := getattr(widget, name, None)) is not None:
+                return found
+            widget = widget.parentWidget()
+        return None
+
+    def _ask_server_for_files(self) -> None:
+        """List the files other PCs attached. Only the list: a file is fetched when it is opened."""
+        gateway, record = self._held("gateway"), self.data.ref.id
+        user = self.session.user_id
+        if gateway is None or user is None or self.data.ref.kind in detail_service.ITEMS:
+            return
+
+        def fetch() -> tuple[str, list[str] | None]:
+            try:
+                return record, receipts.remote_paths(gateway, record, user)
+            except TransientError, AuthRequired, OtherUser:  # offline is ordinary, not a fault to log
+                return record, None
+
+        self._listing = run_in_background(fetch, on_result=self._add_server_files)
+
+    def _add_server_files(self, found: tuple[str, list[str] | None]) -> None:
+        record, paths = found
+        if record != self.data.ref.id:  # moved to another record meanwhile
+            return
+        if paths is None:
+            self.message.setText("Server not reachable: only files on this PC are listed.")
+            return
+        here = {a.name for a in self.data.attachments}
+        self.data.attachments += [
+            detail_service.Attachment(receipts.name_of(p), "", 0, "On the server", p)
+            for p in paths
+            if receipts.name_of(p) not in here
+        ]
+        self._fill_files()
+
     def open_attachment(self, number: int) -> None:
         found = self.data.attachments[number]
-        picture = QPixmap(found.path)
+        if found.path and Path(found.path).is_file():
+            self._show_file(Path(found.path), found.name)
+            return
+        gateway, store = self._held("gateway"), self._held("attachments")
+        user = self.session.user_id
+        if not found.remote or gateway is None or store is None or user is None:
+            self.message.setText(f"{found.name} is not on this PC and cannot be fetched now")
+            return
+        remote = found.remote
+        self.message.setText(f"Downloading {found.name}...")
+        self._download = run_in_background(
+            lambda: receipts.download(gateway, store, remote, user),
+            on_result=lambda file: self._downloaded(remote, file),
+            on_error=lambda why: self.message.setText(f"{found.name} cannot be shown: {why or 'sign in again'}"),
+        )
+
+    def _downloaded(self, remote: str, file: Path) -> None:
+        receipts.remember(self.conn, remote, file)
+        size = max(file.stat().st_size // 1024, 1)
+        self.data.attachments = [
+            replace(a, path=str(file), size_kb=size, status="Uploaded") if a.remote == remote else a
+            for a in self.data.attachments
+        ]
+        self._fill_files()
+        self.message.clear()
+        self._show_file(file, file.name)
+
+    def _show_file(self, file: Path, name: str) -> None:
+        if file.suffix == ".pdf":
+            if not QDesktopServices.openUrl(QUrl.fromLocalFile(str(file))):
+                self.message.setText("No program on this PC opens PDF files")
+            return
+        picture = QPixmap(str(file))
         if picture.isNull():
-            self.message.setText(f"{found.name} is not on this PC or cannot be shown")
+            self.message.setText(f"{name} cannot be shown: the file is damaged")
             return
         viewer = QDialog(self)
-        viewer.setWindowTitle(found.name)
+        viewer.setWindowTitle(name)
         label = QLabel()
         label.setPixmap(picture.scaled(800, 800, Qt.AspectRatioMode.KeepAspectRatio))
         QVBoxLayout(viewer).addWidget(label)

@@ -9,13 +9,14 @@ default (cost list, pay flag) only hides what is read, so a Manager still types 
 
 from __future__ import annotations
 
+import json
 import sqlite3
 from collections.abc import Collection
 from decimal import Decimal, InvalidOperation
 from typing import Any
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
-from stockflow.domain.fields import FIELDS, LEVELS, State, refusal, resolve
+from stockflow.domain.fields import FIELDS, LEVELS, State, refusal, resolve, usable
 from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.services.settings_service import read
@@ -33,12 +34,15 @@ def _rules(conn: sqlite3.Connection, column: str, value: str | None) -> dict[str
     return {r["field_key"]: r["level"] for r in rows}
 
 
-def _resolver(conn: sqlite3.Connection, session: Session) -> Any:
+def _resolver(conn: sqlite3.Connection, session: Session, *, stored: bool = False) -> Any:
+    """`stored` takes the rules as saved, without the temporary money policy (`fields.usable`)."""
+    role = "" if stored else session.role
     args: dict[str, Any] = {
-        "user_rules": _rules(conn, "user_id", session.user_id),
-        "role_rules": _rules(conn, "role", session.role),
+        "user_rules": usable(_rules(conn, "user_id", session.user_id), role),
+        "role_rules": usable(_rules(conn, "role", session.role), role),
         "flags": session.permissions.flags,
         "cost_fields": set(read(conn, "cost_fields")),
+        "role": session.role,
     }
     return lambda key: resolve(key, **args)
 
@@ -70,6 +74,28 @@ def hidden(conn: sqlite3.Connection, session: Session, screen: str, *, ruled_onl
     (the server already strips what it sends, PD-39)."""
     found = states(conn, session, screen).items()
     return frozenset(n for n, s in found if not s.visible and (s.ruled or not ruled_only))
+
+
+# as private.money_blind on the server, plus opening balances: the server also holds back a party's opening line
+_BOOK_MONEY = ("amount", "bill_total", "bill", "paid_now", "opening_balance")
+INCOMPLETE = "Some entries are hidden from your role, so these figures are not complete."
+
+
+def books_warning(conn: sqlite3.Connection, session: Session) -> str:
+    """PD-91: a rule hiding an amount also keeps that entry's bill, ledger and cash lines off this user's PC, so
+    balances and totals built from them are partial. "" when nothing is held back.
+
+    A server without migration 20270203 still holds lines back for a rule this app ignores, so the saved rules are
+    read; once the server has told this PC what it hides (`field_scrub`), its answer decides."""
+    one = _resolver(conn, session, stored=True)
+    told = conn.execute("SELECT value FROM app_setting WHERE key='hidden_fields'").fetchone()
+    server = None if told is None else set(json.loads(told[0]))
+    for key in FIELDS:
+        if key.rsplit(".", 1)[1] in _BOOK_MONEY:
+            state = one(key)
+            if state.ruled and not state.visible and (server is None or key in server):
+                return INCOMPLETE
+    return ""
 
 
 def without(data: dict[str, Any], names: Collection[str]) -> dict[str, Any]:
@@ -173,7 +199,8 @@ class FieldService:
             if user_id:
                 found = self.conn.execute("SELECT role FROM session_profile WHERE user_id=?", (user_id,)).fetchone()
                 target = found["role"] if found else None  # not known here: the server checks
-            reason = refusal(key, level, for_owner=target == "owner", cost_fields=set(read(self.conn, "cost_fields")))
+            costs = set(read(self.conn, "cost_fields"))
+            reason = refusal(key, level, for_owner=target == "owner", cost_fields=costs, role=target or "")
             if reason:
                 raise ValidationError(key, reason)
             row = self.conn.execute("SELECT level, version FROM field_rule WHERE id=?", (rule_id,)).fetchone()

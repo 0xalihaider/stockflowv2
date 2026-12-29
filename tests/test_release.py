@@ -15,6 +15,7 @@ from stockflow.config import AppPaths
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import PLACES, display, places_of
 from stockflow.infrastructure.db.connection import connect
+from stockflow.infrastructure.db.migrations import backup as copy_database
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.services import backup
 from stockflow.services.number_series import set_device_code
@@ -51,6 +52,22 @@ def test_restore_never_drops_unsent_entries_unless_forced(conn, db_path, tmp_pat
         backup.restore(made, db_path, tmp_path / "attachments", tmp_path / "safety")
     safety = backup.restore(made, db_path, tmp_path / "attachments", tmp_path / "safety", force=True)
     assert safety and safety.exists()
+
+
+def test_a_damaged_database_can_be_restored_and_is_kept(conn, db_path, tmp_path):
+    World(conn).bora()
+    made = backup.make(conn, tmp_path / "backups", tmp_path / "none")
+    conn.close()
+    damaged = b"not a database" * 1000
+    db_path.write_bytes(damaged)
+    with pytest.raises(ValidationError, match="damaged"):  # unsent entries cannot be counted: ask first
+        backup.restore(made, db_path, tmp_path / "attachments", tmp_path / "safety")
+    assert db_path.read_bytes() == damaged
+    safety = backup.restore(made, db_path, tmp_path / "attachments", tmp_path / "safety", force=True)
+    assert safety and safety.read_bytes() == damaged
+    restored = connect(db_path)
+    assert restored.execute("SELECT count(*) FROM outbox").fetchone()[0] > 0
+    restored.close()
 
 
 def test_a_crafted_backup_cannot_write_outside_the_folder(conn, db_path, tmp_path):
@@ -106,3 +123,15 @@ def test_quantities_round_at_display_only():
     assert (places_of("bags_lbs"), places_of("meters"), places_of("thans")) == (
         PLACES["lbs"], PLACES["meters"], PLACES["pieces"])  # fmt: skip
     assert display(Decimal("10.456"), 1) == "10.5"
+
+
+def test_the_copy_an_upgrade_writes_can_be_restored_as_it_is(conn, db_path, tmp_path):
+    """Found in the installed program: --restore took only zip backups, not stockflow-before-v*.sqlite3."""
+    conn.execute("INSERT INTO app_setting (key, value) VALUES ('probe', 'before')")
+    copy = copy_database(conn, tmp_path / "copies", "before-v99")
+    conn.execute("UPDATE app_setting SET value='after' WHERE key='probe'")
+    conn.close()
+    safety = backup.restore(copy, db_path, tmp_path / "attachments", tmp_path / "keep")
+    with sqlite3.connect(db_path) as again:
+        assert again.execute("SELECT value FROM app_setting WHERE key='probe'").fetchone()[0] == "before"
+    assert safety and safety.exists()

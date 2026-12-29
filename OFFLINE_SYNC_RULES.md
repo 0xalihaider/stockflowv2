@@ -53,6 +53,7 @@ UI (PySide6 Qt Widgets, ADR-0001)
 | SYNC-30 | Approval requests (PERM-17) and their decisions are documents in the outbox; the requested entry stays Pending approval, not posted, until the Owner's decision has synced. |
 | SYNC-31 | Worker-ledger postings (earnings at Doffing, adjustments, advances, payments) use the same outbox, idempotency key and server re-check as the other books; an earning depends on its Doffing and is uploaded after it (SYNC-05). |
 | SYNC-32 | The Integrity Check (BR-93) runs on server data nightly; a run on a PC's local copy is marked "local" and may include unsynced documents. |
+| SYNC-33 | Local data belongs to one server. A PC pointed at another Supabase URL uses a separate database, attachments and backups under `projects/<host>/`; the first database stays untouched, with its unsent entries, and is used again for its own server (`services/server_scope.py`). Never copy entries from one server's database to another's. |
 
 ## 3. Failure cases that must be handled
 

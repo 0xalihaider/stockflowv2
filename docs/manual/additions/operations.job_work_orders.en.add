@@ -48,7 +48,7 @@ store, under the client's ownership.
 | Job work switched off | Order not offered; saved data kept | [S] |
 | Order closed | Later entries naming it are refused | [S] |
 === 14
-No defect was found. Delivery billing per basis is documented with the Sales module, not yet written.
+No defect was found. Delivery billing per basis is documented in **Sales > Job Work Delivery**.
 === 16
 | Area | State |
 |---|---|

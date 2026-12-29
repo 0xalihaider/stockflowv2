@@ -31,7 +31,7 @@ from stockflow.services.inventory import StockFilter
 from stockflow.services.ops import TYPES, DocumentService
 from stockflow.services.settings_service import read
 from stockflow.services.user_admin_service import AdminGateway, RoleAdminService, UserAdminService
-from stockflow.ui import brand
+from stockflow.ui import brand, freshness
 from stockflow.ui.nav import nav_tree
 from stockflow.ui.pages import stock_page
 from stockflow.ui.pages.advances import AdvancesPage
@@ -93,7 +93,9 @@ class MainWindow(QMainWindow):
         attachments: Path | None = None,
     ) -> None:
         super().__init__()
-        self.attachments = attachments  # where photos wait for upload
+        freshness.watch(conn)  # before any list or picker is built (SYNC-09)
+        self.attachments = attachments  # where photos wait for upload, and downloaded ones are kept
+        self.gateway = gateway
         self._pending = 0
         money.set_places(read(conn, "rounding"))
         product = f"{APP_NAME} " if branding.current.company_name else ""

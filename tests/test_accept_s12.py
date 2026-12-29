@@ -39,6 +39,15 @@ def test_p1201_to_p1203_the_page_shows_every_setting_and_saves_nothing_untouched
     assert conn.execute("SELECT count(*) FROM outbox").fetchone()[0] == 0
 
 
+def prints(head):
+    """The stored logo decodes in this Qt build, so it reaches paper."""
+    from PySide6.QtCore import QByteArray
+    from PySide6.QtGui import QImage
+
+    url = head.split("data:image/webp;base64,")[1].split("'")[0]
+    return not QImage.fromData(QByteArray.fromBase64(url.encode("ascii"))).isNull()
+
+
 def test_p1201_factory_details_head_the_reports(qtbot, conn, tmp_path):
     from PySide6.QtGui import QColor, QImage
 
@@ -52,7 +61,8 @@ def test_p1201_factory_details_head_the_reports(qtbot, conn, tmp_path):
     page.save()
     assert page.message.text() == "4 settings saved.", page.message.text()
     head = str(letterhead(conn))
-    assert all(text in head for text in ("Example Weaving", "Faisalabad", "123", "data:image/png"))
+    assert all(text in head for text in ("Example Weaving", "Faisalabad", "123", "data:image/webp"))
+    assert prints(head)
 
 
 def test_p1202_each_v3_value_changes_what_reads_it(qtbot, conn):

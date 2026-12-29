@@ -8,6 +8,8 @@ from __future__ import annotations
 import sqlite3
 import threading
 from collections.abc import Callable
+from dataclasses import replace
+from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import QBuffer, QByteArray, QIODevice, Qt, Signal
@@ -233,6 +235,12 @@ def _editor(key: str, kind: Any) -> tuple[QWidget, Callable[[Any], None], Callab
     return line, lambda v: line.setText(str(v)), lambda: line.text().strip()
 
 
+def _paths_of(conn: sqlite3.Connection) -> AppPaths:
+    """The folders of the open database: each server has its own (services/server_scope.py)."""
+    database = Path(conn.execute("PRAGMA database_list").fetchone()[2])
+    return replace(AppPaths.default(), data_dir=database.parent)
+
+
 class BackupTab(QWidget):
     """This PC's backups (P14-07, P14-11). Restore is done with the app closed: `StockFlow --restore FILE`."""
 
@@ -241,7 +249,7 @@ class BackupTab(QWidget):
     def __init__(self, conn: sqlite3.Connection) -> None:
         super().__init__()
         self.conn = conn
-        paths = AppPaths.default()
+        paths = _paths_of(conn)
         folder, days = backup.settings(conn, paths.backup_dir)
         self.folder = QLineEdit(str(folder))
         self.days = QSpinBox()
@@ -266,8 +274,8 @@ class BackupTab(QWidget):
 
     def back_up(self) -> None:
         self.keep()
-        paths = AppPaths.default()
-        source = self.conn.execute("PRAGMA database_list").fetchone()[2]
+        paths = _paths_of(self.conn)
+        source = paths.db_path
         folder, days = backup.settings(self.conn, paths.backup_dir)
         self.message.setText("Backing up...")
 

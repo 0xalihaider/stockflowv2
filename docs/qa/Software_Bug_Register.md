@@ -105,6 +105,8 @@ and left cloth there (reproduced: 5 m).
 
 ### BUG-12 Sign-in limiter can be abused without signing in (P2, new)
 
+**Fixed 2026-12-28 (not committed; see Final_QA_Report_2026-12-28.md).**
+
 - **Where:** `public.sf_record_failed_login` (`20261222000000_audit.sql`), granted to `anon`.
 - **Proved on a local database as role `anon`:** (a) 5 calls record 5 failures for any name, which is the threshold
   `name-sign-in` uses to refuse that name for 15 minutes; (b) after 200 junk calls the 100-per-hour cap is full, and 20
@@ -146,11 +148,15 @@ and left cloth there (reproduced: 5 m).
 
 ### BUG-17 Executable bits (P2, new)
 
+**Verified fixed 2026-12-28.**
+
 `git diff --summary` shows `100755 => 100644` for `packaging/linux/build.sh`, `tools/test_server_sql.sh`,
 `tools/server_backup.sh` and the three `supabase/tests/*_check.sh`. CI runs the last three directly. Fix:
 `git update-index --chmod=+x` on those files when committing.
 
 ### BUG-22 `public/` untracked (P2, new)
+
+**Verified fixed 2026-12-28.**
 
 `packaging/pyinstaller/stockflow.spec` now bundles `public/`, which has no file in git. A CI or clean-clone build is
 expected to fail or ship without branding. Not built in this audit. `public/branding.json` also sets
@@ -158,11 +164,15 @@ expected to fail or ship without branding. Not built in this audit. `public/bran
 
 ### BUG-04 Internal IDs (P2)
 
+**Fixed 2026-12-28 (not committed; see Final_QA_Report_2026-12-28.md).**
+
 Reproduced in Unpack (Summary, Lines), In-house Packing (Lines), Stock Adjustment (Summary), Sales Invoice (Lines:
 `grey|<id>`) and Dispatch Gatepass (Lines: `<id>|packed_lot_id|<id>`). Adding `processed_lot` to `_NAMED` in
 `services/detail_service.py` fixes three of them; the Sales and Gatepass cases remain.
 
 ### BUG-05 Effects tab after cancel (P2)
+
+**Fixed 2026-12-28 (not committed; see Final_QA_Report_2026-12-28.md).**
 
 Reproduced for Bora Entry, Sizing Output, Direct Beam, Opening Beams, Opening Yarn. Sizing Input is clean. The number
 is looked up in views that no longer return cancelled lots and beams.
@@ -212,3 +222,19 @@ These could affect money or stock and need their own tests before they are count
 | Pay rates remain in the unencrypted local database of a PC the Owner used (EQ-07) | P2 |
 | Wrong offline passwords are not rate limited beyond the slow hash | P2 |
 | A Manager's offline credit check has no balances | P2 |
+
+## Found 29-12-2026 (both fixed locally, not committed)
+
+### BUG-23 Opening a receivable bill freezes the program (P0)
+- **Cause:** the receivables page gave the Detail View a row source that never ended, so Previous/Next searched for ever.
+- **Fix:** `ui/pages/finance.py`. **Test:** `tests/test_every_page_every_role.py` (hung before the fix).
+
+### BUG-24 A damaged database cannot be restored (P1)
+- **Cause:** `restore` counted unsent entries in the current database before honouring `--force`.
+- **Fix:** `services/backup.py`: refuses without `--force`; with it keeps the damaged files and restores.
+- **Test:** `test_a_damaged_database_can_be_restored_and_is_kept`.
+
+## Closed on 2026-12-29 (version 0.2.0)
+
+BUG-09, BUG-10, BUG-11 and BUG-19 fixed, with tests in `tests/test_stock_status_bugs.py`. Details:
+`docs/qa/Final_Verification_2026-12-29.md`.

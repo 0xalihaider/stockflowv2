@@ -8,8 +8,8 @@ Columns, Excel, PDF, Print. Double-click a row to open the issue. A message coun
 ![With data](screenshots/processor_stock_data.png)
 
 #### 3. Columns [S]
-Processor, issue number, date, Sent, Good, Rejected, Returned, Fents, Loss, Still at Processor, Days out, Expected
-back, Status. All calculated from issues, receipts and stock movements.
+Columns: **Processor**, **Issue**, **Sent On**, **Sent (m)**, **Good**, **Rejected**, **Returned**, **Fents**, **Loss**,
+**Still at Processor**, **Days Out**, **Expected Back**, **Status**. All calculated from issues, receipts and stock movements.
 
 #### 4. Workflow
 Choose a processor, review overdue rows, press Print statement (a processor must be chosen).

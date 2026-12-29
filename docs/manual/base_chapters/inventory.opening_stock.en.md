@@ -27,9 +27,9 @@ entry, numbered OPN-001 and so on.
 **2. Beams** — choose **Quality** once, then one line per beam: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: each beam is Ready. A beam already on a loom is entered here and then loaded by Beam Loading.
 
-**3. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
+**3a. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
 
-**3. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
+**3b. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
 (meters, or pieces for packed), *Colour Way*, *Grade* (fents are always "Fent"), *Cost / Unit*. For packed goods,
 **Piece Length (m)** lets the pieces be unpacked later.
 
@@ -83,9 +83,8 @@ See section 3.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 11. Findings
-- **F6 [R][S]:** on the Waste tab, Owner = Client is accepted but the waste is booked as **Own**.
-- **F3 [R]:** opening yarn has no column in Yarn Stock.
-- **F7 [U]:** two tabs are numbered "3.".
+None open. Fixed in version 0.2.0: opening waste of a client is refused (F6), opening yarn has its own column
+**Opening** in Yarn Stock (F3), and the two tabs with number 3 are now 3a and 3b (F7).
 
 #### 12. Needs Verification [NV]
 Cancel after use; opening beams and lots for clients; server upload; the closing setting on screen.

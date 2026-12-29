@@ -39,9 +39,8 @@ def test_cc73_one_key_without_urdu_is_reported():
     assert field_help.missing(broken) == {KEY: ["Urdu"]}
 
 
-@pytest.mark.parametrize("name", [".github/workflows/ci.yml", "RELEASE_CHECKLIST.md"])
-def test_cc73_the_check_is_wired_into_the_release(name):
-    assert "tools/check_help_text.py" in (ROOT / name).read_text(encoding="utf-8")
+def test_cc73_the_check_is_wired_into_the_release():  # no tests run on GitHub (owner, 28 Dec)
+    assert "tools/check_help_text.py" in (ROOT / "RELEASE_CHECKLIST.md").read_text(encoding="utf-8")
 
 
 # -- PF-11: the Field Help page ------------------------------------------------------------------------------------

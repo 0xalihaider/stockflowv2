@@ -664,8 +664,11 @@ def bana_lots_for(
     return [(key, label) for key, label in choices(conn, "bana_lots", keep=keep) if key in fits or key == keep]
 
 
-def choices(conn: sqlite3.Connection, key: str, keep: str | None = None) -> list[tuple[str, str]]:
-    """(id, label) pairs for a document's dropdown. `keep` = the saved value of an entry being edited."""
+def choices(
+    conn: sqlite3.Connection, key: str, keep: str | None = None, on: date | None = None
+) -> list[tuple[str, str]]:
+    """(id, label) pairs for a document's dropdown. `keep` = the saved value of an entry being edited, `on` = the
+    entry's date where a choice depends on it."""
     if key == "tana_lots" or key == "bana_lots":
         place = "tana_store" if key == "tana_lots" else "bana_store"
         out = []
@@ -703,8 +706,8 @@ def choices(conn: sqlite3.Connection, key: str, keep: str | None = None) -> list
             return on > 0 if key == "running_looms" else on < (2 if loom["double_beam"] else 1)
 
         if key == "free_looms":  # a loom in Repair takes no beam (§2.6)
-            today = date.today()
-            looms = [r for r in looms if r["id"] == keep or loom_state_on(conn, r["id"], today) != "Repair"]
+            day = on or date.today()  # the save checks the same day
+            looms = [r for r in looms if r["id"] == keep or loom_state_on(conn, r["id"], day) != "Repair"]
         return [(r["id"], r["loom_no"]) for r in looms if (r["active"] and fits(r)) or r["id"] == keep]
     if key == "all_lots":  # Stock Adjustment: any lot, even one that is empty, may be counted
         every = conn.execute("SELECT id, lot_no, use FROM yarn_lot ORDER BY lot_no").fetchall()

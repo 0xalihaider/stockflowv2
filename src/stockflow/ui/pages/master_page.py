@@ -54,6 +54,7 @@ from stockflow.ui.forms import (
 from stockflow.ui.forms import Field as Widget
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
+from stockflow.ui.pages.master_layout import HINTS, LAYOUTS
 from stockflow.ui.responsive import StackingSplitter
 from stockflow.ui.rows_model import RowsModel
 
@@ -144,6 +145,7 @@ class MasterPage(QWidget):
             if f.name != "active" and self.service.visible(f):
                 self.form.add(f.name, f.label, self._widget(f))
         self._add_extras()
+        self._arrange()
         self.photo = AttachPhoto(store) if master.photo and store else None
 
         self.save_btn = QPushButton("Save")
@@ -158,16 +160,33 @@ class MasterPage(QWidget):
             buttons.addWidget(button)
         box = QGroupBox()
         inner = QVBoxLayout(box)
+        legend = QLabel(
+            '<span style="color:#b00020">*</span> Required &nbsp;·&nbsp; Optional: can be left empty'
+            " &nbsp;·&nbsp; Auto: calculated by StockFlow"
+        )
+        legend.setObjectName("legend")
+        legend.setWordWrap(True)
+        inner.addWidget(legend)
         inner.addWidget(self.form)
         if self.photo:
             inner.addWidget(self.photo)
         if self.warnings:
             inner.addWidget(self.warnings)
-        inner.addLayout(buttons)
+        self.missing = QLabel()
+        self.missing.setObjectName("missing")
+        self.missing.setWordWrap(True)
+        self.missing.hide()
+        inner.addStretch(1)  # a short form stays at the top instead of spreading out
         self.box = box
-        self.form_box = QScrollArea()
-        self.form_box.setWidget(box)
-        self.form_box.setWidgetResizable(True)
+        scroll = QScrollArea()
+        scroll.setWidget(box)
+        scroll.setWidgetResizable(True)
+        self.form_box = QWidget()  # the fields scroll; the missing list and Save stay in view on a small screen
+        side = QVBoxLayout(self.form_box)
+        side.setContentsMargins(0, 0, 0, 0)
+        side.addWidget(scroll, 1)
+        side.addWidget(self.missing)
+        side.addLayout(buttons)
         self.form_box.setMinimumWidth(340)
 
         split = StackingSplitter()
@@ -180,6 +199,46 @@ class MasterPage(QWidget):
             self.form_box.hide()
         self.new()
         self.model.reload()
+
+    def _arrange(self) -> None:
+        layout = LAYOUTS.get(self.master.entity)
+        if layout is None:
+            return
+        collapsed = []
+        required = {f.name for f in self.master.fields if f.required}
+        if self.master.entity == "list_item":
+            required.add("hours")  # shown only for a shift, which needs them
+        if layout.advanced:
+            kind = "field" if required & set(layout.advanced) else "optional field"
+            collapsed.append((layout.advanced_title, kind, layout.advanced))
+        if layout.calculated:
+            collapsed.append(("Calculated values", "value", layout.calculated))
+        self.form.arrange(layout.sections, collapsed)
+        advanced = set(layout.advanced)
+        for name, field in [(n, self.form.field(n)) for n in self.form.values()]:
+            if name in required:
+                self.form.mark(name, "*", "required")
+            elif isinstance(field, (CalcField, LinkedField, LinesText)) or name == "quality_name":
+                self.form.mark(name, "Auto", "muted")
+            elif name not in advanced:
+                self.form.mark(name, "Optional", "muted")
+            hint = HINTS.get(f"{self.master.entity}.{name}", HINTS.get(name))
+            if hint and hasattr(field.editor, "setPlaceholderText"):
+                field.editor.setPlaceholderText(hint)
+            if isinstance(field, (NumberField, DateField)):
+                field.narrow(200)
+            elif isinstance(field, (CalcField, LinkedField)) or name == "quality_name":
+                field.editor.setMinimumWidth(190)  # wide enough for the name of a recipe and for the hint
+
+    def _missing_required(self, fields: list[Field]) -> list[str]:
+        """Mark every empty required field at once, instead of one refusal at a time."""
+        labels = []
+        for f in fields:
+            empty = self.form.field(f.name).value() in (None, "", [])
+            if f.required and empty and self.levels.get(f.name) is None:
+                self.form.show_error(ValidationError(f.name, "required"))
+                labels.append(f.label)
+        return labels
 
     # -- grid -------------------------------------------------------------------------------------------------
     def _columns(self) -> list[tuple[str, str]]:
@@ -277,7 +336,7 @@ class MasterPage(QWidget):
             self.form.add(name, label, CalcField(self._derived(name), places))
         if entity == "quality":
             per_day = CalcField(lambda values: masters.expected_per_day(self.conn, values.get("ppi")))
-            self.form.add("expected_m_day", "Expected Meters per Day", per_day)
+            self.form.add("expected_m_day", "Expected Meters per Day (24h)", per_day)
             self.form.add("contract_rate", "Contract Rates", LinesText())  # read only, from the Rate Card (PY-03)
             if "latest_cost" not in hidden(self.conn, self.session, entity):
                 self.form.add("latest_cost", "Latest Cost per Meter", LinkedField())  # from the Cost Sheet (5.12)
@@ -290,7 +349,9 @@ class MasterPage(QWidget):
             preview = DropdownField(masters.options(self.conn, "quality"))
             self.form.add("preview_quality", "Speed for Quality", preview)
             self.form.add("max_m_hour", "Max Meters per Hour", CalcField(self._speed("max_m_hour"), 2))
-            self.form.add("expected_m_day", "Expected Meters per Day", CalcField(self._speed("expected_m_day"), 1))
+            self.form.add(
+                "expected_m_day", "Expected Meters per Day (shift hours)", CalcField(self._speed("expected_m_day"), 1)
+            )
             self.form.field("loom_type").changed.connect(self._type_chosen)
 
     def _derived(self, name: str) -> Callable[[dict[str, Any]], Any]:
@@ -358,7 +419,8 @@ class MasterPage(QWidget):
                 continue
             widget = self.form.field(f.name)
             locked = isinstance(widget, TextField) and widget.editor.isReadOnly()
-            if not (widget.isHidden() or locked):
+            # not widget.isHidden(): a field in a closed group is still the person's to set
+            if self.form.isRowVisible(f.name) and not locked:
                 out.append(f)
         return out
 
@@ -387,6 +449,8 @@ class MasterPage(QWidget):
 
     def new(self) -> None:
         self.record_id = None
+        self.form.expand(False)
+        self.missing.hide()
         if self.photo:
             self.photo.clear()
         self._loading = True
@@ -413,6 +477,8 @@ class MasterPage(QWidget):
     def load(self, record_id: str) -> None:
         row = self.service.get(record_id)
         self.record_id = record_id
+        self.form.expand(False)
+        self.missing.hide()
         if self.photo:
             self.photo.clear()
         self._loading = True
@@ -442,6 +508,11 @@ class MasterPage(QWidget):
         if self.photo and self.photo.busy:
             return
         self.form.clear_errors()
+        missing = self._missing_required(fields)
+        self.missing.setText(f"Fill in: {', '.join(missing)}" if missing else "")
+        self.missing.setVisible(bool(missing))
+        if missing:
+            return
         data = {f.name: self.form.field(f.name).value() for f in fields}
         record_id = self.record_id
         photo = {"photo": self.photo.file} if self.photo and self.photo.file else {}  # the party service takes none

@@ -90,7 +90,7 @@ See section 3.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 11. Findings
-**F4 [R]:** the old than of a split or fent shows status "Adjusted out" in Cloth Stock.
+None open. The old than of a split now shows status **Split**, and a fent shows **Marked fent** [R].
 
 #### 12. Needs Verification [NV]
 Earning amounts on regrade with contract pay, on screen; printing labels for pieces; server upload.

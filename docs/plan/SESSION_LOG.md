@@ -214,3 +214,101 @@ Tested the working tree; no application code or test changed, nothing committed.
 ## 2026-12-28: Contract Rates display
 
 Quality Master's Contract Rates fixed: one line per job, basis, grade and loom type, All qualities included, hidden without View Salaries or with Contract pay off, also in Quality Info; no migration. Full pytest 1953 passed (one a temporary screenshot test, since removed), 13 failed, 101 skipped. The 13 are tests not yet updated for payment authorization, Pounds and the WebP logo.
+
+## Pre-deployment QA run, 2026-12-28 (not committed)
+pytest 1964 passed, 0 failed, 103 skipped; server SQL, 12 Edge tests, ruff, mypy, validate_pack passed; Windows PyInstaller build starts. Fixed BUG-04, 05, 12 (migration 20270199 and `name-sign-in` not applied or deployed). Report: `docs/qa/Final_QA_Report_2026-12-28.md`. This supersedes the older check results above.
+
+## 2026-12-28: Local data tied to its Supabase project (not committed)
+
+Old records after a project change: the local database was not tied to a server, and the app's log shows it had only connected to the first development project. Now one local database per server (SYNC-33, `services/server_scope.py`, `tests/test_server_scope.py`). No server migration. Not checked: sign-in and upload against the new project; the existing Windows build still ships the first project's `release.toml`.
+
+## 2026-12-28: Old records after project switch, second fix (not committed)
+
+The first version of the per-server database still showed old records: this PC runs from `.devdata` (`STOCKFLOW_HOME`), a build without scoping had already signed in to the new project on that database, and "any one sign-in" then adopted it. Now the uploaders of the database must all be signed in for the server (key `bound_server`). Checked headless on the real `.devdata` and with the rebuilt `dist/StockFlow` on AppData: both open an empty database for `pxaylcnpmfnvkeajyaiu`. Open: sign-in and upload by a person; installer not rebuilt; migration 20270200 not applied to that project.
+
+## Master implementation, Phase 1, 2026-12-28 (not committed)
+Resume from `docs/qa/MASTER_IMPLEMENTATION_ROADMAP.md`. Done: SYNC-03 on non-Owner PCs (migration 20270200), PD-91 warning, BUG-16, 20, 21. pytest 1976 passed, 103 skipped; server SQL passed; ruff, mypy clean. Waiting on the owner: PD-91, BUG-09/10/11, server migrations.
+
+## 2026-12-28: master implementation, Phases 2 to 4
+
+Audit log delete guard (0059), PD-98 test, two-connection posting check, SYNC-04 and SYNC-07 fixed. pytest 1980 passed,
+103 skipped; server SQL, ruff, mypy passed. Nothing committed or deployed. Next: SYNC-08, then Phase 5.
+
+## 2026-12-28: SYNC-08
+
+Held entries are listed in Sync conflicts. pytest 1986 passed, 103 skipped; ruff and mypy clean on the last run. Nothing committed or deployed. Next: SYNC-09, then Phase 5.
+
+## Master implementation, SYNC-09 and security audit, 2026-12-29 (not committed)
+
+SYNC-09 fixed; a PGRST202 fault in the line comparison fixed. pytest 1992 passed, 103 skipped; ruff, mypy clean.
+Local audit: `docs/qa/Security_Audit_2026-12-29.md`. The `dist/` build of 28 Dec 23:59 predates these two fixes: do not
+ship it; rebuild after review.
+
+## Security hardening, 2026-12-29 (not committed)
+
+SEC-01, 02, 05, 07 fixed locally; migrations 20270201 and 20270202 written, not applied; `name-sign-in` not deployed.
+pytest 1994 passed, 103 skipped; server SQL, 14 Edge tests, ruff, mypy passed. Reports: `docs/qa/Security_Audit_2026-12-29.md`,
+`Uninstaller_Audit_2026-12-29.md`, `Local_Encryption_Assessment_2026-12-29.md`. Do not ship `dist/`: it predates this.
+
+## Readiness pass, 2026-12-29 (not committed)
+
+Fixed: BUG-23 (opening a receivable bill froze the program) and BUG-24 (a damaged database could not be restored).
+pytest 2003 passed, 103 skipped; ruff, mypy clean. Open list: `docs/qa/Production_Readiness_2026-12-29.md`.
+`dist/` predates both fixes: do not ship it.
+
+## Engineering and form layout pass, 2026-12-29 (not committed)
+
+Two parallel workstreams: engineering (Other Sales freeze, single instance, damaged-database and restore safety,
+uninstaller keeps backups, photo retry, unused Pillow removed, PD-91 analysis) and screens (sections, required marks and
+closed groups on 50 document forms; no field lost or added). pytest 2020 passed, 103 skipped; ruff, format, mypy,
+validate_pack 676/676. Server SQL and Edge tests not rerun. Not ready: `docs/qa/Production_Readiness_2026-12-29.md`.
+Run `uv sync` before building; `dist/` is stale.
+
+## PD-91 policy and development deployment, 2026-12-29 (not committed)
+
+Money is no longer hidden from Manager or Accountant (temporary; PERMISSIONS_REFERENCE §7). Sales Invoice, Pay Worker,
+payments, cheque and expense screens were driven with seeded data on the Windows renderer. pytest 2027 passed, 103
+skipped; ruff, format, mypy, validate_pack, server SQL (local PostgreSQL 16) and docsite link check passed.
+The owner confirmed `pxaylcnpmfnvkeajyaiu` (name `stockflowdev`; the CLI labels its environment "production") is the
+development project. Migrations 20270200 to 20270203 applied; `admin-users` and `name-sign-in` deployed. Not yet done:
+sign-in and the hosted checks in `docs/qa/Verification_Plan_Windows_and_Staging.md`, any installer test.
+
+## Windows installer verification, 2026-12-29 (not committed)
+
+Built and installed the program with a test AppId; upgrade, schema step, backup and restore passed. Found and fixed: crash on a damaged database when a server is configured; `--debug` logging headers. pytest 2029 passed, 103 skipped. Not ready: signed-in and offline checks of the installed program, clean PC, production project. See `docs/qa/Production_Readiness_2026-12-29.md`.
+
+## Signed-in verification on the development project, 2026-12-29 (not committed)
+
+Offline entry, upload, WebP, figures across three copies, roles and integrity passed. Open P1: User Name sign-in fails hosted (fix written: migration 20270204 and `name-sign-in`, not applied or deployed); synced receipts cannot be viewed. Not ready. Report: `docs/qa/Production_Readiness_2026-12-29.md`; data: `docs/qa/TEST_Data_Log_2026-12-29.md`.
+
+## Receipt viewing and PD-91 amounts, 2026-12-29 (not committed)
+
+Built: receipts open from any authorized PC, on demand and offline afterwards; Manager and Accountant entry amounts
+(migration 20270205, not applied). Build tests 2036 passed, 103 skipped; server SQL passed. Checked with the packaged
+program, not an installed one. Open: apply 20270204 and 20270205 and redeploy `name-sign-in` (owner approval); Manager
+amounts stay empty after sync until then. See `docs/qa/Production_Readiness_2026-12-29.md`.
+
+**Incident, 05:16:** the real installation's program files were overwritten with this unreleased build. Its data is unchanged (schema 56). Do not start it before deciding: it would upgrade the data to 59. See the report.
+
+## Final verification, version 0.2.0, 2026-12-29 (not committed)
+
+Fixed BUG-09, 10, 11, 19, SEC-11, installer, build script and restore faults. pytest 2043 passed, 103 skipped; server
+SQL, ruff, mypy, validate_pack passed; install, upgrade, restore and uninstall checked with a test identity. **Not
+ready:** migrations 20270204 to 20270207 and `name-sign-in` not on the server, no production project, no Linux, clean
+PC or signed-in check of this build. Report: `docs/qa/Final_Verification_2026-12-29.md`.
+
+## Development deployment and release pass, 2026-12-29 (not committed)
+
+Migrations 20270204 to 20270207 applied to development and `name-sign-in` deployed (version 3), after a verified dump.
+Found P1: any user could create a payment invoice by direct call; fixed by migration 20270208, **not applied**.
+pytest 2043 passed, 103 skipped; server SQL, 14 Edge tests, ruff, mypy passed; test installer checks passed.
+**RED:** no production project, 0208 not applied, installed program not signed in, no clean PC, uncommitted.
+Report: `docs/qa/Final_Verification_2026-12-29.md`.
+
+Update: migration 20270208 applied to development and verified through the API. Still RED: no production project.
+
+## Documentation portal, 2026-12-29 (not committed)
+
+Guides added in `docs/manual/guides/` (site: 426 pages, 0 link problems); screen chapters corrected; client name masked
+in 228 screenshots. Report and suspected defects: `docs/manual/guides/21-verification/index.md`. Fix first: Sizing Input
+crashes on an Opening Stock yarn lot. Do not run `tools/gen_docs.py`: it overwrites the corrected manual.

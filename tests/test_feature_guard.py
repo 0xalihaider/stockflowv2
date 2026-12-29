@@ -89,7 +89,12 @@ def test_the_menu_drops_the_screens_of_switched_off_features(qtbot, conn):
         qtbot.addWidget(window)
         return set(window._items)
 
-    assert set(MENU_SWITCHES) <= built()  # everything PRD is on by default
+    off = {menu for menu, key in MENU_SWITCHES.items() if not SWITCHES[key].default}
+    assert off == {"finance.payment_invoices", "finance.payment_approval"}
+    now = built()
+    assert set(MENU_SWITCHES) - off <= now and not off & now  # everything PRD is on by default
+    pulled(conn, "payment_authorization", True)
+    assert off <= built()
     for key in ("daily_production", "processing"):
         pulled(conn, key, False)
     now = built()

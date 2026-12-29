@@ -14,6 +14,7 @@
 10. Masters
 11. Reports
 12. Admin
+N. Entry form ka layout
 
 ## 1. Software ka Taaruf
 
@@ -28287,3 +28288,93 @@ internet chahiye.
 | 0.3 draft | 27-12-2026 | Processing ke chapters (5 submodules); screenshots saaf text ke sath dobara liye |
 | 0.4 draft | 27-12-2026 | Inventory ke chapters (10 submodules), step-by-step workflows ke sath |
 | 0.5 draft | 27-12-2026 | Operations, Processing aur Inventory ke chapters ek jaise 16 sections par; Inventory defect register F1 se F7 add |
+
+## N. Entry form ka layout (29-12-2026 ko update)
+
+### Har entry form kaise chalta hai
+
+Har entry form ek hi tareeqe se bana hai. Bayen taraf save ki hui entries ki list, dayen taraf form.
+
+| Form par | Matlab |
+|---|---|
+| Laal `*` | Zaroori. Jab tak na bharein, Save mana karega aur Save button ke upar har khali zaroori field ka naam dikhayega |
+| **Auto** | Khali chhorein to StockFlow khud bhar deta hai. Jahan rule ijazat de, apni value likh sakte hain |
+| Chhota note, maslan *for cheques* | Sirf us surat mein zaroori |
+| Koi nishan nahin | Marzi (optional) |
+| Band group (▸ wali heading) | Kam istemal hone wale fields. Heading par click karein. Heading batati hai kitne fields bhare hue hain. Kisi field mein ghalti ho to group khud khul jata hai |
+| **Calculated (automatic)** | StockFlow ke hisab kiye hue adad. Kuch likhna nahin |
+
+**Save** button aur paighamat form ke neeche hamesha nazar aate hain; sirf fields scroll hote hain. **New** form saaf karta hai.
+Save ki hui entry theek karne ke liye list mein us par click karein, Detail View mein **Edit** dabayein, badlein,
+**Reason for change** likhein aur save karein. Wapas lene ke liye wajah ke saath **Cancel entry**. Kuch delete nahin hota.
+Jo field aap ke role ko dekhne ki ijazat nahin, woh form par hoti hi nahin. Is manual ke purane screenshots purana layout dikhate hain.
+
+Aam paighamat: field ke saath `required` ka matlab hai use bharein. List mein `Nothing downloaded yet` ka matlab hai is PC
+par us ka record nahin: Masters mein banayein, ya internet se sync karein.
+
+Masters ke forms bhi isi tarah hain; wahan optional fields par **Optional** likha hai aur calculated values band group mein hain.
+
+### Har entry form kya maangta hai
+
+| Screen | Zaroori `*` | Khali ho to khud bharta hai | Kuch surton mein | Band group | Har line mein |
+|---|---|---|---|---|---|
+| Bora Entry (Operations → Bora Entry) | Supplier | Date | Paid From (if paid now) | Driver phone and credit days: Driver Phone, Credit Days | Add at least one yarn line: Yarn Type, Count, Use, Bags, Pounds/Bag and a rate. |
+| Yarn Purchase Return (Operations → Yarn Purchase Return) | Against Bora Entry, Lot, Reason | Date, Pounds Returned | - | - | - |
+| Sizing Input (Operations → Sizing Input) | Sizing Party, Quality, Beam Length (m), No. of Beams | Date, Total Ends, Sizing Rate, Rate Basis | - | - | Add the Tana yarn lots sent, with the bags of each. |
+| Sizing Output (Operations → Sizing Output) | Sizing Input | Date, Close Sizing Input?, Sizing Bill, Due Date, Claim Amount | - | - | One line per beam received: Beam No, Length and Weight. |
+| Direct Beam Receipt (Operations → Direct Beam Receipt) | From Party, Quality | Date, Owner, Amount | - | - | One line per beam: Beam No and Length. |
+| Client Beams (Operations → Sizing Output) | Job Work Client, Quality | Date | - | - | One line per beam: Beam No and Length. |
+| Beam Loading (Operations → Beam Loading) | Loom, Beam | Date, Weavers by shift | - | - | - |
+| Beam Transfer (Operations → Beam Loading) | From Loom, To Loom, Reason for moving | Date | - | - | - |
+| Bana Issue to Loom (Operations → Beam Loading) | Loom, Bana Lot, Bana Issued (Pounds) | Date | - | - | - |
+| Daily Production (Operations → Daily Production) | Shift, Loom | Date, Weaver, Meters | Bana Lot (with Bana), Pick Counter (or Meters) | - | - |
+| Doffing (Operations → Doffing) | Loom, Meters | Date, Grade, Split Method | Reason for a 0 share (for a 0 share) | Than that crosses a beam change: Previous beam (than crosses a beam change), Meters from previous beam | - |
+| Earning Adjustment (Workers and Payroll → Contract Earnings) | Worker, Amount (+ / −), Reason | Date | - | - | - |
+| Attendance (Workers and Payroll → Attendance) | - | Date | - | - | One line per worker: Status, times and overtime. |
+| Salary Sheet (Workers and Payroll → Salary Sheet) | Month | - | - | - | - |
+| Contract Pay Sheet (Workers and Payroll → Contract Pay Sheet) | From, To | Date, From, To | - | - | - |
+| Advance / Loan (Workers and Payroll → Advances and Loans) | Worker, Amount, Paid From | Date, Recovery Plan (blank = by type) | Instalment (for instalments) | - | - |
+| Advance Write-off (Workers and Payroll → Advances and Loans) | Advance, Reason | Date | - | - | - |
+| Final Settlement (Workers and Payroll → Pay Worker) | Leaving Date, Worker | Days Present (blank = by dates) | Deduction Reason (if deducted), Account (paid from / received into) (if money moves), Write-off Reason (if written off) | Write off a balance: Write off what is still receivable, Write-off Reason | - |
+| Pay Worker (Workers and Payroll → Pay Worker) | Worker, From Account | Date, Pay Amount (blank = net payable) | Deduction Reason (if deducted) | - | - |
+| Loom Status (Operations → Loom Status Board) | Time, Loom, Status | Date, Time | Reason (not for Running) (if not Running) | - | - |
+| Job Work Order (Operations → Job Work Orders) | Client, Quality, Meters Ordered, Conversion Rate | Date, Basis, Allowed Wastage % | - | - | - |
+| Send for Processing (Processing → Send for Processing) | Process, Processor | Date, Rate, Charge Basis | - | - | Choose the thans or lots sent. Empty meters sends all of it. |
+| Receive from Processing (Processing → Receive from Processing) | Against Issue | Date, Quality, Processor Bill (blank = from rate), Due Date, Claim Amount | - | - | - |
+| In-house Packing (Processing → In-house Packing) | Piece Length (m), Pieces Packed | Date, Piece Length (m), Pieces per Pack, Count the Lot in | - | - | Choose the thans or lots to pack. Empty meters takes all of it. |
+| Unpack / Re-process (Processing → Unpack / Re-process) | Packed Lot, Pieces / Packs to Open, Reason | Date | New Piece Length (m) (if repacking), New Pieces Packed (if repacking) | - | - |
+| Waste Disposal (Inventory → Waste Stock and Waste Disposal) | Waste Type, Quantity (Pounds), Action | Date | Receiver or Buyer (sell, give or return), Rate per Pound (Sell) (for Sell), Reuse into Lot (for Reuse), Reason (give away, write off) | - | - |
+| Opening Yarn (Inventory → Opening Stock) | - | Date | Client (for client yarn) | - | One line per lot: Lot No, Count and Pounds. |
+| Opening Beams (Inventory → Opening Stock) | Quality | Date | Client (for client beams) | - | One line per beam on hand. |
+| Opening Grey Cloth (Inventory → Opening Stock) | Quality | Date | Client (for client cloth) | - | One line per than: Than No, Meters and Grade. |
+| Opening Printed, Packed and Fents (Inventory → Opening Stock) | Quality, Kind | Date | Client (for client goods), Piece Length (m), packed (packed only) | - | One line per lot: Lot No, Quantity and Grade. |
+| Opening Waste (Inventory → Opening Stock) | Waste Source, Quantity (Pounds) | Date | Client (for client waste) | - | - |
+| Sales Invoice (Sales → Sales Invoice) | Party | Date | Into Account (if received) | Credit limit override: Credit Override Reason | Add at least one line. Choose the Item. An empty quantity takes all of it. |
+| Other Sales (Sales → Other Sales) | Party | Date | Into Account (if received) | Credit limit override: Credit Override Reason | Add at least one line. Choose the Item. An empty quantity takes all of it. |
+| Dispatch Gatepass (Sales → Dispatch Gatepass) | Vehicle No | Date | - | Transporter and loading details: Driver CNIC, Transporter, Bilty / LR No, Packages, Loaded By, Checked By | Choose the items leaving. An empty quantity takes all of it. |
+| Left Gate (Sales → Dispatch Gatepass) | Gatepass, Left at (HH:MM) | Date | - | - | - |
+| Sales Return (Sales → Sales Return) | Reason | Date | Refund From (for a refund) | - | Choose the invoice items coming back. An empty quantity takes all of it. |
+| Job Work Delivery (Sales → Job Work Delivery and Conversion Bill) | Job Work Order | Date, Processing Charges, Credit Days | - | - | Choose the thans or lots delivered. |
+| Than Tools (Inventory → Than Tools) | Tool, Than, Reason | Date | - | - | - |
+| Yarn Use Change (Inventory → Yarn Use Change) | Lot, Move to, Quantity (Pounds), Reason | Date | - | - | - |
+| Client Yarn Return (Operations → Job Work Orders) | Job Work Order, Lot, Pounds Returned | Date | - | - | - |
+| Waste Sale (Inventory → Waste Stock and Waste Disposal) | Buyer, Weight (Pounds), Rate per Pound | Date, Credit Days | Received Into (if received) | - | - |
+| Stock Adjustment (Inventory → Stock Adjustment) | Stock Place, Counted Quantity, Reason | Date | - | - | - |
+| Make Payment (Finance → Make Payment) | Party, Amount Paying, From Account | Date, Mode | Cheque No (for cheques), Cheque Date (for cheques) | - | - |
+| Receive Payment (Finance → Receive Payment) | Party, Amount Received, Into Account | Date, Mode | Cheque No (for cheques), Cheque Date (for cheques) | - | - |
+| Purchase Bill (Finance → Payables) | Supplier, Expense Head, Amount | Date | - | Cost month and credit days: For Month (YYYY-MM), Credit Days | - |
+| Cheque Status (Finance → Cheque Register) | Cheque, New Status | Status Date | Deposited To (if deposited), Bounce Charge (if bounced) | - | - |
+| Manual Ledger Entry | Party, Debit or Credit, Amount, Reason | Date | - | - | - |
+| Account Transfer (Finance → Cash and Bank Book) | From Account, To Account, Amount | Date | - | - | - |
+| Daily Cash Closing (Finance → Cash and Bank Book) | Account, Counted Cash | Date | - | - | - |
+| Expense (Finance → Daily Expenses) | Head, Amount | Date | Party (on credit) (if on credit) | Cost month and loom: For Month (YYYY-MM), Loom | - |
+
+## O. Manager aur Accountant ke paise wale figures (aarzi, 29-12-2026)
+
+Filhaal Field Visibility se Manager ya Accountant se paisa nahi chhupaya ja sakta: amounts, rates, cost, pay,
+balances, discount, charges aur credit ki shartein. Is se un ke balance, credit limit check aur bill payment sahi
+rehte hain.
+
+- In roles ke liye aise field par **Hidden** chunna mana hai. Screen wajah batati hai.
+- Doosre fields ab bhi chhupaye ja sakte hain. Viewer role par asar nahi.
+- Permissions se jo role dekh sakta hai, wo nahi badla.

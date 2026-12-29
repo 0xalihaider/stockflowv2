@@ -17,6 +17,7 @@ from stockflow.services.ops import DocumentService
 from stockflow.ui.pages.detail_view import DetailView, layout_of
 
 MANAGER = Session.builtin("manager", "m1")
+VIEWER = Session.builtin("viewer", "v1")
 TABS = ["Summary", "Lines", "Effects", "Linked entries", "Attachments", "History"]
 
 
@@ -120,8 +121,8 @@ def test_works_offline_from_the_local_copy_with_last_synced(qtbot, w):
 
 def test_hidden_fields_are_absent_everywhere(qtbot, w, tmp_path):
     w.bora(paid_now="1000", paid_from=w.account)
-    FieldService(w.conn, OWNER).set("bora_entry.invoice_no", "hidden", role="manager")  # costs are hidden already
-    _, view = open_first(qtbot, w, session=MANAGER)
+    FieldService(w.conn, OWNER).set("bora_entry.invoice_no", "hidden", role="viewer")  # costs are hidden already
+    _, view = open_first(qtbot, w, session=VIEWER)
     assert "Invoice No" not in summary(view) and "Invoice No" not in view.html()
     assert "Bill Amount" not in summary(view) and "Rate per 10 lbs" not in view.data.lines[0].headers
     assert "Amount" not in "".join(effects(view, "Stock movements").headers)
@@ -130,6 +131,14 @@ def test_hidden_fields_are_absent_everywhere(qtbot, w, tmp_path):
     assert "300,000" not in view.html() and "3000" not in view.html()
     view.to_pdf(tmp_path / "be.pdf")
     assert (tmp_path / "be.pdf").stat().st_size > 0
+
+
+def test_a_manager_reviews_the_amounts_of_an_entry_but_not_its_cost(qtbot, w):
+    w.bora(paid_now="1000", paid_from=w.account)  # PD-91: entry amounts and rates are not hidden from a Manager
+    _, view = open_first(qtbot, w, session=MANAGER)
+    assert "Bill Amount" in summary(view) and "Rate per 10 Pounds" in view.data.lines[0].headers
+    assert "300,000" in view.html()
+    assert "Cost per Pound" not in view.data.lines[0].headers
 
 
 def test_linked_entries_show_the_chain_before_and_after(qtbot, w):

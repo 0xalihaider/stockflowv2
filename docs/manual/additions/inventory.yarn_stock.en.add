@@ -13,7 +13,7 @@
 === 12
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening lot | Balance without a matching column (F3) | [R] |
+| Opening lot | Shown in the column **Opening** | [R] |
 | Waste reused into the lot | Counted under Received | [R] |
 | Negative balance | Row shaded red | [S] |
 === 15

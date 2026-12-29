@@ -47,11 +47,13 @@ A = Add · V = View · E = Edit · C = Cancel · — = no access. "(setting)" = 
 
 ## 3. Rows v3 leaves "as v2" or does not cover
 
-v3 says "as v2" for five Finance rows (PD-51). Until the PRD owner confirms, these are the v2 values (PRD v2 Part 12 §9.2, archived):
+v3 says "as v2" for five Finance rows (PD-51). Until the PRD owner confirms, these are the v2 values (PRD v2 Part 12 §9.2, archived). The two Payment rows are not v2: they belong to PERM-20 (PD-100):
 
 | v2 row | Owner | Manager | Accountant | Viewer |
 | --- | --- | --- | --- | --- |
 | Finance: Cheque Register status | A V E | V | A V E | V |
+| Finance: Payment Invoices | A V E C | A V | A V E | — |
+| Finance: Payment Approval | V E | — | — | — |
 | Finance: Cash and Bank Book | A V E C | — | A V E C | — |
 | Finance: Daily Expenses | A V E C | A V | A V E | V |
 | Finance: Monthly Cost Sheet | A V | — | V | — |
@@ -105,3 +107,22 @@ Three levels, each narrowing the one above (Part 4 §4.2): Feature (company, Fea
 | PERM-E5 | Offline, the local app enforces the last synced permissions, field visibility and feature switches; the server re-checks every queued write at sync and rejects unauthorized ones into Sync Conflicts (SYNC-12). Changes take effect at next sync/login. |
 | PERM-E6 | Permission tests are generated from the table in §2 and the rows in §3 (every role × row × action) plus the flags, at both service and RLS level; Field Visibility tests cover hidden, view-only, per-user exception and "totals hidden too". |
 | PERM-E7 | A field that becomes Hidden for a role after data reached that role's PC is removed or not re-sent at the next sync; data already in the local file is covered by EQ-07. |
+
+## 7. Temporary money visibility policy (owner, 29 December 2026; PD-91)
+
+No Field Visibility rule hides money from the **Manager** or **Accountant** roles, or from a user of those roles.
+
+- Why: a hidden amount kept that entry's bill, ledger and cash lines off the user's PC, so balances, credit checks and
+  bill allocation used partial data.
+- Money means amounts, rates, costs, pay, balances, discounts, charges and credit terms. The list is `MONEY_NAMES` in
+  `domain/fields.py`, with the same list in `private.money_key` (migration 20270203).
+- The app refuses a new rule of this kind. A rule already saved is kept but ignored.
+- Shipped defaults (owner, 29 December 2026, later the same day): the amounts and rates a Manager or Accountant types
+  or checks on an entry are not hidden by the cost default, and the Owner's cost-field list cannot hide them. The list
+  is `TRANSACTION_MONEY` in `domain/fields.py`, with the same list in `private.transaction_key` (migration 20270205).
+  Cost, profit, stock value and pay figures still follow their permission flags. Viewer is unchanged.
+- Other fields, the Viewer role, the permission table (section 2) and the shipped cost and pay defaults are unchanged.
+- It takes full effect on a server only after migration 20270203 is applied there. Until then the server still holds
+  lines back for a saved rule, and the app keeps its warning.
+- To end it: the owner decides; then `private.money_visible_role` returns false in a new migration and
+  `MONEY_VISIBLE_ROLES` is emptied in the app.

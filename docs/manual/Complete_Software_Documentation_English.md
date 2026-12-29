@@ -1,6 +1,6 @@
 # StockFlow — Complete Software Documentation
 
-**Muawwiz Weaving** · Version 0.1.0 · Last Verified Date 27-12-2026
+**Muawwiz Weaving** · Version 0.2.0 · Last Verified Date 29-12-2026
 
 ## Table of Contents
 
@@ -14,6 +14,8 @@
 10. Masters
 11. Reports
 12. Admin
+N. Entry form layout
+O. Money figures for Manager and Accountant
 
 ## 1. Software Overview
 
@@ -23,12 +25,51 @@ StockFlow is a desktop ERP for a power-loom weaving factory. It works offline: e
 
 Verified = read from the running app or code. Inferred = concluded from code structure, not exercised. Needs Verification = not established. No module is 'Fully Verified' yet.
 
+Most pictures in the screen chapters were taken before 29-12-2026. They show the older form layout without headed groups. The text and the box tables describe the current forms.
+
 
 ## 3. Dashboard
 
 ### 3.1 Dashboard
 
-**Navigation path:** Dashboard → Dashboard · **Status:** Technical Verification Pending
+**Navigation path:** Dashboard → Dashboard · **Status:** In Progress
+
+**Purpose:** the Dashboard is the first screen. It shows the state of the factory in cards: money, production, stock and work that waits.
+
+**When to use it:** every morning, and whenever you want a quick answer such as "how much cash is there".
+
+**Before you start:** nothing is needed. Cards are filled by the entries of the other screens. A new installation shows zeros.
+
+**Example (DEMO DATA):** the card Receivables shows Rs 15,500. Click it and the list shows Demo Buyer A with invoice SI-0001.
+
+**Cards**
+
+| Group | Cards |
+|---|---|
+| Money | Receivables, Payables, Due This Week, Overdue From Buyers, Cash in Hand, Bank Balance, Pending Cheques, Buyers Over Credit Limit, Sales This Month, Expenses This Month |
+| Production and cost | Meters This Month, Cost per Meter (month to date), Looms, Pending Boras, Pending Sizings |
+| Stock and dispatch | Cloth Where-Is, At Processor Too Long, Unsold Stock > 30 days, Awaiting Dispatch, Pending Exits (only if switched on in Settings) |
+| Workers | Payable to Workers, Advances Outstanding |
+| Owner | Integrity Alerts, Approvals (when something waits) |
+
+**Steps**
+
+1. Open **Dashboard**.
+2. Click a card to see the list behind it.
+3. Double-click a row to open its Detail View.
+
+**Edit, cancel or delete:** nothing is entered here. Correct the entry behind the figure.
+
+**Common mistakes**
+
+- Reading a missing card as zero. A card is missing when your role may not see it or when its feature is off.
+- Reading Payables as a list of bills. It adds up party balances. The bills are in Finance > Payables.
+
+**What you can see by default:** the Owner and the Accountant see the money cards. A Manager and a Viewer see the operations cards, unless the Owner gives more rights.
+
+**Related modules:** every module feeds the Dashboard. The figures are explained in Reports.
+
+Each card with its exact calculation: [Dashboard cards](../guides/reports-dashboards/1-dashboard-cards.md).
 
 ![Dashboard ](screenshots/dashboard_0.png)
 
@@ -108,56 +149,20 @@ Open defects. No application code was changed.
 
 ##### bora_entry
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Bora Entry: save a lot. 2. Cancel the entry with a reason. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Bora Entry Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
-
-![P2](screenshots/bora_entry_cancelled_effects.png)
+![Effects tab before the fix of P2](screenshots/bora_entry_cancelled_effects.png)
 
 ##### sizing_output
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Sizing Output: receive beams and save. 2. Cancel the entry before a beam is used. 3. Effects tab. |
-| Affected views | Cancelled Sizing Output Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 ##### direct_beam_receipt
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Direct Beam Receipt: save a beam. 2. Cancel the entry before the beam is used. 3. Effects tab. |
-| Affected views | Cancelled Direct Beam Receipt Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 ### 4.1 Bora Entry
 
@@ -179,6 +184,18 @@ bill is made.
 Bora Entry is the start of the chain: **Bora Entry** → Sizing Input → Sizing Output → Beam Loading → Daily
 Production → Doffing. Side paths from it: Yarn Purchase Return (send yarn back), Bana Issue (weft to a loom), Yarn
 Use Change and Waste reuse (Inventory).
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Yarn arrives at the factory, bought by you or sent by a job work client.
+- **Before you start:** The supplier or client exists in **Masters > Parties**. For client yarn, open the Job Work Order first.
+- **Example (DEMO DATA):** Demo Yarn Supplier delivers 5 bags of 100 Pounds, count 30, use Tana, at Rs 3,000 per 10 Pounds. The bill is 500 ÷ 10 × 3,000 = Rs 150,000 and lot T-031 holds 500 Pounds.
+
+Common mistakes:
+
+- Typing the rate per Pound in the box for the rate per 10 Pounds. Compare with the calculated Rate per Bag.
+- Leaving Owner on Own for yarn of a client. The stock would then count as yours.
+- Pressing "Save anyway" on the repeated-invoice warning without comparing the two entries.
 
 #### 2. UI Overview
 Left: saved entries with Search, From, To, Party and Status filters, Columns, Excel, PDF, Print. Right: form **New Bora
@@ -234,7 +251,7 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Supplier | Pick the party. If missing, add it in Masters > Parties first. For client yarn only Job Work Clients are accepted | The money and the ownership are tied to this party |
 | Owner | Leave **Own** for bought yarn. Choose **Client (job work)** when the yarn stays the client's | A wrong choice gives the factory stock and a bill it should not have |
 | Job Work Order | Only for client yarn. Choose the client's open order | Links the yarn to the order for reconciliation and client returns |
-| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app does **not** check it for repeats (PD-98) |
+| Invoice No | Copy the supplier's bill or challan number exactly | The only link to the supplier's paper. The app warns when the same supplier already has this number, and you decide (PD-98) |
 | Vehicle No, Driver Name, Driver Phone | From the lorry | Reference in disputes |
 | Credit Days | Leave blank to use the party's days | Sets the Due Date and so Payables |
 | Paid Now | Only money handed over now | Creates a real payment; do not enter the same money again in Make Payment |
@@ -247,6 +264,50 @@ Date, Gatepass (filled only while `legacy_gatepasses` is on).
 | Bags, Pounds/Bag | Bags delivered; weight of one bag | Gives Bill Pounds, the weight you are charged for |
 | Weighed Pounds | Your own scale reading; blank if not weighed | Gives the weight that really enters stock |
 | Rate per 10 Pounds | As printed on the supplier's bill | Gives the amount and the lot cost |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Purchase | Filled by the app, can be changed | Date | Date of the entry |
+| **Supplier** | Purchase | Yes | Choose from the list | Supplier or job-work client who sent the yarn |
+| **Owner** | Purchase | No | Choose from the list: Own, Client (job work) | Whose goods these are: our own or a job-work client's |
+| **Job Work Order** | Purchase | No | Choose from the list | Job Work Order this entry belongs to |
+| **Invoice No** | Purchase | No | Text | Supplier's own bill or challan number |
+| **Vehicle No** | Payment and transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver Name** | Payment and transport | No | Text | Name of the vehicle driver |
+| **Driver Phone** | Driver phone and credit days (closed at first) | No | Text | Driver's phone number |
+| **Credit Days** | Driver phone and credit days (closed at first) | No | Number | Days allowed to pay this bill |
+| **Paid Now** | Payment and transport | No | Number | Money paid at the time of entry |
+| **Paid From** | Payment and transport | Only if paid now | Choose from the list | Cash or bank account that paid |
+| **Claim from supplier** | Payment and transport | No | Tick box | Claim the short weight from the supplier |
+| **Notes** | Payment and transport | No | Text | Any remark you want to keep |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Yarn Type** | Choose from the list: Cotton, PC, Polyester, Other | Material of the yarn |
+| **Count** | Number | Yarn thickness; higher = finer |
+| **Use** | Choose from the list: Tana, Bana | Whether the yarn is for tana or bana |
+| **Lot No** | Text | One batch of yarn from one bill |
+| **Bags** | Number | Yarn bag, usually 100 Pounds |
+| **Pounds/Bag** | Number | Weight of one bag in Pounds |
+| **Total Pounds** | Calculated or linked, read only | Weight the supplier charges for. Formula: Bags × Pounds per bag |
+| **Weighed Pounds** | Number | Weight found on our scale |
+| **Short / Excess** | Calculated or linked, read only | Difference from the billed weight; minus means short. Formula: Weighed Pounds − Bill Pounds |
+| **Rate per 10 Pounds** | Number | Price of 10 Pounds of yarn |
+| **Rate per Bag** | Number | Price of one bag. Formula: Amount ÷ Bags |
+| **Amount** | Number | Amount of this line. Formula: Bill Pounds ÷ 10 × Rate per 10 Pounds |
+
+The line grid also shows two calculated columns: **Total Pounds** = bags × Pounds per bag + loose Pounds, and **Rate per Bag** = what one
+bag costs at the typed rate. The boxes under **Driver phone and credit days** are closed at first. Click the heading to open them.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Add line adds an empty row; Remove line removes the selected one. At least one line is required. Each line is one lot
@@ -463,53 +524,29 @@ Automated tests: `tests/test_bora_v3.py`.
 |---|---|---|
 | 7 | No lines, Save | `lines: add at least one line` |
 | 8 | Two lines with the same Lot No | Second refused |
-| 9 | Same Invoice No again | Saved (current behaviour, PD-98) |
+| 9 | Same Invoice No again | Warning `already has invoice ...`; saved only after Save anyway (PD-98) |
 | 10 | Paid Now above the bill | Refused with the bill amount |
 
 #### 14. Known Issues
 ##### Duplicate supplier invoice risk
-**Confirmed** [S][R]: saving Invoice No `INV-77` twice for one supplier created BE-0001 and BE-0002, two bills of
-150,000 and twice the stock, with no warning.
+**Changed in version 0.2.0** [R]: when you save an Invoice No that the same supplier or client already has on another
+Bora Entry, StockFlow warns `looks like a repeat: ... already has invoice ... from this party`. Capital letters and spaces at the
+ends make no difference. You can still press Save anyway, because one invoice may arrive on several lorries.
 
-- `services/ops/purchase.py` stores `invoice_no` as plain text and never searches it.
-- `services/duplicates.py` has rules for `payment` and `purchase_bill` only, none for `bora_entry`.
-- No unique constraint on `bill` in SQLite (`0013_bills.sql`) or on the server (`20270105000000_bills.sql`).
-- The bill is numbered with the Bora number (BE-), so the supplier's invoice number is not on the bill.
-- Purchase Bill's warning compares supplier, total and date, not the supplier invoice number.
-- Rule SYNC-25 asks for a possible-duplicate warning on the same supplier bill. Bora Entry does not do it.
-
-**Possible consequences:** supplier balance overstated, the same bill paid twice, yarn stock that is not in the store,
-wrong lot cost, and sizing or returns drawn from stock that does not exist.
-
-**May a repeat be legitimate?** [NV] Possibly: one invoice delivered in several lorries and entered per lorry, or a
-supplier who restarts numbering each year. The client must decide: warn, block, or allow (OPEN_QUESTIONS PD-98).
-The application was not changed.
-
-**Until decided:** before saving, search the Bora Entry list and check the supplier's statement.
+**What a real repeat would do:** Payable to the supplier too high, the same bill paid twice, and yarn in stock that is not
+in the store. Open the first entry and compare it before you save.
 
 | ID | Issue | Status |
 |---|---|---|
-| PD-98 | No warning for a repeated supplier invoice | Open; behaviour unchanged |
+| PD-98 | Warn, block or allow a repeated supplier invoice | Built as a warning; the client has not confirmed it |
 
 Limitations: no printed Bora challan; lists are printed only; a shared PC keeps another user's queued entries until
 that user signs in.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Bora Entry: save a lot. 2. Cancel the entry with a reason. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Bora Entry Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
-
-![P2](screenshots/bora_entry_cancelled_effects.png)
+![Effects tab before the fix of P2](screenshots/bora_entry_cancelled_effects.png)
 
 #### 15. Change-Impact Analysis
 A line key change affects view `yarn_lot` (local migrations), the server function, edit/reload of old entries, stock
@@ -580,7 +617,7 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -596,10 +633,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -610,7 +647,7 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -625,7 +662,7 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -641,10 +678,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Supplier or job-work client who sent the yarn |
 | Input type | ref |
-| Source | Needs Verification (list: suppliers) |
+| Source | Chosen by the user (list: suppliers) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -656,10 +693,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client (job work) |
 | Formula | — |
 | Used in | — |
@@ -671,10 +708,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Job Work Order this entry belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: job_orders) |
+| Source | Chosen by the user (list: job_orders) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -686,10 +723,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Supplier's own bill or challan number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -701,10 +738,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -716,10 +753,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Name of the vehicle driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -731,10 +768,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Driver's phone number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -746,10 +783,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Days allowed to pay this bill |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | party_credit_days |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -761,10 +798,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Money paid at the time of entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -776,10 +813,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Cash or bank account that paid |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -791,10 +828,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Claim the short weight from the supplier |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -806,10 +843,10 @@ export content with hidden cost fields.
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -940,11 +977,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Material of the yarn |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -955,11 +992,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Yarn thickness; higher = finer |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -970,11 +1007,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Whether the yarn is for tana or bana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -985,11 +1022,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | One batch of yarn from one bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | next_lot_no |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1000,11 +1037,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Yarn bag, usually 100 Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1015,11 +1052,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Weight of one bag in Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | setting_weight_per_bag |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1045,11 +1082,11 @@ export content with hidden cost fields.
 |  |  |
 |---|---|
 | Purpose | Weight found on our scale |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1109,7 +1146,7 @@ export content with hidden cost fields.
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Bill Pounds ÷ 10 × Rate per 10 Pounds |
 | Used in | — |
@@ -1124,7 +1161,7 @@ export content with hidden cost fields.
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Amount ÷ Bags |
 | Used in | — |
@@ -1142,6 +1179,17 @@ yarn to client on the Job Work Order.
 Yarn is found defective, of the wrong count or surplus after it was received. It goes back on a vehicle. The store
 must lose the weight and the supplier's account must be reduced by its value, in one entry, with a challan to travel
 with the goods.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Own yarn goes back to the supplier because it is faulty, wrong or too much.
+- **Before you start:** The Bora Entry is saved and the lot still has enough yarn in the store.
+- **Example (DEMO DATA):** 1 bag of lot T-031 (100 Pounds) goes back to Demo Yarn Supplier. Stock falls by 100 Pounds and Payable falls by its value.
+
+Common mistakes:
+
+- Using this screen for yarn of a client. Use **Return yarn to client** on the Job Work Order.
+- Choosing the wrong lot when one Bora Entry has several lots.
 
 #### 2. UI Overview
 List with filters on the left; form on the right with Save, New, Cancel entry and, on a saved entry, a challan print.
@@ -1175,6 +1223,26 @@ List with filters on the left; form on the right with Save, New, Cancel entry an
 Choose **Supplier** first. **Against Bora Entry** then lists that supplier's entries, and **Lot** lists the lots of
 the chosen entry. Changing a field above clears the choices below it. **Bags Returned** is a convenience: if you
 leave Pounds Returned blank, Pounds = bags × the lot's Pounds/Bag. Type Pounds directly for part bags.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Return | Filled by the app, can be changed | Date | Date of the entry |
+| **Supplier** | Return | No | Choose from the list | Supplier the yarn goes back to |
+| **Against Bora Entry** | Return | Yes | Choose from the list | Bora Entry the yarn came in on |
+| **Lot** | Return | Yes | Choose from the list | Lot that is being returned |
+| **Bags Returned** | Return | No | Number | Number of bags returned |
+| **Pounds Returned** | Return | Filled by the app, can be changed | Number | Weight returned in pounds. Formula: Bags × Pounds per bag of the lot |
+| **Reason** | Return | Yes | Text | Why the yarn goes back |
+| **Vehicle No** | Transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Transport | No | Text | Name of the vehicle driver |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid: one lot per entry. Several lots need several entries. [S]
@@ -1347,7 +1415,7 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1363,10 +1431,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1377,7 +1445,7 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1392,7 +1460,7 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1408,10 +1476,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Supplier the yarn goes back to |
 | Input type | ref |
-| Source | Needs Verification (list: suppliers) |
+| Source | Chosen by the user (list: suppliers) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1423,10 +1491,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Bora Entry the yarn came in on |
 | Input type | ref |
-| Source | Needs Verification (list: return_entries) |
+| Source | Chosen by the user (list: return_entries) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1438,10 +1506,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Lot that is being returned |
 | Input type | ref |
-| Source | Needs Verification (list: return_lots) |
+| Source | Chosen by the user (list: return_lots) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1453,10 +1521,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Number of bags returned |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1471,7 +1539,7 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 | Source | Calculated |
 | Required | Yes |
 | Default | bags_weight |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Bags × Pounds per bag of the lot |
 | Used in | — |
@@ -1513,10 +1581,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Why the yarn goes back |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1528,10 +1596,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1543,10 +1611,10 @@ renaming those breaks returns for old entries. Keep `private.doc_yarn_return` in
 |---|---|
 | Purpose | Name of the vehicle driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1563,6 +1631,17 @@ Sends tana (warp) yarn to an outside sizing unit and records the order: how many
 Warp yarn cannot go on a loom as it is. A sizing unit coats it and winds it on beams. This entry is the factory's
 order to that unit and its proof of how much yarn left the store. The yarn is still ours while it is away, so it is
 held in a place called **At sizing** and checked off when beams come back.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Warp yarn leaves for the sizing unit.
+- **Before you start:** A Tana lot with stock, the quality and the sizing party exist.
+- **Example (DEMO DATA):** 500 Pounds of lot T-031 go to Demo Sizing for 2 beams of 1,000 m each.
+
+Common mistakes:
+
+- Sending yarn of two counts in one entry. It is refused.
+- Ignoring the warning that the yarn is short of what is needed. The beams will then be shorter than ordered.
 
 #### 2. UI Overview
 List on the left; form with yarn-lot grid on the right. A saved entry adds **Print challan** (Sizing Challan).
@@ -1606,6 +1685,36 @@ Calculated: Count, Yarn Type, Owner, Total Bags and other summary rows.
 - **Sizing Rate** and **Rate Basis** decide the bill that Sizing Output will expect. A blank rate takes the party's
   default rate.
 - **Weight** in a lot line may be left blank to send whole bags.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Order | Filled by the app, can be changed | Date | Date of the entry |
+| **Sizing Party** | Order | Yes | Choose from the list | Sizing factory that receives the yarn |
+| **Quality** | Order | Yes | Choose from the list | Cloth quality (recipe) |
+| **Total Ends** | Beams and rate | Filled by the app, can be changed | Number | Tana threads; per inch |
+| **Beam Length (m)** | Beams and rate | Yes | Number | Tana length wanted on each beam, in meters |
+| **No. of Beams** | Beams and rate | Yes | Number | Number of beams to be made |
+| **Sizing Rate** | Beams and rate | Filled by the app, can be changed | Number | Sizing charge per beam or per Pound |
+| **Rate Basis** | Beams and rate | Filled by the app, can be changed | Choose from the list: Per beam, Per Pound | Whether the rate is per beam or per Pound |
+| **Job Work Order** | Order | No | Choose from the list | Job Work Order this entry belongs to |
+| **Vehicle No** | Transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Transport | No | Text | Name of the vehicle driver |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Yarn Lot** | Choose from the list | One batch of yarn from one bill |
+| **Bags Sent** | Number | Yarn bag, usually 100 Pounds |
+| **Weight (Pounds, part bags)** | Number | Yarn sent, in Pounds |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Each line is one tana lot, stored in `document.data.lines[]`. All lines must share count, yarn type and owner. Later
@@ -1667,7 +1776,7 @@ expected cloth 1000 m, expected bill 40,000.
 | Stock enough | `weight: more than the lot balance (<n> lbs)` |
 | Whole beams | `beams: a whole number` |
 | Order belongs to the yarn's client | `order_id: is not this client's order` |
-| Warning: not enough yarn | `the yarn sent is <n> lbs short of what is needed` |
+| Warning: not enough yarn | `the yarn sent is <n> Pounds short of what is needed` |
 
 #### 8. Data Flow
 Screen form → `DocumentService.save` (permission, switch, locks) → the type's `build` (validation and calculation) → one SQLite transaction: `document` + postings + `outbox` + audit → sync worker → RPC `sf_save_document` → `private.doc_<type>` checks everything again on the server.
@@ -1787,7 +1896,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1803,10 +1912,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1817,7 +1926,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1832,7 +1941,7 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -1848,10 +1957,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Sizing factory that receives the yarn |
 | Input type | ref |
-| Source | Needs Verification (list: sizers) |
+| Source | Chosen by the user (list: sizers) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1863,10 +1972,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Cloth quality (recipe) |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1878,10 +1987,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Tana threads; per inch |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | quality_ends |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1893,10 +2002,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Tana length wanted on each beam, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1908,10 +2017,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Number of beams to be made |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1923,10 +2032,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Sizing charge per beam or per Pound |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | party_default_rate |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1938,10 +2047,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Whether the rate is per beam or per Pound |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | per_beam |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per beam, Per Pound |
 | Formula | — |
 | Used in | — |
@@ -1953,10 +2062,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Job Work Order this entry belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: job_orders) |
+| Source | Chosen by the user (list: job_orders) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1968,10 +2077,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -1983,10 +2092,10 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |---|---|
 | Purpose | Name of the vehicle driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2042,11 +2151,11 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | Yarn bag, usually 100 Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2057,11 +2166,11 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | Yarn sent, in Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | bags_weight |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2147,11 +2256,11 @@ affects wastage, sizing bill, claims and Stock at sizing.
 |  |  |
 |---|---|
 | Purpose | One batch of yarn from one bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2168,6 +2277,17 @@ Receives sized beams (and left-over yarn) back from the sizing unit, works out w
 The sizing unit sends beams back, often in more than one lorry, with some yarn left over and a bill. The factory
 needs to know which beams arrived, how much yarn disappeared (wastage), and what it owes. This entry settles the
 order raised in Sizing Input.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Sized beams or left-over yarn come back from the sizing unit. Use the tab **Client beams** when a client sends beams that are already sized.
+- **Before you start:** An open Sizing Input. For client beams, the client and the quality.
+- **Example (DEMO DATA):** 2 beams come back with 38 Pounds of yarn and a bill. After Close, the missing weight is shown as wastage.
+
+Common mistakes:
+
+- Ticking **Close Sizing Input?** while another lorry is still to come.
+- Typing the weight of the beam with its pipe. Pick-up % then looks too high.
 
 #### 2. UI Overview
 List and form with a beam grid; old open orders are shown as alerts under the form.
@@ -2206,6 +2326,62 @@ Calculated: Wastage (Pounds), Wastage %, Expected Bill and other summary rows.
   refused.
 - **Claim unreturned yarn** only works on a closing receipt that has wastage.
 - Beam **weight** and **length** drive the yarn-in-beam figure, so read them from the beam ticket.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+**Tab From sizing**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Sizing Input** | Receipt | Yes | Choose from the list | Sizing Input these beams came from |
+| **Returned Yarn (Pounds)** | Receipt | No | Number | Yarn the sizing factory sent back, in Pounds |
+| **Close Sizing Input?** | Receipt | Filled by the app, can be changed | Tick box | Tick when nothing more will come back |
+| **Claim unreturned yarn** | Shortage and transport | No | Tick box | Claim the missing yarn from the sizing factory |
+| **Claim Amount** | Shortage and transport | Filled by the app, can be changed | Number | Amount claimed for missing yarn |
+| **Sizing Bill** | Bill | Filled by the app, can be changed | Number | Sizing factory's bill amount |
+| **Due Date** | Bill | Filled by the app, can be changed | Date, may be empty | Last date to pay. Formula: Bill date plus credit days |
+| **Vehicle No** | Shortage and transport | No | Text | Number of the vehicle that carried the goods |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+**Tab Client beams**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Job Work Client** | Receipt | Yes | Choose from the list | Client who sent the beams |
+| **Quality** | Receipt | Yes | Choose from the list | Cloth quality (recipe) |
+| **Job Work Order** | Receipt | No | Choose from the list | Job Work Order this entry belongs to |
+| **Vehicle No** | Receipt | No | Text | Number of the vehicle that carried the goods |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+The screen has two tabs: **From sizing** for your own orders and **Client beams** for beams that a job work client sent ready.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Each line is a physical beam, stored in `document.data.beams_in[]`; view `beam` is built from it. A duplicate number is
@@ -2331,22 +2507,10 @@ Receive all beams: order Closed. Receive one of two: stays open, no wastage. Cha
 number: refused. Cancel a receipt whose beam is loaded: refused.
 
 #### 14. Known Issues
-Defect P2 below was found later. Not verified: claim at runtime, alert list, server upload.
+Defect P2 is fixed, see below. Not verified: claim at runtime, alert list, server upload.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Sizing Output: receive beams and save. 2. Cancel the entry before a beam is used. 3. Effects tab. |
-| Affected views | Cancelled Sizing Output Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 Beam keys feed view `beam`, Beam Loading, Production, Doffing, Beam Finished (beam-end weight uses `yarn_lbs`). A
@@ -2404,7 +2568,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2420,10 +2584,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2434,7 +2598,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2449,7 +2613,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2465,10 +2629,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Sizing Input these beams came from |
 | Input type | ref |
-| Source | Needs Verification (list: open_sizing) |
+| Source | Chosen by the user (list: open_sizing) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2480,10 +2644,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Yarn the sizing factory sent back, in Pounds |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2495,10 +2659,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Tick when nothing more will come back |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2510,10 +2674,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Claim the missing yarn from the sizing factory |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2525,10 +2689,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Amount claimed for missing yarn |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2555,10 +2719,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Sizing factory's bill amount |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2573,7 +2737,7 @@ closing receipt locks earlier receipts of the same order.
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Bill date plus credit days |
 | Used in | — |
@@ -2585,10 +2749,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2674,11 +2838,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Roller holding sized tana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2689,11 +2853,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Tana threads; per inch |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | ordered_ends |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2704,11 +2868,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Tana length on the beam, in meters |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2719,11 +2883,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Weight of sized yarn on the beam, in Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2795,7 +2959,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2811,10 +2975,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2825,7 +2989,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2840,7 +3004,7 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -2856,10 +3020,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Client who sent the beams |
 | Input type | ref |
-| Source | Needs Verification (list: clients) |
+| Source | Chosen by the user (list: clients) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2871,10 +3035,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Cloth quality (recipe) |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2886,10 +3050,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Job Work Order this entry belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: job_orders) |
+| Source | Chosen by the user (list: job_orders) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2901,10 +3065,10 @@ closing receipt locks earlier receipts of the same order.
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2930,11 +3094,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Roller holding sized tana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2945,11 +3109,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Tana threads; per inch |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | ordered_ends |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2960,11 +3124,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Tana length on the beam, in meters |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -2975,11 +3139,11 @@ closing receipt locks earlier receipts of the same order.
 |  |  |
 |---|---|
 | Purpose | Weight of sized yarn on the beam, in Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3026,6 +3190,16 @@ Records ready beams that did not come from our own Sizing Input: beams bought re
 Not every beam comes from our own sizing order. A factory may buy a ready beam, or a client may send their own warp
 to be woven. Both must appear in Beam Stock so that they can be loaded, and only bought beams create a debt.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A ready beam arrives that was not made from your own Sizing Input.
+- **Before you start:** The party and the quality exist. For a client, the Job Work Order.
+- **Example (DEMO DATA):** Demo Beam Supplier sells one beam of 900 m. It appears in Beam Stock as ready, and the price is a bill.
+
+Common mistakes:
+
+- Entering beams of your own sizing order here. Use Sizing Output, otherwise the yarn stays At sizing.
+
 #### 2. UI Overview
 ![With data](screenshots/direct_beam_receipt_data.png)
 ![Detail View](screenshots/direct_beam_receipt_detail.png)
@@ -3051,6 +3225,38 @@ Header (party, owner, order, quality, money, transport), beam grid with its own 
 - **From Party** decides the default **Owner**: a Job Work Client with job work on gives Client, otherwise Own.
 - **Quality** gives the default ends and count of the beams.
 - **Rate per beam** or **Amount**: give one for a bought beam. Leave both empty for client beams.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **From Party** | Receipt | Yes | Choose from the list | Client who sent the beams, or who sold them |
+| **Owner** | Receipt | Filled by the app, can be changed | Choose from the list: Own (bought), Client (job work) | Whose goods these are: our own or a job-work client's |
+| **Job Work Order** | Receipt | No | Choose from the list | Job Work Order this entry belongs to |
+| **Quality** | Receipt | Yes | Choose from the list | Cloth quality (recipe) |
+| **Rate per beam** | Price and transport | No | Number | Price of one bought beam |
+| **Amount** | Price and transport | Filled by the app, can be changed | Number | Supplier bill for bought beams. Formula: Rate per beam × number of beams |
+| **Vehicle No** | Price and transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Price and transport | No | Text | Name of the vehicle driver |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Count** | Number | Yarn thickness; higher = finer |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 One line per beam in `document.data.beams_in[]`. At least one is required.
@@ -3161,22 +3367,10 @@ Gets Parties, Quality, Job Work Orders. Gives beams to Beam Loading; bill to Pay
 Bought beam with rate: bill. Client beam: no bill. Duplicate number: refused. Cancel unloaded beam: removed from stock.
 
 #### 14. Known Issues
-Defect P2 below was found later. Not verified: client-owned receipt at runtime.
+Defect P2 is fixed, see below. Not verified: client-owned receipt at runtime.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Direct Beam Receipt: save a beam. 2. Cancel the entry before the beam is used. 3. Effects tab. |
-| Affected views | Cancelled Direct Beam Receipt Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 Same beam structure as Sizing Output, so a beam key change affects both and everything that reads view `beam`.
@@ -3233,7 +3427,7 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3249,10 +3443,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3263,7 +3457,7 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3278,7 +3472,7 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3294,10 +3488,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Client who sent the beams, or who sold them |
 | Input type | ref |
-| Source | Needs Verification (list: beam_senders) |
+| Source | Chosen by the user (list: beam_senders) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3309,10 +3503,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | from_party |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own (bought), Client (job work) |
 | Formula | — |
 | Used in | — |
@@ -3324,10 +3518,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Job Work Order this entry belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: job_orders) |
+| Source | Chosen by the user (list: job_orders) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3339,10 +3533,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Cloth quality (recipe) |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3354,10 +3548,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Price of one bought beam |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3372,7 +3566,7 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Rate per beam × number of beams |
 | Used in | — |
@@ -3399,10 +3593,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3414,10 +3608,10 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |---|---|
 | Purpose | Name of the vehicle driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3428,11 +3622,11 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Roller holding sized tana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3443,11 +3637,11 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Tana threads; per inch |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | ordered_ends |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3458,11 +3652,11 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Tana length on the beam, in meters |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3473,11 +3667,11 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Weight of sized yarn on the beam, in Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3518,11 +3712,11 @@ Same beam structure as Sizing Output, so a beam key change affects both and ever
 |  |  |
 |---|---|
 | Purpose | Yarn thickness; higher = finer |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | quality_count |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3540,6 +3734,17 @@ Production is off, issues weft yarn (**Bana Issue to Loom**).
 A sized beam is useless until it is knotted onto a loom. From that moment the loom "holds" that warp: production,
 doffing and wages all hang on the load record. This screen covers the life of a beam on a loom: **load**, **move**,
 **feed with weft**, and **finish**.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A beam goes on a loom, moves to another loom or is finished.
+- **Before you start:** The beam is ready in Beam Stock and the loom is free.
+- **Example (DEMO DATA):** Beam BM-0101 goes on Loom 5. The board then shows the beam on that loom.
+
+Common mistakes:
+
+- Pressing Beam Finished before the last than is doffed. The thans of a finished beam are locked.
+- Forgetting to finish an empty beam. The loom then stays occupied.
 
 #### 2. UI Overview
 List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Bana Issue to Loom shows only when the
@@ -3577,6 +3782,22 @@ List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Ba
 - **Weavers** come from the loom master. Change them here if this beam is woven by others: they decide who earns.
 - **Yarn left on the beam**: *Waste* sends the end to waste stock; *Reusable beam-end yarn* makes a new Tana lot.
 - **The last than runs onto the next beam**: tick when cloth is still on the loom and will be cut with the next beam.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loading | Filled by the app, can be changed | Date | Date of the entry |
+| **Loom** | Loading | Yes | Choose from the list | Loom number |
+| **Beam** | Loading | Yes | Choose from the list | Roller holding sized tana |
+| **Fitter (Knotter)** | Loading | No | Choose from the list | Fitter who knotted the beam on the loom |
+| **Weavers by shift** | Weavers | Filled by the app, can be changed | One worker list for each shift | Weaver of each shift for this beam |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -3704,12 +3925,11 @@ Load ready beam; load second beam on single loom (refused); finish with undoffed
 (new Tana lot); transfer then cancel while first loom is taken (refused).
 
 #### 14. Known Issues
-No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82). The server
-copy of the weaving checks is in a migration that is not committed (`20270193000000`).
+No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82).
 
 #### 15. Change-Impact Analysis
 The load record drives Production, Doffing, Loom Status Board, contract earnings, waste stock and yarn reuse. Finishing
-locks the thans of the beam. The weaving checks are also in an uncommitted server migration (`20270193000000`).
+locks the thans of the beam. The weaving checks are also in the server migration `20270193000000`.
 
 #### 16. Verification Status
 **Needs Verification [NV]. Not yet checked:** Reuse option and Bana Issue on screen with Daily Production off; fitter earning; server upload.
@@ -3742,7 +3962,7 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Beam Transfer | Needs Verification | Needs Verification |
+| Beam Transfer | Opens the form that moves a beam to another loom. | Only on Save there |
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
 | New | Clears the form for a new entry. Unsaved typing is lost. | No |
@@ -3757,7 +3977,7 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3773,10 +3993,10 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3787,7 +4007,7 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3802,7 +4022,7 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -3818,10 +4038,10 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |---|---|
 | Purpose | Loom number |
 | Input type | ref |
-| Source | Needs Verification (list: free_looms) |
+| Source | Chosen by the user (list: free_looms) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3833,10 +4053,10 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |---|---|
 | Purpose | Roller holding sized tana |
 | Input type | ref |
-| Source | Needs Verification (list: ready_beams) |
+| Source | Chosen by the user (list: ready_beams) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3848,10 +4068,10 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |---|---|
 | Purpose | Fitter who knotted the beam on the loom |
 | Input type | ref |
-| Source | Needs Verification (list: employees) |
+| Source | Chosen by the user (list: employees) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3863,10 +4083,10 @@ locks the thans of the beam. The weaving checks are also in an uncommitted serve
 |---|---|
 | Purpose | Weaver of each shift for this beam |
 | Input type | weavers |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -3897,6 +4117,17 @@ Records, per loom and shift, meters woven, weft yarn used and stoppages.
 ##### Real-world purpose
 At the end of every shift someone writes down what each loom wove, how much weft it used and how long it stood. That
 record drives loom efficiency, warp and weft consumption, wastage and weaver earnings.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** At the end of each shift.
+- **Before you start:** A beam is loaded on the loom. The bana (weft) lot has stock.
+- **Example (DEMO DATA):** Loom 5, day shift: 30 m, 6 Pounds of bana, 60 minutes stopped because of power.
+
+Common mistakes:
+
+- Typing more meters than the loom can make in the shift. The entry is refused.
+- Overlooking rows that stay in the grid after **Save shift**. They were not saved, and each shows its reason.
 
 #### 2. UI Overview
 Two tabs. **Shift grid**: Date, Shift, one row per loaded beam not yet entered, **Save shift**. **Entries**: list and
@@ -3934,6 +4165,28 @@ permission see only Entries.
 - **Meters** is cloth woven in this shift only, not a running total.
 - **Bana Issued (Pounds)** is weft taken from the store to the loom now, with its **Bana Lot**.
 - **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loom and shift | Filled by the app, can be changed | Date | Date of the entry |
+| **Shift** | Loom and shift | Yes | Choose from the list: Morning (12 h), Night (12 h) | Shift of this entry |
+| **Loom** | Loom and shift | Yes | Choose from the list | Loom number |
+| **Beam (two-beam loom)** | Loom and shift | No | Choose from the list | Roller holding sized tana |
+| **Weaver** | Loom and shift | Filled by the app, can be changed | Choose from the list | Weaver who ran the loom in this shift |
+| **Pick Counter** | Output | Only or Meters | Number | Reading of the loom's pick counter |
+| **Meters** | Output | Filled by the app, can be changed | Number | Cloth woven in this shift, in meters |
+| **Bana Lot** | Bana and stoppage | Only with Bana | Choose from the list | Bana yarn lot given to the loom |
+| **Bana Issued (Pounds)** | Bana and stoppage | No | Number | Bana yarn given to the loom, in Pounds |
+| **Stop Minutes** | Bana and stoppage | No | Number | Minutes the loom was stopped |
+| **Stop Reason** | Bana and stoppage | No | Choose from the list: Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other | Why the loom stopped |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 The grid has no Add line: rows come from loaded looms. [S]
@@ -4067,7 +4320,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Save shift | Needs Verification | Needs Verification |
+| Save shift | Saves each filled row of the shift as its own entry. A refused row stays with its reason. | Creates |
 
 #### Tab: Entries
 
@@ -4111,7 +4364,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4127,10 +4380,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4141,7 +4394,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4156,7 +4409,7 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4172,10 +4425,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Shift of this entry |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Morning (12 h), Night (12 h) |
 | Formula | — |
 | Used in | — |
@@ -4187,10 +4440,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Loom number |
 | Input type | ref |
-| Source | Needs Verification (list: running_looms) |
+| Source | Chosen by the user (list: running_looms) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4202,10 +4455,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Roller holding sized tana |
 | Input type | ref |
-| Source | Needs Verification (list: loom_beams) |
+| Source | Chosen by the user (list: loom_beams) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4217,10 +4470,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Weaver who ran the loom in this shift |
 | Input type | ref |
-| Source | Needs Verification (list: weavers) |
+| Source | Filled by StockFlow at first. The user can change it (list: weavers) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4232,10 +4485,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Reading of the loom's pick counter |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4247,10 +4500,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Cloth woven in this shift, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4262,10 +4515,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Bana yarn lot given to the loom |
 | Input type | ref |
-| Source | Needs Verification (list: bana_lots) |
+| Source | Chosen by the user (list: bana_lots) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4277,10 +4530,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Bana yarn given to the loom, in Pounds |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4292,10 +4545,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Minutes the loom was stopped |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4307,10 +4560,10 @@ Changing tana or bana calculation affects On loom stock, Beam Finished waste, Do
 |---|---|
 | Purpose | Why the loom stopped |
 | Input type | ref |
-| Source | Needs Verification (list: list:stop_reason) |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other |
 | Formula | — |
 | Used in | — |
@@ -4448,6 +4701,17 @@ Doffing is the moment cloth becomes a countable thing. Before it, the factory ha
 numbered roll with a grade, an owner and the workers who made it. Sales, processing and wages all start from this
 record.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A roll of cloth is cut off the loom.
+- **Before you start:** The beam is loaded. With contract pay on, the rate card has a rate for the job.
+- **Example (DEMO DATA):** 40 m, grade A, come off Loom 5 as TH-0001. The weaver earns the meters at the rate of the rate card.
+
+Common mistakes:
+
+- Doffing more meters than Daily Production has. StockFlow warns before it saves.
+- Choosing grade A for faulty cloth. The grade decides the stock group.
+
 #### 2. UI Overview
 List and form; a saved than adds **Print label**.
 
@@ -4479,6 +4743,38 @@ List of thans; form with loom, meters, grade, weight and split; share grid (Manu
 - **Previous beam / Meters from previous beam**: only when the roll started on the beam that ran out.
 - **Split Method**: *By shift meters* (each weaver's share of logged meters since the last doff), *Equal*, or
   *Manual %*. A weaver given 0% needs a reason.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Than | Filled by the app, can be changed | Date | Date of the entry |
+| **Loom** | Than | Yes | Choose from the list | Loom number |
+| **Beam (two-beam loom)** | Than | No | Choose from the list | Roller holding sized tana |
+| **Previous beam (than crosses a beam change)** | Than that crosses a beam change (closed at first) | No | Choose from the list | Earlier beam, if this than began on it |
+| **Meters from previous beam** | Than that crosses a beam change (closed at first) | No | Number | Meters of this than woven from the earlier beam |
+| **Meters** | Than | Yes | Number | Measured length of the than, in meters |
+| **Grade** | Than | Filled by the app, can be changed | Choose from the list: A, B, Rag, Fent | Quality grade of the cloth |
+| **Fault Notes** | Than | No | Text | Faults seen in the cloth |
+| **Weight (kg)** | Than | No | Number | Weight of the than in kg |
+| **Split Method** | Weaver shares | Filled by the app, can be changed | Choose from the list: By shift meters, Equal, Manual % | How the than is shared between weavers. Formula: By shift meters since the last doff, equal, or typed % |
+| **Reason for a 0 share** | Weaver shares | Only for a 0 share | Text | Why a worker's share is 0 |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Worker** | Choose from the list | Worker who shares in this than |
+| **Share %** | Number | Share of the than, in percent |
+
+The group **Than that crosses a beam change** is closed at first. Open it only when a than began on the old beam and ended on the
+new one.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 The share grid appears only for Manual %. Each line is a worker and a percentage, stored with the than.
@@ -4585,8 +4881,7 @@ Payroll.
 Doff 25 m: stock +25. Above production: popup. Manual % split totalling 100. Than across two beams.
 
 #### 14. Known Issues
-Three tests in `test_doffing_v3.py` failed on 27-12-2026 because of the new weaving warnings in uncommitted work; not
-fixed by this documentation task. Than cost stays empty until the Cost Sheet (PD-04).
+No defect was found; the tests in `test_doffing_v3.py` pass (29-12-2026). Than cost stays empty until the Cost Sheet (PD-04).
 
 #### 15. Change-Impact Analysis
 Than keys feed cloth stock, sales, processing, gatepass, label and contract pay. Changing the split changes wages.
@@ -4641,7 +4936,7 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4657,10 +4952,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4671,7 +4966,7 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4686,7 +4981,7 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -4702,10 +4997,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Loom number |
 | Input type | ref |
-| Source | Needs Verification (list: running_looms) |
+| Source | Chosen by the user (list: running_looms) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4717,10 +5012,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Roller holding sized tana |
 | Input type | ref |
-| Source | Needs Verification (list: loom_beams) |
+| Source | Chosen by the user (list: loom_beams) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4732,10 +5027,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Earlier beam, if this than began on it |
 | Input type | ref |
-| Source | Needs Verification (list: previous_beams) |
+| Source | Chosen by the user (list: previous_beams) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4747,10 +5042,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Meters of this than woven from the earlier beam |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4762,10 +5057,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Measured length of the than, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4777,10 +5072,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Quality grade of the cloth |
 | Input type | ref |
-| Source | Needs Verification (list: list:grade) |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | grade_a |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | A, B, Rag, Fent |
 | Formula | — |
 | Used in | — |
@@ -4792,10 +5087,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Faults seen in the cloth |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4807,10 +5102,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Weight of the than in kg |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4855,7 +5150,7 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | By shift meters, Equal, Manual % |
 | Formula | By shift meters since the last doff, equal, or typed % |
 | Used in | — |
@@ -4897,10 +5192,10 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |---|---|
 | Purpose | Why a worker's share is 0 |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4911,11 +5206,11 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |  |  |
 |---|---|
 | Purpose | Worker who shares in this than |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4926,11 +5221,11 @@ Than keys feed cloth stock, sales, processing, gatepass, label and contract pay.
 |  |  |
 |---|---|
 | Purpose | Share of the than, in percent |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -4946,6 +5241,16 @@ Shows every loom at a glance and records when a loom stops, goes to repair or ru
 ##### Real-world purpose
 A supervisor needs to see at once which looms are running, which stand idle and why. Recording each stop with a time
 and reason makes downtime measurable.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A loom stops, goes to repair or runs again.
+- **Before you start:** The loom exists in **Masters > Looms**.
+- **Example (DEMO DATA):** Loom 7 stops at 10:00 because there is no yarn. At 13:00 you press Running. The downtime is 3 hours.
+
+Common mistakes:
+
+- Not pressing Running later. The stop then keeps counting.
 
 #### 2. UI Overview
 A board of loom tiles with buttons **Stopped**, **Repair**, **Running**, **Beam Transfer**, **Bana Issue to Loom**, and
@@ -4970,6 +5275,23 @@ the board.
 ##### Fields that need care
 **Time** is the time the change really happened, typed as HH:MM. Downtime is measured from it. **Stop Reason** is
 needed for Stopped and Repair and is ignored for Running.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loom status | Filled by the app, can be changed | Date | Date of the entry |
+| **Time** | Loom status | Yes | Text | Time the status changed |
+| **Loom** | Loom status | Yes | Choose from the list | Loom number |
+| **Status** | Loom status | Yes | Choose from the list: Stopped, Repair, Running | What the loom is doing now |
+| **Reason (not for Running)** | Loom status | Only if not Running | Choose from the list: Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other | Why the loom stopped |
+| **Notes** | Loom status | No | Text | Any remark you want to keep |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -5078,10 +5400,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Beam Transfer | Needs Verification | Needs Verification |
-| Repair | Needs Verification | Needs Verification |
-| Running | Needs Verification | Needs Verification |
-| Stopped | Needs Verification | Needs Verification |
+| Beam Transfer | Opens the form that moves a beam to another loom. | Only on Save there |
+| Repair | Prepares a status entry "Repair" for the chosen loom. | Only on Save |
+| Running | Prepares a status entry "Running" for the chosen loom. | Only on Save |
+| Stopped | Prepares a status entry "Stopped" for the chosen loom. | Only on Save |
 
 #### Tab: Loom Status
 
@@ -5120,7 +5442,7 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5136,10 +5458,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5150,7 +5472,7 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5165,7 +5487,7 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5181,10 +5503,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | Loom number |
 | Input type | ref |
-| Source | Needs Verification (list: looms) |
+| Source | Chosen by the user (list: looms) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5196,10 +5518,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | What the loom is doing now |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Stopped, Repair, Running |
 | Formula | — |
 | Used in | — |
@@ -5211,10 +5533,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | Time the status changed |
 | Input type | time |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5226,10 +5548,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | Why the loom stopped |
 | Input type | ref |
-| Source | Needs Verification (list: list:stop_reason) |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other |
 | Formula | — |
 | Used in | — |
@@ -5241,10 +5563,10 @@ State names are used by beam rules, weaving checks and the server; adding a stat
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5261,6 +5583,17 @@ together.
 ##### Real-world purpose
 Much weaving is done for others: the client sends yarn, the factory weaves for a fee. The order is the agreement and
 the folder that keeps the client's material separate from ours until it is delivered or returned.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A client sends yarn and pays you to weave it.
+- **Before you start:** The client and the quality exist.
+- **Example (DEMO DATA):** Demo Client B orders 2,000 m of Q-01 at Rs 30 per meter.
+
+Common mistakes:
+
+- Receiving the yarn without choosing the order. The order then does not show it.
+- Closing the order before the spare yarn is returned.
 
 #### 2. UI Overview
 List and form; a saved order adds **Return yarn to client**.
@@ -5294,6 +5627,27 @@ Order list with status; order form; on a saved order, **Return yarn to client**.
 - **Allowed Wastage %** is what the client accepts as lost.
 - **Processing by us allowed?** must be ticked before the client's cloth can be sent for printing or packing.
 - **Closed** can be ticked only when nothing of the client's is left.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Order | Filled by the app, can be changed | Date | Date of the entry |
+| **Client** | Order | Yes | Choose from the list | Client who wants the cloth woven |
+| **Quality** | Order | Yes | Choose from the list | Cloth quality (recipe) |
+| **Meters Ordered** | Order | Yes | Number | Cloth ordered, in meters |
+| **Conversion Rate** | Terms | Yes | Number | Weaving fee agreed with the client |
+| **Basis** | Terms | Filled by the app, can be changed | Choose from the list: Per pick per meter, Per pick per yard, Per meter | Whether the fee is per pick or per meter |
+| **Allowed Wastage %** | Terms | Filled by the app, can be changed | Number | Yarn wastage the client allows |
+| **Processing by us allowed?** | Terms | No | Tick box | Whether we may print or pack this client's cloth |
+| **Closed** | Terms | No | Tick box | Tick when the order is finished |
+| **Notes** | Terms | No | Text | Any remark you want to keep |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -5396,7 +5750,7 @@ Gets Parties, Quality. Used by Bora Entry, Sizing, Direct Beam Receipt, delivery
 Create, receive yarn, try to close (refused), return yarn, close, try another Bora Entry on it (refused).
 
 #### 14. Known Issues
-No defect was found. Delivery billing per basis is documented with the Sales module, not yet written.
+No defect was found. Delivery billing per basis is documented in **Sales > Job Work Delivery**.
 
 #### 15. Change-Impact Analysis
 The rate basis drives job-work delivery billing. `processing_allowed` blocks processing. Reconciliation queries read
@@ -5451,7 +5805,7 @@ every entry that names the order.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5467,10 +5821,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5481,7 +5835,7 @@ every entry that names the order.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5496,7 +5850,7 @@ every entry that names the order.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5512,10 +5866,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Client who wants the cloth woven |
 | Input type | ref |
-| Source | Needs Verification (list: clients) |
+| Source | Chosen by the user (list: clients) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5527,10 +5881,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Cloth quality (recipe) |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5542,10 +5896,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Cloth ordered, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5557,10 +5911,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Weaving fee agreed with the client |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5572,10 +5926,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Whether the fee is per pick or per meter |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | setting_pick_rate_unit |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per pick per meter, Per pick per yard, Per meter |
 | Formula | — |
 | Used in | — |
@@ -5587,10 +5941,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Yarn wastage the client allows |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | setting_wastage_pct |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5602,10 +5956,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Whether we may print or pack this client's cloth |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5617,10 +5971,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Tick when the order is finished |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5632,10 +5986,10 @@ every entry that names the order.
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5686,39 +6040,15 @@ Open defects. No application code was changed.
 
 ##### unpack
 
-**Defect P1: internal ID shown instead of a processed lot number**
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Packed Lot* shows an ID such as `b249d548-ce64-49ff-9cee-a65906ff8f24`; the Lines tab column *Sources* shows `packed_lot_id: <ID>`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The packed lot number, for example PK-0001, in both places. |
-| Steps to reproduce | 1. Unpack / Re-process: open a packed lot and save. 2. Click the entry in the list. 3. Read Summary and Lines. |
-| Affected views | Unpack Detail View: Summary and Lines. |
-| User impact | The user cannot read which lot was opened from those places. The Summary also has a *Lot no* row with the number. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
-
-![P1](screenshots/unpack_detail.png)
+![Detail View before the fix of P1](screenshots/unpack_detail.png)
 
 ##### inhouse_packing
 
-**Defect P1: internal ID shown instead of a processed lot number**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | Lines tab column *Sources* shows `printed_lot_id: <ID> · meters: 200`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The printed lot number, for example PL-0001, with a readable label. |
-| Steps to reproduce | 1. In-house Packing: pack a printed lot and save. 2. Click the entry. 3. Open the Lines tab. |
-| Affected views | In-house Packing Detail View: Lines. |
-| User impact | The source lot of a packed lot cannot be read from that column. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
 **Also observed outside the documented modules [R]:** Sales Invoice, Lines, *Item* shows `grey|<ID>`; Dispatch Gatepass, Lines, *Item Waiting* shows `<ID>|packed_lot_id|<ID>`. Cause not investigated. Sales is not documented yet.
 
@@ -5733,6 +6063,17 @@ should be.
 ##### Real-world purpose
 Grey cloth goes out to a printer or a packer. It stays the factory's (or the client's) property while it is there.
 Without a record, nobody can prove how much a processor holds or what their bill should be.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Cloth leaves for an outside printer or packer.
+- **Before you start:** Feature Processing is on. The process type, the processor and the cloth in stock exist. Add the design in **Masters > Process Types** if you print to a design.
+- **Example (DEMO DATA):** Thans of 500 m go to Demo Printer for design D-01.
+
+Common mistakes:
+
+- Trying to send part of a than. Split it first in **Inventory > Than Tools**.
+- Not checking the suggested rate. It is the last rate of this processor, and the price may have changed.
 
 #### 2. UI Overview
 List on the left; form with a cloth grid on the right. Buttons **Pick cloth...** (tick-list popup "Pick cloth to
@@ -5775,6 +6116,38 @@ Calculated: Thans, Printed Lots, Meters Sent, Cost Sent (Rs), Expected charge fr
 - **Rate** is filled from the last rate of this processor and process. Check it: the receipt bills from it.
 - **Charge Basis** decides what the rate multiplies: meters sent, meters received, pieces, or a single lump sum.
 - **Meters** on a line may be left blank to send all. A grey than always goes whole.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Issue | Filled by the app, can be changed | Date | Date of the entry |
+| **Process** | Issue | Yes | Choose from the list: Packing, Printing | Process the cloth is sent for, such as printing |
+| **Processor** | Issue | Yes | Choose from the list | Printer or packer the cloth goes to |
+| **Design** | What to make | No | Choose from the list | Design or print number to print |
+| **Colour Way** | What to make | No | Text | Colour way of the design |
+| **Output Spec (packing)** | What to make | No | Choose from the list | Piece length and packing asked for |
+| **Rate** | Charge and transport | Filled by the app, can be changed | Number | Processing rate agreed |
+| **Charge Basis** | Charge and transport | Filled by the app, can be changed | Choose from the list: Per meter received, Per meter sent, Per piece, Lump sum | What the rate is charged per |
+| **Expected Back** | Issue | No | Date, may be empty | Date the cloth should come back |
+| **Vehicle No** | Charge and transport | No | Text | Vehicle that carries the cloth |
+| **Driver** | Charge and transport | No | Text | Driver of the vehicle |
+| **Notes** | Charge and transport | No | Text | Any note about this entry |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than / Lot** | Choose from the list | Than or printed lot sent |
+| **Meters (blank = all)** | Number | Meters sent; blank sends all that is in stock |
+| **Stage** | Linked, read only | Grey or printed cloth |
+| **Grade** | Linked, read only | Grade of the cloth |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 One line per than or printed lot, stored in `document.data.lines[]`. All lines must have one owner.
@@ -5941,7 +6314,7 @@ and lot cost, and the server function.
 | Excel | Exports the list to an .xlsx file. | No |
 | New | Clears the form for a new entry. Unsaved typing is lost. | No |
 | PDF | Exports the list to a PDF file. | No |
-| Pick cloth... | Needs Verification | Needs Verification |
+| Pick cloth... | Opens a tick list of the cloth in stock and adds the ticked items as lines. | Only on Save |
 | Print | Prints the list. | No |
 | Remove line | Removes the selected line from the form. | Only on Save |
 | Save | Checks the form, then saves the entry. A warning may ask 'Save anyway?'. On failure the message under the form says why and nothing is saved. | Creates or changes |
@@ -5953,7 +6326,7 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5969,10 +6342,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -5983,7 +6356,7 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -5998,7 +6371,7 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -6014,10 +6387,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Process the cloth is sent for, such as printing |
 | Input type | ref |
-| Source | Needs Verification (list: process_types) |
+| Source | Chosen by the user (list: process_types) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Packing, Printing |
 | Formula | — |
 | Used in | — |
@@ -6029,10 +6402,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Printer or packer the cloth goes to |
 | Input type | ref |
-| Source | Needs Verification (list: processors) |
+| Source | Chosen by the user (list: processors) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6044,10 +6417,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Design or print number to print |
 | Input type | ref |
-| Source | Needs Verification (list: designs) |
+| Source | Chosen by the user (list: designs) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6059,10 +6432,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Colour way of the design |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6074,10 +6447,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Piece length and packing asked for |
 | Input type | ref |
-| Source | Needs Verification (list: packing_specs) |
+| Source | Chosen by the user (list: packing_specs) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6088,11 +6461,11 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Than or printed lot sent |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6103,11 +6476,11 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Meters sent; blank sends all that is in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | all_in_stock |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6148,11 +6521,11 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Grey or printed cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6178,11 +6551,11 @@ and lot cost, and the server function.
 |  |  |
 |---|---|
 | Purpose | Grade of the cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6254,10 +6627,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Processing rate agreed |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6269,10 +6642,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | What the rate is charged per |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | process_basis |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per meter received, Per meter sent, Per piece, Lump sum |
 | Formula | — |
 | Used in | — |
@@ -6314,10 +6687,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Date the cloth should come back |
 | Input type | optional_date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6329,10 +6702,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Vehicle that carries the cloth |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6344,10 +6717,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Driver of the vehicle |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6359,10 +6732,10 @@ and lot cost, and the server function.
 |---|---|
 | Purpose | Any note about this entry |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6379,6 +6752,17 @@ Takes processed cloth back, creates the printed or packed lots, records the proc
 Processed cloth comes back in one or more lorries, some good, some rejected, some not processed at all, with cut
 pieces, and shorter than it left. This entry turns that into sellable lots, measures the loss, and creates the
 processor's bill and any claim.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Cloth comes back from the processor.
+- **Before you start:** The issue is saved and still open.
+- **Example (DEMO DATA):** Of 500 m, 480 m come back good. With the last lorry you tick Close, and 20 m are booked as loss.
+
+Common mistakes:
+
+- Ticking Close too early. All cloth that is still out becomes loss.
+- Typing rejected meters as good. They need their own box.
 
 #### 2. UI Overview
 List and form; a Quality Info panel sits on the right. The summary shows what is still at the processor while typing.
@@ -6422,6 +6806,32 @@ Rate, Processor Bill, Claim, Debit Note, Lot Cost per Meter and per Unit. A phot
 | Returned Unprocessed | Comes back as it left, to its own thans or lots |
 | Fents / Cut Pieces | Short ends; lot with `-F` |
 | Close this issue ticked | Whatever remains becomes loss |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Against Issue** | Receipt | Yes | Choose from the list | Process Issue the cloth is coming back from |
+| **Quality** | Receipt | Filled by the app, can be changed | Choose from the list | Which cloth quality came back |
+| **Good Output (m or pieces)** | Output | No | Number | Processed goods received in good condition: meters or pieces |
+| **Rejected Output (m or pieces)** | Output | No | Number | Processed but faulty goods: meters or pieces |
+| **Returned Unprocessed (m)** | Output | No | Number | Meters sent back without processing |
+| **Fents / Cut Pieces (m)** | Output | No | Number | Short leftover lengths, in meters |
+| **Packing Spec (pieces)** | Output | No | Choose from the list | Piece length and packing of the goods |
+| **Close this issue** | Output | No | Tick box | Tick when nothing more will come back |
+| **Claim from processor** | Claim and notes | No | Tick box | Charge the processor for loss above the allowance |
+| **Claim Amount** | Claim and notes | Filled by the app, can be changed | Number | Amount claimed by debit note |
+| **Processor Bill (blank = from rate)** | Bill | Filled by the app, can be changed | Number | Processor's bill amount |
+| **Bill No** | Bill | No | Text | Number on the processor's bill |
+| **Due Date** | Bill | Filled by the app, can be changed | Date, may be empty | Date the bill is to be paid |
+| **Notes** | Claim and notes | No | Text | Any note about this entry |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -6609,7 +7019,7 @@ and server code together.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -6625,10 +7035,10 @@ and server code together.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6639,7 +7049,7 @@ and server code together.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -6654,7 +7064,7 @@ and server code together.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -6670,10 +7080,10 @@ and server code together.
 |---|---|
 | Purpose | Process Issue the cloth is coming back from |
 | Input type | ref |
-| Source | Needs Verification (list: open_issues) |
+| Source | Chosen by the user (list: open_issues) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6685,10 +7095,10 @@ and server code together.
 |---|---|
 | Purpose | Which cloth quality came back |
 | Input type | ref |
-| Source | Needs Verification (list: issue_qualities) |
+| Source | Filled by StockFlow at first. The user can change it (list: issue_qualities) |
 | Required | Yes |
 | Default | from_issue |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6700,10 +7110,10 @@ and server code together.
 |---|---|
 | Purpose | Piece length and packing of the goods |
 | Input type | ref |
-| Source | Needs Verification (list: packing_specs) |
+| Source | Chosen by the user (list: packing_specs) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6715,10 +7125,10 @@ and server code together.
 |---|---|
 | Purpose | Processed goods received in good condition: meters or pieces |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6730,10 +7140,10 @@ and server code together.
 |---|---|
 | Purpose | Processed but faulty goods: meters or pieces |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6745,10 +7155,10 @@ and server code together.
 |---|---|
 | Purpose | Meters sent back without processing |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6760,10 +7170,10 @@ and server code together.
 |---|---|
 | Purpose | Short leftover lengths, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6775,10 +7185,10 @@ and server code together.
 |---|---|
 | Purpose | Tick when nothing more will come back |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6790,10 +7200,10 @@ and server code together.
 |---|---|
 | Purpose | Charge the processor for loss above the allowance |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6805,10 +7215,10 @@ and server code together.
 |---|---|
 | Purpose | Amount claimed by debit note |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6820,10 +7230,10 @@ and server code together.
 |---|---|
 | Purpose | Processor's bill amount |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6835,10 +7245,10 @@ and server code together.
 |---|---|
 | Purpose | Number on the processor's bill |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6850,10 +7260,10 @@ and server code together.
 |---|---|
 | Purpose | Date the bill is to be paid |
 | Input type | optional_date |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -6865,10 +7275,10 @@ and server code together.
 |---|---|
 | Purpose | Any note about this entry |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7230,6 +7640,17 @@ Packs grey or printed cloth in the factory into pieces, and pays the packers per
 The factory's own packing hands cut cloth into pieces of a fixed length. The entry changes rolls measured in meters
 into stock counted in pieces, and records each packer's output for wages.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Your own workers cut and pack cloth into pieces.
+- **Before you start:** A packing spec and own or client cloth in stock. For piece workers, a rate in the rate card.
+- **Example (DEMO DATA):** 100 m of printed cloth become 48 pieces of 2 m, with 3 m of fents and 1 m of loss.
+
+Common mistakes:
+
+- Mixing two qualities in one entry. It is refused.
+- Giving the packers more pieces than were made (refused) or fewer (warning).
+
 #### 2. UI Overview
 List; form with a cloth grid; packer lines.
 
@@ -7264,6 +7685,43 @@ Calculated: Meters Taken, Meters Used, Loss, Cloth Cost, Lot Cost per Meter and 
 - **Pieces Packed** is the total count of pieces, even when the lot is counted in cartons.
 - **Fents** are the usable short ends; anything else missing becomes loss.
 - **Packer lines** decide wages only; they do not change stock.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Packing | Filled by the app, can be changed | Date | Date of the entry |
+| **Packing Spec** | Packing | No | Choose from the list | Piece length and pieces per pack |
+| **Piece Length (m)** | Packing | Yes | Number | Length of one piece in meters |
+| **Pieces per Pack** | Packing | Filled by the app, can be changed | Number | Pieces in one pack |
+| **Pieces Packed** | Packing | Yes | Number | Pieces packed |
+| **Count the Lot in** | Packing | Filled by the app, can be changed | Choose from the list: Pieces, Packs, Cartons, Bales | Unit the lot is counted in |
+| **Fents (m)** | Offcuts, material and notes | No | Number | Short leftover lengths, in meters |
+| **Packing Material Cost** | Offcuts, material and notes | No | Number | Poly bags, cartons and labels |
+| **Carton / Bale Nos** | Offcuts, material and notes | No | Text | Carton or bale numbers |
+| **Notes** | Offcuts, material and notes | No | Text | Any remark you want to keep |
+
+Columns of line table 1:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than / Lot** | Choose from the list | Printed lot or grey than to pack |
+| **Meters (blank = all)** | Number | Meters taken from it |
+| **Stage** | Linked, read only | Grey or printed cloth |
+| **Grade** | Linked, read only | Quality grade of the cloth |
+
+Columns of line table 2:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Packer** | Choose from the list | Worker who packed, and how many pieces |
+| **Pieces** | Number | Pieces packed |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Cloth lines are `document.data.lines[]`; all must share quality, owner, design, colour way and order. Packer lines are
@@ -7371,22 +7829,10 @@ Gets cloth lots, Packing Specs, Employees, Rate Card. Gives packed lots to Sales
 Pack with fents; exceed meters; two qualities (refused); piece worker with no rate (refused); cancel and check stock.
 
 #### 14. Known Issues
-Defect P1 below was found later. Not verified: multi-unit packing and earning amounts at runtime.
+Defect P1 is fixed, see below. Not verified: multi-unit packing and earning amounts at runtime.
 
-**Defect P1: internal ID shown instead of a processed lot number**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | Lines tab column *Sources* shows `printed_lot_id: <ID> · meters: 200`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The printed lot number, for example PL-0001, with a readable label. |
-| Steps to reproduce | 1. In-house Packing: pack a printed lot and save. 2. Click the entry. 3. Open the Lines tab. |
-| Affected views | In-house Packing Detail View: Lines. |
-| User impact | The source lot of a packed lot cannot be read from that column. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
 #### 15. Change-Impact Analysis
 Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate card changes affect wages.
@@ -7442,7 +7888,7 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -7458,10 +7904,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7472,7 +7918,7 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -7487,7 +7933,7 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -7502,11 +7948,11 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Printed lot or grey than to pack |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7517,11 +7963,11 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Meters taken from it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | all_in_stock |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7533,10 +7979,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Piece length and pieces per pack |
 | Input type | ref |
-| Source | Needs Verification (list: packing_specs) |
+| Source | Chosen by the user (list: packing_specs) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7548,10 +7994,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Length of one piece in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | packing_spec |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7563,10 +8009,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Pieces in one pack |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | one |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7578,10 +8024,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Pieces packed |
 | Input type | number |
-| Source | Needs Verification |
-| Required | No |
+| Source | Typed by the user |
+| Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7593,10 +8039,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Unit the lot is counted in |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Pieces, Packs, Cartons, Bales |
 | Formula | — |
 | Used in | — |
@@ -7623,10 +8069,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Short leftover lengths, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7638,10 +8084,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Poly bags, cartons and labels |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7652,11 +8098,11 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Worker who packed, and how many pieces |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7668,10 +8114,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Carton or bale numbers |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7683,10 +8129,10 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7712,11 +8158,11 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Grey or printed cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7742,11 +8188,11 @@ Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate car
 |  |  |
 |---|---|
 | Purpose | Quality grade of the cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -7868,6 +8314,16 @@ Opens packed pieces again, to sell them loose or pack them to a different length
 A customer wants another piece length, or loose cloth. Packed pieces are opened. The stock must move back from
 "pieces" to meters, or into a new packed lot, without losing the trace to the original rolls.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Packed goods must be opened, because of a new order, damage or another pack size.
+- **Before you start:** A packed lot with stock.
+- **Example (DEMO DATA):** 8 pieces of 2.5 m are opened. Packed stock falls by 8 and printed stock rises by 20 m.
+
+Common mistakes:
+
+- Forgetting **Pack again now** when the goods are repacked at once.
+
 #### 2. UI Overview
 ![With data](screenshots/unpack_data.png)
 ![Detail View](screenshots/unpack_detail.png)
@@ -7894,6 +8350,34 @@ Calculated: Meters Opened, Loss, Lot Cost per Meter and per Piece.
 - **Pieces / Packs to Open** is in the unit of the lot.
 - **Reason** is compulsory and shows in history.
 - **New Piece Length** and **New Pieces Packed** must fit within the meters opened.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Unpack | Filled by the app, can be changed | Date | Date of the entry |
+| **Packed Lot** | Unpack | Yes | Choose from the list | Packed lot to open |
+| **Pieces / Packs to Open** | Unpack | Yes | Number | How many pieces or packs to open |
+| **Reason** | Unpack | Yes | Text | Why the goods are opened |
+| **Pack again now** | Unpack | No | Tick box | Pack the cloth again in this entry |
+| **New Piece Length (m)** | Repacking | Only if repacking | Number | Length of one new piece in meters |
+| **New Pieces Packed** | Repacking | Only if repacking | Number | Pieces packed again |
+| **Fents (m)** | Repacking | No | Number | Short leftover lengths, in meters |
+| **Packing Material Cost** | Repacking | No | Number | Poly bags, cartons and labels |
+| **Notes** | Repacking | No | Text | Any note about this entry |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Packer (repack only)** | Choose from the list | Worker who packed, and how many pieces |
+| **Pieces** | Number | Pieces packed again |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Packer lines only, used when repacking.
@@ -7997,24 +8481,12 @@ Gets packed lots. Returns cloth to Grey or Printed stock, or makes new packed lo
 Open loose; repack shorter; open more than stock; cancel and check the original lot returns.
 
 #### 14. Known Issues
-Defect P1 below was found later. Not verified: client-owned lots.
+Defect P1 is fixed, see below. Not verified: client-owned lots.
 
-**Defect P1: internal ID shown instead of a processed lot number**
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Packed Lot* shows an ID such as `b249d548-ce64-49ff-9cee-a65906ff8f24`; the Lines tab column *Sources* shows `packed_lot_id: <ID>`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The packed lot number, for example PK-0001, in both places. |
-| Steps to reproduce | 1. Unpack / Re-process: open a packed lot and save. 2. Click the entry in the list. 3. Read Summary and Lines. |
-| Affected views | Unpack Detail View: Summary and Lines. |
-| User impact | The user cannot read which lot was opened from those places. The Summary also has a *Lot no* row with the number. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
-
-![P1](screenshots/unpack_detail.png)
+![Detail View before the fix of P1](screenshots/unpack_detail.png)
 
 #### 15. Change-Impact Analysis
 Affects lot tracing (`source_thans`), stock and wages.
@@ -8072,7 +8544,7 @@ Affects lot tracing (`source_thans`), stock and wages.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -8088,10 +8560,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8102,7 +8574,7 @@ Affects lot tracing (`source_thans`), stock and wages.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -8117,7 +8589,7 @@ Affects lot tracing (`source_thans`), stock and wages.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -8133,10 +8605,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Packed lot to open |
 | Input type | ref |
-| Source | Needs Verification (list: packed_lots) |
+| Source | Chosen by the user (list: packed_lots) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8148,10 +8620,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | How many pieces or packs to open |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8163,10 +8635,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Why the goods are opened |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8178,10 +8650,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Pack the cloth again in this entry |
 | Input type | check |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8193,10 +8665,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Length of one new piece in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8208,10 +8680,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Pieces packed again |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8223,10 +8695,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Short leftover lengths, in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8238,10 +8710,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Poly bags, cartons and labels |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8252,11 +8724,11 @@ Affects lot tracing (`source_thans`), stock and wages.
 |  |  |
 |---|---|
 | Purpose | Worker who packed, and how many pieces |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8268,10 +8740,10 @@ Affects lot tracing (`source_thans`), stock and wages.
 |---|---|
 | Purpose | Any note about this entry |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -8408,6 +8880,16 @@ Shows, per issue, what was sent, what came back and what is still with each proc
 Before paying a processor, or when cloth is late, the owner asks: what did we send, what came back, what is still
 there, and since when? This view answers it and prints a statement to show the processor.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Before you pay a processor, or when cloth is late.
+- **Before you start:** At least one issue in Send for Processing.
+- **Example (DEMO DATA):** Demo Printer still holds 100 m of one issue for 12 days.
+
+Common mistakes:
+
+- Reading an empty list as "nothing was ever sent". **Only cloth still out** hides finished issues.
+
 #### 2. UI Overview
 Processor dropdown (All processors), checkbox **Only cloth still out** (on by default), **Print statement**, search,
 Columns, Excel, PDF, Print. Double-click a row to open the issue. A message counts issues out longer than the alert days.
@@ -8419,8 +8901,8 @@ Filter bar (processor, **Only cloth still out**, search), the table, export and 
 It has no form: nothing is entered here.
 
 #### 3. Field-by-Field Explanation
-Processor, issue number, date, Sent, Good, Rejected, Returned, Fents, Loss, Still at Processor, Days out, Expected
-back, Status. All calculated from issues, receipts and stock movements.
+Columns: **Processor**, **Issue**, **Sent On**, **Sent (m)**, **Good**, **Rejected**, **Returned**, **Fents**, **Loss**,
+**Still at Processor**, **Days Out**, **Expected Back**, **Status**. All calculated from issues, receipts and stock movements.
 
 ##### How to read a row
 Each row is one issue. The quantities from Good to Still at Processor must add up to Sent. **Days out** counts from
@@ -8516,10 +8998,10 @@ Depends on the receipt bucket keys (`good_m`, `rejected_m`, `returned`, `fents`,
 |---|---|---|
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
-| Only cloth still out | Needs Verification | Needs Verification |
+| Only cloth still out | Tick box: hides issues that are finished. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Print statement | Needs Verification | Needs Verification |
+| Print statement | Prints the statement that is shown. | No |
 
 
 ## 6. Inventory
@@ -8569,6 +9051,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 [U] seen on screen; [NV] Needs Verification.
 
 #### Findings of this module, in one place
+
+F2 to F7 are fixed in version 0.2.0. For F1 the program now shows a warning (PD-99 is still open). The table shows what
+the audit of 27-12-2026 found.
+
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |
@@ -8585,7 +9071,8 @@ No application behaviour was changed while documenting.
 
 #### Defect register (audit of 27-12-2026)
 
-F1 to F7, P1 and P2 are open. No application code was changed.
+Status on 29-12-2026: only F1 is still partly open. The program now warns, and the business decision (PD-99) is missing. F2 to F7,
+P1 and P2 are fixed in version 0.2.0. The tables below describe the program before the fix and are kept as history.
 
 ##### F1 (PD-99): editing an old Stock Adjustment changes stock
 
@@ -8713,35 +9200,11 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Verification status | Seen on screen [U] and in source [S] |
 | Business decision required | No. |
 
-**Defect P1: internal ID shown instead of a processed lot number**
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Printed / Packed / Fent Lot* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot number, for example PL-0001. |
-| Steps to reproduce | 1. Stock Adjustment: Stock Place Printed, choose a lot, enter a counted quantity and reason, save. 2. Click the entry. |
-| Affected views | Stock Adjustment Detail View of a printed, packed or fent lot: Summary. |
-| User impact | The user cannot read which lot was adjusted. No readable lot number row was found. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
-
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Opening Stock: save opening yarn or beams. 2. Cancel the entry. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Opening Yarn and Opening Beams Detail Views: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 ### 6.1 Stock Summary
 
@@ -8750,6 +9213,16 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 #### 1. Business Purpose
 One look at everything the factory holds: one tile for each stock place. The Owner uses it to see where material
 is stuck (for example, much yarn at sizing, or much cloth at processors).
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You want the whole stock on one page.
+- **Before you start:** Nothing is entered here. Opening Stock and the daily entries fill it.
+- **Example (DEMO DATA):** The tile for Tana shows 38 Pounds. Open it to see the lots.
+
+Common mistakes:
+
+- Adding tiles with different units, such as Pounds and meters.
 
 #### 2. UI Overview
 ![Stock Summary](screenshots/inv_stock_summary.png)
@@ -8870,6 +9343,16 @@ None specific to this screen. The tiles are widely spaced on a 1366-pixel screen
 #### 1. Business Purpose
 Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You look for a lot, or plan a purchase or a sizing order.
+- **Before you start:** Lots exist from Bora Entry or Opening Stock.
+- **Example (DEMO DATA):** Lot T-031: received 500, sent 500, returned 38, balance 38 Pounds.
+
+Common mistakes:
+
+- Looking here for yarn that is at the sizing unit. It is outside this balance.
+
 #### 2. UI Overview
 ![Yarn Stock](screenshots/inv_yarn_stock.png)
 
@@ -8895,7 +9378,7 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
 1. Open **Inventory > Yarn Stock**. Each row is one lot.
 2. Narrow the list with **Owner**, **Lot**, **Count** (yarn count, for example 30) and **Up to**.
-3. Read the row from left to right: *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
+3. Read the row from left to right: *Yarn Type*, *Opening* (from Opening Stock), *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
    *Issued to Looms*, *Purchase Return* (given back to the supplier or client), *Use Change* (moved between Tana
    and Bana), *Adjusted* (count corrections), *Balance Pounds*.
 4. Users with cost rights also see *Rate per Pound* and *Value* = balance × rate.
@@ -8947,7 +9430,7 @@ Read only, so no validation errors.
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening lot | Balance without a matching column (F3) | [R] |
+| Opening lot | Shown in the column **Opening** | [R] |
 | Waste reused into the lot | Counted under Received | [R] |
 | Negative balance | Row shaded red | [S] |
 
@@ -8955,9 +9438,10 @@ Read only, so no validation errors.
 `tests/test_inventory.py` passed [R]. The findings below have no test.
 
 #### 14. Known Issues
-**F3 [R][S]:** yarn entered through Opening Stock is in *Balance* but in no column. Lot OP-T1 showed Received 0.00
-and Balance 200. The same code has no column for yarn sold (source type `sale`) [S]; a yarn sale was not run here
-[NV].
+Opening yarn now has its own column **Opening** (F3, fixed in version 0.2.0) [R].
+
+**Still open [S]:** no column shows yarn that was sold. The sale lowers *Balance*, so for a lot with a sale the columns do not
+add up to the balance. A yarn sale was not run here [NV].
 
 **Also [S]:** waste reused into a lot is counted under *Received Pounds*. Lot B-032 showed 505 after 5 Pounds of waste
 were reused into it [R].
@@ -9003,12 +9487,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | One batch of yarn from one bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9018,12 +9502,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9033,12 +9517,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Material of the yarn |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9048,12 +9532,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Yarn thickness; higher = finer |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9063,12 +9547,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Whether the yarn is for tana or bana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9078,12 +9562,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Pounds received into this lot |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9093,12 +9577,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Pounds sent to sizing |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9108,12 +9592,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Pounds sizing sent back |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9123,12 +9607,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Pounds given to looms |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9138,12 +9622,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Yarn returned to the supplier or client, Pounds |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9153,12 +9637,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Pounds moved between Tana and Bana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9168,12 +9652,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Quantity changed by stock adjustments |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9185,10 +9669,10 @@ were reused into it [R].
 | Purpose | Pounds now in stock |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Sum of stock movements |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9198,12 +9682,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Cost of one Pound of this lot |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9215,10 +9699,10 @@ were reused into it [R].
 | Purpose | Value of the balance |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Balance Pounds × rate per Pound |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9228,12 +9712,12 @@ were reused into it [R].
 |  |  |
 |---|---|
 | Purpose | Days it has been in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9244,6 +9728,16 @@ were reused into it [R].
 
 #### 1. Business Purpose
 Lists every beam, where it is, and how much warp it still holds. It is used to plan which beam goes on which loom.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You choose the next beam for a loom.
+- **Before you start:** Beams exist from sizing, a direct receipt or Opening Stock.
+- **Example (DEMO DATA):** Beam BM-0101 is ready with 900 m.
+
+Common mistakes:
+
+- Reading the expected cloth as real cloth. It is a calculation.
 
 #### 2. UI Overview
 ![Beam Stock](screenshots/inv_beam_stock.png)
@@ -9360,12 +9854,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Roller holding sized tana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9375,12 +9869,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9390,12 +9884,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Cloth quality (recipe) |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9405,12 +9899,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Yarn lot(s) used in the beam |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9420,12 +9914,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Made by sizing or received ready |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9435,12 +9929,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Entry that brought the beam in |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9450,12 +9944,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Tana length on the beam, in meters |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9465,12 +9959,12 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 |  |  |
 |---|---|
 | Purpose | Where the beam is: in store, on loom or finished |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9482,10 +9976,10 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 | Purpose | Tana still on the beam, in meters |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Beam Length − meters woven × (1 + Tana Crimp) |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9497,10 +9991,10 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 | Purpose | Cloth the remaining tana should give |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Tana left ÷ (1 + Tana Crimp) |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9512,10 +10006,10 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 | Purpose | Cost of the beam |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | From the monthly cost sheet |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9528,6 +10022,16 @@ An opening beam shows source "Direct Receipt" [R]; there is no "Opening" wording
 All finished-side stock: grey cloth, printed cloth, packed goods, fents (rags and remnants), and one table that
 shows where each quality is.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You answer a buyer or look for a than.
+- **Before you start:** Cloth exists from Doffing, processing or Opening Stock.
+- **Example (DEMO DATA):** Q-01 grade A: 5 thans, 376 m.
+
+Common mistakes:
+
+- Reading the column Meters under **By Item** as free stock. A than that left still has its row. Read **Status** too.
+
 #### 2. UI Overview
 ![Grey by quality](screenshots/inv_grey_cloth_stock.png)
 ![Printed](screenshots/inv_grey_cloth_stock_printed.png)
@@ -9537,6 +10041,12 @@ shows where each quality is.
 
 #### 3. Field-by-Field Explanation
 Owner, Quality, Up to (date).
+
+##### Columns
+
+Columns of **By Item**: for grey cloth **Than No**, Quality, Grade, Owner, Meters, Loom, Beam, **Doffed On**, Days in Stock and
+Status. For printed cloth, packed goods and fents **Lot No**, Quality, Design, Grade, Owner, Quantity, Unit, Source, **Made On**, Days in
+Stock and Status.
 
 #### 4. Buttons and Actions
 | Action | Result |
@@ -9575,8 +10085,8 @@ meters left.
 **Practical example** [R]: after re-grading one than to B, the screen showed grade A: 5 thans, 376 m; grade B: 1
 than, 100 m; total 476 m.
 
-**Than status** [S]: *In stock*, *Returned*, *At processor*, *Sold*, *Delivered*, *Adjusted out*. See section 14
-before trusting "Adjusted out".
+**Than status** [S]: *In stock*, *Returned*, *At processor*, *Sent for processing*, *Split*, *Marked fent*, *Packed*,
+*Sold*, *Delivered*, *Adjusted out*. *At processor* changes to *Sent for processing* when nothing of the than is left there.
 
 **Saved data:** nothing is saved. Sales, Processing and Job Work Delivery take from these balances.
 
@@ -9615,20 +10125,16 @@ Read only. With the Processing feature off, the Printed, Packed and Fents tabs a
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Processed, split or fent than | Shows Adjusted out (F4) | [R] |
-| Sold waste | Row with blank quality in Where-Is (F5) | [R] |
+| Processed, split or fent than | Shows Sent for processing, Split or Marked fent | [R] |
+| Sold waste | Not shown in Where-Is, because it is not cloth | [R] |
 | Processing off | Only grey views | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_inventory.py`, `test_inventory_pages.py`, `test_stock_movements.py` passed [R].
 
 #### 14. Known Issues
-**F4 [R][S]:** a than sent for processing and received (TH-0001), a than that was split (TH-0007) and a than
-marked as fent (TH-0008) all show status **Adjusted out**. No adjustment was made to them. The status code only
-looks for sale, delivery and adjustment movements and uses "Adjusted out" when it finds none.
-
-**F5 [R][U]:** after 1 Pound of waste was sold and not yet dispatched, **Where-Is** showed a row with an empty
-quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Pounds inside a cloth table.
+None open. Two defects of older versions are fixed in version 0.2.0 [R]: processed, split and fent thans no longer show
+**Adjusted out** (F4), and sold waste no longer appears in **Where-Is** (F5).
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -9673,12 +10179,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Cloth quality (recipe) |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9688,12 +10194,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Quality grade of the cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9703,12 +10209,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9718,12 +10224,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Number of thans in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9733,12 +10239,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Meters in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9750,10 +10256,10 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 | Purpose | Value of this cloth |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | From the monthly cost sheet |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9763,12 +10269,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Roll of grey cloth |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9778,12 +10284,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Number of the loom |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9793,12 +10299,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Roller holding sized tana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9808,12 +10314,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Date the than was cut from the loom |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9823,12 +10329,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Days it has been in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9838,12 +10344,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Whether the than is still in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9853,12 +10359,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Printed design |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9868,12 +10374,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Number of lots |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9883,12 +10389,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Quantity in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9898,12 +10404,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Meters, pieces or packs |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9913,12 +10419,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Lot number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9928,12 +10434,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Entry that made it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9943,12 +10449,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Date it was made |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9958,12 +10464,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Grey cloth in the factory |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9973,12 +10479,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Grey cloth at printers |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -9988,12 +10494,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Printed cloth in the factory |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -10003,12 +10509,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Printed cloth at packers |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -10018,12 +10524,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Packed pieces |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -10033,12 +10539,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Short lengths in meters |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -10048,12 +10554,12 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 |  |  |
 |---|---|
 | Purpose | Sold, not yet dispatched |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -10146,6 +10652,16 @@ quality, and the *Sold Awaiting Dispatch* total was 1.00, which is waste in Poun
 Waste yarn and cloth has weight and value. This screen shows how much waste is held, and records what happens to
 it: sold, used again, given away, returned to the client, or written off.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You check waste, sell it, reuse it, give it away or write it off.
+- **Before you start:** Waste exists from sizing, looms, processing or Opening Stock.
+- **Example (DEMO DATA):** 10 Pounds of sizing waste are sold at Rs 40 per Pound, which is Rs 400.
+
+Common mistakes:
+
+- Selling waste of a client. It can only be returned or written off.
+
 #### 2. UI Overview
 ![Waste Stock](screenshots/inv_waste.png)
 ![Disposal](screenshots/inv_waste_disposal.png)
@@ -10163,6 +10679,27 @@ it: sold, used again, given away, returned to the client, or written off.
 | Reuse into Lot | Dropdown | Required for Reuse; own Bana lot |
 | Reason | Manual | Required for Give away and Write off |
 | Notes | Manual | Optional |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Waste | Filled by the app, can be changed | Date | Date of the entry |
+| **Waste Type** | Waste | Yes | Choose from the list: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag | Kind of waste |
+| **Owner** | Waste | No | Choose from the list: Own | Our waste or a client's |
+| **Quantity (Pounds)** | Waste | Yes | Number | Weight disposed of |
+| **Action** | Waste | Yes | Choose from the list: Write off, Sell, Reuse, Give away, Return to client | What is done with it |
+| **Receiver or Buyer** | Details | Only sell, give or return | Choose from the list | Who receives it |
+| **Rate per Pound (Sell)** | Details | Only for Sell | Number | Price per Pound when the waste is sold |
+| **Reuse into Lot** | Details | Only for Reuse | Choose from the list | Bana lot it goes into |
+| **Reason** | Details | Only give away, write off | Text | Why |
+| **Notes** | Details | No | Text | Any note about this entry |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, Columns, Excel, PDF, Print, Search, From, To, Party, Status [U].
@@ -10274,16 +10811,14 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
+| Sold through Sell | Counted in Sold Pounds | [S] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F2 [R][S]:** waste sold through Sell is not counted in *Sold Pounds*, which counts only the old Waste Sale entry.
-After selling 1 Pound, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
-balance is right; the first two columns are not.
+None open. Older versions left waste sold through Sell out of *Sold Pounds* (F2). Version 0.2.0 counts it [S].
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -10362,7 +10897,7 @@ balance is right; the first two columns are not.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10378,10 +10913,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10392,7 +10927,7 @@ balance is right; the first two columns are not.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10407,7 +10942,7 @@ balance is right; the first two columns are not.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10423,10 +10958,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Kind of waste |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag |
 | Formula | — |
 | Used in | — |
@@ -10438,10 +10973,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Our waste or a client's |
 | Input type | ref |
-| Source | Needs Verification (list: waste_owners) |
+| Source | Chosen by the user (list: waste_owners) |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own |
 | Formula | — |
 | Used in | — |
@@ -10453,10 +10988,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Weight disposed of |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10468,10 +11003,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | What is done with it |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Write off, Sell, Reuse, Give away, Return to client |
 | Formula | — |
 | Used in | — |
@@ -10483,10 +11018,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Who receives it |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10498,10 +11033,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Price per Pound when the waste is sold |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10513,10 +11048,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Bana lot it goes into |
 | Input type | ref |
-| Source | Needs Verification (list: own_bana_lots) |
+| Source | Chosen by the user (list: own_bana_lots) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10528,10 +11063,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Why |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10543,10 +11078,10 @@ balance is right; the first two columns are not.
 |---|---|
 | Purpose | Any note about this entry |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10559,6 +11094,16 @@ balance is right; the first two columns are not.
 #### 1. Business Purpose
 After doffing, a than may need a new grade, may have to be cut into pieces, or may be so damaged that it becomes a
 fent (rag). Than Tools records this so that stock, grade and history stay true.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A than must be split, graded again or marked as fent.
+- **Before you start:** The whole than is in grey stock.
+- **Example (DEMO DATA):** A than of 100 m is split into 60 m and 40 m.
+
+Common mistakes:
+
+- Splitting without counting the cut loss. The parts and the loss must add up to the than.
 
 #### 2. UI Overview
 ![Than Tools](screenshots/inv_than_tools.png)
@@ -10578,6 +11123,29 @@ fent (rag). Than Tools records this so that stock, grade and history stay true.
 | Piece Meters (split) | Grid | Two or more, each above 0 |
 
 Shown, not typed: Meters, Grade Before.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Than | Filled by the app, can be changed | Date | Date of the entry |
+| **Tool** | Than | Yes | Choose from the list: Regrade, Split, Mark as Fent / Rag | Regrade, split or mark as fent |
+| **Than** | Than | Yes | Choose from the list | Than in stock |
+| **New Grade (regrade)** | Than | No | Choose from the list: A, B, Rag, Fent | Grade after re-inspection |
+| **Cut Loss (split)** | Than | No | Number | Meters lost in cutting |
+| **Reason** | Than | Yes | Text | Why |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Piece Meters (split)** | Number | Meters on the than |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Add line, Remove line, Save, New, Cancel entry, list tools [U].
@@ -10682,7 +11250,7 @@ See section 5.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F4 [R]:** the old than of a split or fent shows status "Adjusted out" in Cloth Stock.
+None open. The old than of a split now shows status **Split**, and a fent shows **Marked fent** [R].
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -10739,7 +11307,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10755,10 +11323,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10769,7 +11337,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10784,7 +11352,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -10800,10 +11368,10 @@ See section 5.
 |---|---|
 | Purpose | Regrade, split or mark as fent |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Regrade, Split, Mark as Fent / Rag |
 | Formula | — |
 | Used in | — |
@@ -10815,10 +11383,10 @@ See section 5.
 |---|---|
 | Purpose | Than in stock |
 | Input type | ref |
-| Source | Needs Verification (list: stock_thans) |
+| Source | Chosen by the user (list: stock_thans) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10830,10 +11398,10 @@ See section 5.
 |---|---|
 | Purpose | Grade after re-inspection |
 | Input type | ref |
-| Source | Needs Verification (list: list:grade) |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | A, B, Rag, Fent |
 | Formula | — |
 | Used in | — |
@@ -10844,11 +11412,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Meters on the than |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10860,10 +11428,10 @@ See section 5.
 |---|---|
 | Purpose | Meters lost in cutting |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10875,10 +11443,10 @@ See section 5.
 |---|---|
 | Purpose | Why |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -10922,6 +11490,16 @@ See section 5.
 A lot is bought as warp (Tana) or weft (Bana). Sometimes a factory must use some of it for the other purpose. This
 entry moves the weight between the two stores and keeps the lot's identity and owner.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Tana yarn will be used as bana, or the other way round.
+- **Before you start:** The lot has enough yarn in the store.
+- **Example (DEMO DATA):** 50 Pounds of lot T-031 become bana.
+
+Common mistakes:
+
+- Using this to correct a wrong lot number or weight. Edit the Bora Entry, or make a Stock Adjustment.
+
 #### 2. UI Overview
 ![Yarn Use Change](screenshots/inv_yarn_use_change.png)
 ![Saved entry](screenshots/inv_yarn_use_change_entry.png)
@@ -10936,6 +11514,22 @@ entry moves the weight between the two stores and keeps the lot's identity and o
 | Move to | Dropdown | Default Tana store |
 | Quantity (Pounds) | Manual | Above 0, not above the "from" store |
 | Reason | Manual | Required |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Change of use | Filled by the app, can be changed | Date | Date of the entry |
+| **Lot** | Change of use | Yes | Choose from the list | Yarn lot |
+| **Move to** | Change of use | Yes | Choose from the list: Tana store, Bana store | Store it goes to |
+| **Quantity (Pounds)** | Change of use | Yes | Number | Weight moved |
+| **Reason** | Change of use | Yes | Text | Why |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, list tools [U].
@@ -11066,7 +11660,7 @@ None.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11082,10 +11676,10 @@ None.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11096,7 +11690,7 @@ None.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11111,7 +11705,7 @@ None.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11127,10 +11721,10 @@ None.
 |---|---|
 | Purpose | Yarn lot |
 | Input type | ref |
-| Source | Needs Verification (list: all_lots) |
+| Source | Chosen by the user (list: all_lots) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11142,10 +11736,10 @@ None.
 |---|---|
 | Purpose | Store it goes to |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Tana store, Bana store |
 | Formula | — |
 | Used in | — |
@@ -11157,10 +11751,10 @@ None.
 |---|---|
 | Purpose | Weight moved |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11172,10 +11766,10 @@ None.
 |---|---|
 | Purpose | Why |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11203,6 +11797,17 @@ None.
 #### 1. Business Purpose
 When a physical count differs from the book, the Owner corrects the book and records why.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A real count differs from the program.
+- **Before you start:** You are the Owner, or have the right. Count first, and write the count on paper.
+- **Example (DEMO DATA):** The program shows 275 Pounds and you count 273. Type 273. The difference is −2.
+
+Common mistakes:
+
+- Typing the difference instead of the counted quantity.
+- Editing an old adjustment. Make a new one.
+
 #### 2. UI Overview
 ![Stock Adjustment](screenshots/inv_stock_adjustment.png)
 ![Saved entry](screenshots/inv_stock_adjustment_entry.png)
@@ -11218,6 +11823,27 @@ When a physical count differs from the book, the Owner corrects the book and rec
 | Counted Quantity | Manual | Must differ from system |
 | Reason | Manual | Required |
 | System Quantity, Difference | Calculated | |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Count | Filled by the app, can be changed | Date | Date of the entry |
+| **Stock Place** | Count | Yes | Choose from the list: Tana store, Bana store, Grey cloth, Waste, Printed, Packed, Fents, At processor | Store or stage where the stock was counted |
+| **Lot** | Count | No | Choose from the list | One batch of yarn from one bill |
+| **Than** | Count | No | Choose from the list | Roll of grey cloth |
+| **Waste Source** | Count | No | Choose from the list: Sizing, Bana, Beam ends | Kind of waste counted |
+| **Printed / Packed / Fent Lot** | Count | No | Choose from the list | Printed, packed or fent lot |
+| **Processing Issue** | Count | No | Choose from the list | Issue the cloth is out on |
+| **Than / Lot Sent** | Count | No | Choose from the list | Than or lot on that issue |
+| **Counted Quantity** | Count | Yes | Number | Quantity found by counting |
+| **Reason** | Count | Yes | Text | Why the count differs |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, list tools [U].
@@ -11314,31 +11940,21 @@ See section 5.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Editing an old entry | Difference is recalculated against today (F1, PD-99) | [R] |
+| At processor, cloth was received on the issue later | Edit and cancel are refused: `cannot change: already used by ...; cancel that receipt first` | [R] |
+| At processor, the issue is closed | A new adjustment is refused: `... is closed; cancel the receipt that closed it first` | [R] |
 | Not the Owner | Refused | [R] |
 | Counted equals system | Refused | [R] |
 
 #### 13. Testing Scenarios
-`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. No test covers an edit after
-later movements.
+`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. `tests/test_bug13_processor_adjustment.py` and
+`tests/test_closed_issue_adjustment.py` cover At processor adjustments and passed on 29-12-2026 [R].
 
 #### 14. Known Issues
-**F1 [R]**, recorded as open question PD-99. Whether an edit should keep the original difference is a business
-decision. [NV]
+**F1 [R]**, recorded as open question PD-99. The program now warns before it saves such an edit, but it still calculates the
+difference against today's stock. Whether an edit should keep the original difference is a business decision. [NV]
 
-**Defect P1: internal ID shown instead of a processed lot number**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Printed / Packed / Fent Lot* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot number, for example PL-0001. |
-| Steps to reproduce | 1. Stock Adjustment: Stock Place Printed, choose a lot, enter a counted quantity and reason, save. 2. Click the entry. |
-| Affected views | Stock Adjustment Detail View of a printed, packed or fent lot: Summary. |
-| User impact | The user cannot read which lot was adjusted. No readable lot number row was found. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -11391,7 +12007,7 @@ upload.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11407,10 +12023,10 @@ upload.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11421,7 +12037,7 @@ upload.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11436,7 +12052,7 @@ upload.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11452,10 +12068,10 @@ upload.
 |---|---|
 | Purpose | Store or stage where the stock was counted |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | tana_store |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Tana store, Bana store, Grey cloth, Waste, Printed, Packed, Fents, At processor |
 | Formula | — |
 | Used in | — |
@@ -11467,10 +12083,10 @@ upload.
 |---|---|
 | Purpose | One batch of yarn from one bill |
 | Input type | ref |
-| Source | Needs Verification (list: all_lots) |
+| Source | Chosen by the user (list: all_lots) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11482,10 +12098,10 @@ upload.
 |---|---|
 | Purpose | Roll of grey cloth |
 | Input type | ref |
-| Source | Needs Verification (list: all_thans) |
+| Source | Chosen by the user (list: all_thans) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11497,10 +12113,10 @@ upload.
 |---|---|
 | Purpose | Kind of waste counted |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Sizing, Bana, Beam ends |
 | Formula | — |
 | Used in | — |
@@ -11512,10 +12128,10 @@ upload.
 |---|---|
 | Purpose | Printed, packed or fent lot |
 | Input type | ref |
-| Source | Needs Verification (list: processed_lots) |
+| Source | Chosen by the user (list: processed_lots) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11527,10 +12143,10 @@ upload.
 |---|---|
 | Purpose | Issue the cloth is out on |
 | Input type | ref |
-| Source | Needs Verification (list: open_issues) |
+| Source | Chosen by the user (list: open_issues) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11542,10 +12158,10 @@ upload.
 |---|---|
 | Purpose | Than or lot on that issue |
 | Input type | ref |
-| Source | Needs Verification (list: issue_items) |
+| Source | Chosen by the user (list: issue_items) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11557,10 +12173,10 @@ upload.
 |---|---|
 | Purpose | Quantity found by counting |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11572,10 +12188,10 @@ upload.
 |---|---|
 | Purpose | Why the count differs |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11619,6 +12235,17 @@ upload.
 A factory already has yarn, beams and cloth on the day it starts using the software. Opening Stock enters them, so
 that later entries can take from them. Only the Owner does this.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Once, before the first real entry.
+- **Before you start:** Qualities, looms and parties exist. The stock was counted on one day.
+- **Example (DEMO DATA):** 200 Pounds of Tana yarn at Rs 300 per Pound are entered as lot OP-T1.
+
+Common mistakes:
+
+- Entering the same goods again with a Bora Entry.
+- Leaving Opening Stock open after the start.
+
 #### 2. UI Overview
 ![Yarn](screenshots/inv_opening_stock.png)
 ![Beams](screenshots/inv_opening_stock_2__beams.png)
@@ -11638,6 +12265,101 @@ that later entries can take from them. Only the Owner does this.
 | Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |
 | Waste | Date, Owner, Client, Waste Source, Quantity | none |
 
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+**Tab 1. Yarn**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening yarn | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening yarn | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening yarn | Only for client yarn | Choose from the list | The client, for their stock |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Lot No** | Text | Lot number |
+| **Yarn Type** | Text | Yarn type |
+| **Count** | Number | Yarn count |
+| **Tana / Bana** | Text | Tana or Bana |
+| **Pounds** | Number | Weight in stock |
+| **Cost / Pound** | Number | Cost of one Pound |
+
+**Tab 2. Beams**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening beams | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening beams | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening beams | Only for client beams | Choose from the list | The client, for their stock |
+| **Quality** | Opening beams | Yes | Choose from the list | Cloth quality |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Beam number |
+| **Ends** | Number | Ends on the beam |
+| **Meters Left** | Number | Meters left on the beam |
+| **Weight** | Number | Beam weight |
+| **Count** | Number | Yarn count |
+
+**Tab 3a. Grey Cloth**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening grey cloth | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening grey cloth | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening grey cloth | Only for client cloth | Choose from the list | The client, for their stock |
+| **Quality** | Opening grey cloth | Yes | Choose from the list | Cloth quality |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than No** | Text | Than number |
+| **Meters** | Number | Meters on the than |
+| **Grade** | Text | Grade |
+| **Cost / m** | Number | Cost of one meter |
+
+**Tab 3b. Printed, Packed, Fents**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening processed goods | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening processed goods | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening processed goods | Only for client goods | Choose from the list | The client, for their stock |
+| **Quality** | Opening processed goods | Yes | Choose from the list | Cloth quality |
+| **Kind** | Opening processed goods | Yes | Choose from the list: Printed, Packed, Fents | Printed, packed or fent |
+| **Piece Length (m), packed** | Opening processed goods | Only packed only | Number | Meters in one piece, for packed goods that may be opened later |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Lot No** | Text | Lot number |
+| **Quantity** | Number | Quantity in stock |
+| **Colour Way** | Text | Colour way |
+| **Grade** | Text | Grade |
+| **Cost / Unit** | Number | Cost of one unit |
+
+**Tab 4. Waste**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening waste | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening waste | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening waste | Only for client waste | Choose from the list | The client, for their stock |
+| **Waste Source** | Opening waste | Yes | Choose from the list: Sizing, Bana, Beam ends | Kind of waste |
+| **Quantity (Pounds)** | Opening waste | Yes | Number | Weight in stock |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
+
 #### 4. Buttons and Actions
 Add line, Remove line, Save, New, Cancel entry, list tools [U].
 
@@ -11656,9 +12378,9 @@ entry, numbered OPN-001 and so on.
 **2. Beams** — choose **Quality** once, then one line per beam: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: each beam is Ready. A beam already on a loom is entered here and then loaded by Beam Loading.
 
-**3. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
+**3a. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
 
-**3. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
+**3b. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
 (meters, or pieces for packed), *Colour Way*, *Grade* (fents are always "Fent"), *Cost / Unit*. For packed goods,
 **Piece Length (m)** lets the pieces be unpacked later.
 
@@ -11768,7 +12490,7 @@ See section 5.
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening waste with Owner = Client | Booked as Own (F6) | [R] |
+| Opening waste with Owner = Client | Refused: `opening waste can only be our own` | [S] |
 | Beam already on a loom | Enter here, then Beam Loading | [S] |
 | Wrong entry already used | Cancel expected to be refused | [NV] |
 
@@ -11776,24 +12498,11 @@ See section 5.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-- **F6 [R][S]:** on the Waste tab, Owner = Client is accepted but the waste is booked as **Own**.
-- **F3 [R]:** opening yarn has no column in Yarn Stock.
-- **F7 [U]:** two tabs are numbered "3.".
+None open. Fixed in version 0.2.0: opening waste of a client is refused (F6), opening yarn has its own column
+**Opening** in Yarn Stock (F3), and the two tabs with number 3 are now 3a and 3b (F7).
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Opening Stock: save opening yarn or beams. 2. Cancel the entry. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Opening Yarn and Opening Beams Detail Views: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |
@@ -11849,7 +12558,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11865,10 +12574,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11879,7 +12588,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11894,7 +12603,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -11910,10 +12619,10 @@ See section 5.
 |---|---|
 | Purpose | Own stock or a client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client |
 | Formula | — |
 | Used in | — |
@@ -11925,10 +12634,10 @@ See section 5.
 |---|---|
 | Purpose | The client, for their stock |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11939,11 +12648,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Tana or Bana |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11954,11 +12663,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Lot number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11969,11 +12678,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Yarn type |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11984,11 +12693,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Yarn count |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -11999,11 +12708,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Weight in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12014,11 +12723,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Cost of one Pound |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12063,7 +12772,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12079,10 +12788,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12093,7 +12802,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12108,7 +12817,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12124,10 +12833,10 @@ See section 5.
 |---|---|
 | Purpose | Own stock or a client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client |
 | Formula | — |
 | Used in | — |
@@ -12139,10 +12848,10 @@ See section 5.
 |---|---|
 | Purpose | The client, for their stock |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12154,10 +12863,10 @@ See section 5.
 |---|---|
 | Purpose | Cloth quality |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12168,11 +12877,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Beam number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12183,11 +12892,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Ends on the beam |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12198,11 +12907,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Meters left on the beam |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12213,11 +12922,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Beam weight |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12228,11 +12937,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Yarn count |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12277,7 +12986,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12293,10 +13002,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12307,7 +13016,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12322,7 +13031,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12338,10 +13047,10 @@ See section 5.
 |---|---|
 | Purpose | Own stock or a client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client |
 | Formula | — |
 | Used in | — |
@@ -12353,10 +13062,10 @@ See section 5.
 |---|---|
 | Purpose | The client, for their stock |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12368,10 +13077,10 @@ See section 5.
 |---|---|
 | Purpose | Cloth quality |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12382,11 +13091,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Than number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12397,11 +13106,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Meters on the than |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12412,11 +13121,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Grade |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12427,11 +13136,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Cost of one meter |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12478,7 +13187,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12494,10 +13203,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12508,7 +13217,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12523,7 +13232,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12539,10 +13248,10 @@ See section 5.
 |---|---|
 | Purpose | Own stock or a client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client |
 | Formula | — |
 | Used in | — |
@@ -12554,10 +13263,10 @@ See section 5.
 |---|---|
 | Purpose | The client, for their stock |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12569,10 +13278,10 @@ See section 5.
 |---|---|
 | Purpose | Cloth quality |
 | Input type | ref |
-| Source | Needs Verification (list: qualities) |
+| Source | Chosen by the user (list: qualities) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12584,10 +13293,10 @@ See section 5.
 |---|---|
 | Purpose | Printed, packed or fent |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Printed, Packed, Fents |
 | Formula | — |
 | Used in | — |
@@ -12599,10 +13308,10 @@ See section 5.
 |---|---|
 | Purpose | Meters in one piece, for packed goods that may be opened later |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12613,11 +13322,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Lot number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12628,11 +13337,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Quantity in stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12643,11 +13352,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Colour way |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12658,11 +13367,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Grade |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12673,11 +13382,11 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Cost of one unit |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12719,7 +13428,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12735,10 +13444,10 @@ See section 5.
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12749,7 +13458,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12764,7 +13473,7 @@ See section 5.
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -12780,10 +13489,10 @@ See section 5.
 |---|---|
 | Purpose | Own stock or a client's |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | own |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Own, Client |
 | Formula | — |
 | Used in | — |
@@ -12795,10 +13504,10 @@ See section 5.
 |---|---|
 | Purpose | The client, for their stock |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12810,10 +13519,10 @@ See section 5.
 |---|---|
 | Purpose | Kind of waste |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Sizing, Bana, Beam ends |
 | Formula | — |
 | Used in | — |
@@ -12825,10 +13534,10 @@ See section 5.
 |---|---|
 | Purpose | Weight in stock |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -12852,6 +13561,16 @@ See section 5.
 
 #### 1. Business Purpose
 The proof behind every stock figure: each plus and minus, when, where, by which entry and by whom.
+
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You want to know why a stock figure changed.
+- **Before you start:** Nothing is entered here.
+- **Example (DEMO DATA):** Filter lot T-031 to see +500 from the Bora Entry and −500 to sizing.
+
+Common mistakes:
+
+- Forgetting a filter that is still set and then missing lines.
 
 #### 2. UI Overview
 ![Movement History](screenshots/inv_movement_history.png)
@@ -12966,12 +13685,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Date of the entry |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -12981,12 +13700,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Store or stage that changed |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -12996,12 +13715,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Lot, beam or than that moved |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13011,12 +13730,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Cloth quality (recipe) |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13026,12 +13745,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whose goods these are: our own or a job-work client's |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13041,12 +13760,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Plus came in, minus went out |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13056,12 +13775,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Unit of the quantity |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13071,12 +13790,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Kind of entry that moved it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13086,12 +13805,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of that entry |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13101,12 +13820,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -13116,7 +13835,216 @@ its identifier).
 
 ### 7.1 Sales Invoice
 
-**Navigation path:** Sales → Sales Invoice · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Sales Invoice · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Sales Invoice sells your own cloth: grey, printed, packed or fents (cut pieces). One Save takes the cloth out of stock, raises the bill on the buyer and, if the buyer pays at once, records the money.
+
+##### When to use it
+
+- A buyer agrees to buy cloth that is in your stock.
+- Use **Other Sales** for yarn, waste and fents sold as by-products. Use **Job Work Delivery** for cloth that belongs to a client.
+
+##### Before you start
+
+- The buyer exists in **Masters > Parties** with a credit limit and credit days.
+- The cloth is in stock (**Inventory > Cloth Stock**).
+- For Received Now, a cash or bank account exists.
+
+##### Example (DEMO DATA)
+
+Demo Buyer A takes than TH-0001 of 100 m at Rs 250 per meter. Discount is Rs 500 and freight Rs 1,000. Amount = 100 × 250 = Rs 25,000. Total = 25,000 − 500 + 1,000 = Rs 25,500. The buyer pays Rs 10,000 now, so Rs 15,500 stays receivable.
+
+#### 2. UI Overview
+
+The list of invoices is on the left, the form is in the middle and the quality details of the first cloth line are on the right.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Sale** | Date, Party, Delivery Address | Open |
+| **Money** | Discount, Freight, Other Charges, Received Now, Into Account | Open |
+| **Credit limit override** | Credit Override Reason | Closed. Click the heading to open it |
+| **Transport and notes** | Vehicle No, Driver, Notes | Open |
+
+List columns (Sales Invoice):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Party** | Yes | Choose from the list | The buyer who will owe the money | Demo Buyer A | Must be an active party. The credit check uses this party | Receivables, Party Ledger, sales reports |
+| **Delivery Address** | No | Text | Where the cloth goes | Demo Market, Shop 4 | May stay empty | Printed invoice |
+| **Discount** | No | Number | Rupees taken off the whole invoice | 500 | Empty = 0. Cannot be more than the amount of the lines | Total, tax, gross profit |
+| **Freight** | No | Number | Transport charged to the buyer | 1000 | Empty = 0. 0 or more | Total |
+| **Other Charges** | No | Number | Any other charge to the buyer, such as loading | 0 | Empty = 0. 0 or more | Total |
+| **Received Now** | No | Number | Money the buyer hands over with the sale | 10000 | Empty = 0. Cannot be more than the total | Makes a real Receive Payment entry |
+| **Into Account** | Only if received | Choose from the list | The cash or bank account that takes Received Now | Demo Cash | Needed when Received Now is above 0 | Cash and Bank Book |
+| **Credit Override Reason** (closed group) | No | Text | Why you allow a sale past a party's Block limit | Owner agreed by phone | Needed only when the party's action is Block and you have the right to override | Kept on the invoice |
+| **Vehicle No** | No | Text | Vehicle that takes the cloth | LEA-1234 | Not stored while the Dispatch Gatepass feature is on, because the gatepass holds the vehicle | Printed invoice when the feature is off |
+| **Driver** | No | Text | Name of the driver | Demo Driver | Same rule as Vehicle No | Printed invoice when the feature is off |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Item** | Choose from the list | The than or lot sold. Only your own cloth in stock is offered | TH-0001 | Required. The same item cannot be on two lines | Stock, cost, dispatch |
+| **Quantity (empty = all)** | Number | How much of the item is sold, in the unit of the item | 100 | Empty takes all that is in stock. Must be above 0 and not above the stock | Stock and amount |
+| **Rate** | Number | Price for one unit | 250 | Empty takes the standard rate (see section 7). Must be above 0 | Amount, sales reports |
+| **Amount** | Calculated or linked, read only. Added up under the grid | Quantity × rate | 25,000 | Calculated | Total |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Amount** | Sum of the line amounts |
+| **Total** | Amount − discount + freight + other charges + sales tax |
+| **Due** | Date + credit days of the party |
+| **Cost of Goods** | Cost of the items sold. Blank if the cost of any item is unknown. Seen only with the right "See costs and profit" |
+| **Cost Basis** | Provisional or final. It is final when all the costs can no longer change |
+| **Gross Profit** | Amount − discount − cost of goods. Seen only with the right "See costs and profit" |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Credit limit override** | Heading of a closed group. Click it to open or close the group |
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Print** | Shown on a saved entry. Prints it with the factory name and logo |
+| **Save, buyer collects now** | Saves the invoice and opens the Dispatch Gatepass for it at once. Shown only on a new invoice while the Dispatch Gatepass feature is on |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Sales Invoice** and press **New**.
+2. Choose the **Party**.
+3. Press **Add line** and choose the **Item**. Leave the quantity empty to sell all of it.
+4. Type the **Rate**, or leave it empty for the standard rate.
+5. Add discount, freight and other charges if there are any.
+6. If money is received, type **Received Now** and choose **Into Account**.
+7. Check Total and Due, then press **Save**. If the vehicle is waiting, press **Save, buyer collects now**.
+8. Open the saved invoice and press **Print** if the buyer wants a paper copy.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Choosing the wrong than. Read the than number, quality and grade before saving.
+- Leaving Received Now empty for a party with credit limit 0. Such a party buys for cash only.
+- Typing the freight you pay yourself in Freight. That box charges the buyer. Your own transport cost is a Daily Expense.
+- Forgetting the gatepass. The cloth waits under "Awaiting Dispatch" until it is on a gatepass.
+
+#### 6. Business Logic
+
+- Only your own stock is offered. Client cloth is never sold here.
+- With the Dispatch Gatepass feature on, sold cloth moves to the place "sold, awaiting dispatch". It leaves the factory books when the gatepass is saved. With the feature off, it leaves at Save.
+- The status is Not dispatched, Partly dispatched or Dispatched.
+- Credit check: limit 0 means cash only. Otherwise the new balance is compared with the limit, and old unpaid invoices are checked against "Block if overdue more than (days)".
+- If the check fails and the party's action is **Warn**, you see a warning and may go on. If it is **Block**, a user with the override right must give a reason. For other users the invoice waits as **Pending approval** and posts nothing.
+- Money received earlier and not yet used is applied to the new invoice when Received Now is empty.
+
+#### 7. Calculations and Validations
+
+- Line amount = quantity × rate.
+- Sales tax = (amount − discount) × sales tax % in Settings. The tax row appears only when that setting is above 0. The percentage is kept on the invoice, so a later change of the setting does not alter it.
+- Standard rate for grey cloth: the party's Grey Sale Rate, otherwise the grey rate of the quality. For printed and packed cloth: the rate of the quality. The party's own printed and packed rates are not used here. Fents have no standard rate, so the rate must be typed.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Stock | The sold quantity leaves its stock place, and enters "sold, awaiting dispatch" while the gatepass feature is on |
+| Receivable bill | One bill for the total, due after the credit days |
+| Party ledger | Debit for the total. The party owes you more |
+| Cash or bank | Received Now is recorded as a separate receipt linked to the invoice |
+| Reports | Sales by Type, Buyer and Quality, Profit by Month, dashboard Sales This Month |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.invoice` |
+| Entry type | `sales_invoice` |
+| Rules | `src/stockflow/services/ops/sales.py` (`SalesInvoice`, `_Sale`, `credit_problem`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`SalesInvoicePage`) |
+| Local tables | `document`, `stock_movement`, `bill`, `ledger_line`, `cash_line`, `allocation` |
+| Tests that use it | `tests/test_ops_delivery.py`, `tests/test_accept_s12.py`, `tests/test_golden.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Parties, Quality Master, Cloth Stock, Cash and Bank Accounts.
+- **Feeds:** Dispatch Gatepass, Sales Return, Receivables, Receive Payment, Party Ledger, Cash and Bank Book, Dashboard.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `add at least one item` | Press Add line and choose an item |
+| `only … are in stock` | Type a smaller quantity, or leave it empty for all |
+| `… is not in stock` | Another sale or entry took it. Choose another item |
+| `the same item twice` | Remove one of the two lines |
+| `more than the amount (Discount)` | Lower the discount |
+| `cannot be more than the sale` | Lower Received Now. Record extra money in Receive Payment |
+| `the party buys for cash only: receive the whole total now` | Type the whole total in Received Now, or give the party a credit limit |
+| `…: say why you allow it` | Type the Credit Override Reason |
+| `…; over-limit sales wait until online` | This PC is offline and the setting "Offline over-limit sale" is Block. Connect first |
+
+#### 12. Edge Cases
+
+- An invoice on a gatepass cannot be changed until that gatepass is cancelled.
+- A part of a than can be sold. The rest stays in stock.
+- With Processing switched off, printed and packed cloth cannot be sold.
+- An invoice is refused if its month is locked.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Sell one than with an empty quantity | The whole than is taken and the amount is quantity × rate |
+| Sell to a party with credit limit 0 and nothing received | Refused or warned with "the party buys for cash only" |
+| Save, then open the invoice | Status is Not dispatched while the gatepass feature is on |
+| Cancel the invoice with a reason | Stock, bill and ledger return to the earlier figures |
+
+#### 14. Known Issues
+
+- The party's Printed and Packed Sale Rates are stored on the party but this screen does not read them.
+- Gross profit can stay provisional until the costs of the month are final.
+
+#### 15. Change-Impact Analysis
+
+A change in the rate, total or stock rule here also affects Receivables, Party Ledger, Dispatch Gatepass, Sales Return, the profit reports and the same posting function on the server.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** Printing on paper and saving through a real server were not repeated for this chapter.
 
 ![Sales Invoice ](screenshots/sales_invoice_0.png)
 
@@ -13153,7 +14081,7 @@ its identifier).
 | Print | Prints the list. | No |
 | Remove line | Removes the selected line from the form. | Only on Save |
 | Save | Checks the form, then saves the entry. A warning may ask 'Save anyway?'. On failure the message under the form says why and nothing is saved. | Creates or changes |
-| Save, buyer collects now | Needs Verification | Needs Verification |
+| Save, buyer collects now | Saves the invoice and opens the Dispatch Gatepass for it. | Creates |
 
 #### Fields
 
@@ -13162,7 +14090,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13178,10 +14106,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13192,7 +14120,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13207,7 +14135,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13223,10 +14151,10 @@ its identifier).
 |---|---|
 | Purpose | Who buys |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13238,10 +14166,10 @@ its identifier).
 |---|---|
 | Purpose | Where the goods go |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13252,11 +14180,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | What is sold or moved |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13267,11 +14195,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | How much; empty means all of it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13282,11 +14210,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Price of one unit |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13297,11 +14225,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Quantity times rate |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13328,10 +14256,10 @@ its identifier).
 |---|---|
 | Purpose | Taken off the amount |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13343,10 +14271,10 @@ its identifier).
 |---|---|
 | Purpose | Freight charged |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13358,10 +14286,10 @@ its identifier).
 |---|---|
 | Purpose | Other charges |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13403,10 +14331,10 @@ its identifier).
 |---|---|
 | Purpose | Money received with this sale |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13418,10 +14346,10 @@ its identifier).
 |---|---|
 | Purpose | Account the money goes into |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13463,10 +14391,10 @@ its identifier).
 |---|---|
 | Purpose | Why the credit limit is passed |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13523,10 +14451,10 @@ its identifier).
 |---|---|
 | Purpose | Vehicle number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13538,10 +14466,10 @@ its identifier).
 |---|---|
 | Purpose | Driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13553,10 +14481,10 @@ its identifier).
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13564,7 +14492,213 @@ its identifier).
 
 ### 7.2 Dispatch Gatepass
 
-**Navigation path:** Sales → Dispatch Gatepass · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Dispatch Gatepass · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Dispatch Gatepass is the paper that lets sold cloth leave the factory. It is the only gatepass in StockFlow. The second tab, Left Gate, records that the vehicle has gone.
+
+##### When to use it
+
+- A vehicle loads cloth from one or more saved sales or job work deliveries.
+- The guard sees the vehicle leave: use the **Left Gate** tab.
+
+##### Before you start
+
+- The sale or delivery is saved and its status is not Dispatched.
+- The feature **Dispatch Gatepass** is on in Feature Control.
+
+##### Example (DEMO DATA)
+
+Vehicle LEA-1234 takes than TH-0001 (100 m) of invoice SI-0001. The office saves gatepass DG-0001 and prints it. At 16:40 the guard records Left Gate. The numbers here are DEMO DATA and your prefixes may differ.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Gatepass
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Vehicle** | Date, Vehicle No, Driver, Driver Phone, Notes | Open |
+| **Transporter and loading details** | Driver CNIC, Transporter, Bilty / LR No, Packages, Loaded By, Checked By | Closed. Click the heading to open it |
+
+List columns (Dispatch Gatepass):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+##### Tab: Left Gate
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Gate** | Date, Gatepass, Left at (HH:MM) | Open |
+
+List columns (Left Gate):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Gatepass: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Vehicle No** | Yes | Text | Number plate of the vehicle | LEA-1234 | Required | Gatepass Register, printed gatepass |
+| **Driver** | No | Text | Name of the driver | Demo Driver | May stay empty | Gatepass Register |
+| **Driver Phone** | No | Text | Phone of the driver | 0300-0000000 | May stay empty | Printed gatepass |
+| **Driver CNIC** (closed group) | No | Text | Identity card number of the driver | 00000-0000000-0 | May stay empty | Printed gatepass |
+| **Transporter** (closed group) | No | Text | The transport company | Demo Transport | Free text | Printed gatepass |
+| **Bilty / LR No** (closed group) | No | Text | Number of the transport receipt (bilty) | B-778 | May stay empty | Printed gatepass |
+| **Packages** (closed group) | No | Text | How many packages are loaded | 12 | Text box, but type only a number: the dispatch register adds the packages up | Printed gatepass, Gate: Daily Dispatch Register |
+| **Loaded By** (closed group) | No | Text | Who loaded the vehicle | Demo Helper | May stay empty | Printed gatepass |
+| **Checked By** (closed group) | No | Text | Who counted the load | Demo Guard | May stay empty | Printed gatepass |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### Gatepass: the lines
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Item Waiting** | Choose from the list | A sold item that has not left yet | SI-0001, TH-0001 | Required. The same item only once | Status of the sale |
+| **Quantity (empty = all)** | Number | How much goes on this vehicle | 100 | Empty takes all that waits. Not above the waiting quantity | Partly dispatched or Dispatched |
+
+##### Left Gate: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Gatepass** | Yes | Choose from the list | The saved gatepass whose vehicle leaves | DG-0001 | Required. A gatepass that already left is refused | Gatepass Register |
+| **Left at (HH:MM)** | Yes | Text | Clock time when the vehicle passed the gate, 24 hours | 16:40 | Required, as HH:MM | Gatepass Register, Pending Exits report |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Transporter and loading details** | Gatepass | Heading of a closed group. Click it to open or close the group |
+| **Add line** | Gatepass | Adds an empty line |
+| **Remove line** | Gatepass | Removes the selected line from the form |
+| **Save** | Gatepass | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Gatepass | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Gatepass | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Print** | Gatepass | Shown on a saved entry. Prints it with the factory name and logo |
+| **Save** | Left Gate | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Left Gate | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Left Gate | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Dispatch Gatepass**, tab **Gatepass**, and press **New**.
+2. Type the **Vehicle No** and the driver.
+3. Press **Add line** for each item that is loaded and choose it under **Item Waiting**. There is also a choice that takes everything waiting for a sale.
+4. Open **Transporter and loading details** if you use bilty, packages or checker names.
+5. Press **Save**, open the entry and press **Print**. Give the paper to the driver.
+6. When the vehicle leaves, open the tab **Left Gate**, choose the gatepass, type the time and press **Save**.
+
+##### Change, cancel or delete
+
+- **Gatepass:** it can be changed or cancelled with a reason until Left Gate is recorded. After that it is locked.
+- **Left Gate:** it cannot be edited. Only the Owner can cancel it, with a reason. Then the gatepass can be changed again.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Saving the gatepass before the vehicle is loaded, then loading something else. Change the gatepass first.
+- Forgetting Left Gate. The gatepass stays under Pending Exits.
+- Trying to correct a sale that is on a gatepass. Cancel the gatepass first.
+
+#### 6. Business Logic
+
+- One gatepass can carry items of several sales, and one sale can leave on several gatepasses.
+- Saving takes the quantity out of "sold, awaiting dispatch". Money does not change.
+- Job work deliveries wait here in the same way as sales.
+- Left Gate only adds the time. It moves no stock.
+
+#### 7. Calculations and Validations
+
+- Still waiting = sold quantity − quantity on earlier gatepasses.
+- The gatepass date cannot be before the date of the sale it carries.
+- The Left Gate date cannot be before the gatepass date.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Stock | Quantity leaves "sold, awaiting dispatch" |
+| Sale status | Changes to Partly dispatched or Dispatched |
+| Money books | No change |
+| Gatepass Register | A new row. Left Gate fills its last column |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.dispatch_gatepass` |
+| Entry types | `dispatch_gatepass`, `gate_left` |
+| Rules | `src/stockflow/services/ops/sales.py` (`DispatchGatepass`, `GateLeft`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`DispatchPage`) |
+| Local tables | `document`, `stock_movement` |
+| Tests that use it | `tests/test_ops_delivery.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Sales Invoice, Other Sales or Job Work Delivery and Conversion Bill.
+- **Feeds:** Gatepass Register, Sales Return (only dispatched cloth can come back), Reports > Stock.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `add what goes on the vehicle` | Add at least one line |
+| `nothing of that is waiting to leave` | The item already left, or the sale was cancelled |
+| `only … are waiting` | Type a smaller quantity |
+| `is before the sale it carries` | Correct the date |
+| `has already left` | Left Gate was recorded for this gatepass |
+| `Only the Owner cancels Left Gate` | Ask the Owner |
+
+#### 12. Edge Cases
+
+- With the Dispatch Gatepass feature off, sales leave stock at Save and nothing waits here.
+- Old version 2 gatepasses are not on this screen. See the register.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Load half of a sold than | The sale shows Partly dispatched |
+| Load the rest on a second gatepass | The sale shows Dispatched |
+| Record Left Gate twice for one gatepass | The second is refused |
+
+#### 14. Known Issues
+
+- Loaded By, Checked By and Transporter are plain text. They are not linked to workers or parties.
+
+#### 15. Change-Impact Analysis
+
+A change here affects the status of sales, the sales return limit, the Gatepass Register and the three Gate reports.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Gatepass
 
@@ -13612,7 +14746,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13628,10 +14762,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13642,7 +14776,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13657,7 +14791,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13673,10 +14807,10 @@ its identifier).
 |---|---|
 | Purpose | Vehicle number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13688,10 +14822,10 @@ its identifier).
 |---|---|
 | Purpose | Driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13703,10 +14837,10 @@ its identifier).
 |---|---|
 | Purpose | Driver phone |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13718,10 +14852,10 @@ its identifier).
 |---|---|
 | Purpose | Driver CNIC |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13733,10 +14867,10 @@ its identifier).
 |---|---|
 | Purpose | Transport company |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13748,10 +14882,10 @@ its identifier).
 |---|---|
 | Purpose | Bilty number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13763,10 +14897,10 @@ its identifier).
 |---|---|
 | Purpose | Number of packages |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13778,10 +14912,10 @@ its identifier).
 |---|---|
 | Purpose | Who loaded |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13793,10 +14927,10 @@ its identifier).
 |---|---|
 | Purpose | Who checked |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13807,11 +14941,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | What is sold or moved |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13822,11 +14956,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | How much; empty means all of it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13838,10 +14972,10 @@ its identifier).
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13881,7 +15015,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13897,10 +15031,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13911,7 +15045,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13926,7 +15060,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -13942,10 +15076,10 @@ its identifier).
 |---|---|
 | Purpose | Gatepass that left |
 | Input type | ref |
-| Source | Needs Verification (list: open_gatepasses) |
+| Source | Chosen by the user (list: open_gatepasses) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13957,10 +15091,10 @@ its identifier).
 |---|---|
 | Purpose | Time the vehicle left |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -13968,7 +15102,126 @@ its identifier).
 
 ### 7.3 Gatepass Register
 
-**Navigation path:** Sales → Gatepass Register · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Gatepass Register · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The register lists every dispatch gatepass with its vehicle and the time it left. It is a reading screen for the gate and the office.
+
+##### When to use it
+
+- To see which vehicles have not left yet.
+- To print the gate report of the day.
+- To look up an old version 2 gatepass.
+
+##### Before you start
+
+- Gatepasses were saved in **Dispatch Gatepass**.
+
+##### Example (DEMO DATA)
+
+The guard ticks **Not yet left the gate** and sees DG-0002 with vehicle LEB-5678. The vehicle is still in the yard.
+
+#### 2. UI Overview
+
+List columns:
+
+| Column | What it shows |
+|---|---|
+| **Gatepass** | Number of the gatepass |
+| **Date** | Date of the gatepass |
+| **Vehicle** | Number plate |
+| **Driver** | Name of the driver |
+| **Carries** | Numbers of the sales and deliveries on the gatepass |
+| **Left Gate** | Time from the Left Gate entry. Empty means the vehicle has not left |
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Print** | Prints the rows that are on the screen as a "Gate report" |
+| **Not yet left the gate** | Shows only rows with an empty Left Gate |
+| **Old gatepasses** | Shows the gatepasses of version 2, inward and outward, instead of the dispatch gatepasses |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Gatepass Register**.
+2. Tick **Not yet left the gate** to see waiting vehicles.
+3. Press **Print** for a paper copy.
+
+##### Change, cancel or delete
+
+Nothing is entered or changed here. Correct a gatepass in **Dispatch Gatepass**.
+
+##### Common mistakes
+
+- Ticking **Old gatepasses** and then looking for a new gatepass. Untick it first.
+
+#### 6. Business Logic
+
+- The rows are sorted by date, newest first.
+- Old gatepasses have no Left Gate time, so all of them stay when both boxes are ticked.
+
+#### 7. Calculations and Validations
+
+Nothing is calculated.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| All books | No change. The screen only reads |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.gatepass_register` |
+| Screen | `src/stockflow/ui/pages/gate_register.py` (`GateRegisterPage`) |
+| Reads | `document` (types `dispatch_gatepass`, `gate_left`), `gatepass` for old records |
+| Tests that use it | `tests/test_legacy_gatepasses.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Dispatch Gatepass.
+- **Related:** Reports > Stock has Gate: Daily Dispatch Register, Gate: Pending Exits and Gate: Awaiting Dispatch.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `(no messages)` | The screen only reads. An empty table means there is no matching gatepass |
+
+#### 12. Edge Cases
+
+- A cancelled gatepass is not listed.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save a gatepass and open the register | The row is there with an empty Left Gate |
+| Record Left Gate and open the register again | The time is shown |
+
+#### 14. Known Issues
+
+- The screen has no date filter, no search box and no Excel button. Use the Gate reports for those.
+
+#### 15. Change-Impact Analysis
+
+The screen depends on the names of the gatepass fields. A renamed field would leave a column empty.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** The printed gate report was not checked on paper.
 
 ![Gatepass Register ](screenshots/sales_gatepass_register_0.png)
 
@@ -13982,13 +15235,189 @@ its identifier).
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Not yet left the gate | Needs Verification | Needs Verification |
-| Old gatepasses | Needs Verification | Needs Verification |
+| Not yet left the gate | Tick box: shows only gatepasses whose vehicle has not left. | No |
+| Old gatepasses | Opens the list of gatepasses from version 2. They can only be read. | No |
 | Print | Prints the list. | No |
 
 ### 7.4 Sales Return
 
-**Navigation path:** Sales → Sales Return · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Sales Return · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Sales Return takes back cloth that a buyer returns. It puts the cloth in stock again and lowers what the buyer owes.
+
+##### When to use it
+
+- A buyer sends back dispatched cloth because of a fault, short length or wrong item.
+- If the cloth never left the factory, do not use a return. Cancel or change the invoice.
+
+##### Before you start
+
+- The invoice is saved and the item is dispatched.
+- For a refund, a cash or bank account exists. With Payment Authorization on, an approved payment invoice for the refund is also needed.
+
+##### Example (DEMO DATA)
+
+Demo Buyer A returns 20 m of TH-0001 sold at Rs 250 without discount or tax. Return amount = 20 × 250 = Rs 5,000. The buyer still owed Rs 15,500, which becomes Rs 10,500.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Return** | Date, Reason, If already paid, Refund From, Notes | Open |
+
+List columns (Sales Return):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Reason** | Yes | Choose from the list: Weaving fault, Print fault, Short length, Wrong item, Other. Starts filled | Why the cloth came back | Weaving fault | Required. Starts as Other | Weaver charge (if the setting is on), reports |
+| **If already paid** | No | Choose from the list: Keep as advance, Refund. Starts filled | What to do with the part the buyer has already paid | Keep as advance | Starts as Keep as advance | Party Ledger or Cash Book |
+| **Refund From** | Only for a refund | Choose from the list | Account that pays the refund | Demo Cash | Needed for Refund when money goes back | Cash and Bank Book |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Invoice Item** | Choose from the list | One item of one saved invoice | SI-0001, TH-0001 | Required. All lines must be of the same invoice | Bill and stock |
+| **Quantity (empty = all)** | Number | How much came back | 20 | Empty takes all that can return. Not above the dispatched quantity minus earlier returns | Return amount |
+| **Return Grade** | Text | Grade of the cloth when it returns to stock | B | Empty keeps the grade it was sold with | Cloth Stock, later sale rate |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Return Amount** | Quantity × invoice rate, after the share of the discount, with the tax of the invoice |
+| **Refund** | Part paid back in money. It is 0 when the open invoice absorbs the return |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Sales Return** and press **New**.
+2. Choose the **Reason**.
+3. Press **Add line**, choose the **Invoice Item** and type the quantity.
+4. Type the **Return Grade** if the cloth is worse than when it was sold.
+5. If the invoice was already paid, choose **Keep as advance** or **Refund**. For a refund choose **Refund From**.
+6. Check the Return Amount and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Mixing items of two invoices. Make one return for each invoice.
+- Leaving the old grade on damaged cloth. It would be sold again as good cloth.
+- Trying to return waste. Waste comes back only through Stock Adjustment.
+
+#### 6. Business Logic
+
+- The return first lowers the open balance of its own invoice. Only the rest becomes an advance or a refund.
+- The cloth goes back to its own stock place with the Return Grade.
+- If the setting "Charge sales returns to the weaver" is on, a return can take back contract earnings of the weaver.
+
+#### 7. Calculations and Validations
+
+- Highest quantity = dispatched − already returned.
+- Return amount = quantity × rate, lowered by the share of the invoice discount, plus the tax share.
+- The date cannot be before the invoice date.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Stock | Returned quantity enters stock again |
+| Party ledger | Credit for the return amount. The party owes less |
+| Bill | Balance of the invoice goes down |
+| Cash or bank | Money out, only for a refund |
+| Reports | Sales figures are lowered by the return |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.return` |
+| Entry type | `sales_return` |
+| Rules | `src/stockflow/services/ops/sales.py` (`SalesReturn`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`SalesReturnPage`) |
+| Local tables | `document`, `stock_movement`, `ledger_line`, `allocation`, `cash_line` |
+| Tests that use it | `tests/test_ops_delivery.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Sales Invoice or Other Sales, and Dispatch Gatepass.
+- **Feeds:** Cloth Stock, Receivables, Party Ledger, Cash and Bank Book, Contract Earnings (optional weaver charge).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `add what came back` | Add at least one line |
+| `one return is for one invoice` | Make a second return for the other invoice |
+| `only … can return` | The rest was not dispatched or was already returned |
+| `choose each invoice item once` | Remove the second line of the same item |
+| `is before the invoice` | Correct the date |
+| `waste is not returned; adjust the stock instead` | Use Stock Adjustment |
+| `no approved payment invoice for this recipient and amount …` | Payment Authorization is on. Create the payment invoice for the refund and have it approved |
+
+#### 12. Edge Cases
+
+- A returned than can be sold again and can be returned again after that.
+- A return used by a later sale cannot be cancelled until that sale is cancelled.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Return part of an unpaid invoice | The balance falls and no cash moves |
+| Return a paid item with Refund | Money leaves the chosen account |
+| Return more than was dispatched | Refused with "only … can return" |
+
+#### 14. Known Issues
+
+- Return Grade is typed as text. Use the same grade names as in Masters > Lists.
+
+#### 15. Change-Impact Analysis
+
+A change here affects stock by grade, receivables, sales reports and, with the weaver setting on, worker balances.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Sales Return ](screenshots/sales_return_0.png)
 
@@ -14028,7 +15457,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14044,10 +15473,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14058,7 +15487,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14073,7 +15502,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14089,10 +15518,10 @@ its identifier).
 |---|---|
 | Purpose | Why it came back |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Weaving fault, Print fault, Short length, Wrong item, Other |
 | Formula | — |
 | Used in | — |
@@ -14103,11 +15532,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | What is sold or moved |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14118,11 +15547,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | How much; empty means all of it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14133,11 +15562,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Grade as it came back |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14164,10 +15593,10 @@ its identifier).
 |---|---|
 | Purpose | Keep as advance or pay back |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Keep as advance, Refund |
 | Formula | — |
 | Used in | — |
@@ -14179,10 +15608,10 @@ its identifier).
 |---|---|
 | Purpose | Account the refund comes from |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14239,10 +15668,10 @@ its identifier).
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14265,7 +15694,183 @@ its identifier).
 
 ### 7.5 Job Work Delivery and Conversion Bill
 
-**Navigation path:** Sales → Job Work Delivery and Conversion Bill · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Job Work Delivery and Conversion Bill · **Status:** In Progress
+
+#### 1. Business Purpose
+
+This screen gives finished cloth back to a job work client and raises the conversion bill in the same Save. Job work means weaving the client's yarn for a fee. The cloth was never yours, so only the fee is income.
+
+##### When to use it
+
+- Cloth woven on a Job Work Order is ready and the client takes it.
+
+##### Before you start
+
+- An open Job Work Order with a conversion rate above 0.
+- Thans of that client and quality are in stock, or printed or packed lots of that order.
+
+##### Example (DEMO DATA)
+
+Order JW-0001 is for quality 30×30 / 76×68 / 63" at Rs 12 per meter of cloth. The client takes 100 m. The amount is 100 × 12 = Rs 1,200. With a rate of Rs 0.10 per pick per meter it would be 100 × 68 (PPI) × 0.10 = Rs 680.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Delivery** | Date, Job Work Order, Processing Charges, Credit Days, Vehicle No, Notes | Open |
+
+List columns (Job Work Delivery):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Job Work Order** | Yes | Choose from the list | The client's order. It gives the client, quality, rate and basis | JW-0001 | Required. A closed order or one without a rate is refused | Order progress |
+| **Processing Charges** | Filled by the app, can be changed | Number | Printing or packing you paid for this client's cloth and charge on | 3000 | Empty = processor bills of the order not charged yet. Type another amount to change it, 0 to charge nothing | Amount of the bill |
+| **Credit Days** | Filled by the app, can be changed | Number | Days until the bill is due | 15 | Empty = credit days of the client | Due date, Receivables |
+| **Vehicle No** | No | Text | Vehicle that takes the cloth | LEA-1234 | Not stored while the Dispatch Gatepass feature is on | Old style gatepass |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Than or Lot** | Choose from the list | One than, or one printed, packed or fent lot of the client | TH-0010 | Required. Whole thans and lots only | Client stock |
+| **Meters** | Calculated or linked, read only. Added up under the grid | Meters of the than or lot in stock | 100 | Filled from stock | Total meters |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Meters** | Sum of the lines |
+| **Picks** | Meters × picks per meter. Shown for a pick rate |
+| **Rate** | Conversion rate of the order |
+| **Amount** | Conversion amount + processing charges + sales tax if Settings has one |
+| **Due** | Date + credit days |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Job Work Delivery and Conversion Bill** and press **New**.
+2. Choose the **Job Work Order**.
+3. Press **Add line** for each than or lot that goes to the client.
+4. Check **Processing Charges** and **Credit Days**.
+5. Check Meters, Rate and Amount and press **Save**.
+6. Make the **Dispatch Gatepass** when the vehicle loads.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Choosing an order of another quality. The thans are refused.
+- Typing processing charges that were already charged on an earlier delivery. Leave the box empty to charge only what is open.
+
+#### 6. Business Logic
+
+- Only cloth of the same client and quality is accepted.
+- With the gatepass feature on, the cloth waits for dispatch like a sale.
+- Earlier advances of the client are applied to the new bill.
+
+#### 7. Calculations and Validations
+
+- Per meter: meters × rate.
+- Per pick per meter: picks = meters × PPI, and amount = picks × rate. For 100 m, PPI 68 and Rs 0.10: 6,800 × 0.10 = Rs 680.
+- Per pick per yard: picks = meters × 1.0936 × PPI, and amount = picks × rate.
+- Sales tax applies to the whole amount when the setting is above 0.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Client stock | The cloth leaves and waits for dispatch |
+| Receivable bill | One bill for the amount |
+| Party ledger | Debit for the conversion bill |
+| Job Work Order | Delivered meters go up |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.job_work_delivery` |
+| Entry type | `job_work_delivery` |
+| Rules | `src/stockflow/services/ops/inventory.py` (`JobWorkDelivery`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`JobDeliveryPage`) |
+| Formula | `conversion_amount`, `picks` in `src/stockflow/domain/formulas.py` |
+| Tests that use it | `tests/test_job_work_v3.py`, `tests/test_ops_delivery.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Job Work Orders, Doffing, Receive from Processing, Parties.
+- **Feeds:** Dispatch Gatepass, Receivables, Party Ledger, Reports > Wastage (Job Work Reconciliation).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `is closed` | Reopen the order in Job Work Orders |
+| `has no conversion rate` | Type a rate on the order |
+| `add at least one than` | Add a line |
+| `the same than twice` | Remove one line |
+| `… is not this client's cloth` | Choose a than of this client |
+| `… is a different quality from the order` | Choose another order or than |
+| `… has no cloth in stock` | It was already delivered or moved |
+
+#### 12. Edge Cases
+
+- Fents of a client can be delivered too.
+- A than is always delivered whole. Split it first in Than Tools if the client takes a part.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Deliver one than of an order | Client stock falls and the bill equals the formula |
+| Try a than of another client | Refused |
+
+#### 14. Known Issues
+
+- The list title is "Job Work Delivery", while the menu says "Job Work Delivery and Conversion Bill". It is the same screen.
+
+#### 15. Change-Impact Analysis
+
+A change in the conversion formula also affects the order figures, Receivables and the profit reports.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Job Work Delivery and Conversion Bill ](screenshots/sales_job_work_delivery_0.png)
 
@@ -14306,7 +15911,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14322,10 +15927,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14336,7 +15941,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14351,7 +15956,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14367,10 +15972,10 @@ its identifier).
 |---|---|
 | Purpose | Job Work Order this entry belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: open_job_orders) |
+| Source | Chosen by the user (list: open_job_orders) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14411,11 +16016,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Than being delivered |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14426,11 +16031,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Meters delivered |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14502,10 +16107,10 @@ its identifier).
 |---|---|
 | Purpose | Printing or packing charges added |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14547,10 +16152,10 @@ its identifier).
 |---|---|
 | Purpose | Days the client has to pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | party_credit_days |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14577,10 +16182,10 @@ its identifier).
 |---|---|
 | Purpose | Number of the vehicle that carried the goods |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14592,10 +16197,10 @@ its identifier).
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14618,7 +16223,191 @@ its identifier).
 
 ### 7.6 Other Sales
 
-**Navigation path:** Sales → Other Sales · **Status:** Technical Verification Pending
+**Navigation path:** Sales → Other Sales · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Other Sales sells what is not main cloth: warp yarn (tana), weft yarn (bana), waste and fents. It works like Sales Invoice, with other items to choose from.
+
+##### When to use it
+
+- You sell surplus yarn, waste or cut pieces.
+
+##### Before you start
+
+- Your own yarn, waste or fents are in stock.
+- The buyer exists in **Masters > Parties**.
+
+##### Example (DEMO DATA)
+
+Demo Waste Buyer takes 50 Pounds of sizing waste at Rs 40 per Pound. Amount = 50 × 40 = Rs 2,000. The buyer pays cash, so Received Now is 2,000 into Demo Cash.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Sale** | Date, Party, Delivery Address | Open |
+| **Money** | Discount, Freight, Other Charges, Received Now, Into Account | Open |
+| **Credit limit override** | Credit Override Reason | Closed. Click the heading to open it |
+| **Transport and notes** | Vehicle No, Driver, Notes | Open |
+
+List columns (Other Sales):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Party** | Yes | Choose from the list | The buyer | Demo Waste Buyer | Must be an active party. The credit check applies | Receivables, Party Ledger |
+| **Delivery Address** | No | Text | Where the goods go | Demo Road 7 | May stay empty | Printed invoice |
+| **Discount** | No | Number | Rupees taken off the whole sale | 0 | Empty = 0. Not above the amount | Total |
+| **Freight** | No | Number | Transport charged to the buyer | 0 | Empty = 0 | Total |
+| **Other Charges** | No | Number | Other charge to the buyer | 0 | Empty = 0 | Total |
+| **Received Now** | No | Number | Money received with the sale | 2000 | Empty = 0. Not above the total | Makes a Receive Payment entry |
+| **Into Account** | Only if received | Choose from the list | Account that takes the money | Demo Cash | Needed when Received Now is above 0 | Cash and Bank Book |
+| **Credit Override Reason** (closed group) | No | Text | Why a sale past a Block limit is allowed | Cash promised tomorrow | Only for a Block party and a user with the override right | Kept on the entry |
+| **Vehicle No** | No | Text | Vehicle that takes the goods | LEA-1234 | Not stored while the Dispatch Gatepass feature is on | Printed invoice when the feature is off |
+| **Driver** | No | Text | Name of the driver | Demo Driver | Same rule as Vehicle No | Printed invoice when the feature is off |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Item** | Choose from the list | Yarn lot, waste type or fent lot with stock of your own | Sizing waste | Required. The same item only once | Stock |
+| **Quantity (empty = all)** | Number | Pounds of yarn or waste, or meters of fents | 50 | Empty takes all. Not above the stock | Stock and amount |
+| **Rate** | Number | Price for one Pound or meter | 40 | Must be typed. There is no standard rate for these goods | Amount |
+| **Amount** | Calculated or linked, read only. Added up under the grid | Quantity × rate | 2,000 | Calculated | Total |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Amount** | Sum of the lines |
+| **Total** | Amount − discount + freight + other charges + sales tax |
+| **Due** | Date + credit days of the party |
+| **Cost of Goods** | Cost of the yarn, waste or fents, if known. Needs the right "See costs and profit" |
+| **Cost Basis** | Provisional or final |
+| **Gross Profit** | Amount − discount − cost of goods. Needs the same right |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Credit limit override** | Heading of a closed group. Click it to open or close the group |
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Print** | Shown on a saved entry. Prints it with the factory name and logo |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Sales > Other Sales** and press **New**.
+2. Choose the **Party**.
+3. Press **Add line**, choose the **Item**, then type quantity and rate.
+4. Type **Received Now** and **Into Account** if money is received.
+5. Press **Save**. Make a Dispatch Gatepass when the goods leave.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Leaving the rate empty. These goods have no standard rate.
+- Looking for client yarn or client waste. Only your own stock can be sold.
+- Recording a waste sale twice, here and as Sell in Waste Disposal. Use one of them.
+
+#### 6. Business Logic
+
+- Waste is taken from the oldest groups of that waste type first.
+- Credit check, approval, gatepass, tax and advance rules are the same as in Sales Invoice.
+
+#### 7. Calculations and Validations
+
+- Line amount = quantity × rate. Total = amount − discount + freight + other charges + tax.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Stock | Yarn, waste or fents leave stock and wait for dispatch |
+| Receivable bill and party ledger | Bill and debit for the total |
+| Cash or bank | Received Now as a linked receipt |
+| Reports | Other income in the profit reports |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `sales.other_sales` |
+| Entry type | `other_sale` |
+| Rules | `src/stockflow/services/ops/sales.py` (`OtherSale`, `_Sale`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`OtherSalePage`) |
+| Local tables | `document`, `stock_movement`, `bill`, `ledger_line`, `cash_line` |
+| Tests that use it | `tests/test_ops_delivery.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Yarn Stock, Waste Stock and Waste Disposal, Cloth Stock (fents), Parties.
+- **Feeds:** Dispatch Gatepass, Sales Return (not for waste), Receivables, Party Ledger.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `add at least one item` | Add a line |
+| `only … are in stock` | Type a smaller quantity |
+| `the same item twice` | Remove one line |
+| `rate … required` | Type the rate |
+| `cannot be more than the sale` | Lower Received Now |
+
+#### 12. Edge Cases
+
+- The old version 2 Waste Sale screen is retired. Its saved entries stay readable.
+- A waste sale cannot be returned. Correct the stock in Stock Adjustment.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Sell part of a waste type | Waste Stock falls by that weight |
+| Leave the rate empty | Refused |
+
+#### 14. Known Issues
+
+- Fents can be sold here and in Sales Invoice. Both take from the same stock.
+
+#### 15. Change-Impact Analysis
+
+The screen shares its rules with Sales Invoice, so a change in one changes both.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Other Sales ](screenshots/sales_other_sales_0.png)
 
@@ -14663,7 +16452,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14679,10 +16468,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14693,7 +16482,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14708,7 +16497,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -14724,10 +16513,10 @@ its identifier).
 |---|---|
 | Purpose | Who buys |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14739,10 +16528,10 @@ its identifier).
 |---|---|
 | Purpose | Where the goods go |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14753,11 +16542,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | What is sold or moved |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14768,11 +16557,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | How much; empty means all of it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14783,11 +16572,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Price of one unit |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14798,11 +16587,11 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Quantity times rate |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14829,10 +16618,10 @@ its identifier).
 |---|---|
 | Purpose | Taken off the amount |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14844,10 +16633,10 @@ its identifier).
 |---|---|
 | Purpose | Freight charged |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14859,10 +16648,10 @@ its identifier).
 |---|---|
 | Purpose | Other charges |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14904,10 +16693,10 @@ its identifier).
 |---|---|
 | Purpose | Money received with this sale |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14919,10 +16708,10 @@ its identifier).
 |---|---|
 | Purpose | Account the money goes into |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -14964,10 +16753,10 @@ its identifier).
 |---|---|
 | Purpose | Why the credit limit is passed |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15024,10 +16813,10 @@ its identifier).
 |---|---|
 | Purpose | Vehicle number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15039,10 +16828,10 @@ its identifier).
 |---|---|
 | Purpose | Driver |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15054,10 +16843,10 @@ its identifier).
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15068,7 +16857,196 @@ its identifier).
 
 ### 8.1 Payables
 
-**Navigation path:** Finance → Payables · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Payables · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Payables shows every bill you still have to pay. The second tab, Purchase Bills, records a bill for goods or services that have no screen of their own, such as electricity or spare parts.
+
+##### When to use it
+
+- To see who must be paid and when.
+- To enter a supplier bill that is not yarn, sizing or processing. Those bills are made by Bora Entry, Sizing Output, Direct Beam Receipt and Receive from Processing.
+
+##### Before you start
+
+- The supplier exists in **Masters > Parties** with the role Supplier.
+- The cost type exists in **Masters > Expense Heads**.
+
+##### Example (DEMO DATA)
+
+Demo Electric Company sends a bill of Rs 60,000 for December with 15 credit days. Enter it as a Purchase Bill dated 29-12-2026 with the head Electricity. It is due on 13-01-2027 and appears in the Payables tab.
+
+#### 2. UI Overview
+
+The line above the list shows Total Payable, Due in 7 days and Overdue.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Payables
+
+List columns (Payables):
+
+| Column | What it shows |
+|---|---|
+| **Bill No** | Number of the entry that made the bill |
+| **Party** | The supplier, sizing unit or processor |
+| **Bill Date** | Date of the bill |
+| **Due Date** | Day the bill must be paid |
+| **Bill Total** | Full amount of the bill |
+| **Paid** | Payments, advances and debit notes already set against it |
+| **Balance** | Bill Total − Paid |
+| **Days Overdue** | Days since the due date. Empty or 0 while it is not late |
+| **Status** | Unpaid, Partly Paid, Paid or Overdue |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+##### Tab: Purchase Bills
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Bill** | Date, Supplier, Supplier Invoice No, Expense Head, Description, Amount | Open |
+| **Cost month and credit days** | For Month (YYYY-MM), Credit Days | Closed. Click the heading to open it |
+
+List columns (Purchase Bill):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Purchase Bills: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **For Month (YYYY-MM)** (closed group) | No | Text | The month whose cost this bill belongs to | 2026-12 | Empty = month of the date. Must have the form YYYY-MM | Monthly Cost Sheet |
+| **Supplier** | Yes | Choose from the list | Who sent the bill | Demo Electric Company | Required. Only parties with the role Supplier | Party Ledger, Make Payment |
+| **Supplier Invoice No** | No | Text | The number printed on the supplier's paper | INV-778 | May stay empty, but it helps to find a repeat | Search |
+| **Expense Head** | Yes | Choose from the list | The kind of cost | Electricity | Required | Monthly Cost Sheet, Expenses by Head |
+| **Description** | No | Text | What was bought | December meter reading | May stay empty | Detail View |
+| **Amount** | Yes | Number | The total of the bill in rupees | 60000 | Required. Above 0 | Payables, Party Ledger, Cost Sheet |
+| **Credit Days** (closed group) | No | Number | Days until you must pay | 15 | Empty = credit days of the party | Due Date |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Due Date** | Date + credit days |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Pay** | Payables | Opens Make Payment for the selected bill with the party filled in and this bill first |
+| **Cost month and credit days** | Purchase Bills | Heading of a closed group. Click it to open or close the group |
+| **Save** | Purchase Bills | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Purchase Bills | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Purchase Bills | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Payables**. The tab **Payables** opens first.
+2. Filter by Party, Status or due dates (Due from, to).
+3. Select a bill and press **Pay** to pay it, or double-click it to see the entry behind it.
+4. To enter a bill, open the tab **Purchase Bills** and press **New**.
+5. Choose Supplier and Expense Head, type the Amount and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Entering a yarn bill here. Bora Entry already made it, so it would count twice.
+- Entering the same paper twice. StockFlow warns with "looks like a repeat".
+- Forgetting **For Month** when a January paper is for December. The cost then falls in the wrong month.
+
+#### 6. Business Logic
+
+- A Purchase Bill is always on credit. Money moves only in Make Payment. For a cost paid at once use Daily Expenses.
+- Money paid to the supplier earlier and not yet used is applied to the new bill at Save.
+- A row for a debit note lowers what you owe. It cannot be paid.
+
+#### 7. Calculations and Validations
+
+- Balance = total − everything allocated to the bill.
+- Overdue = balance above 0 and due date before today.
+- Due in 7 days = balances due from today to seven days ahead.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Payable bill | One new bill for the amount |
+| Party ledger | Credit for the amount. You owe the supplier more |
+| Monthly Cost Sheet | The amount is added to its head and month, if the head counts in the cost |
+| Cash and bank | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.payables` |
+| Entry type | `purchase_bill` |
+| Rules | `src/stockflow/services/ops/finance.py` (`PurchaseBill`), list in `src/stockflow/services/ops/finance_queries.py` |
+| Screen | `src/stockflow/ui/pages/payables.py` |
+| Local tables | `document`, `bill`, `ledger_line`, `allocation` |
+| Tests that use it | `tests/test_ops_purchase.py`, `tests/test_money_visible.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Parties, Expense Heads.
+- **Gets bills from:** Bora Entry, Sizing Output, Direct Beam Receipt, Receive from Processing, Daily Expenses (on credit).
+- **Feeds:** Make Payment, Party Ledger, Monthly Cost Sheet, Reports > Finance.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `choose a Supplier` | Pick a party with the role Supplier |
+| `required` | Fill the marked box |
+| `looks like a repeat: … (warning)` | Compare with the entry it names. Save only if both bills are real |
+| `… is locked; the Owner must unlock it first` | The month is closed. Use an open date or ask the Owner |
+
+#### 12. Edge Cases
+
+- A bill that was paid cannot be changed until the payment is cancelled.
+- The opening balance of a party is in the ledger and not in this list, unless you entered the open bills one by one.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save a Purchase Bill | The bill is in the Payables tab with the right due date |
+| Pay a part of it | Status changes to Partly Paid |
+| Enter the same supplier, date and amount again | The repeat warning appears |
+
+#### 14. Known Issues
+
+- If the Owner hides the money amount from a role, that role's totals can be incomplete. The Owner sees a warning when making such a rule. In the current version the program refuses to hide money from the Manager or the Accountant.
+
+#### 15. Change-Impact Analysis
+
+A change in how a bill is made affects Make Payment, supplier balances, the Cost Sheet and the Payable Aging report.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Payables
 
@@ -15089,7 +17067,7 @@ its identifier).
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
-| Pay | Needs Verification | Needs Verification |
+| Pay | On Payables: opens Make Payment for the chosen bill. On Pay Worker: saves the payment. | On Pay Worker: creates the payment |
 | Print | Prints the list. | No |
 
 #### Fields
@@ -15099,12 +17077,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Payable / receivable |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15114,12 +17092,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Name of the party |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15129,12 +17107,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Date of the bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15146,10 +17124,10 @@ its identifier).
 | Purpose | Last date to pay |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Bill date plus credit days |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15159,12 +17137,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Amount of the bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15174,12 +17152,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Already paid on this bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15191,10 +17169,10 @@ its identifier).
 | Purpose | Still to pay |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Bill total − payments set against it |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15204,12 +17182,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Days past the due date |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15219,12 +17197,12 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the bill is unpaid, partly paid or paid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15268,7 +17246,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15284,10 +17262,10 @@ its identifier).
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15298,7 +17276,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15313,7 +17291,7 @@ its identifier).
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15329,10 +17307,10 @@ its identifier).
 |---|---|
 | Purpose | Supplier of the bill |
 | Input type | ref |
-| Source | Needs Verification (list: suppliers) |
+| Source | Chosen by the user (list: suppliers) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15344,10 +17322,10 @@ its identifier).
 |---|---|
 | Purpose | Month whose cost this belongs to |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15359,10 +17337,10 @@ its identifier).
 |---|---|
 | Purpose | Supplier's own bill number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15374,10 +17352,10 @@ its identifier).
 |---|---|
 | Purpose | Expense head |
 | Input type | ref |
-| Source | Needs Verification (list: expense_heads) |
+| Source | Chosen by the user (list: expense_heads) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Bad debts – workers, Bank charges, Electricity, Gas, Generator diesel, Loading / unloading labour, Office and stationery, Other, Packing material, Rent, Repairs and spare parts, Staff salaries, Starch / chemicals, Taxes and fees, Tea and mess, Telephone and internet, Transport and freight, Weaver wages |
 | Formula | — |
 | Used in | — |
@@ -15389,10 +17367,10 @@ its identifier).
 |---|---|
 | Purpose | What was bought |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15404,10 +17382,10 @@ its identifier).
 |---|---|
 | Purpose | Money of this entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15419,10 +17397,10 @@ its identifier).
 |---|---|
 | Purpose | Days allowed to pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | party_credit_days |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15447,34 +17425,169 @@ its identifier).
 
 **Navigation path:** Finance → Payment Invoices · **Status:** In Progress
 
-**Switch:** Feature Control → Payment authorization. It is off by default. While it is off this screen is hidden and payments are saved as before.
+#### 1. Business Purpose
 
-**Purpose:** no money leaves the company without an authorization. This covers salaries, advances, reimbursements, supplier, contractor, sizing, processing, packing, job work and transport payments, expenses paid from an account, and customer refunds. Money received is not affected.
+A payment invoice is a request to pay money. No money should leave the company without one that is approved. It covers salaries, advances, reimbursements, supplier, contractor, sizing, processing, packing, job work and transport payments, expenses paid from an account, and customer refunds. Money received is not affected.
 
-**Steps**
+##### When to use it
 
-1. Click **New**. Enter the date, recipient type, recipient, category, amount, purpose and payment method.
-2. Click **Save**. The status is **Pending Verification**. **Save as draft** keeps it with you instead.
-3. For the owner's signature: click **Print**, get the paper signed, then **Attach signed copy** and confirm submission. The status becomes **Awaiting Approval**.
-4. An approver decides on the Payment Approval screen. A Manager or the Owner can also approve without a signed paper.
-5. After **Approved**, record the money on the usual screen (Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Final Settlement or Sales Return). The amount and recipient must match. The invoice then shows **Paid**.
+- The feature **Payment Authorization** is on in Feature Control, and you want to pay someone. The feature is off at first, and then this menu is not shown.
 
-**Statuses:** Draft, Pending Verification, Awaiting Signed Invoice, Awaiting Approval, Approved, Rejected, Paid, Cancelled.
+##### Before you start
 
-**Rules**
+- The feature is switched on by the Owner.
+- The recipient exists as a party or an employee. A typed name is accepted only for the categories Expense and Reimbursement.
 
-- An invoice can be edited only before it is printed or decided. To change an approved one, cancel it and make a new one.
-- Uploading a photo approves nothing.
-- Creating, printing and uploading work offline. Approval needs internet.
+##### Example (DEMO DATA)
+
+Demo Yarn Supplier must get Rs 50,000. The accountant creates payment invoice PI-0001 with the category Supplier payment. A Manager approves it. The accountant then saves a Make Payment entry of exactly Rs 50,000 for the same supplier, and PI-0001 shows Paid.
+
+#### 2. UI Overview
+
+List columns:
+
+| Column | What it shows |
+|---|---|
+| **Invoice No** | PI-0001, or PI-A-0001 on a PC with the code A |
+| **Date** | Invoice date |
+| **Recipient** | Who gets the money |
+| **Type** | Recipient type |
+| **Category** | Kind of payment |
+| **Amount** | Rupees to pay |
+| **Purpose** | Why it is paid |
+| **Created by** | Who made the request |
+| **Verification** | State of the signed copy |
+| **Status** | One of the eight statuses in section 6 |
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+##### The window for a new payment invoice
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Invoice date** | Yes | Date | Day of the request | 29-12-2026 | Starts on today | Printed invoice |
+| **Recipient type** | Yes | List: Employee, Supplier, Contractor, Customer, Transporter, Other | What kind of person or firm is paid | Supplier | Decides which names are offered | Matching with the payment |
+| **Recipient** | Yes | List, or typed for Expense and Reimbursement | Who gets the money | Demo Yarn Supplier | Must be chosen from the list for the other categories | Must equal the party or worker of the payment |
+| **Category** | Yes | List: Supplier payment, Contractor payment, Salary, Advance, Reimbursement, Expense, Refund, Other | Decides which screen may use the approval | Supplier payment | Required | See the table in section 6 |
+| **Amount** | Yes | Number, at most 2 decimals | Rupees to pay | 50000 | Above 0 | Must equal the amount of the payment |
+| **Purpose** | Yes | Text | Why the money is paid | Yarn bill BE-0001 | Required | Printed invoice |
+| **Payment method** | Yes | List: Cash, Bank transfer, Cheque | How it will be paid | Bank transfer | Starts with the first choice | Printed invoice |
+| **Reference** | No | Text | A bill number or other note | BE-0001 | May stay empty | Printed invoice |
+| **Remarks** | No | Text | Anything else | Urgent | May stay empty | Printed invoice |
+| **Authorized by (owner)** | No | Text | Name of the person who signs | Demo Owner | May stay empty | Printed invoice |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **View signed copy** | Opens the attached signed paper |
+| **New** | Opens the window for a new payment invoice |
+| **Edit** | Changes an invoice that is still Draft or Pending Verification |
+| **Print** | Prints the invoice for signature. The status becomes Awaiting Signed Invoice |
+| **Attach signed copy** | Adds a photo or scan of the signed paper: JPG, PNG, WebP, BMP or PDF |
+| **Cancel invoice** | Asks for a reason and cancels the request |
+| **Save** | In the window: checks the boxes and sends the request. Status Pending Verification |
+| **Save as draft** | In the window: keeps the request with you. Status Draft |
+| **Cancel** | In the window: closes it without saving |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Payment Invoices** and click **New**.
+2. Enter the date, recipient type, recipient, category, amount, purpose and payment method.
+3. Click **Save**. The status is **Pending Verification**. **Save as draft** keeps it with you instead.
+4. For the owner's signature click **Print**, get the paper signed, then **Attach signed copy** and confirm. The status becomes **Awaiting Approval**.
+5. An approver decides on the **Payment Approval** screen. A Manager or the Owner can also approve without a signed paper.
+6. After **Approved**, record the money on the usual screen: Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Final Settlement or Sales Return. The invoice then shows **Paid**.
+
+##### Change, cancel or delete
+
+- **Change:** only while the status is Draft or Pending Verification. To change an approved one, cancel it and make a new one.
+- **Cancel:** press **Cancel invoice** and type a reason.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Paying a slightly different amount from the approved one. The payment is refused.
+- Choosing the wrong category. The payment screen does not find the approval.
+- Thinking that uploading a photo approves the invoice. It approves nothing.
+
+#### 6. Business Logic
+
+- Statuses: Draft, Pending Verification, Awaiting Signed Invoice, Awaiting Approval, Approved, Rejected, Paid, Cancelled.
+- Supplier payment, Contractor payment and Other are used by Make Payment. Expense and Reimbursement are used by Daily Expenses. Refund is used by Sales Return, Advance by Advances and Loans, and Salary by Pay Worker and Final Settlement.
+- Each approval pays one entry only.
+- Invoices for employees are shown only to people who may see salaries, and to the person who made them.
 - A second open invoice for the same recipient, amount and category asks you to confirm.
 
-| Category | Paid with |
-| --- | --- |
-| Supplier payment, Contractor payment, Other | Make Payment |
-| Advance | Advances and Loans |
-| Salary | Pay Worker or Final Settlement |
-| Expense, Reimbursement | Daily Expenses, paid from an account |
-| Refund | Sales Return with a refund |
+#### 7. Calculations and Validations
+
+- Recipient and amount of the payment must equal those of an approved invoice of the right category.
+- The amount must be above 0 with at most 2 decimals.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Money books | No change. Money moves only when the payment entry is saved |
+| Payment invoice | Status changes and the history of who did what |
+| Payment entry | Linked to the invoice, which becomes Paid |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.payment_invoices` |
+| Rules | `src/stockflow/services/payment_auth.py` (`PaymentAuthService`, `claim`) |
+| Screen | `src/stockflow/ui/pages/payment_auth.py` (`PaymentInvoicesPage`) |
+| Guide for the owner | `docs/PAYMENT_AUTHORIZATION.md` |
+| Tests that use it | `tests/test_payment_auth.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Parties, Employees, Feature Control.
+- **Feeds:** Payment Approval, Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Sales Return.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `choose the recipient from the list for …` | Pick a saved party or employee, or change the category |
+| `enter an amount above 0, with at most 2 decimals` | Correct the amount |
+| `it can be edited only before it is printed` | Cancel it and make a new one |
+| `print the invoice first; a decided invoice takes no new copy` | Print before attaching, or make a new invoice |
+| `Payment authorization is switched off in Feature Control` | Ask the Owner to switch it on |
+| `no approved payment invoice for this recipient and amount. Create one under Finance > Payment Invoices` | Seen on the payment screen. Create the invoice and have it approved |
+
+#### 12. Edge Cases
+
+- Creating, printing and uploading work offline. Approval needs internet.
+- Two PCs without a PC code can give the same number offline.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save a payment with no approved invoice while the feature is on | Refused |
+| Approve an invoice, then pay the same amount to the same recipient | Saved, and the invoice shows Paid |
+| Try to pay again with the same invoice | Refused |
+
+#### 14. Known Issues
+
+- The feature is off by default. The final decision about its use is with the client (PD-100).
+
+#### 15. Change-Impact Analysis
+
+Switching the feature on affects all six screens that pay money. Tell the office before you do it.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** A real approval against a server and the printed invoice on paper.
 
 ![Payment Invoices ](screenshots/finance_payment_invoices_0.png)
 
@@ -15502,21 +17615,137 @@ its identifier).
 
 **Navigation path:** Finance → Payment Approval · **Status:** In Progress
 
-**Switch:** Feature Control → Payment authorization. **Right:** Payment Approval (Owner by default; the Owner can give it to other roles).
+#### 1. Business Purpose
 
-The list opens on the entries **Waiting for a decision**. Decisions need internet.
+Payment Approval is where a Manager or the Owner says yes or no to a payment invoice.
 
-| Action | What it does |
-| --- | --- |
-| View signed copy | Opens the uploaded signed invoice. |
-| Approve signed invoice | Approves as **Owner Signature**. Open the signed copy first. |
-| Approve Payment | Approves as **Direct Digital Approval**. No picture is needed. |
-| Reject | Needs a reason. |
-| Request new copy | Needs a reason. The invoice waits for a clearer picture. |
+##### When to use it
 
-- An accountant, or a role copied from Accountant, cannot use Approve Payment or decide their own entry.
-- Approval is not payment: the money is recorded afterwards.
-- The invoice keeps who did what and when.
+- A payment invoice waits for a decision.
+
+##### Before you start
+
+- The feature **Payment Authorization** is on.
+- Your role may approve. An Accountant may accept a signed paper made by someone else, but cannot approve without a signed paper and cannot approve their own invoice.
+- The PC is online and signed in.
+
+##### Example (DEMO DATA)
+
+PI-0001 for Rs 50,000 to Demo Yarn Supplier is Awaiting Approval. The Manager presses **View signed copy**, sees the signature and presses **Approve signed invoice**. The status is now Approved.
+
+#### 2. UI Overview
+
+List columns:
+
+| Column | What it shows |
+|---|---|
+| **Invoice No** | Number of the payment invoice |
+| **Date** | Invoice date |
+| **Recipient** | Who gets the money |
+| **Type** | Recipient type |
+| **Category** | Kind of payment |
+| **Amount** | Rupees to pay |
+| **Purpose** | Why it is paid |
+| **Created by** | Who made the request |
+| **Verification** | State of the signed copy |
+| **Status** | Current status |
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **View signed copy** | Opens the photo or scan of the signed paper |
+| **Approve signed invoice** | Approves on the strength of the signed paper. You must open the copy first |
+| **Approve Payment** | Approves without a signed paper. Not for an Accountant |
+| **Reject** | Refuses the request. Asks for a reason |
+| **Request new copy** | Asks for a clearer or correct signed paper. Asks for a reason |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Payment Approval**. The filter **Status** can show "Waiting for a decision".
+2. Select the invoice and check recipient, amount and purpose.
+3. Press **View signed copy** if there is one.
+4. Press **Approve signed invoice** or **Approve Payment**, or press **Reject** or **Request new copy** and type a reason.
+5. Tell the accountant. The payment is recorded on the usual screen.
+
+##### Change, cancel or delete
+
+- A decision is not edited. A wrong approval that is not paid yet can be cancelled in Payment Invoices with a reason.
+
+##### Common mistakes
+
+- Approving without comparing the amount with the bill.
+- Working offline. A decision needs the server.
+
+#### 6. Business Logic
+
+- Approving moves no money. It only allows one matching payment.
+- The invoice list is the same as in Payment Invoices, with decision buttons instead of entry buttons.
+
+#### 7. Calculations and Validations
+
+Nothing is calculated.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Payment invoice | Status Approved or Rejected, or back to waiting for a signed copy |
+| Money books | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.payment_approval` |
+| Rules | `src/stockflow/services/payment_auth.py` |
+| Screen | `src/stockflow/ui/pages/payment_auth.py` (`PaymentInvoicesPage` in approval mode) |
+| Tests that use it | `tests/test_payment_auth.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Payment Invoices, Roles and Permissions, Feature Control.
+- **Feeds:** Make Payment, Daily Expenses, Advances and Loans, Pay Worker, Sales Return.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `has no uploaded signed invoice waiting for approval` | Use Approve Payment, or ask for the signed copy |
+| `An accountant cannot approve this; a Manager or the Owner decides` | Ask a Manager or the Owner |
+| `a decision needs the server` | Connect to the internet and sign in |
+| `is already …` | Someone else decided. Refresh the list |
+
+#### 12. Edge Cases
+
+- With the feature off, the menu is not shown and payments work without approval.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Sign in as Accountant and press Approve Payment | Refused |
+| Approve while offline | Refused with "a decision needs the server" |
+
+#### 14. Known Issues
+
+- This screen is separate from the approval list for large expenses, large advances, over-receipts and credit overrides.
+
+#### 15. Change-Impact Analysis
+
+A change in who may approve must be made in the program and on the server together.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** A real approval against a server.
 
 ![Payment Approval ](screenshots/finance_payment_approval_0.png)
 
@@ -15540,7 +17769,190 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.4 Make Payment
 
-**Navigation path:** Finance → Make Payment · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Make Payment · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Make Payment records money you pay to a party and sets it against the open bills.
+
+##### When to use it
+
+- You pay a supplier, sizing unit, processor or transporter.
+- You give a supplier money before the bill comes (an advance).
+- Workers are paid in **Pay Worker**, and costs paid at once in **Daily Expenses**.
+
+##### Before you start
+
+- The party and the account exist.
+- With Payment Authorization on, an approved payment invoice for the same party and amount exists.
+
+##### Example (DEMO DATA)
+
+You owe Demo Yarn Supplier Rs 30,000 on BE-0001 and Rs 40,000 on BE-0002. You pay Rs 50,000. StockFlow suggests 30,000 for the older bill and 20,000 for the newer one. BE-0002 then has a balance of Rs 20,000.
+
+#### 2. UI Overview
+
+After you choose the party, the grid lists its open bills and the form shows "Payable to this party".
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Payment** | Date, Party, Amount Paying, From Account | Open |
+| **How it was paid** | Mode, Cheque No, Cheque Date, Reference, Notes | Open |
+
+List columns (Make Payment):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Party** | Yes | Choose from the list | Who is paid | Demo Yarn Supplier | Required | Party Ledger, Payables |
+| **Amount Paying** | Yes | Number | Rupees paid now | 50000 | Required. Above 0 | Cash and Bank Book, ledger |
+| **From Account** | Yes | Choose from the list | Cash or bank account the money leaves | Demo Bank | Required. A warning appears if it would go below zero | Cash and Bank Book |
+| **Mode** | Filled by the app, can be changed | Choose from the list: Cash, Bank transfer, Cheque, Online | How it is paid | Bank transfer | Empty = Cash for a cash account, otherwise Bank transfer | Cheque Register if Cheque |
+| **Cheque No** | Only for cheques | Text | Number of your cheque | 000123 | Needed for the mode Cheque | Cheque Register |
+| **Cheque Date** | Only for cheques | Date, may be empty | Date written on the cheque | 05-01-2027 | Empty = date of the entry | Cheque Register, Days to Cheque Date |
+| **Reference** | No | Text | Bank slip or transfer number | TRX-55 | May stay empty | Search and Detail View |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Bill** | Calculated or linked, read only | An open bill of the party | BE-0001 | Filled by the app, oldest first | Payables |
+| **Date** | Calculated or linked, read only | Date of the bill | 01-12-2026 | Read only | — |
+| **Balance** | Calculated or linked, read only. Added up under the grid | What is still open on the bill | 30,000 | Read only | — |
+| **Pay** | Number. Added up under the grid | Part of this payment for the bill | 30000 | Suggested oldest first. You can change it. Not above the balance, not below 0 | Balance of the bill |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Allocated** | Sum of the Pay column |
+| **Unallocated (advance)** | Amount Paying − Allocated. It stays as an advance with the party |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Make Payment** and press **New**, or press **Pay** in Payables.
+2. Choose the **Party** and type **Amount Paying**.
+3. Choose **From Account** and, if needed, **Mode**.
+4. For a cheque type **Cheque No** and **Cheque Date**.
+5. Check the Pay column. Change it if the party wants another bill cleared first.
+6. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Typing a cheque as Bank transfer. The money would leave the bank at once instead of when the cheque clears.
+- Paying more than is owed by accident. The rest becomes an advance.
+- Paying the same bill from two PCs that are offline.
+
+#### 6. Business Logic
+
+- Cash and bank payments move money at Save. A cheque moves money only when its status becomes Cleared in the Cheque Register.
+- An advance is used by the next bill of the party.
+- With Payment Authorization on, one approved payment invoice of the category Supplier payment, Contractor payment or Other is needed.
+
+#### 7. Calculations and Validations
+
+- Total of the Pay column cannot be above Amount Paying.
+- Warnings (you may go on): more than the payable, account below zero, looks like a repeat.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cash or bank | Money out, or a pending cheque |
+| Party ledger | Debit for the amount. You owe less |
+| Bills | Balance falls by the Pay column |
+| Payment invoice | Becomes Paid when the feature is on |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.make_payment` |
+| Entry type | `payment` |
+| Rules | `src/stockflow/services/ops/purchase.py` (`Payment`) |
+| Screen | `src/stockflow/ui/pages/operations.py` (`PaymentPage`) |
+| Local tables | `document`, `cash_line`, `cheque`, `ledger_line`, `allocation` |
+| Tests that use it | `tests/test_ops_purchase.py`, `tests/test_payment_auth.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Payables, Parties, Cash and Bank Accounts, Payment Approval (optional feature).
+- **Feeds:** Party Ledger, Cheque Register, Cash and Bank Book.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `allocated is more than the amount` | Lower the Pay column or raise the amount |
+| `more than the bill still has to be paid` | Someone paid a part already. Lower that line |
+| `Cheques are switched off in Feature Control` | Choose another mode |
+| `this is more than the payable …; the rest is an advance (warning)` | Go on only if you want an advance |
+| `… would go below zero (warning)` | Check the account or its opening balance |
+| `no approved payment invoice for this recipient and amount …` | Create and approve one in Payment Invoices |
+
+#### 12. Edge Cases
+
+- A payment with no open bill is a full advance.
+- A payment made by another entry (Paid Now in Bora Entry) is changed in that entry.
+- Editing a payment with a cheque that already changed status is refused.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Pay less than the oldest bill | Only that bill gets a part payment |
+| Pay more than all bills | The rest shows as Unallocated (advance) |
+| Pay by cheque | The bank balance changes only after Cleared |
+
+#### 14. Known Issues
+
+- Two PCs that are offline can each use the same supplier advance on a new bill. The server does not refuse the second one yet.
+
+#### 15. Change-Impact Analysis
+
+A change here affects bills, party balances, cash figures and the payment authorization check.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Make Payment ](screenshots/finance_make_payment_0.png)
 
@@ -15580,7 +17992,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15596,10 +18008,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15610,7 +18022,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15625,7 +18037,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -15641,10 +18053,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Party being paid |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15656,10 +18068,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money being paid |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15671,10 +18083,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash or bank account that pays |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15686,10 +18098,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | How it is paid: cash, bank transfer or cheque |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | account_type |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Cash, Bank transfer, Cheque, Online |
 | Formula | — |
 | Used in | — |
@@ -15701,10 +18113,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Number printed on the cheque |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15716,10 +18128,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date written on the cheque |
 | Input type | optional_date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15731,10 +18143,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Bank or slip reference |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15746,10 +18158,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15790,11 +18202,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Payable / receivable |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15805,11 +18217,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the bill |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -15832,7 +18244,132 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.5 Receivables
 
-**Navigation path:** Finance → Receivables · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Receivables · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Receivables shows every invoice that buyers and clients still have to pay you.
+
+##### When to use it
+
+- To see who owes money, who is late and who is near the credit limit.
+
+##### Before you start
+
+- Sales or job work deliveries were saved.
+
+##### Example (DEMO DATA)
+
+Demo Buyer A has SI-0001 with a total of Rs 25,500, received 10,000 and a balance of 15,500. The credit limit is Rs 100,000, so "% of Limit" is 15.5.
+
+#### 2. UI Overview
+
+The line above the list shows Total Receivable, Due in 7 days and Overdue. Filters: Party and Status.
+
+List columns (Receivables):
+
+| Column | What it shows |
+|---|---|
+| **Invoice No** | Number of the sale or delivery |
+| **Party** | The buyer or client |
+| **Date** | Invoice date |
+| **Due Date** | Date + credit days |
+| **Total** | Full amount of the invoice |
+| **Received** | Receipts, advances and returns already set against it |
+| **Balance** | Total − Received |
+| **Days Overdue** | Days since the due date |
+| **Status** | Unpaid, Partly Paid, Paid or Overdue |
+| **Credit Limit** | Credit limit of the party |
+| **% of Limit** | Balance of the party as a part of its limit. "OVER LIMIT" is shown when it is above |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Receive** | Opens Receive Payment for the selected invoice with the party filled in and this invoice first |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Receivables**.
+2. Choose a party or a status to shorten the list.
+3. Double-click an invoice to see it, or press **Receive** when the money comes.
+
+##### Change, cancel or delete
+
+Nothing is entered here. Correct the sale or the receipt instead.
+
+##### Common mistakes
+
+- Adding up only this list to find what a party owes. Its opening balance and unused advances are in the Party Ledger.
+
+#### 6. Business Logic
+
+- One row for each receivable bill made by Sales Invoice, Other Sales or Job Work Delivery.
+
+#### 7. Calculations and Validations
+
+- Balance = total − allocations.
+- % of Limit = balance of the party ÷ credit limit × 100.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| All books | No change. The screen only reads |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.receivables` |
+| Rules | `src/stockflow/services/ops/finance_queries.py` |
+| Screen | `src/stockflow/ui/pages/finance.py` (`ReceivablesList`) |
+| Reads | `bill`, `allocation`, `party` |
+| Tests that use it | `tests/test_open_bug_fixes.py`, `tests/test_money_visible.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Sales Invoice, Other Sales, Job Work Delivery and Conversion Bill.
+- **Feeds:** Receive Payment. See also Reports > Finance (Receivable Aging).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `(no messages)` | The screen only reads |
+
+#### 12. Edge Cases
+
+- A bounced cheque opens the balance of its invoices again.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Receive a part of an invoice | Received goes up and Balance goes down |
+| Bounce a cheque | The balance returns |
+
+#### 14. Known Issues
+
+- If a money field is hidden from a role, that role's totals can be incomplete.
+
+#### 15. Change-Impact Analysis
+
+The list depends on the bills and allocations made by the sales and receipt screens.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Receivables
 
@@ -15854,7 +18391,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Receive | Needs Verification | Needs Verification |
+| Receive | Opens Receive Payment for the chosen invoice. | Only on Save there |
 
 #### Fields
 
@@ -15863,12 +18400,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Invoice number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15878,12 +18415,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Party |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15893,12 +18430,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the invoice |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15908,12 +18445,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Last day to pay |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15923,12 +18460,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Invoice total |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15938,12 +18475,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money received |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15953,12 +18490,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Still unpaid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15968,12 +18505,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Days past the due date |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15983,12 +18520,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Paid, partly paid or unpaid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -15998,12 +18535,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Highest receivable allowed |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16013,19 +18550,193 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Share of the limit used |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
 
 ### 8.6 Receive Payment
 
-**Navigation path:** Finance → Receive Payment · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Receive Payment · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Receive Payment records money that a buyer or client pays you and sets it against the open invoices.
+
+##### When to use it
+
+- A buyer pays an invoice later, or pays in advance.
+- Money received at the moment of the sale is typed in the sale itself (Received Now).
+
+##### Before you start
+
+- The party and the account exist.
+
+##### Example (DEMO DATA)
+
+Demo Buyer A owes Rs 15,500 on SI-0001 and brings a cheque of Rs 15,500 dated 05-01-2027. The entry stays pending in the Cheque Register until the bank clears it.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Receipt** | Date, Party, Amount Received, Into Account | Open |
+| **How it was received** | Mode, Cheque No, Cheque Date, Cheque Bank, Reference, Notes | Open |
+
+List columns (Receive Payment):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Party** | Yes | Choose from the list | Who pays | Demo Buyer A | Required | Party Ledger, Receivables |
+| **Amount Received** | Yes | Number | Rupees received | 15500 | Required. Above 0 | Cash and Bank Book, ledger |
+| **Into Account** | Yes | Choose from the list | Account that takes the money | Demo Bank | Required | Cash and Bank Book |
+| **Mode** | Filled by the app, can be changed | Choose from the list: From account, Cash, Bank transfer, Cheque, Online | How it was paid | Cheque | "From account" means Cash for a cash account, otherwise Bank transfer | Cheque Register if Cheque |
+| **Cheque No** | Only for cheques | Text | Number on the buyer's cheque | 445566 | Needed for the mode Cheque | Cheque Register |
+| **Cheque Date** | Only for cheques | Date, may be empty | Date on the cheque | 05-01-2027 | Empty = date of the entry | Cheque Register |
+| **Cheque Bank** | No | Text | Bank of the buyer | Demo Bank Ltd | May stay empty | Cheque Register, column Bank |
+| **Reference** | No | Text | Slip or transfer number | TRX-60 | May stay empty | Search and Detail View |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Invoice No** | Linked, read only | An open invoice of the party | SI-0001 | Filled by the app, oldest first | Receivables |
+| **Invoice Date** | Linked, read only | Date of that invoice | 29-12-2026 | Read only | — |
+| **Balance** | Calculated or linked, read only | What is still open on it | 15,500 | Read only | — |
+| **Receive** | Number. Added up under the grid | Part of this receipt for the invoice | 15500 | Suggested oldest first. Not above the balance, not below 0 | Balance of the invoice |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Allocated** | Sum of the Receive column |
+| **Advance from Party** | Amount Received − Allocated. It is used by the next invoice |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Receive Payment** and press **New**, or press **Receive** in Receivables.
+2. Choose the **Party** and type **Amount Received**.
+3. Choose **Into Account**. For a cheque set **Mode** to Cheque and fill the cheque boxes.
+4. Check the Receive column.
+5. Attach a photo of the cheque or slip if you want, and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Recording money twice, once as Received Now in the sale and once here.
+- Choosing the wrong account. The cash closing will then show a difference.
+
+#### 6. Business Logic
+
+- Cash and bank receipts add money at Save. A cheque adds money only when it is Cleared.
+- If a cheque bounces, the invoices open again.
+- An unused rest is kept as an advance of the party.
+
+#### 7. Calculations and Validations
+
+- Total of the Receive column cannot be above Amount Received.
+- A warning appears when the amount is more than the receivable.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cash or bank | Money in, or a pending cheque |
+| Party ledger | Credit for the amount. The party owes less |
+| Invoices | Balance falls by the Receive column |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.receive_payment` |
+| Entry type | `receipt` |
+| Rules | `src/stockflow/services/ops/finance.py` (`Receipt`) |
+| Screen | `src/stockflow/ui/pages/finance.py` (`ReceiptPage`) |
+| Local tables | `document`, `cash_line`, `cheque`, `ledger_line`, `allocation` |
+| Tests that use it | `tests/test_accept_s12.py`, `tests/test_receipts.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Receivables, Parties, Cash and Bank Accounts.
+- **Feeds:** Party Ledger, Cheque Register, Cash and Bank Book, Dashboard.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `allocated is more than the amount` | Lower the Receive column |
+| `more than the invoice still has to be paid` | Lower that line |
+| `Cheques are switched off in Feature Control` | Choose another mode |
+| `this is more than the receivable …; the rest is an advance (warning)` | Go on only if the party pays ahead |
+
+#### 12. Edge Cases
+
+- A receipt made by a sale (Received Now) is changed in that sale.
+- A receipt whose cheque already changed status cannot be edited. Cancel the status first (Owner).
+- A receipt picture can be opened from another PC. It is loaded when you ask for it, and afterwards it also opens offline.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Receive more than the invoices | The rest shows as Advance from Party |
+| Receive by cheque | The bank balance changes only after Cleared |
+
+#### 14. Known Issues
+
+- A Manager's PC may not hold all balances while offline. Check large receipts online.
+
+#### 15. Change-Impact Analysis
+
+A change here affects invoice balances, the credit check in sales and the cash figures.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Receive Payment ](screenshots/finance_receive_payment_0.png)
 
@@ -16066,7 +18777,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16082,10 +18793,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16096,7 +18807,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16111,7 +18822,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16127,10 +18838,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Party who pays |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16142,10 +18853,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money of this entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16157,10 +18868,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account the money goes into |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16172,10 +18883,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash, bank transfer, cheque or online |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | account_type |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | From account, Cash, Bank transfer, Cheque, Online |
 | Formula | — |
 | Used in | — |
@@ -16187,10 +18898,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Number printed on the cheque |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16202,10 +18913,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date written on the cheque |
 | Input type | optional_date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16217,10 +18928,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Bank of the cheque |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16232,10 +18943,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Bank or slip reference |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16247,10 +18958,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16291,11 +19002,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Invoice number |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16306,11 +19017,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the invoice |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16321,11 +19032,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Still unpaid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16333,7 +19044,173 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.7 Party Ledger
 
-**Navigation path:** Finance → Party Ledger · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Party Ledger · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Party Ledger is the account book of one party. It lists every sale, bill, payment and correction with a running balance. The second tab, Manual Entry, corrects a balance by hand.
+
+##### When to use it
+
+- A party asks for a statement, or your figure and theirs differ.
+- A manual entry is used only when no normal screen fits, for example an agreed rounding.
+
+##### Before you start
+
+- For a manual entry your role needs the right "Manual Ledger Entry" (menu key `finance.manual_ledger`).
+
+##### Example (DEMO DATA)
+
+Demo Buyer A: opening 0, invoice SI-0001 Debit 25,500, receipt Credit 10,000. Closing balance 15,500 Dr. Dr (debit) means the party owes you. Cr (credit) means you owe the party.
+
+#### 2. UI Overview
+
+The Statement tab has the boxes Party, From and To. A line above the list shows opening and closing balance, credit limit, credit days, advance held and available credit.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Statement
+
+List columns (Party Ledger):
+
+| Column | What it shows |
+|---|---|
+| **Date** | Date of the entry |
+| **Type** | Kind of entry, for example sale, payment, bill or manual entry |
+| **Reference** | Number of the entry |
+| **Description** | Short text about it |
+| **Debit** | Amount that raises what the party owes you |
+| **Credit** | Amount that lowers it, or raises what you owe |
+| **Balance** | Running balance after the line |
+| **Dr/Cr** | Dr = receivable from the party, Cr = payable to the party |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+##### Tab: Manual Entry
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Entry** | Date, Party, Debit or Credit, Amount, Reason | Open |
+
+List columns (Manual Ledger Entry):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Manual Entry: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Party** | Yes | Choose from the list | The party whose balance is corrected | Demo Buyer A | Required | Party Ledger |
+| **Debit or Credit** | Yes | Choose from the list: Debit, Credit. Starts filled | Debit raises what the party owes you. Credit raises what you owe the party | Credit | Required. Starts as Debit | Balance |
+| **Amount** | Yes | Number | Rupees of the correction | 100 | Required. Above 0 | Balance |
+| **Reason** | Yes | Text | Why the correction is made | Rounding agreed by phone | Required | Statement, Audit Log |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Save** | Manual Entry | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Manual Entry | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Manual Entry | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Party Ledger** and choose the **Party**.
+2. Set **From** and **To** if you want one period.
+3. Double-click a line to open the entry behind it.
+4. Press **Print** or **PDF** for a statement.
+5. For a correction open the tab **Manual Entry**, fill the four boxes and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Using a manual entry for a payment. Cash would not change. Use Make Payment or Receive Payment.
+- Mixing up Debit and Credit. Remember: Debit = they owe us more.
+
+#### 6. Business Logic
+
+- The ledger is a list of postings. Its lines are never typed over. A correction is a new entry.
+- A manual entry changes only the ledger. It makes no bill, so Payables and Receivables stay the same.
+
+#### 7. Calculations and Validations
+
+- Balance = sum of debits − sum of credits. A positive balance means the party owes you.
+- Available credit = credit limit − the size of the balance. A balance you owe also uses the limit.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Statement tab | Reads only |
+| Manual Entry | One ledger line, debit or credit |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.party_ledger` |
+| Entry type | `ledger_entry` |
+| Rules | `src/stockflow/services/ops/finance.py`, `src/stockflow/services/ops/finance_queries.py` |
+| Screen | `src/stockflow/ui/pages/finance.py` |
+| Local tables | `ledger_line`, `party`, `document` |
+| Tests that use it | `tests/test_books.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Parties.
+- **Gets lines from:** Bora Entry, Sizing Output, Receive from Processing, Payables, Make Payment, Sales Invoice, Other Sales, Sales Return, Receive Payment, Cheque Register, Daily Expenses.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `required` | Fill Party, Amount and Reason |
+| `Amount must be above 0` | Type a positive number and choose the right side |
+
+#### 12. Edge Cases
+
+- The opening balance of the party is the first line.
+- A bounced cheque appears as a new line. The first line stays.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save a manual Credit of 100 | The balance falls by 100 |
+| Set From to a later date | Earlier lines are added up in the opening balance |
+
+#### 14. Known Issues
+
+- If a money field is hidden from a role, that role's statement may miss lines.
+
+#### 15. Change-Impact Analysis
+
+Every screen with a party amount writes here. A wrong side in one of them makes the balance wrong.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Statement
 
@@ -16362,12 +19239,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16377,12 +19254,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Kind of line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16392,12 +19269,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of the entry |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16407,12 +19284,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | What the line is for |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16422,12 +19299,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Receivable goes up, or we paid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16437,12 +19314,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Payable goes up, or they paid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16452,12 +19329,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Running balance |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16467,12 +19344,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Receivable or payable |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16513,7 +19390,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16529,10 +19406,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16543,7 +19420,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16558,7 +19435,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16574,10 +19451,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | The party |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16589,10 +19466,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Debit raises the receivable, credit lowers it |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Debit, Credit |
 | Formula | — |
 | Used in | — |
@@ -16604,10 +19481,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money of this entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16619,10 +19496,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why the correction is made |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16630,7 +19507,187 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.8 Cheque Register
 
-**Navigation path:** Finance → Cheque Register · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Cheque Register · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Cheque Register follows each cheque, yours and the buyers', until the bank clears it. The tab Change Status records what happened at the bank.
+
+##### When to use it
+
+- A received cheque is deposited, cleared or bounced.
+- Your own cheque is cleared from your account.
+
+##### Before you start
+
+- The cheque was entered with mode Cheque in Make Payment or Receive Payment.
+- The feature **Cheques** is on.
+
+##### Example (DEMO DATA)
+
+Cheque 445566 of Demo Buyer A for Rs 15,500 is Pending. On 05-01-2027 choose it, status Deposited, account Demo Bank. On 07-01-2027 save Cleared. The bank balance goes up on that day.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Cheques
+
+List columns (Cheque Register):
+
+| Column | What it shows |
+|---|---|
+| **Cheque No** | Number printed on the cheque |
+| **Direction** | Received or issued (given) |
+| **Party** | Who gave or gets the cheque |
+| **Bank** | Bank written on a received cheque |
+| **Amount** | Rupees of the cheque |
+| **Cheque Date** | Date on the cheque |
+| **Status** | Pending, Deposited, Cleared, Bounced or Cancelled |
+| **Status Date** | Day of the last change |
+| **Deposited To** | Account of the deposit |
+| **Days to Cheque Date** | Days until the date on the cheque. Negative when it is past |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+##### Tab: Change Status
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Cheque** | Status Date, Cheque, New Status, Deposited To, Bounce Charge, Notes | Open |
+
+List columns (Cheque Status):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Change Status: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Status Date** | Filled by the app, can be changed | Date, starts on today | Day the status changed | 07-01-2027 | Not before the last status of the cheque | Date of the bank entry |
+| **Cheque** | Yes | Choose from the list | The cheque that changed | 445566, Demo Buyer A | Required. Only cheques that can still change | Register |
+| **New Status** | Yes | Choose from the list: Deposited, Cleared, Bounced, Cancelled. Starts filled | What happened | Cleared | Required. Starts as Cleared. See the allowed steps in section 6 | Money, ledger |
+| **Deposited To** | Only if deposited | Choose from the list | Account that a received cheque goes into | Demo Bank | Empty keeps the account of the receipt. It is used when the status is Cleared | Cash and Bank Book |
+| **Bounce Charge** | Only if bounced | Number | Bank fee that you charge to the buyer | 500 | Only for a received cheque that bounced | Party Ledger |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Cheque No** | Number of the chosen cheque |
+| **Amount** | Amount of the chosen cheque |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Save** | Change Status | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Change Status | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Change Status | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Cheque Register**. Filter by **Status** to see pending cheques.
+2. Open the tab **Change Status** and press **New**.
+3. Choose the **Cheque** and the **New Status**.
+4. For a deposit choose **Deposited To**. For a bounce type the **Bounce Charge** if any.
+5. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** a status entry cannot be edited.
+- **Cancel:** only the Owner (or a role with the Cancel right on this menu) cancels a status, with a reason. The cheque returns to the status before.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Marking Cleared before the bank confirms it. The book then shows money you do not have.
+- Forgetting to record a bounce. The invoice would look paid.
+
+#### 6. Business Logic
+
+- Allowed steps: Pending to Deposited, Cleared, Bounced or Cancelled. Deposited to Cleared, Bounced or Cancelled. Cleared to Bounced.
+- Money moves only at Cleared.
+- The party ledger already changed when the receipt or payment was saved. Only the account waits for Cleared.
+- A bounce or a cancelled cheque opens the invoices or bills again and puts the amount back in the ledger. The bounce charge is added to what the buyer owes.
+
+#### 7. Calculations and Validations
+
+- Days to Cheque Date = cheque date − today.
+- The status date cannot be before the last status.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cleared | Money in or out of the account |
+| Bounced or Cancelled | Ledger and allocations are reversed. Money goes back if the cheque was already cleared |
+| Bounce charge | Debit on the buyer |
+| Deposited | Only the status and account change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.cheque_register` |
+| Entry type | `cheque_status` |
+| Rules | `src/stockflow/services/ops/finance.py` (`ChequeStatus`) |
+| Screen | `src/stockflow/ui/pages/finance.py` |
+| Local tables | `cheque`, `cash_line`, `ledger_line`, `allocation` |
+| Tests that use it | `tests/test_books.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Make Payment, Receive Payment, Cash and Bank Accounts.
+- **Feeds:** Cash and Bank Book, Party Ledger, Receivables, Payables, Dashboard.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `choose a cheque` | Pick one from the list |
+| `a … cheque cannot become …` | Follow the allowed steps |
+| `cannot be before the cheque's last status` | Correct the date |
+| `is only for a received cheque that bounced` | Empty the Bounce Charge |
+
+#### 12. Edge Cases
+
+- A cheque can bounce even after Cleared.
+- With the feature Cheques off, new cheques cannot be entered.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Clear a received cheque | The bank balance rises on the status date |
+| Bounce it with a charge of 500 | The invoice opens again and the buyer owes 500 more |
+
+#### 14. Known Issues
+
+- That only the Owner may cancel a status is a decision to confirm with the client (PD-97).
+
+#### 15. Change-Impact Analysis
+
+A change here affects bank balances, invoices and party balances at the same time.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Cheques
 
@@ -16659,12 +19716,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number on the cheque |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16674,12 +19731,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Received or issued |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16689,12 +19746,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Party |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16704,12 +19761,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Bank |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16719,12 +19776,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cheque amount |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16734,12 +19791,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date on the cheque |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16749,12 +19806,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Where the cheque stands |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16764,12 +19821,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | When the status was set |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16779,12 +19836,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Account it went to |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16794,12 +19851,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Days to the cheque date |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -16841,7 +19898,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16857,10 +19914,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16872,10 +19929,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | What happened to the cheque |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Deposited, Cleared, Bounced, Cancelled |
 | Formula | — |
 | Used in | — |
@@ -16886,7 +19943,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -16902,10 +19959,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | The cheque |
 | Input type | ref |
-| Source | Needs Verification (list: cheques) |
+| Source | Chosen by the user (list: cheques) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16917,10 +19974,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account it was deposited to |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16932,10 +19989,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Charge for a bounced cheque |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -16947,10 +20004,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17003,7 +20060,212 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.9 Cash and Bank Book
 
-**Navigation path:** Finance → Cash and Bank Book · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Cash and Bank Book · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Cash and Bank Book lists all money in and out of one account. Two more tabs move money between accounts and record the daily cash count.
+
+##### When to use it
+
+- To check the balance of an account.
+- To record cash taken to the bank (**Account Transfer**).
+- At the end of the day, to count the cash (**Daily Cash Closing**).
+
+##### Before you start
+
+- Accounts exist in **Masters > Cash and Bank Accounts** with an opening balance.
+
+##### Example (DEMO DATA)
+
+Demo Cash opened with Rs 20,000. In the day 10,000 came in and 2,500 went out. Expected closing is 27,500. You count 27,400. The difference −100 is kept as a note and posts nothing.
+
+#### 2. UI Overview
+
+The Book tab has the boxes Account, From and To.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Book
+
+List columns (Cash and Bank Book):
+
+| Column | What it shows |
+|---|---|
+| **Date** | Date of the money line |
+| **Source** | Kind of entry, for example receipt, payment, expense or transfer |
+| **Reference** | Number of the entry |
+| **Party / Head / Worker** | Who or what the money was for |
+| **Money In** | Rupees received |
+| **Money Out** | Rupees paid |
+| **Balance** | Running balance of the account |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+##### Tab: Account Transfer
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Transfer** | Date, From Account, To Account, Amount, Notes | Open |
+
+List columns (Account Transfer):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+##### Tab: Daily Cash Closing
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Closing** | Date, Account, Counted Cash, Notes | Open |
+
+List columns (Daily Cash Closing):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Account Transfer: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **From Account** | Yes | Choose from the list | Account the money leaves | Demo Cash | Required. A warning appears if it would go below zero | Book of both accounts |
+| **To Account** | Yes | Choose from the list | Account the money enters | Demo Bank | Required. Must be another account | Book of both accounts |
+| **Amount** | Yes | Number | Rupees moved | 15000 | Required. Above 0 | Book of both accounts |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### Daily Cash Closing: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day that is closed | 29-12-2026 | One closing for each account and day | Closing list |
+| **Account** | Yes | Choose from the list | The account that is counted | Demo Cash | Required | Closing list |
+| **Counted Cash** | Yes | Number | The money you really counted | 27400 | Required. 0 or more | Difference |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Expected Closing** | Opening balance + all money in − all money out up to this date |
+| **Difference** | Counted Cash − Expected Closing. Minus means cash is missing |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Save** | Account Transfer | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Account Transfer | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Account Transfer | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Save** | Daily Cash Closing | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Daily Cash Closing | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Daily Cash Closing | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Cash and Bank Book**, choose the **Account** and the dates.
+2. For a transfer open **Account Transfer**, choose both accounts, type the amount and press **Save**.
+3. For the daily count open **Daily Cash Closing**, choose the account, type **Counted Cash** and press **Save**.
+4. If there is a difference, look for a missing entry. Correct the entry, not the closing.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Recording a bank deposit as an expense and a receipt. Use one transfer.
+- Correcting a cash difference with a false expense.
+
+#### 6. Business Logic
+
+- The book is filled by other screens. You do not type lines into it.
+- A closing is a record of the count. It never changes the balance.
+
+#### 7. Calculations and Validations
+
+- Balance = opening + in − out.
+- A transfer needs two different accounts.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Account Transfer | Money out of one account and into the other |
+| Daily Cash Closing | No book changes. Only the count and the difference are kept |
+| Book | Reads only |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.cash_bank_book` |
+| Entry types | `account_transfer`, `cash_closing` |
+| Rules | `src/stockflow/services/ops/finance.py` (`AccountTransfer`, `CashClosing`, `expected_cash`) |
+| Screen | `src/stockflow/ui/pages/finance.py` |
+| Local tables | `cash_line`, `account`, `document` |
+| Tests that use it | `tests/test_books.py`, `tests/test_accept_s12.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Cash and Bank Accounts.
+- **Gets lines from:** Make Payment, Receive Payment, Daily Expenses, Pay Worker, Advances and Loans, Cheque Register, Sales Return.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `choose a different account` | From and To are the same |
+| `already closed by …` | Edit that closing instead |
+| `counted cash differs from the book by … (warning)` | Count again, then save the true figure |
+| `… would go below zero (warning)` | Check for a missing receipt |
+
+#### 12. Edge Cases
+
+- A cheque appears only on the day it is Cleared.
+- If an old entry is changed after a closing, the saved closing keeps its old expected figure until it is opened and saved again.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Transfer 15,000 from cash to bank | One balance falls and the other rises |
+| Close the same account twice on one day | The second is refused |
+
+#### 14. Known Issues
+
+- The closing lists show a Party column that is always empty here.
+
+#### 15. Change-Impact Analysis
+
+All money screens write into this book. A change of an account's opening balance changes every balance after it.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Book
 
@@ -17061,7 +20323,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17077,10 +20339,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17091,7 +20353,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17106,7 +20368,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17122,10 +20384,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account the money leaves |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17137,10 +20399,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account the money enters |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17152,10 +20414,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money of this entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17167,10 +20429,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17211,7 +20473,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17227,10 +20489,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17241,7 +20503,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17256,7 +20518,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17272,10 +20534,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account being counted |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17287,10 +20549,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash actually counted |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17302,10 +20564,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Notes |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17343,7 +20605,167 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.10 Daily Expenses
 
-**Navigation path:** Finance → Daily Expenses · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Daily Expenses · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Daily Expenses records running costs of the factory, such as diesel, tea or repairs, paid at once or on credit.
+
+##### When to use it
+
+- You pay a cost from cash or bank.
+- You buy something small on credit and want it in the same place. A formal supplier bill can also go in Payables > Purchase Bills.
+
+##### Before you start
+
+- The head exists in **Masters > Expense Heads**.
+- With Payment Authorization on, an expense paid from an account needs an approved payment invoice.
+
+##### Example (DEMO DATA)
+
+Diesel for the generator, Rs 8,000, paid from Demo Cash on 29-12-2026: Head = Generator diesel, Amount = 8000, Paid From = Demo Cash.
+
+#### 2. UI Overview
+
+Below the form a line shows the total of all expenses of the chosen date.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Expense** | Date, Head, Description, Paid To, Amount, Paid From (blank = on credit) | Open |
+| **Cost month and loom** | For Month (YYYY-MM), Loom | Closed. Click the heading to open it |
+| **On credit** | Party (on credit), Credit Days | Open |
+
+List columns (Expense):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **For Month (YYYY-MM)** (closed group) | No | Text | Month whose cost it belongs to | 2026-12 | Empty = month of the date | Monthly Cost Sheet |
+| **Head** | Yes | Choose from the list | The kind of cost | Generator diesel | Required | Cost Sheet, Expenses by Head |
+| **Description** | No | Text | What was bought | 30 liters | May stay empty | Detail View |
+| **Paid To** | No | Text | Name of the shop or person | Demo Pump | May stay empty | Detail View |
+| **Amount** | Yes | Number | Rupees | 8000 | Required. Above 0. A large amount may need approval | Cost Sheet, Cash Book |
+| **Paid From (blank = on credit)** | No | Choose from the list | Account that pays | Demo Cash | Empty means on credit, and then a party is required | Cash and Bank Book |
+| **Party (on credit)** | Only if on credit | Choose from the list | Who gave the credit | Demo Spare Parts Shop | Required when Paid From is empty | Payables, Party Ledger |
+| **Credit Days** | No | Number | Days until you must pay | 7 | Empty = credit days of the party. Used only on credit | Due date |
+| **Loom** (closed group) | No | Choose from the list | The loom the cost was for | Loom 5 | May stay empty | Detail View |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Cost month and loom** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Daily Expenses** and press **New**.
+2. Choose the **Head** and type the **Amount**.
+3. Choose **Paid From**, or leave it empty and choose **Party (on credit)**.
+4. Open **Cost month and loom** if the cost belongs to another month or to one loom.
+5. Attach a photo of the receipt if you want and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Leaving Paid From empty by accident. StockFlow then asks for a party.
+- Entering wages here. Use Pay Worker, or the cost counts twice.
+- Using a wrong head. The Cost Sheet is only as good as the heads.
+
+#### 6. Business Logic
+
+- Paid from an account: money leaves at Save.
+- On credit: a payable bill is made. Pay it later in Make Payment.
+- Above the setting "Large expense above (Rs)", the entry waits for approval or only warns, as chosen in Settings.
+
+#### 7. Calculations and Validations
+
+- Total for the date = sum of the active expenses of that date.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cash or bank | Money out, when Paid From is filled |
+| Payable bill and party ledger | A bill and a credit, when on credit |
+| Monthly Cost Sheet | The amount under its head, if the head counts in the cost |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.daily_expenses` |
+| Entry type | `expense` |
+| Rules | `src/stockflow/services/ops/finance.py` (`Expense`) |
+| Screen | `src/stockflow/ui/pages/finance.py` (`ExpensePage`) |
+| Local tables | `document`, `cash_line`, `bill`, `ledger_line` |
+| Tests that use it | `tests/test_books.py`, `tests/test_approval_requests.py`, `tests/test_payment_auth.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Expense Heads, Cash and Bank Accounts, Parties (on credit), Looms.
+- **Feeds:** Cash and Bank Book, Payables, Monthly Cost Sheet, Dashboard, Reports > Finance.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `party_id required` | Choose a party, or fill Paid From |
+| `… would go below zero (warning)` | Check the account |
+| `a large expense, above … (warning)` | Go on if it is right |
+| `needs approval: nothing is posted until it is approved (warning)` | Save, then ask an approver |
+| `no approved payment invoice for this recipient and amount …` | Create one in Payment Invoices |
+
+#### 12. Edge Cases
+
+- An expense waiting for approval posts nothing and is not in the Cost Sheet yet.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save an expense on credit | A bill appears in Payables and cash does not change |
+| Save an expense above the limit as Accountant | It waits for approval, if the setting asks for it |
+
+#### 14. Known Issues
+
+- The loom is only stored with the entry. No report adds up expenses by loom.
+
+#### 15. Change-Impact Analysis
+
+A change of the head or month moves cost between months and changes the cost per meter.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Daily Expenses ](screenshots/finance_daily_expenses_0.png)
 
@@ -17384,7 +20806,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17400,10 +20822,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17414,7 +20836,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17429,7 +20851,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -17445,10 +20867,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Expense head |
 | Input type | ref |
-| Source | Needs Verification (list: expense_heads) |
+| Source | Chosen by the user (list: expense_heads) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Bad debts – workers, Bank charges, Electricity, Gas, Generator diesel, Loading / unloading labour, Office and stationery, Other, Packing material, Rent, Repairs and spare parts, Staff salaries, Starch / chemicals, Taxes and fees, Tea and mess, Telephone and internet, Transport and freight, Weaver wages |
 | Formula | — |
 | Used in | — |
@@ -17460,10 +20882,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Month whose cost this belongs to |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17475,10 +20897,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | What it was for |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17490,10 +20912,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Who was paid |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17505,10 +20927,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money of this entry |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17520,10 +20942,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Account that pays; blank means on credit |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17535,10 +20957,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Party the amount is payable to, when on credit |
 | Input type | ref |
-| Source | Needs Verification (list: parties) |
+| Source | Chosen by the user (list: parties) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17550,10 +20972,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Days allowed to pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | party_credit_days |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17580,10 +21002,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Loom the cost is for |
 | Input type | ref |
-| Source | Needs Verification (list: looms) |
+| Source | Chosen by the user (list: looms) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17591,7 +21013,137 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 8.11 Monthly Cost Sheet
 
-**Navigation path:** Finance → Monthly Cost Sheet · **Status:** Technical Verification Pending
+**Navigation path:** Finance → Monthly Cost Sheet · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Monthly Cost Sheet adds up all costs of one month and divides them by the meters you wove. The result is the cost of one meter. Here the Owner also locks a month.
+
+##### When to use it
+
+- After the end of a month, when all bills, expenses and salaries are entered.
+
+##### Before you start
+
+- Bills and expenses have the right **For Month**.
+- Salary sheets of the month are posted.
+- Your role has the right "See costs and profit".
+
+##### Example (DEMO DATA)
+
+In the month you wove 10,000 m of your own cloth and the total cost is Rs 2,400,000. Cost per meter = 2,400,000 ÷ 10,000 = Rs 240.
+
+#### 2. UI Overview
+
+The sheet opens on the last month that ended. Above the list it shows the meters made, the total cost, the cost per meter for grey, printed and packed cloth, and the month before. Below it shows the cost per meter by quality and a profit estimate.
+
+List columns (Monthly Cost Sheet):
+
+| Column | What it shows |
+|---|---|
+| **Where the money went** | The cost line: warp yarn, weft yarn, sizing, contract labour, staff salaries and each expense head that counts in the cost |
+| **Rs** | Rupees of the line |
+| **Per meter** | Rs ÷ own meters of the month |
+| **Share** | Part of the total in percent |
+
+Tools above the list: search box, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Lock month** | Only for the Owner and only for a month that has ended. Locks the month. On a locked month the button reads Unlock month |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Finance > Monthly Cost Sheet** and choose the **Month**.
+2. Compare each line with last month. A missing line often means a missing entry.
+3. Enter what is missing on its own screen and open the sheet again.
+4. When the figures are right, the Owner presses **Lock month**.
+
+##### Change, cancel or delete
+
+The sheet itself is never typed over. Correct the entries behind it. A lock is undone with Unlock, only by the Owner. A lock entry cannot be cancelled.
+
+##### Common mistakes
+
+- Locking before salaries are posted. The cost per meter is then too low.
+- Reading the profit estimate as an accountant's profit. It is a quick estimate.
+
+#### 6. Business Logic
+
+- Only expense heads with "Include in Cost per Meter" count.
+- Job work meters are shown apart and are not in the cost per meter.
+- Pay per beam and per day is added when the setting "Cost Sheet includes per-beam and per-day pay" is on.
+- The figures of a month are kept as they stood when it was locked.
+
+#### 7. Calculations and Validations
+
+- Per meter = line ÷ own doffed meters of the month.
+- Profit estimate = sales − cost of goods sold + other income.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Reading the sheet | No change |
+| Lock month | Entries of that month can no longer be added, changed or cancelled |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `finance.cost_sheet` |
+| Entry type | `month_lock` |
+| Rules | `src/stockflow/services/reports/`, `src/stockflow/services/month_lock.py`, `src/stockflow/services/ops/finance.py` (`MonthLock`) |
+| Screen | `src/stockflow/ui/pages/finance.py` (`CostSheetPage`) |
+| Tests that use it | `tests/test_cost_privacy.py`, `tests/test_accept_pf.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Daily Expenses, Payables, Salary Sheet, Contract Earnings, Doffing, Yarn Stock, Expense Heads.
+- **Feeds:** Quality Master (Latest Cost per Meter), Dashboard, Reports > Cost and Profit.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `Only the Owner locks and unlocks a month` | Ask the Owner |
+| `only a month that has ended can be locked` | Wait for the end of the month |
+| `… is already locked / open` | Nothing to do |
+| `… is locked; the Owner must unlock it first` | Seen on other screens when their date is in a locked month |
+
+#### 12. Edge Cases
+
+- A month with no doffed meters shows "-" for the cost per meter.
+- With the feature Month Lock off, the button is not shown.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Add an expense for the month | Its line and the cost per meter rise |
+| Lock the month, then add an expense dated in it | Refused |
+
+#### 14. Known Issues
+
+- Figures of an open month are provisional.
+
+#### 15. Change-Impact Analysis
+
+A change in one cost line changes the cost of stock, gross profit and the profit reports.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Monthly Cost Sheet ](screenshots/finance_cost_sheet_0.png)
 
@@ -17609,7 +21161,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|---|
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
-| Lock month | Needs Verification | Needs Verification |
+| Lock month | Locks the shown month: nothing dated in it can be added, edited or cancelled. | Yes |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
 
@@ -17620,12 +21172,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cost line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -17635,12 +21187,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Rupees of the month |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -17650,12 +21202,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cost of one meter |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -17665,12 +21217,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Share of the total |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -17680,7 +21232,184 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.1 Employees
 
-**Navigation path:** Workers and Payroll → Employees · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Employees · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Employees keeps one record for each worker: name, job, pay type and pay. All payroll screens use these records.
+
+##### When to use it
+
+- A person starts to work, changes pay or leaves.
+
+##### Before you start
+
+- The job name exists in **Masters > Lists** (list Job).
+- For contract workers, the feature **Contract Pay** is on.
+- Pay boxes are shown only to users with the right "See salaries and pay rates".
+
+##### Example (DEMO DATA)
+
+Demo Weaver 1 is a Weaver with Pay Type Contract and Contract Basis "Per meter of cloth". Demo Guard is a Guard with Pay Type Salary, Monthly Salary Rs 30,000 and 30 working days.
+
+#### 2. UI Overview
+
+Some boxes appear only for one pay type: Monthly Salary, Working Days and Overtime Rate Factor for Salary; Contract Basis and Personal Rate Override for Contract.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Employee** | Name, Phone, Job, Joining Date | Open |
+| **Personal details, pay overrides and opening balance** | Father's Name, CNIC, Address, Working Days per Month, Overtime Rate Factor, Personal Rate Override, Pay Cycle, Leaving Date, Opening Balance (+ payable, - receivable), Opening As Of, Linked App User | Closed. Click the heading to open it |
+| **Pay** | Pay Type, Monthly Salary, Contract Basis, Change Effective From, Reason for Change | Open |
+
+List columns (employees):
+
+| Column | What it shows |
+|---|---|
+| **Code** | Number of the worker, given by the app |
+| **Name** | Name of the worker |
+| **Job** | The job |
+| **Looms and Shift** | Looms and shifts where the worker is entered as weaver |
+| **Pay Type** | Salary or Contract |
+| **Monthly Salary** | Pay per month. Hidden without the right to see pay |
+| **Current Balance** | + you owe the worker, − the worker owes you |
+| **Pay History** | Earlier rates with their dates |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Name** | Yes | Text | Full name of the worker | Demo Weaver 1 | Required | All payroll screens |
+| **Father's Name** (closed group) | No | Text | Name of the father | Demo Father | May stay empty | Detail View |
+| **CNIC** (closed group) | No | Text | Identity card number | 00000-0000000-0 | May stay empty | Detail View |
+| **Phone** | No | Text | Phone number | 0300-0000000 | May stay empty | Detail View |
+| **Address** (closed group) | No | Text | Home address | Demo Street 2 | May stay empty | Detail View |
+| **Job** | Yes | Choose from the list | The work of the person | Weaver | Required. From the Job list | Contract Rate Card, worker lists |
+| **Pay Type** | Yes | Choose from the list: Salary, Contract | Salary = fixed monthly pay. Contract = pay for finished work | Contract | Required | Decides which pay sheet is used |
+| **Monthly Salary** | No | Number | Rupees for a full month | 30000 | For Salary. Without it no salary sheet can be made for the worker | Salary Sheet |
+| **Working Days per Month** (closed group) | No | Number, starts at 30 | Days that make a full month | 30 | For Salary. Starts from Settings | Salary Sheet |
+| **Overtime Rate Factor** (closed group) | No | Number, starts at 1.0 | How much an overtime hour counts | 1.0 | For Salary. Starts from Settings. 2 means double pay | Salary Sheet |
+| **Contract Basis** | No | Choose from the list: Per meter of cloth, Per piece packed, Per beam fitted, Per day | What the worker is paid for | Per meter of cloth | For Contract. May stay empty | Information. The rate comes from the rate card |
+| **Personal Rate Override** (closed group) | No | Number | A rate only for this worker, instead of the rate card | 2.60 | For Contract. Only the Owner can set it | Contract Earnings |
+| **Pay Cycle** (closed group) | No | Choose from the list: Weekly, Fortnightly, Monthly, On demand | How often the worker is paid | Weekly | May stay empty | Advance warning, information |
+| **Change Effective From** | No | Date, may be empty | First day of the new pay | 01-01-2027 | Shown only when editing. Empty = today | Pay history |
+| **Joining Date** | No | Date, may be empty | First working day | 01-12-2026 | May stay empty. Salary before this day is not counted | Salary Sheet |
+| **Leaving Date** (closed group) | No | Date, may be empty | Last working day | — | Not before the joining date. Final Settlement fills it | Salary Sheet |
+| **Opening Balance (+ payable, - receivable)** (closed group) | No | Number | What you owed the worker at the start (+), or the worker owed you (−) | -2000 | Empty = 0. Needs the right for manual ledger entries | Worker Ledger |
+| **Opening As Of** (closed group) | No | Date, may be empty | Date of the opening balance | 01-12-2026 | Empty = today when a balance is typed | Worker Ledger |
+| **Reason for Change** | No | Text | Why the opening balance changes | Old book checked again | Required when a saved opening balance changes | Audit Log |
+| **Linked App User** (closed group) | No | Choose from the list | The StockFlow user who is this worker | — | Lists only people who signed in on this PC | Information |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Personal details, pay overrides and opening balance** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Employees** and press **New**.
+2. Type **Name**, choose **Job** and **Pay Type**.
+3. For Salary type **Monthly Salary**. For Contract choose **Contract Basis**.
+4. Open **Personal details, pay overrides and opening balance** for the other boxes.
+5. Attach a photo if you want and press **Save**.
+6. To change pay later: click the row, press **Edit**, type the new pay and **Change Effective From**, and save.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Changing the salary without **Change Effective From**. The change then starts today.
+- Typing the opening balance with the wrong sign. Plus means you owe the worker.
+- Making a worker inactive who still has a balance. Do the Final Settlement first.
+
+#### 6. Business Logic
+
+- Pay changes are kept with their dates, so old months keep the old pay.
+- A salary that changes in the middle of a month is counted by days.
+- A worker is never deleted. An inactive worker stays in the Worker Ledger.
+
+#### 7. Calculations and Validations
+
+- Current balance = earned + adjustments − advances − paid − deductions, with the opening balance.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Employee record | Name, job and pay are stored |
+| Worker Ledger | An opening line, when an opening balance is typed |
+| Pay history | A new row for each change of pay |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.employees` |
+| Record type | `employee` (pay in `employee_pay`) |
+| Rules | `src/stockflow/services/masters.py` (`EMPLOYEE`, `_before_employee`) |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_masters.py`, `tests/test_accept_py.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Lists (Job), Feature Control (Contract Pay).
+- **Feeds:** Contract Rate Card, Attendance, Contract Earnings, Advances and Loans, Salary Sheet, Contract Pay Sheet, Pay Worker, Worker Ledger, Looms.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `choose a job from the list` | Add the job in Masters > Lists, or choose another |
+| `choose Salary or Contract` | The old pay types of version 2 cannot be used for new workers |
+| `only the Owner sets a personal rate` | Ask the Owner |
+| `say why the opening balance changes` | Type the Reason for Change |
+| `this worker's balance is not zero; do the Final Settlement first` | Settle the worker in Pay Worker |
+| `cannot be before the joining date` | Correct the Leaving Date |
+
+#### 12. Edge Cases
+
+- Two workers may have the same name. Use the code to tell them apart.
+- With Contract Pay off, the pay type Contract is not offered.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Change a salary from the first of next month | The sheet of this month still uses the old salary |
+| Deactivate a worker with a balance | Refused |
+
+#### 14. Known Issues
+
+- Linked App User here and Linked Employee in Admin > Users are two separate boxes and can disagree (PD-95).
+- Pay is hidden on screen from roles without the right, but the database file on the PC is not encrypted (EQ-07).
+
+#### 15. Change-Impact Analysis
+
+Pay type, pay and dates decide the salary, the contract earnings and the final settlement.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Employees ](screenshots/masters_employees_0.png)
 
@@ -17725,10 +21454,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Worker's name |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17740,10 +21469,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Work the employee does |
 | Input type | list |
-| Source | Needs Verification (list: job) |
+| Source | Chosen by the user (list: job) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Weaver, Fitter, Supervisor, Guard, Store Keeper, Manager, Accountant, Helper, Other, Packer, Driver |
 | Formula | — |
 | Used in | — |
@@ -17785,10 +21514,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Fixed salary or paid by work |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Salary, Contract |
 | Formula | — |
 | Used in | — |
@@ -17800,10 +21529,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Father's name |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17815,10 +21544,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | National identity card number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17830,10 +21559,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Phone number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17845,10 +21574,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Postal address |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17860,10 +21589,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Monthly salary |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17875,10 +21604,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Days in a full month of salary |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17890,10 +21619,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Multiplier for overtime pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17905,10 +21634,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | What a contract worker is paid for |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per meter of cloth, Per piece packed, Per beam fitted, Per day |
 | Formula | — |
 | Used in | — |
@@ -17920,10 +21649,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | A special rate for this worker instead of the rate card |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17935,10 +21664,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | How often this worker is normally paid |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Weekly, Fortnightly, Monthly, On demand |
 | Formula | — |
 | Used in | — |
@@ -17950,10 +21679,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date the new pay type or salary starts |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17965,10 +21694,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date the employee joined |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17980,10 +21709,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date the employee left |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -17995,10 +21724,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Wages payable (+) or advance receivable (-) on go-live day |
 | Input type | signed |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18010,10 +21739,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the opening balance |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18025,10 +21754,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why the opening balance was changed |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18040,10 +21769,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | App login of this employee |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18081,7 +21810,165 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.2 Contract Rate Card
 
-**Navigation path:** Workers and Payroll → Contract Rate Card · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Contract Rate Card · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Contract Rate Card holds the rates for contract work, for example Rs per meter for a weaver or Rs per beam for a fitter.
+
+##### When to use it
+
+- Before the first contract work is entered.
+- When a rate changes: add a new rate with a new start date.
+
+##### Before you start
+
+- The feature **Contract Pay** is on and your role may see pay rates.
+- Jobs and grades exist in **Masters > Lists**.
+
+##### Example (DEMO DATA)
+
+Weaver, Per meter of cloth, All qualities, grade A, Rs 2.50 from 01-12-2026. A weaver who doffs 100 m of grade A earns 100 × 2.50 = Rs 250.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Rate** | Job, Basis, Rate (Rs), Effective From | Open |
+| **Applies to (blank = all)** | Quality (blank = all), Grade (blank = all), Loom Type (blank = all) | Open |
+| **End date and notes** | Effective To, Notes | Closed. Click the heading to open it |
+
+List columns (contract rates):
+
+| Column | What it shows |
+|---|---|
+| **Rate No** | Number of the rate |
+| **Job** | Job of the rate |
+| **Basis** | What is counted |
+| **Quality** | One quality, or all |
+| **Grade** | One grade, or all |
+| **Loom Type** | One loom type, or all |
+| **Rate (Rs)** | Rupees for one unit |
+| **From** | First day |
+| **To** | Last day, or empty |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Job** | Yes | Choose from the list | The job this rate is for | Weaver | Required | Contract Earnings |
+| **Basis** | Yes | Choose from the list: Per meter of cloth, Per piece packed, Per beam fitted, Per day. Starts filled | What is counted | Per meter of cloth | Required. Starts as Per meter of cloth | Contract Earnings |
+| **Quality (blank = all)** | No | Choose from the list: All qualities | Only for one quality | All qualities | Empty = every quality | Choice of the rate |
+| **Grade (blank = all)** | No | Choose from the list: All grades, A, B, Rag, Fent | Only for one grade | A | Empty = every grade | Choice of the rate |
+| **Loom Type (blank = all)** | No | Choose from the list: All, Normal Power Loom, Automatic Loom, Air Jet | Only for one loom type | All | Empty = every loom type | Choice of the rate |
+| **Rate (Rs)** | Yes | Number | Rupees for one meter, piece, beam or day | 2.50 | Required. Above 0 | Amount earned |
+| **Effective From** | Yes | Date, may be empty | First day of the rate | 01-12-2026 | Required. Starts on today | Choice of the rate by date |
+| **Effective To** (closed group) | No | Date, may be empty | Last day of the rate | — | Empty = no end. Not before Effective From | Choice of the rate by date |
+| **Notes** (closed group) | No | Text | Remark | Agreed with the weavers | May stay empty | Detail View |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **End date and notes** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Contract Rate Card** and press **New**.
+2. Choose **Job** and **Basis**.
+3. Choose quality, grade or loom type only if the rate is not for all.
+4. Type the **Rate** and **Effective From**, and press **Save**.
+5. For a new price add a new rate with its own start date. Leave the old one as it is.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Typing over the old rate instead of adding a new one.
+- Forgetting a rate for grade B. Doffing that grade is then refused with "no rate for …".
+
+#### 6. Business Logic
+
+- The most exact rate for the date is used: a rate for one quality goes before a rate for all.
+- A Personal Rate Override of the worker goes before the card.
+- The rate is copied into the earning line at Save, so a later rate does not change old earnings.
+
+#### 7. Calculations and Validations
+
+- Amount earned = quantity × rate.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Rate card | One new rate |
+| Worker Ledger | No change. Earnings come from later entries |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.rate_card` |
+| Record type | `rate_card` |
+| Rules | `src/stockflow/services/masters.py` (`_before_rate`), `src/stockflow/services/rates.py` |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_quality_contract_rates.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Lists, Quality Master, Feature Control.
+- **Feeds:** Doffing, Daily Production, Beam Loading, In-house Packing, Contract Earnings, Quality Master (Contract Rates line).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `there is already a rate for this from that date` | Change the start date, or edit the existing rate |
+| `cannot be before Effective From` | Correct Effective To |
+| `choose from the list` | Pick an active job or grade |
+| `Contract pay is switched off in Feature Control` | Ask the Owner |
+
+#### 12. Edge Cases
+
+- Two rates for the same work may overlap in time. The later start date is used.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save the same job, basis, quality, grade, loom type and start date twice | The second is refused |
+| Add a new rate from tomorrow | Work of today still uses the old rate |
+
+#### 14. Known Issues
+
+- Rates for a past date do not recalculate earnings that are already saved. Edit the entry, or use an Earning Adjustment.
+
+#### 15. Change-Impact Analysis
+
+Rates change the pay of every contract worker and the labour cost per meter.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Contract Rate Card ](screenshots/payroll_rate_card_0.png)
 
@@ -18122,10 +22009,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Kind of work the rate is for |
 | Input type | list |
-| Source | Needs Verification (list: job) |
+| Source | Chosen by the user (list: job) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Weaver, Fitter, Supervisor, Guard, Store Keeper, Manager, Accountant, Helper, Other, Packer, Driver |
 | Formula | — |
 | Used in | — |
@@ -18137,10 +22024,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Paid per meter, piece, beam or day |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per meter of cloth, Per piece packed, Per beam fitted, Per day |
 | Formula | — |
 | Used in | — |
@@ -18152,10 +22039,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cloth quality the rate is for; blank means all |
 | Input type | ref |
-| Source | Needs Verification (list: quality) |
+| Source | Chosen by the user (list: quality) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | All qualities |
 | Formula | — |
 | Used in | — |
@@ -18167,10 +22054,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cloth grade the rate is for; blank means all |
 | Input type | list |
-| Source | Needs Verification (list: grade) |
+| Source | Chosen by the user (list: grade) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | All grades, A, B, Rag, Fent |
 | Formula | — |
 | Used in | — |
@@ -18182,10 +22069,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Loom type the rate is for; blank means all |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | All, Normal Power Loom, Automatic Loom, Air Jet |
 | Formula | — |
 | Used in | — |
@@ -18197,10 +22084,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Rupees for one meter, piece, beam or day |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18212,10 +22099,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | First day the rate applies |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18227,10 +22114,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Last day the rate applies; blank means no end |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18242,10 +22129,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Any remark about this rate |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18268,7 +22155,165 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.3 Attendance
 
-**Navigation path:** Workers and Payroll → Attendance · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Attendance · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Attendance marks for each day who worked, who was absent, and overtime hours. The Salary Sheet reads its days and overtime from here.
+
+##### When to use it
+
+- Every day, once.
+
+##### Before you start
+
+- The feature **Attendance Register** is on.
+- Workers exist in **Employees**.
+
+##### Example (DEMO DATA)
+
+On 29-12-2026 Demo Guard is Present from 08:00 to 20:00 with 2 overtime hours. Demo Helper is Half day.
+
+#### 2. UI Overview
+
+A new day opens with every active salary worker already marked Present. You change only the others. If the date is already saved, that entry opens.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Day** | Date | Open |
+
+List columns (Attendance):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day that is marked | 29-12-2026 | One entry for each day. The date of a saved day cannot change | Salary Sheet |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Worker** | Choose from the list | The worker | Demo Guard | Required. Each worker once | Salary Sheet |
+| **Status** | Choose from the list: Present, Absent, Leave, Half day, Holiday | Mark of the day | Present | Required. Starts as Present | Days Present |
+| **In (HH:MM)** | Text | Time of arrival | 08:00 | May stay empty. Must be HH:MM | Information |
+| **Out (HH:MM)** | Text | Time of leaving | 20:00 | May stay empty. Must be HH:MM | Information |
+| **Overtime Hours** | Number. Added up under the grid | Extra hours worked | 2 | Empty = 0. At most 24 | Overtime Hours on the Salary Sheet |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Attendance**. Today is shown with all salary workers Present.
+2. Change the **Status** of those who were not present.
+3. Type **Overtime Hours** where needed.
+4. Remove workers you do not want to mark, or add a contract worker with **Add line**.
+5. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** choose the date. The saved day opens. Correct it, type a **Reason for change** and press **Save**.
+- **Cancel:** press **Cancel entry** and type a reason.
+- **Refused:** a change of the date. Cancel the day and enter the other one.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Leaving absent workers on Present. The first marking is Present for all.
+- Thinking that In and Out calculate overtime. They do not. Type the hours.
+
+#### 6. Business Logic
+
+- Attendance posts to no book. It only gives numbers to the Salary Sheet.
+- How many days each mark counts is set in Settings ("Days counted per attendance mark").
+
+#### 7. Calculations and Validations
+
+- Default values: Present 1, Half day 0.5, Holiday 1, Leave 0, Absent 0.
+- Days Present of the month = sum of these values.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Attendance entry | One document for each day |
+| Salary Sheet | Days Present and Overtime Hours are filled from it |
+| Money books | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.attendance` |
+| Entry type | `attendance` |
+| Rules | `src/stockflow/services/ops/attendance.py` |
+| Screen | `src/stockflow/ui/pages/attendance.py` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_accept_py_pages.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees.
+- **Feeds:** Salary Sheet.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `mark at least one worker` | Add a line |
+| `enter a time as HH:MM` | Type for example 08:00 |
+| `a day has 24 hours` | Lower the overtime hours |
+| `this day is already entered as …: edit that one` | Open the saved day |
+| `… is listed twice` | Remove one line |
+
+#### 12. Edge Cases
+
+- If no day of the month is marked, the Salary Sheet starts with the full working days of the worker.
+- With the feature off, the menu is not used and the days are typed on the Salary Sheet.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Mark a worker Half day once and Present on all other days | Days Present is half a day lower |
+| Open the same date again | The saved day opens and no second entry is made |
+
+#### 14. Known Issues
+
+- A month that is marked only in part gives too few days. Check Days Present on the Salary Sheet.
+
+#### 15. Change-Impact Analysis
+
+A change of a past day does not change a Salary Sheet that is already posted.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Attendance ](screenshots/payroll_attendance_0.png)
 
@@ -18304,7 +22349,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18320,10 +22365,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18334,7 +22379,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18349,7 +22394,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18364,11 +22409,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Worker whose attendance this is |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18379,11 +22424,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Present, absent, leave, half day or holiday |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | present |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18394,11 +22439,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Time the worker came in (optional) |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18409,11 +22454,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Time the worker left (optional) |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18424,11 +22469,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Overtime hours worked that day |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18436,7 +22481,176 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.4 Contract Earnings
 
-**Navigation path:** Workers and Payroll → Contract Earnings · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Contract Earnings · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Contract Earnings lists every rupee that contract workers earned, with the entry that made it. The tab Earning Adjustment adds or takes back an amount by hand.
+
+##### When to use it
+
+- A worker asks why the pay is this much.
+- An amount must be corrected that no entry covers, for example a bonus or a fine.
+
+##### Before you start
+
+- The feature **Contract Pay** is on and your role may see pay.
+- Only the Owner and an Accountant see the tab Earning Adjustment.
+
+##### Example (DEMO DATA)
+
+Demo Weaver 1 doffed 100 m of grade A at Rs 2.50. The list shows Source Doffing, Quantity 100, Rate 2.50, Amount 250. After payment the last column shows the number of the payment.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Earnings
+
+List columns (Contract Earnings):
+
+| Column | What it shows |
+|---|---|
+| **Date** | Day the work was done |
+| **Worker** | The contract worker |
+| **Source** | Doffing, Beam Loading, Daily Production, In-house Packing, Repack, Regrade or Earning Adjustment |
+| **Entry** | Number of the source entry |
+| **Quality** | Quality of the cloth, if there is one |
+| **Grade** | Grade of the cloth, if there is one |
+| **Quantity** | Meters, pieces, beams or days |
+| **Rate** | Rupees for one unit |
+| **Amount** | Quantity × rate |
+| **Paid? (on which payment)** | Number of the payment that covered it. Empty = not paid yet |
+
+Tools above the list: search box, From and To dates, filters Worker, Source, Entry, Columns, Excel, PDF and Print.
+
+##### Tab: Earning Adjustment
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Adjustment** | Date, Worker, Amount (+ / −), Reason, Linked entry, Notes | Open |
+
+List columns (Earning Adjustment):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Earning Adjustment: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Worker** | Yes | Choose from the list | Who gets or loses the amount | Demo Weaver 1 | Required | Worker Ledger |
+| **Amount (+ / −)** | Yes | Number | Plus pays more, minus takes back | 200 | Required. Not 0 | Unpaid earnings |
+| **Reason** | Yes | Text | Why | Extra cleaning work | Required | Worker Ledger, pay sheet |
+| **Linked entry** | No | Choose from the list | The entry it belongs to | — | May stay empty | Detail View |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Save** | Earning Adjustment | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Earning Adjustment | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Earning Adjustment | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Contract Earnings**.
+2. Filter by Worker, Source or date.
+3. Click a line to open the entry that made it.
+4. For a correction open **Earning Adjustment**, fill Worker, Amount and Reason, and press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Correcting wrong meters with an adjustment. Edit the Doffing entry. The earning follows by itself.
+- Forgetting the minus sign when money is taken back.
+
+#### 6. Business Logic
+
+- Earnings are made by other screens. The list itself is read only.
+- When the source entry is edited, the difference is posted as an adjustment line. When it is cancelled, the earning is taken back.
+- The way a than is shared between the weavers of two shifts comes from Settings and can be typed on the Doffing form.
+
+#### 7. Calculations and Validations
+
+- Payments cover the oldest unpaid earnings first. That fills the column "Paid?".
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Earnings tab | Reads only |
+| Earning Adjustment | One line in the Worker Ledger, plus or minus |
+| Monthly Cost Sheet | Contract labour changes by the amount |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.earnings` |
+| Entry type | `earning_adjustment` |
+| Rules | `src/stockflow/services/ops/earnings.py` |
+| Screen | `src/stockflow/ui/pages/earnings.py` |
+| Local tables | `worker_line`, `document` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_accept_py_pages.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees, Contract Rate Card, Doffing, Daily Production, Beam Loading, In-house Packing.
+- **Feeds:** Contract Pay Sheet, Pay Worker, Worker Ledger, Monthly Cost Sheet.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `Only the Owner or an Accountant adjusts earnings` | Ask one of them |
+| `not nothing: + pays the worker more, − takes back` | Type an amount other than 0 |
+| `no rate for … on …: add a rate in Contract Rate Card` | Seen on the work screens. Add the rate first |
+
+#### 12. Edge Cases
+
+- A worker who changed from Salary to Contract earns contract pay only for days after the change.
+- A sales return can make a minus line, if that setting is on.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Edit the meters of a doffed than | A second line with the difference appears |
+| Cancel the Doffing | The earning is taken back |
+
+#### 14. Known Issues
+
+- "Paid?" shows the payments that covered the line by age. It is not a choice made by the person who paid.
+
+#### 15. Change-Impact Analysis
+
+A change in the earning rules changes pay sheets, worker balances and the cost per meter.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Earnings
 
@@ -18495,7 +22709,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18511,10 +22725,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18525,7 +22739,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18540,7 +22754,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18556,10 +22770,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Worker whose earnings are corrected |
 | Input type | ref |
-| Source | Needs Verification (list: employees) |
+| Source | Chosen by the user (list: employees) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18571,10 +22785,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Rupees added (+) or taken back (−) |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18586,10 +22800,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why the earning is adjusted |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18601,10 +22815,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Entry this adjustment is about, if any |
 | Input type | ref |
-| Source | Needs Verification (list: earning_entries) |
+| Source | Chosen by the user (list: earning_entries) |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18616,10 +22830,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Any remark you want to keep |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18627,7 +22841,222 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.5 Advances and Loans
 
-**Navigation path:** Workers and Payroll → Advances and Loans · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Advances and Loans · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Advances and Loans records money given to a worker before it is earned, and how it is taken back.
+
+##### When to use it
+
+- A worker asks for money before pay day (Advance) or a larger sum over months (Loan).
+- The Owner gives up money that a worker will not repay (Write-off).
+
+##### Before you start
+
+- The worker and the account exist.
+- With Payment Authorization on, an approved payment invoice of the category Advance is needed.
+
+##### Example (DEMO DATA)
+
+Demo Weaver 1 gets a Loan of Rs 10,000 from Demo Cash, with an instalment of Rs 2,000 for each pay. After two pay sheets the outstanding amount is Rs 6,000.
+
+#### 2. UI Overview
+
+The tab Outstanding lists all advances with what is still open. The tab Write-off is shown only to the Owner.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Advance / Loan
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Advance** | Date, Worker, Type, Amount, Paid From | Open |
+| **Recovery** | Recovery Plan (blank = by type), Instalment, Reason / Notes | Open |
+
+List columns (Advance / Loan):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+##### Tab: Outstanding
+
+List columns (Advances and Loans):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Day it was given |
+| **Worker** | Who got it |
+| **Type** | Advance or Loan |
+| **Amount** | Rupees given |
+| **Recovered** | Taken back so far |
+| **Outstanding** | Amount − Recovered − written off |
+| **Status** | Open, Recovered or Written off |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Worker, Type, Status, Columns, Excel, PDF and Print.
+
+##### Tab: Write-off
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Write-off** | Date, Advance, Reason | Open |
+
+List columns (Advance Write-off):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Advance / Loan: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Worker** | Yes | Choose from the list | Who gets the money | Demo Weaver 1 | Required | Worker Ledger |
+| **Type** | No | Choose from the list: Advance, Loan. Starts filled | Advance = short, Loan = longer | Loan | Starts as Advance | Recovery plan, Worker Ledger |
+| **Amount** | Yes | Number | Rupees given | 10000 | Required. Above 0. A large amount may need approval | Cash Book, outstanding |
+| **Paid From** | Yes | Choose from the list | Account that pays | Demo Cash | Required | Cash and Bank Book |
+| **Recovery Plan (blank = by type)** | Filled by the app, can be changed | Choose from the list: Full at next pay, Fixed instalment per pay, Manual | How it is taken back | Fixed instalment per pay | Empty = Full at next pay for an Advance, Fixed instalment for a Loan. Manual = nothing is suggested | Pay sheets |
+| **Instalment** | Only for instalments | Number | Rupees taken at each pay | 2000 | Required for a fixed instalment | Pay sheets |
+| **Reason / Notes** | No | Text | Why it was given | School fees | May stay empty | Detail View |
+
+##### Write-off: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Advance** | Yes | Choose from the list | The advance that is given up | ADV-0001, Demo Weaver 1 | Required. It must still be open | Worker Ledger |
+| **Reason** | Yes | Text | Why it is given up | Worker left the city | Required | Audit Log |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Written off** | Amount still open on the chosen advance |
+| **Expense Head** | Bad debts – workers |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Save** | Advance / Loan | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Advance / Loan | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Advance / Loan | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Save** | Write-off | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Write-off | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Write-off | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Advances and Loans**, tab **Advance / Loan**, and press **New**.
+2. Choose Worker, Type, Amount and Paid From.
+3. For a loan type the **Instalment**.
+4. Press **Save**. Read the warnings before you answer.
+5. See the tab **Outstanding** for what is still open.
+6. To give up an advance (Owner): open **Write-off**, choose the advance, type a reason and save.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes, type a **Reason for change** and press **Save**. The old posting is reversed and the new one is made.
+- **Cancel:** open the entry, press **Cancel entry** and type a reason. All its effects are reversed.
+- **Delete:** not possible. A cancelled entry stays in the list.
+- **Refused** when a later entry already uses this one, when the month is locked, or when your role has no Edit or Cancel right.
+
+##### Common mistakes
+
+- Giving the money as a Daily Expense. It would never be taken back.
+- Choosing Manual and then forgetting to type the deduction on the pay sheet.
+
+#### 6. Business Logic
+
+- The pay sheet suggests the deduction from the plan. The oldest advance is taken back first.
+- An advance above the setting "Advance needs approval above (Rs)" posts nothing until it is approved.
+- A write-off moves no cash. It becomes the expense "Bad debts – workers".
+
+#### 7. Calculations and Validations
+
+- Outstanding = amount − recoveries − write-off.
+- Warnings: above the limit for one worker, more than the average earnings of one pay cycle, account below zero.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cash or bank | Money out for an advance or loan |
+| Worker Ledger | The worker owes you the amount |
+| Write-off | Worker Ledger is cleared and the cost goes to Bad debts – workers |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.advances` |
+| Entry types | `advance`, `advance_write_off` |
+| Rules | `src/stockflow/services/ops/worker_advances.py` |
+| Screen | `src/stockflow/ui/pages/advances.py` |
+| Local tables | `document`, `cash_line`, `worker_line` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_approval_requests.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees, Cash and Bank Accounts, Payment Approval (optional feature).
+- **Feeds:** Salary Sheet, Contract Pay Sheet, Pay Worker, Worker Ledger, Reports > Payroll.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `advance receivable from … would be …, above the limit of … (warning)` | Go on only if the Owner agrees |
+| `more than …'s average earnings for one pay cycle (warning)` | Give less, or accept |
+| `needs approval: nothing is posted until it is approved (warning)` | Save, then ask an approver |
+| `Only the Owner writes off an advance` | Ask the Owner |
+| `nothing is outstanding on this advance` | It is already recovered |
+| `cannot be before the advance` | Correct the write-off date |
+
+#### 12. Edge Cases
+
+- An advance that a pay sheet or payment already recovered cannot be changed until that entry is cancelled.
+- Paying a worker more than is due makes a new advance by itself.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Give an advance of 3,000 with the plan Full at next pay | The next pay sheet suggests a deduction of 3,000 |
+| Write off a part-recovered loan | Outstanding becomes 0 and no cash moves |
+
+#### 14. Known Issues
+
+- The average earnings warning appears only for a worker who already has earnings.
+
+#### 15. Change-Impact Analysis
+
+A change here affects cash, worker balances and the net pay of the next sheet.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Advance / Loan
 
@@ -18668,7 +23097,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18684,10 +23113,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18698,7 +23127,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18713,7 +23142,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18729,10 +23158,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Worker who receives the money |
 | Input type | ref |
-| Source | Needs Verification (list: employees) |
+| Source | Chosen by the user (list: employees) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18744,10 +23173,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Advance against coming pay, or a larger loan repaid in instalments |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | advance |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Advance, Loan |
 | Formula | — |
 | Used in | — |
@@ -18759,10 +23188,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money given |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18774,10 +23203,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash or bank account the money leaves |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18789,10 +23218,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | How the money is taken back from pay |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | Yes |
 | Default | by_type |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Full at next pay, Fixed instalment per pay, Manual |
 | Formula | — |
 | Used in | — |
@@ -18804,10 +23233,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Amount taken back at each pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18819,10 +23248,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why the money was given |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18912,7 +23341,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18928,10 +23357,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18942,7 +23371,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18957,7 +23386,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -18973,10 +23402,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Advance that will not be recovered |
 | Input type | ref |
-| Source | Needs Verification (list: advances) |
+| Source | Chosen by the user (list: advances) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -18988,10 +23417,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why it is written off |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19059,7 +23488,191 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.6 Salary Sheet
 
-**Navigation path:** Workers and Payroll → Salary Sheet · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Salary Sheet · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Salary Sheet works out the monthly pay of all salary workers in one list. Posting it says what each worker earned. No money moves until you pay.
+
+##### When to use it
+
+- At the end of each month.
+
+##### Before you start
+
+- Salary workers have a monthly salary in **Employees**.
+- Attendance of the month is entered, if you use it.
+- Your role has the right "See salaries and pay rates".
+
+##### Example (DEMO DATA)
+
+Demo Guard: salary 30,000, 30 working days, 28 days present, 10 overtime hours, factor 1. Earned = 30,000 × 28 ÷ 30 = 28,000. Overtime = 10 × (30,000 ÷ 30 ÷ 8) × 1 = 1,250. Gross = 29,250. An advance deduction of 2,000 leaves a net salary of Rs 27,250.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Sheet** | Month | Open |
+
+List columns (Salary Sheet):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Month** | Yes | Choose from the list. Starts filled | The month of the sheet | Dec 2026 | Required. Starts on this month. The last 24 months are offered | Monthly Cost Sheet |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Worker** | Choose from the list | A salary worker | Demo Guard | Required. Each worker once | Worker Ledger |
+| **Monthly Salary** | Calculated or linked, read only | Salary from the worker's record | 30,000 | Read only | Earned |
+| **Working Days** | Calculated or linked, read only | Days that make a full month | 30 | Read only | Earned |
+| **Days Present** | Number | Days that are paid | 28 | Filled from Attendance, otherwise the full working days. Not above the days of the month | Earned |
+| **Earned** | Calculated or linked, read only. Added up under the grid | Salary × days present ÷ working days | 28,000 | Read only | Gross |
+| **Overtime Hours** | Number | Extra hours | 10 | Filled from Attendance | Overtime Amount |
+| **Overtime Amount** | Calculated or linked, read only. Added up under the grid | Hours × salary per hour × factor | 1,250 | Read only. One day is 8 hours | Gross |
+| **Bonus** | Number. Added up under the grid | Extra pay | 0 | Empty = 0 | Gross |
+| **Gross** | Calculated or linked, read only. Added up under the grid | Earned + overtime + bonus | 29,250 | Read only | Worker Ledger, Cost Sheet |
+| **Advances Outstanding** | Calculated or linked, read only | What the worker still owes from advances | 5,000 | Read only | — |
+| **Advance Deduction** | Number. Added up under the grid | Part of the advances taken back now | 2000 | Filled from the recovery plan. Not above the outstanding amount or what is left of the gross | Advances and Loans |
+| **Other Deduction** | Number. Added up under the grid | Any other cut, for example a fine | 0 | Empty = 0. Not above the gross | Worker Ledger |
+| **Deduction Reason** | Text | Why Other Deduction is made | Broken tool | Required when Other Deduction is above 0 | Pay slip |
+| **Net Salary** | Calculated or linked, read only. Added up under the grid | Gross − both deductions | 27,250 | Read only | Amount to pay |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Total Gross** | Sum of Gross |
+| **Total Net Salary** | Sum of Net Salary |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Pay** | Shown on a posted sheet. Pays the selected worker from the account chosen under **Paid From** |
+| **Pay all** | Shown on a posted sheet. Pays every worker who still has something due, one payment entry each |
+| **Post Sheet** | Checks and saves the sheet. The earnings go to the Worker Ledger |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Unpost sheet** | Shown on a posted sheet. Cancels it with a reason, if nothing was paid from it |
+| **Create Salary Sheet** | Fills one line for every salary worker of the chosen month |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Salary Sheet** and choose the **Month**.
+2. Press **Create Salary Sheet**.
+3. Check Days Present, Overtime Hours, Bonus and the deductions.
+4. Press **Post Sheet**.
+5. Open the posted sheet, choose **Paid From**, then press **Pay** for one worker or **Pay all**.
+
+##### Change, cancel or delete
+
+- **Change:** a posted sheet can be edited with a reason as long as no payment uses it. The month cannot change.
+- **Cancel:** press **Unpost sheet** and type a reason. Cancel its payments first.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Posting before attendance is complete.
+- Thinking that posting pays the workers. It does not.
+- Entering salaries also as Daily Expenses. The cost would count twice.
+
+#### 6. Business Logic
+
+- One sheet for each worker and month. A second one is refused.
+- A sheet is dated the last day of its month, or today while the month still runs.
+- Status: Unpaid, Partly paid or Paid.
+- Pay all stops at the first problem. Workers already paid stay paid, and the message says how many.
+
+#### 7. Calculations and Validations
+
+- Earned = salary × days present ÷ working days. A change of salary in the month is counted by days.
+- Overtime = hours × (salary ÷ working days ÷ 8) × factor.
+- Net = earned + overtime + bonus − advance deduction − other deduction.
+- A warning appears when days present is more than working days.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Worker Ledger | Gross as earned, other deduction as deducted |
+| Advances and Loans | The deducted part is recovered |
+| Monthly Cost Sheet | Gross goes to staff salaries of that month |
+| Cash and bank | No change until Pay |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.salary_sheet` |
+| Entry type | `salary_sheet` |
+| Rules | `src/stockflow/services/ops/salary_sheet.py`, formulas in `src/stockflow/domain/formulas.py` |
+| Screen | `src/stockflow/ui/pages/salary_sheet.py` |
+| Local tables | `document`, `worker_line` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_accept_py_pages.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees, Attendance, Advances and Loans.
+- **Feeds:** Pay Worker, Worker Ledger, Monthly Cost Sheet, Reports > Payroll.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `no salary to post` | Press Create Salary Sheet, or check that salary workers exist |
+| `… has no salary on record` | Type the monthly salary in Employees |
+| `… is already on …` | That sheet already pays this month |
+| `… is not on salary in this month` | Remove the line |
+| `…: the month has … days` | Lower Days Present |
+| `…: say why it is deducted` | Type the Deduction Reason |
+| `Your role does not see salaries` | Ask the Owner for the right |
+
+#### 12. Edge Cases
+
+- A worker who joined in the month is paid from the joining date.
+- A worker who left is settled in Pay Worker > Final Settlement and is not added twice.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Post a sheet and look at Cash Book | No cash moved |
+| Pay all, then try to unpost | Refused until the payments are cancelled |
+
+#### 14. Known Issues
+
+- With Payment Authorization on, each payment needs its own approved payment invoice.
+
+#### 15. Change-Impact Analysis
+
+Salary rules change worker balances, the cost per meter and the profit of the month.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Salary Sheet ](screenshots/payroll_salary_sheet_0.png)
 
@@ -19082,11 +23695,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|---|
 | Add line | Adds one empty line to the entry grid. Totals under the grid follow the lines. | Only on Save |
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
-| Create Salary Sheet | Needs Verification | Needs Verification |
+| Create Salary Sheet | Fills the lines of the chosen month from the employees and the attendance. | Only on Post Sheet |
 | Excel | Exports the list to an .xlsx file. | No |
 | New | Clears the form for a new entry. Unsaved typing is lost. | No |
 | PDF | Exports the list to a PDF file. | No |
-| Post Sheet | Needs Verification | Needs Verification |
+| Post Sheet | Saves the sheet as final: pay is credited to the workers and advances are deducted. | Creates |
 | Print | Prints the list. | No |
 | Remove line | Removes the selected line from the form. | Only on Save |
 
@@ -19097,7 +23710,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19112,7 +23725,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19127,7 +23740,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19142,7 +23755,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19158,10 +23771,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Month the salary is for |
 | Input type | choice |
-| Source | Needs Verification |
-| Required | No |
+| Source | Chosen by the user |
+| Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Dec 2026, Nov 2026, Oct 2026, Sep 2026, Aug 2026, Jul 2026, Jun 2026, May 2026, Apr 2026, Mar 2026, Feb 2026, Jan 2026, Dec 2025, Nov 2025, Oct 2025, Sep 2025, Aug 2025, Jul 2025, Jun 2025, May 2025, Apr 2025, Mar 2025, Feb 2025, Jan 2025 |
 | Formula | — |
 | Used in | — |
@@ -19172,11 +23785,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Salary worker of this row |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19187,11 +23800,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Days worked; from Attendance, or typed |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19202,11 +23815,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Overtime hours of the month |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19217,11 +23830,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Advance taken back from this salary; follows the recovery plan unless typed |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19232,11 +23845,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Why the other amount is cut |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19322,11 +23935,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Extra amount given this month |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19367,11 +23980,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Any other amount cut, with a reason |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19424,7 +24037,186 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.7 Contract Pay Sheet
 
-**Navigation path:** Workers and Payroll → Contract Pay Sheet · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Contract Pay Sheet · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Contract Pay Sheet collects the unpaid earnings of contract workers for a period and shows what to pay each one.
+
+##### When to use it
+
+- On each pay day, usually weekly or every two weeks.
+
+##### Before you start
+
+- The feature **Contract Pay** is on and your role may see pay.
+- Doffing and the other work of the period is entered.
+
+##### Example (DEMO DATA)
+
+From 23-12-2026 to 29-12-2026 Demo Weaver 1 earned Rs 5,000, with an adjustment of +200 and an earlier balance of 300. The loan instalment is 2,000. Net payable = 5,000 + 200 + 300 − 2,000 = Rs 3,500. If Pay Now is 3,000, then 500 is carried forward.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Sheet** | Date, From, To | Open |
+
+List columns (Contract Pay Sheet):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | Day of the sheet | 29-12-2026 | Not before the end of the period | Worker Ledger |
+| **From** | Yes | Date, starts on six days ago | First day of the period | 23-12-2026 | Required. Starts six days before today | Earnings that are counted |
+| **To** | Yes | Date, starts on today | Last day of the period | 29-12-2026 | Required. Not after the sheet date | Earnings that are counted |
+
+##### The lines (one row for each item)
+
+| Column | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|
+| **Worker** | Choose from the list | A contract worker with unpaid earnings | Demo Weaver 1 | Required. Each worker once | Worker Ledger |
+| **Meters / Pieces** | Linked, read only | Work done in the period | 2,000 m | Read only | Printed register |
+| **Earnings** | Calculated or linked, read only. Added up under the grid | Unpaid earnings of the period | 5,000 | Read only | Net Payable |
+| **Adjustments** | Calculated or linked, read only. Added up under the grid | Earning adjustments of the period | 200 | Read only | Net Payable |
+| **Earlier Balance** | Calculated or linked, read only. Added up under the grid | Unpaid amount from before the period | 300 | Read only | Net Payable |
+| **Advances Outstanding** | Calculated or linked, read only | What the worker still owes | 6,000 | Read only | — |
+| **Suggested Deduction** | Number. Added up under the grid | Part of the advances taken back now | 2000 | Filled from the recovery plan. You can change it | Advances and Loans |
+| **Other Deduction** | Number. Added up under the grid | Any other cut | 0 | Empty = 0. Not above the unpaid amount | Worker Ledger |
+| **Deduction Reason** | Text | Why Other Deduction is made | Damaged cloth | Required when Other Deduction is above 0 | Printed register |
+| **Net Payable** | Calculated or linked, read only. Added up under the grid | Unpaid total − both deductions | 3,500 | Read only | Pay Now |
+| **Pay Now** | Number. Added up under the grid | What you want to pay now | 3000 | Empty = Net Payable. Not above it. It returns to the net amount when a deduction or the period changes | Amount of the payment |
+| **Carry Forward** | Calculated or linked, read only. Added up under the grid | Net Payable − Pay Now | 500 | Read only | Earlier Balance of the next sheet |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Total Earnings** | Sum of Earnings |
+| **Total Net Payable** | Sum of Net Payable |
+| **Total Pay Now** | Sum of Pay Now |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Add line** | Adds an empty line |
+| **Remove line** | Removes the selected line from the form |
+| **Pay** | Shown on a posted sheet. Pays the selected worker from the account under **Paid From** |
+| **Pay all** | Shown on a posted sheet. Pays every worker who still has something due |
+| **Post Sheet** | Checks and saves the sheet |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Unpost sheet** | Shown on a posted sheet. Cancels it with a reason, if nothing was paid from it |
+| **Create Pay Sheet** | Fills one line for every contract worker with unpaid earnings in the period |
+| **Print** | Shown on a posted sheet. Prints the pay register in English or Urdu, as chosen beside the button |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Contract Pay Sheet** and set **From** and **To**.
+2. Press **Create Pay Sheet**.
+3. Check the deductions and **Pay Now** of each worker.
+4. Press **Post Sheet** and open the posted sheet.
+5. Press **Print** and let the workers check it.
+6. Choose **Paid From** and press **Pay** or **Pay all**.
+
+##### Change, cancel or delete
+
+- **Change:** a posted sheet can be edited with a reason as long as no payment uses it.
+- **Cancel:** press **Unpost sheet** and type a reason. Cancel its payments first.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Overlapping periods. A worker cannot be on two sheets for the same day.
+- Making the sheet before all thans of the period are doffed.
+
+#### 6. Business Logic
+
+- The earnings are already in the Worker Ledger from the work entries. Posting the sheet adds only the other deduction.
+- What is not paid now is not lost. It appears as Earlier Balance next time.
+- Status: Unpaid, Partly paid or Paid.
+
+#### 7. Calculations and Validations
+
+- Net payable = earnings + adjustments + earlier balance − advance deduction − other deduction.
+- A warning appears when a worker earned less in a full month than the minimum wage in Settings.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Worker Ledger | Only the other deduction |
+| Advances and Loans | The deducted part is recovered |
+| Cash and bank | No change until Pay |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.contract_sheet` |
+| Entry type | `contract_sheet` |
+| Rules | `src/stockflow/services/ops/contract_sheet.py` |
+| Screen | `src/stockflow/ui/pages/contract_sheet.py`, payment buttons in `src/stockflow/ui/pages/pay_worker.py` (`SheetPay`) |
+| Local tables | `document`, `worker_line` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_accept_py_pages.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Contract Earnings, Contract Rate Card, Advances and Loans, Employees.
+- **Feeds:** Pay Worker, Worker Ledger, Reports > Payroll (Pay Register).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `no contract worker has anything unpaid` | Check the period and the doffing entries |
+| `… is already on … for some of these days` | Choose another period |
+| `…: not above the net payable …` | Lower Pay Now |
+| `is after the period end` | Correct From and To |
+| `cannot be after the sheet date` | Correct To or the date |
+| `…: say why it is deducted` | Type the Deduction Reason |
+
+#### 12. Edge Cases
+
+- A worker whose unpaid total is 0 or below is not on the sheet.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Pay less than the net amount | The rest is the Earlier Balance of the next sheet |
+| Create a sheet for the same days again | Workers already on a sheet are left out |
+
+#### 14. Known Issues
+
+- The Urdu text of the printed register still needs a check by a native reader.
+
+#### 15. Change-Impact Analysis
+
+A change here affects payments, advances and the pay register.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Contract Pay Sheet ](screenshots/payroll_contract_sheet_0.png)
 
@@ -19449,11 +24241,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|---|
 | Add line | Adds one empty line to the entry grid. Totals under the grid follow the lines. | Only on Save |
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
-| Create Pay Sheet | Needs Verification | Needs Verification |
+| Create Pay Sheet | Fills the lines of the chosen dates from the contract earnings. | Only on Post Sheet |
 | Excel | Exports the list to an .xlsx file. | No |
 | New | Clears the form for a new entry. Unsaved typing is lost. | No |
 | PDF | Exports the list to a PDF file. | No |
-| Post Sheet | Needs Verification | Needs Verification |
+| Post Sheet | Saves the sheet as final: pay is credited to the workers and advances are deducted. | Creates |
 | Print | Prints the list. | No |
 | Remove line | Removes the selected line from the form. | Only on Save |
 
@@ -19464,7 +24256,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19480,10 +24272,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19494,7 +24286,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19509,7 +24301,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19525,10 +24317,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | First day of the pay period |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19543,7 +24335,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Calculated |
 | Required | Yes |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Not after the sheet date |
 | Used in | — |
@@ -19554,11 +24346,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Contract worker of this row |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Choose from the list, in the lines |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19569,11 +24361,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cloth woven by quality and grade, beams and days of the period |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19584,11 +24376,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Why the other amount is cut |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Text, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19614,11 +24406,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Corrections and bonuses of the period, + or − |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19629,11 +24421,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Payable from before, less anything already paid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Calculated or linked, read only, in the lines |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19659,11 +24451,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Advance taken back now; follows the recovery plan unless typed |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19674,11 +24466,11 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Any other amount cut, with a reason |
-| Input type | Needs Verification |
-| Source | Needs Verification |
+| Input type | Number, in the lines |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19708,7 +24500,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Calculated |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | Not above Net Payable |
 | Used in | — |
@@ -19776,7 +24568,204 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.8 Pay Worker
 
-**Navigation path:** Workers and Payroll → Pay Worker · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Pay Worker · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Pay Worker gives money to one worker and prints a pay slip. The button Final Settlement closes the account of a worker who leaves.
+
+##### When to use it
+
+- To pay one worker without a sheet, or to pay the rest of a sheet.
+- A worker leaves (**Final Settlement**).
+
+##### Before you start
+
+- Your role has the right "See salaries and pay rates".
+- The worker has something unpaid.
+- With Payment Authorization on, an approved payment invoice of the category Salary is needed.
+
+##### Example (DEMO DATA)
+
+Demo Weaver 1 has unpaid earnings of Rs 5,500 and an open loan. Leave Pay Amount empty and StockFlow pays the net payable. Type 3,000 to pay only a part.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Payment** | Date, Worker, From Account, Pay Amount (blank = net payable) | Open |
+| **Deduction** | Other Deduction, Deduction Reason, Notes | Open |
+
+List columns (Pay Worker):
+
+| Column | What it shows |
+|---|---|
+| **No** | Number of the entry, given by StockFlow at Save |
+| **Date** | Date of the entry |
+| **Party** | The party of the entry. On a payroll entry it shows the worker. It is blank when the entry has neither |
+| **Status** | State of the entry, for example Saved, Pending approval or Cancelled |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, From and To dates, filters Party, Status, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Date** | Filled by the app, can be changed | Date, starts on today | The day of the entry | 29-12-2026 | A date in a locked month is refused | Ledgers, reports and month totals |
+| **Worker** | Yes | Choose from the list | Who is paid | Demo Weaver 1 | Required | Worker Ledger |
+| **From Account** | Yes | Choose from the list | Account that pays | Demo Cash | Required. A warning appears if it would go below zero | Cash and Bank Book |
+| **Pay Amount (blank = net payable)** | Filled by the app, can be changed | Number | Rupees handed over | 3000 | Empty = the whole net payable. Above 0 | Worker Ledger, Cash Book |
+| **Other Deduction** | No | Number | A cut made at this payment | 0 | Empty = 0. Not above what is unpaid | Worker Ledger |
+| **Deduction Reason** | Only if deducted | Text | Why the cut is made | Lost shuttle | Required when Other Deduction is above 0 | Pay slip |
+| **Notes** | No | Text | Anything worth remembering | Checked by the office | May stay empty | Detail View only |
+
+##### Calculated values shown on the screen
+
+| Value | How it is found |
+|---|---|
+| **Unpaid Earnings** | Everything earned and not paid yet |
+| **Advances Outstanding** | What the worker still owes from advances |
+| **Net Payable** | Balance of the worker − other deduction, not below 0 |
+| **Advance Recovered** | Part of the advances that this payment settles, oldest first |
+| **New Advance** | Part of the amount that is more than the unpaid earnings |
+| **Balance after payment** | Balance of the worker after Save |
+
+##### The Final Settlement window
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks |
+|---|---|---|---|---|---|
+| **Leaving Date** | Yes | Date | Last working day | 29-12-2026 | Starts on today |
+| **Worker** | Yes | List | Who leaves | Demo Guard | Required |
+| **Days Present (blank = by dates)** | No | Number | Days worked in the last month | 28 | Empty = counted from the dates. Salary workers only |
+| **Overtime Hours** | No | Number | Extra hours in the last month | 0 | Empty = 0 |
+| **Bonus** | No | Number | Extra pay | 0 | Empty = 0 |
+| **Other Deduction** | No | Number | A last cut | 0 | Not above what is unpaid |
+| **Deduction Reason** | Only with a deduction | Text | Why | Lost card | Required with Other Deduction |
+| **Cash received from worker** | No | Number | Money the worker pays back | 1000 | Only when the worker owes you, and not above it |
+| **Write off what is still receivable** | No | Tick box | Give up the rest that the worker owes | Not ticked | Only the Owner |
+| **Write-off Reason** | Only with a write-off | Text | Why it is given up | Left the city | Required with a write-off |
+| **Account (paid from / received into)** | Only when money moves | List | Account for the money | Demo Cash | Required when money is paid or received |
+| **Notes** | No | Text | Remark | — | May stay empty |
+
+The window shows these calculated values: Monthly Salary, Salary to Leaving Date, Overtime Amount, Ledger Balance before, Advances Outstanding, To Pay Worker, Written off, and Balance after (− = receivable from worker).
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Pay** | Checks and saves the payment |
+| **New** | Clears the form for the next entry. Typing that is not saved is lost |
+| **Cancel entry** | Shown on a saved entry. Asks for a reason and reverses everything the entry posted. The entry stays in the list as Cancelled |
+| **Print slip** | Shown on a saved payment. Prints the pay slip in English or Urdu |
+| **Final Settlement** | Opens the settlement window. Shown only with the right to see pay |
+| **Print** | Shown on a saved entry. Prints it with the factory name and logo |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Pay Worker** and press **New**.
+2. Choose the **Worker**. The unpaid entries are listed below the form.
+3. Choose **From Account**.
+4. Leave **Pay Amount** empty to pay all, or type a part.
+5. Check Net Payable and Balance after payment, then press **Pay**.
+6. Open the payment and press **Print slip**.
+
+For a worker who leaves:
+
+1. Press **Final Settlement**, choose the worker and the leaving date.
+2. Check the values and press **Settle**.
+3. Open the saved settlement and press **Make worker inactive**. The button appears only when the balance is 0.
+
+##### Change, cancel or delete
+
+- **Change:** a payment is never edited. Cancel it with a reason and enter it again.
+- **Cancel:** open the payment, press **Cancel entry** and type a reason. The money and recoveries are reversed.
+- **Delete:** not possible.
+
+##### Common mistakes
+
+- Typing more than is due by accident. The extra becomes a new advance.
+- Paying from a sheet with Pay all and then again here.
+- Making the worker inactive before the settlement.
+
+#### 6. Business Logic
+
+- The payment first fills the oldest open pay sheets of the worker.
+- A payment that uses all unpaid earnings also settles advances.
+- A new advance that is made by overpaying can need approval, like any other advance.
+
+#### 7. Calculations and Validations
+
+- Net Payable = worker balance − other deduction, but not below 0.
+- New Advance = amount − unpaid earnings, but not below 0.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Cash or bank | Money out |
+| Worker Ledger | Paid line, a deduction line and a new advance if there is one |
+| Salary or Contract Pay Sheet | Its status changes to Partly paid or Paid |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.pay_worker` |
+| Entry types | `pay_worker`, `final_settlement` |
+| Rules | `src/stockflow/services/ops/pay_worker.py`, `src/stockflow/services/ops/final_settlement.py` |
+| Screen | `src/stockflow/ui/pages/pay_worker.py`, `src/stockflow/ui/pages/final_settlement.py` |
+| Local tables | `document`, `cash_line`, `worker_line` |
+| Tests that use it | `tests/test_accept_py.py`, `tests/test_accept_py_pages.py`, `tests/test_payment_auth.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees, Contract Earnings, Salary Sheet, Contract Pay Sheet, Advances and Loans, Cash and Bank Accounts.
+- **Feeds:** Worker Ledger, Cash and Bank Book, Reports > Payroll.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `nothing is payable to …` | The worker has no unpaid earnings. Use Advances and Loans to give money |
+| `say why it is deducted` | Type the Deduction Reason |
+| `not above what is unpaid` | Lower the deduction |
+| `… is more than is unpaid: it is kept as a new advance (warning)` | Go on only if you want an advance |
+| `… is above the net payable: it stays in the advances of … (warning)` | The advances are then not recovered in full |
+| `Only the Owner writes off a worker's receivable` | Ask the Owner |
+| `there is nothing to settle for …` | No Final Settlement is needed |
+
+#### 12. Edge Cases
+
+- A worker with a minus balance after the settlement cannot be made inactive.
+- If the salary of the leaving month is already on a posted sheet, no salary is added again. A warning says so.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Pay a part of the net amount | The rest stays unpaid and is on the next sheet |
+| Cancel a payment | The sheet returns to Unpaid or Partly paid |
+
+#### 14. Known Issues
+
+- The Urdu text of the slip still needs a check by a native reader.
+
+#### 15. Change-Impact Analysis
+
+A change here affects cash, worker balances, advances and the status of the pay sheets.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Pay Worker ](screenshots/payroll_pay_worker_0.png)
 
@@ -19803,10 +24792,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|---|
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
-| Final Settlement | Needs Verification | Needs Verification |
+| Final Settlement | Opens the last pay entry of a worker who leaves. | Only on Save there |
 | New | Clears the form for a new entry. Unsaved typing is lost. | No |
 | PDF | Exports the list to a PDF file. | No |
-| Pay | Needs Verification | Needs Verification |
+| Pay | On Payables: opens Make Payment for the chosen bill. On Pay Worker: saves the payment. | On Pay Worker: creates the payment |
 | Print | Prints the list. | No |
 
 #### Fields
@@ -19816,7 +24805,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19832,10 +24821,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date of the entry |
 | Input type | date |
-| Source | System-generated |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | No |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19846,7 +24835,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19861,7 +24850,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -19877,10 +24866,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Worker being paid |
 | Input type | ref |
-| Source | Needs Verification (list: employees) |
+| Source | Chosen by the user (list: employees) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19892,10 +24881,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash or bank account the money leaves |
 | Input type | ref |
-| Source | Needs Verification (list: accounts) |
+| Source | Chosen by the user (list: accounts) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19907,10 +24896,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Anything to remember about this payment |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19922,10 +24911,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why it is deducted |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19952,10 +24941,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money handed over. Blank = the whole net payable. Less: the rest stays payable. More: kept as advance |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -19967,10 +24956,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Taken off before paying, with a reason |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20068,7 +25057,131 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 9.9 Worker Ledger
 
-**Navigation path:** Workers and Payroll → Worker Ledger · **Status:** Technical Verification Pending
+**Navigation path:** Workers and Payroll → Worker Ledger · **Status:** In Progress
+
+#### 1. Business Purpose
+
+The Worker Ledger (khata) is the account book of one worker: earned, given, paid and the balance after each line.
+
+##### When to use it
+
+- A worker wants to see the account.
+- Before a Final Settlement.
+
+##### Before you start
+
+- Your role may see the Worker Ledger and pay.
+
+##### Example (DEMO DATA)
+
+Demo Weaver 1: earned +5,000, advance −2,000, paid −2,500. Balance 500, "Payable to worker".
+
+#### 2. UI Overview
+
+At the top are the boxes Worker and language, the balance and the button Print khata. Workers who left are listed too, marked "inactive".
+
+List columns (Worker Ledger):
+
+| Column | What it shows |
+|---|---|
+| **Date** | Day of the line |
+| **Type** | Opening, Earned, Adjustment, Advance, Loan, Paid, Deduction or Write-off |
+| **Reference** | Number of the entry |
+| **Description** | Short text about it |
+| **Earned (+)** | Amount that you owe the worker more |
+| **Given / Paid (−)** | Amount given or taken off |
+| **Balance** | Balance after the line |
+| **Dr / Cr** | "Payable to worker" or "Receivable from worker" |
+
+Tools above the list: search box, From and To dates, filters Type, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+This screen has no entry boxes. The list columns are explained in section 2.
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Print khata** | Prints the lines on the screen in English or Urdu, for the worker to sign |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Workers and Payroll > Worker Ledger** and choose the **Worker**.
+2. Set dates or a **Type** to shorten the list.
+3. Click a line to open its entry.
+4. Choose the language and press **Print khata**.
+
+##### Change, cancel or delete
+
+Nothing is entered here. Correct the entry behind a line, or make an Earning Adjustment.
+
+##### Common mistakes
+
+- Adding up the visible lines when a filter is on. The balance column always counts all lines.
+
+#### 6. Business Logic
+
+- Plus means payable to the worker, minus means receivable from the worker.
+- A cancelled entry is shown with its reversing line.
+
+#### 7. Calculations and Validations
+
+- Balance = earned + adjustments − advances − paid − deductions, starting with the opening balance.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| All books | No change. The screen only reads |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `payroll.worker_ledger` |
+| Rules | `src/stockflow/services/ops/worker_ledger.py` |
+| Screen | `src/stockflow/ui/pages/worker_ledger.py` |
+| Reads | `worker_line`, `employee` |
+| Tests that use it | `tests/test_worker_ledger.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees.
+- **Gets lines from:** Contract Earnings, Doffing, Salary Sheet, Contract Pay Sheet, Advances and Loans, Pay Worker.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `The printer could not be used` | Check the printer, or use the PDF button of the list |
+
+#### 12. Edge Cases
+
+- The ledger of an inactive worker stays readable and printable.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Pay a worker, then open the ledger | A Paid line appears and the balance falls |
+| Print with a date range | Only these lines are printed, with the balances of the whole ledger |
+
+#### 14. Known Issues
+
+- The Urdu text still needs a check by a native reader.
+
+#### 15. Change-Impact Analysis
+
+Every payroll screen writes here. The balance must equal the Worker Balances report.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Worker Ledger ](screenshots/payroll_worker_ledger_0.png)
 
@@ -20088,7 +25201,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Print khata | Needs Verification | Needs Verification |
+| Print khata | Prints the ledger of the chosen worker. | No |
 
 #### Fields
 
@@ -20097,12 +25210,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20112,12 +25225,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Earned, advance, paid and so on |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20127,12 +25240,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of the entry; click to open it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20142,12 +25255,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | What the line is for |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20157,12 +25270,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money added for the worker |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20172,12 +25285,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money given to or taken from the worker |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20187,12 +25300,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Running balance |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20202,12 +25315,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Receivable or payable |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -20217,7 +25330,189 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.1 Parties
 
-**Navigation path:** Masters → Parties · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Parties · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Parties is the address book of every firm or person you trade with: suppliers, buyers, sizing units, job work clients, processors and transporters. The credit rules of each party are set here.
+
+##### When to use it
+
+- Before the first bill or sale with a new firm.
+- When credit limit, credit days or address change.
+
+##### Before you start
+
+- Nothing else is needed. Do it early, because most screens ask for a party.
+- Credit limits need the right "Credit limits" (menu key `masters.credit_limits`, Edit). Opening balances need the right for manual ledger entries.
+
+##### Example (DEMO DATA)
+
+Demo Buyer A is a Company with the role Buyer, credit limit Rs 100,000, credit days 30 and over-limit action Warn. At the start it owed you Rs 5,000: Opening Balance 5000, side Receivable, as of 01-12-2026.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Party** | Party Name, Party Type, Roles | Open |
+| **Contact** | Contact Person, Phone, Address, City | Open |
+| **Tax numbers, delivery and rates** | Delivery Addresses, NTN, STRN, CNIC, Over-limit Action, Block if overdue more than (days), Sizing Rate per Beam, Grey Sale Rate per Meter, Printed Sale Rate per Meter, Packed Sale Rate per Meter, Printing Rate per Meter, Packing Rate per Piece, Conversion Rate per Pick | Closed. Click the heading to open it |
+| **Balance and credit** | Opening Balance, Opening Balance Side, Opening As Of, Reason for Change, Credit Limit (Rs), Credit Days | Open |
+
+List columns (parties):
+
+| Column | What it shows |
+|---|---|
+| **Code** | Number of the party. "Waiting for sync" until the server gives it |
+| **Party Name** | Name |
+| **Type** | Company or Person |
+| **City** | Town |
+| **Credit Limit (Rs)** | Limit |
+| **Current Balance** | + they owe you, − you owe them |
+| **Available Credit** | Limit − size of the balance |
+| **Cloth Held (m)** | Meters of your cloth at this party, for example at a processor |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Party Name** | Yes | Text | Name of the firm or person | Demo Buyer A | Required. Must be unique among active parties | All screens with a party |
+| **Party Type** | Yes | Choose from the list: Company, Person. Starts filled | Company or person | Company | Required. Starts as Company | Information |
+| **Roles** | Yes | Tick one or more | What the party does for you. One party can have several | Buyer | Required, at least one | Decides on which screens the party is offered |
+| **Contact Person** | No | Text | Who to call | Demo Manager | May stay empty | Detail View |
+| **Phone** | No | Text | Phone number | 0300-0000000 | May stay empty | Detail View |
+| **Address** | No | Text | Main address | Demo Market | May stay empty | Detail View |
+| **Delivery Addresses** (closed group) | No | Text, one per line | Other places for delivery, one per line | Demo Store 2 | May stay empty | Detail View |
+| **City** | No | Text | Town | Demo City | May stay empty | List |
+| **NTN** (closed group) | No | Text | Tax number | 0000000-0 | May stay empty | Detail View |
+| **STRN** (closed group) | No | Text | Sales tax number | 00-00-0000-000-00 | May stay empty | Detail View |
+| **CNIC** (closed group) | No | Text | Identity card number of a person | 00000-0000000-0 | May stay empty | Detail View |
+| **Opening Balance** | No | Number, starts at 0 | Amount open on the day you start with StockFlow | 5000 | Starts at 0 | Party Ledger |
+| **Opening Balance Side** | No | Choose from the list: Receivable, Payable. Starts filled | Receivable = they owe you. Payable = you owe them | Receivable | Starts as Receivable | Party Ledger |
+| **Opening As Of** | No | Date, may be empty | Date of the opening balance | 01-12-2026 | May stay empty | Party Ledger |
+| **Reason for Change** | No | Text | Why the opening balance changes | Old book checked again | Required when a saved opening balance changes | Audit Log |
+| **Credit Limit (Rs)** | No | Number, starts at 0 | Highest balance allowed | 100000 | Starts at 0. For a buyer 0 means cash only | Credit check in sales |
+| **Credit Days** | No | Number, starts at 0 | Days until a bill is due | 30 | Starts at 0 | Due dates of sales and bills |
+| **Over-limit Action** (closed group) | No | Choose from the list: Warn, Block. Starts filled | Warn = a warning only. Block = a reason or an approval is needed | Warn | Starts from Settings | Credit check in sales |
+| **Block if overdue more than (days)** (closed group) | No | Number | Oldest unpaid invoice that is still accepted | 30 | Empty = the value in Settings | Credit check in sales |
+| **Sizing Rate per Beam** (closed group) | No | Number | Usual rate of a sizing unit | 1500 | May stay empty | Filled in Sizing Input |
+| **Grey Sale Rate per Meter** (closed group) | No | Number | Special grey price for this buyer | 245 | Empty = rate of the quality | Filled in Sales Invoice for grey cloth |
+| **Printed Sale Rate per Meter** (closed group) | No | Number | Special printed price | 400 | May stay empty | Stored only. See section 14 |
+| **Packed Sale Rate per Meter** (closed group) | No | Number | Special packed price | 900 | May stay empty | Stored only. See section 14 |
+| **Printing Rate per Meter** (closed group) | No | Number | Usual price of a printer | 45 | May stay empty | Stored only. See section 14 |
+| **Packing Rate per Piece** (closed group) | No | Number | Usual price of a packer | 12 | May stay empty | Stored only. See section 14 |
+| **Conversion Rate per Pick** (closed group) | No | Number | Usual job work fee | 0.10 | May stay empty | Stored only. See section 14 |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Tax numbers, delivery and rates** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Parties** and press **New**.
+2. Type **Party Name** and tick the **Roles**.
+3. Fill Contact, then **Credit Limit** and **Credit Days**.
+4. Type an opening balance if there was one on your first day.
+5. Open **Tax numbers, delivery and rates** if you need these boxes.
+6. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Forgetting a role. A processor without the role Printer is not offered in Send for Processing.
+- Leaving a buyer's credit limit at 0 and then selling on credit.
+- Making the same firm twice with another spelling. Search first.
+- Choosing the wrong side of the opening balance.
+
+#### 6. Business Logic
+
+- Rates and credit boxes are read only for a user without the right to change them.
+- The balance is never typed. It is counted from the Party Ledger.
+- The credit check runs only while the feature **Credit Limits** is on.
+
+#### 7. Calculations and Validations
+
+- Available credit = credit limit − the size of the balance. A balance that you owe uses the limit too.
+- Current balance = opening balance + debits − credits.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Party record | Name, roles, credit rules and rates |
+| Party ledger | The opening balance as first line |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.parties` |
+| Record type | `party` |
+| Rules | `src/stockflow/services/party_service.py` |
+| Screen | `src/stockflow/ui/pages/parties.py`, `src/stockflow/ui/pages/master_page.py` |
+| Server | `supabase/migrations/*_foundation.sql` and later files |
+| Tests that use it | `tests/test_party_master.py`, `tests/test_masters.py` |
+
+#### 10. Module Dependencies
+
+- **Feeds:** Bora Entry, Sizing Input, Send for Processing, Job Work Orders, Sales Invoice, Other Sales, Payables, Receivables, Party Ledger, Make Payment, Receive Payment.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | Search for the party. It is already in the list |
+| `choose at least one of …` | Tick a role |
+| `say why the opening balance changes` | Type the Reason for Change |
+| `must be 0 or more` | Type a positive number and use the side box |
+| `your role cannot set this` | Ask the Owner for the right |
+
+#### 12. Edge Cases
+
+- One firm that both sells to you and buys from you needs only one record with both roles.
+- A deactivated party keeps its ledger and its old entries.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save a party with the role Buyer only | It is offered in Sales Invoice, not as supplier in Bora Entry |
+| Set the limit to 0 and sell on credit | "the party buys for cash only" |
+
+#### 14. Known Issues
+
+- The rates Printed Sale, Packed Sale, Printing, Packing and Conversion are stored, but no entry form fills them in today. Type those rates on the entry itself.
+- The code is given by the server, so a party made offline has no code until it is synced.
+
+#### 15. Change-Impact Analysis
+
+Credit days change the due dates of new bills only. The credit limit changes the check of every new sale.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Parties ](screenshots/masters_parties_0.png)
 
@@ -20266,10 +25561,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of the party |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20281,10 +25576,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Company or person |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | company |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Company, Person |
 | Formula | — |
 | Used in | — |
@@ -20296,10 +25591,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | What we do with them: supplier, buyer, sizing and so on |
 | Input type | multi |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20311,10 +25606,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Person to talk to |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20326,10 +25621,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Phone number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20341,10 +25636,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Postal address |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20356,10 +25651,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | City |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20371,10 +25666,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | National Tax Number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20386,10 +25681,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Sales Tax Registration Number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20401,10 +25696,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | National identity card number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20416,10 +25711,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Receivable or payable when the party was added |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20431,10 +25726,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Receivable or payable |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Receivable, Payable |
 | Formula | — |
 | Used in | — |
@@ -20446,10 +25741,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date the opening balance is as of |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20461,10 +25756,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Why the opening balance was changed |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20476,10 +25771,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Highest receivable or payable; days to pay |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20491,10 +25786,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Highest receivable or payable; days to pay |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20506,10 +25801,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Warn or block when the credit limit is crossed |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Warn, Block |
 | Formula | — |
 | Used in | — |
@@ -20521,10 +25816,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Block new sales if a bill is overdue more than this many days |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20536,10 +25831,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual sizing rate per beam with this party |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20551,10 +25846,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual sale rate of one meter of grey cloth |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20566,10 +25861,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual sale rate of one meter of printed cloth |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20581,10 +25876,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual sale rate of one meter of packed cloth |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20596,10 +25891,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual printing charge per meter |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20611,10 +25906,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual packing charge per piece |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20626,10 +25921,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual job-work fee per pick |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20641,10 +25936,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Places where this party takes delivery, one address per line |
 | Input type | lines |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20682,7 +25977,190 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.2 Quality Master
 
-**Navigation path:** Masters → Quality Master · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Quality Master · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Quality Master holds the recipe of each cloth: yarn counts, threads per inch and width. From it StockFlow calculates yarn need, picks and weight.
+
+##### When to use it
+
+- Before you size, weave, buy or sell a new cloth.
+
+##### Before you start
+
+- You know the count, EPI, PPI and width of the cloth.
+- Sale rates can be changed only by a user with the right (by default the Owner).
+
+##### Example (DEMO DATA)
+
+Reference cloth Q-01: tana count 30, bana count 30, EPI 76, PPI 68, width 63 inches. The name is made by itself: `30×30 / 76×68 / 63"`. With crimp 8 % and 5 % and wastage 3 % it has 4,788 ends, a reed width of 66.15 inches, 0.2244 Pounds of tana and 0.1952 Pounds of bana per meter, 0.4322 Pounds of yarn per meter with wastage, 2,677 picks per meter and a GSM of 119.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Fabric** | Quality Name, EPI, PPI, Width (in), Weave | Open |
+| **Warp (tana) and weft (bana)** | Tana Count, Tana Yarn Type, Bana Count, Bana Yarn Type | Open |
+| **Advanced specifications** | Tana Crimp %, Bana Crimp %, Wastage %, Reed Count, Ends per Dent, Selvedge Ends, Standard Than Length (m) | Closed. Click the heading to open it |
+| **Sale rates** | Standard Sale Rate Grey (per m), Standard Sale Rate Printed (per m), Standard Sale Rate Packed (per pc), Conversion Rate (per pick) | Open |
+| **Calculated values** | Total Ends, Reed Width (in), Tana Pounds per meter, Bana Pounds per meter, Yarn per meter incl. wastage, Picks per meter, GSM, Expected Meters per Day (24h), Contract Rates, Latest Cost per Meter | Closed. Click the heading to open it |
+
+List columns (qualities):
+
+| Column | What it shows |
+|---|---|
+| **Code** | Number of the quality, given by the app |
+| **Quality** | Name |
+| **Total Ends** | Calculated ends |
+| **GSM** | Weight |
+| **Yarn Pounds/m** | Yarn per meter with wastage |
+| **Grey Rate** | Standard grey price |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Quality Name** | Filled by the app, can be changed | Text | Name of the cloth | 30×30 / 76×68 / 63" | Empty = made from the recipe. Must be unique among active qualities | All cloth screens |
+| **Tana Count** | Yes | Number | Count of the warp yarn. A higher count is a finer yarn | 30 | Required. A warning outside 6 to 120 | Yarn per meter, sizing check |
+| **Tana Yarn Type** | Yes | Choose from the list: Cotton, PC, Polyester, Other | Fibre of the warp | Cotton | Required | Information |
+| **Bana Count** | Yes | Number | Count of the weft yarn | 30 | Required. A warning outside 6 to 120 | Bana need |
+| **Bana Yarn Type** | Yes | Choose from the list: Cotton, PC, Polyester, Other | Fibre of the weft | Cotton | Required | Information |
+| **EPI** | Yes | Number | Ends per inch: warp threads in one inch of width | 76 | Required. A warning outside 20 to 200 | Total Ends |
+| **PPI** | Yes | Number | Picks per inch: weft threads in one inch of length | 68 | Required. A warning outside 20 to 200 | Picks, loom speed, job work bill |
+| **Width (in)** | Yes | Number | Width of the finished cloth in inches | 63 | Required. Above 0 | Total Ends, GSM |
+| **Weave** | Yes | Choose from the list: Plain, Twill, Satin, Dobby, Other | Pattern of the weave | Plain | Required | Information |
+| **Tana Crimp %** (closed group) | Yes | Number, starts at 8 | Extra warp length lost in the bends of the weave | 8 | Required. Starts from Settings | Tana per meter |
+| **Bana Crimp %** (closed group) | Yes | Number, starts at 5 | Extra weft length lost in the bends | 5 | Required. Starts from Settings | Reed width, bana per meter |
+| **Wastage %** (closed group) | Yes | Number, starts at 3 | Extra yarn for waste | 3 | Required. Starts from Settings | Yarn per meter incl. wastage |
+| **Reed Count** (closed group) | No | Number | Number of the reed | 72 | May stay empty | Information |
+| **Ends per Dent** (closed group) | No | Number | Threads in one gap of the reed | 2 | May stay empty | Information |
+| **Selvedge Ends** (closed group) | No | Number | Extra threads for the cloth edges | 40 | Empty = 0 | Added to Total Ends |
+| **Standard Than Length (m)** (closed group) | No | Number | Usual length of one than (cloth roll) | 100 | May stay empty | Shown in the quality panel |
+| **Standard Sale Rate Grey (per m)** | No | Number | Normal grey price | 250 | May stay empty | Filled in Sales Invoice |
+| **Standard Sale Rate Printed (per m)** | No | Number | Normal printed price | 400 | May stay empty | Filled in Sales Invoice |
+| **Standard Sale Rate Packed (per pc)** | No | Number | Normal price of one packed unit | 900 | May stay empty | Filled in Sales Invoice |
+| **Conversion Rate (per pick)** | No | Number | Normal job work fee | 0.10 | May stay empty | Shown in the quality panel. The rate of an order is typed on the order |
+| **Total Ends** (closed group) | Calculated | Calculated, read only | All warp threads | 4,788 | EPI × width + selvedge ends | Sizing Input |
+| **Reed Width (in)** (closed group) | Calculated | Calculated, read only | Width in the loom before the cloth shrinks | 66.15 | Width × (1 + bana crimp) | Bana per meter |
+| **Tana Pounds per meter** (closed group) | Calculated | Calculated, read only | Warp yarn in one meter | 0.2244 | Ends × 1.0936 × (1 + tana crimp) ÷ (840 × tana count) | Yarn need |
+| **Bana Pounds per meter** (closed group) | Calculated | Calculated, read only | Weft yarn in one meter | 0.1952 | PPI × 39.37 × reed width ÷ 36 ÷ (840 × bana count) | Yarn need, bana wastage |
+| **Yarn per meter incl. wastage** (closed group) | Calculated | Calculated, read only | All yarn for one meter | 0.4322 | (Tana + bana) × (1 + wastage) | Planning |
+| **Picks per meter** (closed group) | Calculated | Calculated, read only | Weft threads in one meter | 2,677 | PPI × 39.37 | Pick counter, loom speed |
+| **GSM** (closed group) | Calculated | Calculated, read only | Weight of one square meter in grams | 119 | (Tana + bana) × 453.59 ÷ (width × 0.0254) | Weight check in Doffing |
+| **Expected Meters per Day (24h)** (closed group) | Calculated | Calculated, read only | Meters one loom should make in 24 hours, for each loom type | Normal Power Loom 62.0 at 80 % | Needs PPI, the default RPM and an efficiency target in Settings | Planning |
+| **Contract Rates** (closed group) | Calculated | Text, read only | Rates of today from the Contract Rate Card for this quality, one line for each job, basis, grade and loom type | Weaver, per meter: 2.50 | Shown only with the right to see pay and while Contract Pay is on | Information |
+| **Latest Cost per Meter** (closed group) | Calculated | From another record, read only | Newest cost per meter from the Monthly Cost Sheet | 240 | Empty until a cost sheet has figures. Needs the right to see costs. It is one figure for the whole factory | Information |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Advanced specifications** | Heading of a closed group. Click it to open or close the group |
+| **Calculated values** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Quality Master** and press **New**.
+2. Type the two counts and yarn types, EPI, PPI, width and weave.
+3. Leave **Quality Name** empty to get the standard name.
+4. Open **Advanced specifications** to change crimp and wastage.
+5. Type the sale rates if you may.
+6. Open **Calculated values** and compare the GSM with a real sample.
+7. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Mixing up EPI and PPI.
+- Typing the width in centimeters. It must be inches.
+- Changing the recipe of a cloth that is in production. Make a new quality instead.
+
+#### 6. Business Logic
+
+- The line under the form "Check: …" warns about unusual values. You can still save.
+- A quality with stock cannot be deactivated.
+- Contract rates and cost are only shown here. They are changed on their own screens.
+
+#### 7. Calculations and Validations
+
+- All formulas are in the table of section 3. They were run for Q-01 with the program's own functions, and the results are those of the example.
+- Expected meters per day = RPM × 60 × 24 × target % ÷ picks per meter. With RPM 144 and 80 %: 144 × 60 ÷ 2,677 × 24 × 0.80 = 62.0 m.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Quality record | Recipe and rates |
+| Stock and money books | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.qualities` |
+| Record type | `quality` |
+| Rules | `src/stockflow/services/masters.py` (`quality_values`, `quality_name`), `src/stockflow/domain/formulas.py` (F-01 to F-06) |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_masters.py`, `tests/test_quality_contract_rates.py`, `tests/test_formulas.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Lists (Yarn Type), Settings (crimp, wastage, RPM, targets).
+- **Feeds:** Sizing Input, Beam Loading, Daily Production, Doffing, Job Work Orders, Sales Invoice, Monthly Cost Sheet, Contract Rate Card.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | The same recipe is saved. Use it, or type another name |
+| `this quality still has stock` | Sell or use the stock before you deactivate |
+| `must be above 0` | Correct the number |
+| `your role cannot set this` | Only a user with the right changes the rates |
+
+#### 12. Edge Cases
+
+- Two cloths with the same recipe but another weave need different names. Type the name yourself.
+- Air Jet has no default RPM, so it shows no expected meters until you set one.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Enter Q-01 as in the example | The calculated values are those shown there |
+| Save the same recipe again | Refused, because the name exists |
+
+#### 14. Known Issues
+
+- Reed Count, Ends per Dent and Standard Than Length are information. No calculation uses them.
+
+#### 15. Change-Impact Analysis
+
+The recipe is used by yarn checks, bana wastage, efficiency, job work bills and cost. Change it with care.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Quality Master ](screenshots/masters_qualities_0.png)
 
@@ -20733,10 +26211,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Full recipe in the market format |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Filled by StockFlow at first. The user can change it |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20751,7 +26229,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20763,10 +26241,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Material of the warp yarn |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Cotton, PC, Polyester, Other |
 | Formula | — |
 | Used in | — |
@@ -20781,7 +26259,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20793,10 +26271,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Material of the weft yarn |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Cotton, PC, Polyester, Other |
 | Formula | — |
 | Used in | — |
@@ -20811,7 +26289,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20826,7 +26304,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | picks for pay, meters from counter, bana per meter |
@@ -20841,7 +26319,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20853,10 +26331,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Pattern in which tana and bana cross |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Plain, Twill, Satin, Dobby, Other |
 | Formula | — |
 | Used in | — |
@@ -20868,10 +26346,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Extra tana length used because threads go up and down in weaving; beam length is longer than cloth length |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | setting_tana_crimp_pct |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20883,10 +26361,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Extra bana length; cloth on the loom (reed width) is wider than finished cloth |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | setting_bana_crimp_pct |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20898,10 +26376,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Normal yarn loss in sizing and weaving |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | setting_wastage_pct |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20916,7 +26394,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20931,7 +26409,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20946,7 +26424,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20961,7 +26439,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20976,7 +26454,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -20991,7 +26469,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21006,7 +26484,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21021,7 +26499,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Source | Manual |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21168,10 +26646,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Weaver rate per meter for each grade |
 | Input type | Linked (Rate Card) |
-| Source | Needs Verification |
+| Source | Calculated or taken from another record |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | No |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21209,7 +26687,167 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.3 Looms
 
-**Navigation path:** Masters → Looms · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Looms · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Looms lists each weaving machine with its type, width, speed and usual weavers.
+
+##### When to use it
+
+- At the start, for every loom.
+- When a loom gets another speed or other weavers.
+
+##### Before you start
+
+- Weavers exist in **Employees**, and shifts in **Masters > Lists**.
+
+##### Example (DEMO DATA)
+
+Loom 5 is a Normal Power Loom, 72 inches wide, RPM 144. For quality Q-01 (2,677 picks per meter) the highest output is 144 × 60 ÷ 2,677 = 3.23 m per hour.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Loom** | Loom No, Loom Type, Loom Width (in), Double Beam?, Hall / Shed | Open |
+| **Machine settings** | RPM, Efficiency Target % | Closed. Click the heading to open it |
+| **Weavers** | Weavers by Shift | Open |
+| **Expected output** | Speed for Quality, Max Meters per Hour, Expected Meters per Day (shift hours) | Open |
+
+List columns (looms):
+
+| Column | What it shows |
+|---|---|
+| **Loom No** | Number |
+| **Type** | Loom type |
+| **Double Beam?** | Yes or No |
+| **RPM** | Speed |
+| **Hall** | Place |
+| **Weavers by Shift** | Names for each shift |
+| **Status** | Running, stopped, idle or repair. It comes from the loading and status entries |
+| **Current Beam** | Beam that is on the loom now |
+| **Current Quality** | Quality of that beam |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Loom No** | Yes | Text | Number painted on the loom | 5 | Required. Must be unique among active looms | All weaving screens |
+| **Loom Type** | Yes | Choose from the list: Normal Power Loom, Automatic Loom, Air Jet | Kind of loom | Normal Power Loom | Required. Choosing it fills RPM and target from Settings | Rate card, reports |
+| **Loom Width (in)** | Yes | Number | Working width in inches | 72 | Required. Above 0 | Check at Beam Loading |
+| **Double Beam?** | No | Tick box | The loom can carry two beams | Not ticked | Starts not ticked | Beam Loading allows a second beam |
+| **RPM** (closed group) | No | Number | Turns per minute | 144 | Empty = default of the loom type. Air Jet has no default, so type it | Efficiency |
+| **Hall / Shed** | No | Text | Place in the factory | Hall A | May stay empty | Loom Status Board |
+| **Weavers by Shift** | No | One worker list for each shift | Usual weavers of each shift | Day: Demo Weaver 1 | May stay empty | Filled in Daily Production |
+| **Efficiency Target %** (closed group) | No | Number | Goal for this loom | 80 | Empty = target of the loom type | Loom Efficiency report |
+| **Speed for Quality** | No | Choose from the list | Choose a quality to see the speed. It is not saved | Q-01 | Only for the two values below | — |
+| **Max Meters per Hour** | Calculated | Calculated, read only | Highest output for that quality | 3.23 | RPM × 60 ÷ picks per meter | Planning |
+| **Expected Meters per Day (shift hours)** | Calculated | Calculated, read only | Output with the target and the shift hours | 62.0 | Max per hour × hours of all shifts × target | Planning |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Machine settings** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Looms** and press **New**.
+2. Type **Loom No**, choose **Loom Type** and type **Loom Width (in)**.
+3. Tick **Double Beam?** if two beams fit.
+4. Choose the weavers for each shift.
+5. Open **Machine settings** if RPM or target differ from the type.
+6. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Leaving a wrong RPM. All efficiency figures are then wrong.
+- Trying to change the status here. Use the Loom Status Board.
+
+#### 6. Business Logic
+
+- Status, current beam and quality are never typed here.
+- Weavers can still be changed on each production entry.
+
+#### 7. Calculations and Validations
+
+- Max meters per hour = RPM × 60 ÷ (PPI × 39.37).
+- Expected per day = max per hour × total shift hours × target ÷ 100.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Loom record | Machine data and weavers |
+| Stock and money books | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.looms` |
+| Record type | `loom` |
+| Rules | `src/stockflow/services/masters.py` (`loom_speed`, `loom_defaults`) |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_looms_v3.py`, `tests/test_loom_board.py` |
+
+#### 10. Module Dependencies
+
+- **Needs:** Employees, Lists (Shift), Settings.
+- **Feeds:** Beam Loading, Daily Production, Doffing, Loom Status Board, Reports > Production, Dashboard.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | Another active loom has this number |
+| `rpm required` | Type the RPM. The type has no default |
+| `weaver not found` | Choose an active worker |
+
+#### 12. Edge Cases
+
+- A loom type without an efficiency target shows no expected meters per day.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Choose Normal Power Loom on a new loom | RPM is filled with 144, unless Settings has another value |
+| Save the same Loom No twice | Refused |
+
+#### 14. Known Issues
+
+- It is not decided yet whether a double-beam loom weaves one cloth from two beams (PD-82).
+
+#### 15. Change-Impact Analysis
+
+A new RPM changes efficiency figures of later reports, also for old dates.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Looms ](screenshots/masters_looms_0.png)
 
@@ -21252,10 +26890,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Number of the loom |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21267,10 +26905,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Kind of loom |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Normal Power Loom, Automatic Loom, Air Jet |
 | Formula | — |
 | Used in | — |
@@ -21282,10 +26920,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Widest cloth the loom can weave, in inches |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21297,10 +26935,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Tick if the loom runs two beams |
 | Input type | bool |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21327,10 +26965,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Picks the loom throws per minute |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21342,10 +26980,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Hall or shed where the loom stands |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21357,10 +26995,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual weaver of each shift |
 | Input type | weavers |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21402,10 +27040,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Efficiency we aim for on this loom |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21428,7 +27066,228 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.4 Process Types and Designs
 
-**Navigation path:** Masters → Process Types and Designs · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Process Types and Designs · **Status:** In Progress
+
+#### 1. Business Purpose
+
+This screen has three small lists for processing: Process Types (what is done, for example Printing or Packing), Designs (print patterns) and Packing Specs (how cloth is cut and packed).
+
+##### When to use it
+
+- Before you send cloth to a printer or packer for the first time.
+- When you use a new design or a new kind of pack.
+
+##### Before you start
+
+- The feature **Processing** is on.
+
+##### Example (DEMO DATA)
+
+Printing takes Grey in and gives Printed in meters, allowed loss 2 %, charge per meter received. Design D-101 "Demo Rose" belongs to Printing. The packing spec "Suit 5 m" has a piece length of 5 m, 1 piece per pack and 20 packs per carton.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+##### Tab: Process Types
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Process** | Name, Input Stages, Output Stage, Output Unit, Charge Basis | Open |
+| **Billing and alerts** | Allowed Loss %, Normal Days, Bill per | Closed. Click the heading to open it |
+
+List columns (process types):
+
+| Column | What it shows |
+|---|---|
+| **Name** | Name of the process |
+| **Input Stages** | Cloth that may go in |
+| **Output Stage** | Cloth that comes out |
+| **Unit** | Output unit |
+| **Allowed Loss %** | Accepted loss |
+| **Charge Basis** | What the processor charges for |
+| **Bill per** | Receipt or Issue |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+##### Tab: Designs
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Design** | Design No, Name, Process Type | Open |
+| **Colours and rate** | Colour Ways (one per line), Standard Rate | Closed. Click the heading to open it |
+
+List columns (designs):
+
+| Column | What it shows |
+|---|---|
+| **Design No** | Number of the design |
+| **Name** | Name of the design |
+| **Process Type** | Its process |
+| **Colour Ways** | Colour versions |
+| **Standard Rate** | Usual price |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+##### Tab: Packing Specs
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Packing** | Name, Piece Length (m), Pieces per Pack | Open |
+| **Carton and material cost** | Packs per Carton, Material Cost per Piece | Closed. Click the heading to open it |
+
+List columns (packing specs):
+
+| Column | What it shows |
+|---|---|
+| **Name** | Name of the pack |
+| **Piece Length (m)** | Meters in one piece |
+| **Pieces per Pack** | Pieces in one pack |
+| **Packs per Carton** | Packs in one carton |
+| **Material Cost per Piece** | Material for one piece |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### Process Types: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Name** | Yes | Text | Name of the process | Printing | Required. Unique | Send for Processing |
+| **Input Stages** | Yes | Tick one or more | Which cloth may go in | Grey | Required. Starts with Grey | Items offered in Send for Processing |
+| **Output Stage** | Yes | Text | What comes out | Printed | Required | Stock place of the output |
+| **Output Unit** | Yes | Choose from the list: m, pcs, pack, carton, bale. Starts filled | Unit of the output | m | Required. Starts as m | Receive from Processing |
+| **Allowed Loss %** (closed group) | No | Number | Loss that is accepted | 2 | May stay empty. Not above 100 | Loss alert, claim |
+| **Normal Days** (closed group) | No | Number | Usual days at the processor | 10 | May stay empty | Expected Back date |
+| **Charge Basis** | Yes | Choose from the list: Per meter received, Per meter sent, Per piece, Lump sum. Starts filled | What the processor charges for | Per meter received | Required | Processor bill |
+| **Bill per** (closed group) | Yes | Choose from the list: Receipt, Issue. Starts filled | When the bill is made | Receipt | Required. Starts from Settings | Processor bill |
+
+##### Designs: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Design No** | Yes | Text | Number of the design | D-101 | Required. Unique | Send for Processing |
+| **Name** | Yes | Text | Name of the design | Demo Rose | Required | Lists and reports |
+| **Process Type** | Yes | Choose from the list: Packing, Printing | Process that uses the design | Printing | Required | Designs offered for that process |
+| **Colour Ways (one per line)** (closed group) | No | Text, one per line | Colour versions | Red | May stay empty | Colour Way in Send for Processing |
+| **Standard Rate** (closed group) | No | Number | Usual price for this design | 45 | May stay empty | Rate in Send for Processing |
+
+##### Packing Specs: the boxes
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Name** | Yes | Text | Name of the pack | Suit 5 m | Required. Unique | In-house Packing, Receive from Processing |
+| **Piece Length (m)** | Yes | Number | Meters in one piece | 5 | Required. Above 0 | Meters used |
+| **Pieces per Pack** | Yes | Number | Pieces in one pack | 1 | Required. Above 0 | Count of packs |
+| **Packs per Carton** (closed group) | No | Number | Packs in one carton | 20 | May stay empty | Count of cartons |
+| **Material Cost per Piece** (closed group) | No | Number | Bag, label and box for one piece | 15 | May stay empty | Packing cost |
+
+#### 4. Buttons and Actions
+
+| Button | Tab | What it does |
+|---|---|---|
+| **Billing and alerts** | Process Types | Heading of a closed group. Click it to open or close the group |
+| **Save** | Process Types | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Process Types | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Process Types | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+| **Colours and rate** | Designs | Heading of a closed group. Click it to open or close the group |
+| **Save** | Designs | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Designs | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Designs | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+| **Carton and material cost** | Packing Specs | Heading of a closed group. Click it to open or close the group |
+| **Save** | Packing Specs | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Packing Specs | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Packing Specs | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Process Types and Designs** and choose the tab.
+2. Press **New** and fill the required boxes.
+3. Open the closed group for billing, colours or carton details.
+4. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Choosing Per meter sent when the processor bills the good meters only.
+- Leaving Allowed Loss % empty. A high loss is then not marked.
+
+#### 6. Business Logic
+
+- StockFlow comes with the process types Printing and Packing. You can add more.
+- Changes count for new entries. Saved entries keep their rate.
+
+#### 7. Calculations and Validations
+
+- Loss % on a receipt is compared with Allowed Loss %.
+- Expected Back = date sent + Normal Days.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Master records | Process types, designs or packing specs |
+| Stock and money books | No change |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.process_types` |
+| Record types | `process_type`, `design`, `packing_spec` |
+| Rules | `src/stockflow/services/masters.py` |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_masters.py`, `tests/test_accept_pc.py` |
+
+#### 10. Module Dependencies
+
+- **Feeds:** Send for Processing, Receive from Processing, In-house Packing, Unpack / Re-process, Stock at Processors and Reconciliation, Reports > Processing.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | The name or number is used by an active record |
+| `cannot be above 100` | Lower Allowed Loss % |
+| `choose at least one of …` | Tick an input stage |
+
+#### 12. Edge Cases
+
+- With Processing switched off, the menu is not shown and old records stay readable.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Set Normal Days to 10 and send cloth | Expected Back is ten days later |
+
+#### 14. Known Issues
+
+- No rate is taken from the party's Printing Rate or Packing Rate. The design rate or the typed rate is used.
+
+#### 15. Change-Impact Analysis
+
+Charge basis and bill per decide how much and when the processor is owed.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 #### Tab: Process Types
 
@@ -21470,10 +27329,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of the work done outside or in-house, such as Printing |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21485,10 +27344,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Kinds of cloth that may be sent for this work |
 | Input type | multi |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21500,10 +27359,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | What the cloth becomes after this work |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21515,10 +27374,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Unit in which the finished goods come back |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | m, pcs, pack, carton, bale |
 | Formula | — |
 | Used in | — |
@@ -21530,10 +27389,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Loss that is accepted, as a percentage of what was sent |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21545,10 +27404,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Days the work normally takes |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21560,10 +27419,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | How the processor charges for the work |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Per meter received, Per meter sent, Per piece, Lump sum |
 | Formula | — |
 | Used in | — |
@@ -21575,10 +27434,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Whether a bill is made when cloth is sent or when it comes back |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Receipt, Issue |
 | Formula | — |
 | Used in | — |
@@ -21636,10 +27495,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Design or print number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21651,10 +27510,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of the design |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21666,10 +27525,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Work this design belongs to |
 | Input type | ref |
-| Source | Needs Verification (list: process_type) |
+| Source | Chosen by the user (list: process_type) |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Packing, Printing |
 | Formula | — |
 | Used in | — |
@@ -21681,10 +27540,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Colours this design is made in, one per line |
 | Input type | lines |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21696,10 +27555,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual rate for this design |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21757,10 +27616,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of this way of packing |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21772,10 +27631,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Length of one packed piece in meters |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21787,10 +27646,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Pieces in one pack |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21802,10 +27661,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Packs in one carton |
 | Input type | int |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21817,10 +27676,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cost of packing material used on one piece |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21843,7 +27702,140 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.5 Expense Heads
 
-**Navigation path:** Masters → Expense Heads · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Expense Heads · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Expense Heads are the names under which costs are collected, such as Electricity or Rent.
+
+##### When to use it
+
+- At the start, to check the ready-made list.
+- When a new kind of cost appears.
+
+##### Before you start
+
+- Nothing else is needed.
+
+##### Example (DEMO DATA)
+
+Head Name "Canteen", Group Variable, Include in Cost per Meter ticked.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Expense head** | Head Name, Group, Include in Cost per Meter | Open |
+
+List columns (expense heads):
+
+| Column | What it shows |
+|---|---|
+| **Head Name** | Name |
+| **Group** | Fixed or Variable |
+| **In Cost per Meter** | Yes or No |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Head Name** | Yes | Text | Name of the cost | Canteen | Required. Unique | Daily Expenses, Purchase Bills |
+| **Group** | Yes | Choose from the list: Fixed, Variable | Fixed = the same each month. Variable = grows with production | Variable | Required | Information in reports |
+| **Include in Cost per Meter** | No | Tick box | The cost counts in the Monthly Cost Sheet | Ticked | Starts ticked | Cost per meter |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Expense Heads** and press **New**.
+2. Type the name, choose the group and decide if it counts in the cost.
+3. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Making two heads for the same cost.
+- Including private costs of the owner in the cost per meter.
+
+#### 6. Business Logic
+
+- "Bad debts – workers" is used by StockFlow itself for written-off advances. Do not rename or deactivate it.
+
+#### 7. Calculations and Validations
+
+Nothing is calculated here.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Expense head | One record |
+| Monthly Cost Sheet | One line for each head that counts |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.expense_heads` |
+| Record type | `expense_head` |
+| Rules | `src/stockflow/services/masters.py` |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_masters.py` |
+
+#### 10. Module Dependencies
+
+- **Feeds:** Daily Expenses, Payables (Purchase Bills), Monthly Cost Sheet, Reports > Finance (Expenses by Head).
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | Use the head that is there |
+
+#### 12. Edge Cases
+
+- A deactivated head stays on old entries and in old cost sheets.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Untick Include in Cost per Meter | Its costs leave the cost per meter of open months |
+
+#### 14. Known Issues
+
+- If the head "Bad debts – workers" is missing, a write-off is refused.
+
+#### 15. Change-Impact Analysis
+
+The tick changes the cost per meter of every open month that has this cost.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Expense Heads ](screenshots/masters_expense_heads_0.png)
 
@@ -21878,10 +27870,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of the expense head |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21893,10 +27885,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Fixed or variable cost |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Fixed, Variable |
 | Formula | — |
 | Used in | — |
@@ -21908,10 +27900,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Count this expense in cost per meter |
 | Input type | bool |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21934,7 +27926,150 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.6 Cash and Bank Accounts
 
-**Navigation path:** Masters → Cash and Bank Accounts · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Cash and Bank Accounts · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Cash and Bank Accounts lists every place where you keep money: cash box, bank account or mobile wallet.
+
+##### When to use it
+
+- At the start, before the first payment.
+- When you open a new account.
+
+##### Before you start
+
+- You know the balance on the day you start.
+
+##### Example (DEMO DATA)
+
+Demo Cash, type Cash, opening balance Rs 20,000 on 01-12-2026. Demo Bank, type Bank, opening balance Rs 500,000.
+
+#### 2. UI Overview
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **Account** | Account Name, Type, Opening Balance, Opening Date | Open |
+| **Bank details** | Bank, Account No, IBAN | Closed. Click the heading to open it |
+
+List columns (accounts):
+
+| Column | What it shows |
+|---|---|
+| **Account Name** | Name |
+| **Type** | Cash, Bank or Mobile wallet |
+| **Bank** | Name of the bank |
+| **Opening Balance** | Start amount |
+| **Current Balance** | Opening + money in − money out |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **Account Name** | Yes | Text | Name you see in the lists | Demo Cash | Required. Unique | All money screens |
+| **Type** | Yes | Choose from the list: Cash, Bank, Mobile wallet | Kind of account | Cash | Required | Usual payment mode, dashboard cards |
+| **Bank** (closed group) | No | Text | Name of the bank | Demo Bank Ltd | May stay empty | Detail View |
+| **Account No** (closed group) | No | Text | Account number | 0000-0000 | May stay empty | Detail View |
+| **IBAN** (closed group) | No | Text | International account number | PK00DEMO0000000000000000 | May stay empty | Detail View |
+| **Opening Balance** | No | Number, starts at 0 | Money in the account on the opening date | 20000 | Starts at 0 | Cash and Bank Book |
+| **Opening Date** | No | Date, starts on today | Day of the opening balance | 01-12-2026 | Starts on today | Cash and Bank Book |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Bank details** | Heading of a closed group. Click it to open or close the group |
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Cash and Bank Accounts** and press **New**.
+2. Type the name and choose the type.
+3. Type **Opening Balance** and **Opening Date**.
+4. Open **Bank details** for bank name and numbers.
+5. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Typing today's balance and then entering old payments too. They would count twice.
+
+#### 6. Business Logic
+
+- The current balance is never typed. A difference is found with Daily Cash Closing.
+
+#### 7. Calculations and Validations
+
+- Current balance = opening + in − out.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| Account record | Name, type and opening balance |
+| Cash and Bank Book | Starts with the opening balance |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.accounts` |
+| Record type | `account` |
+| Rules | `src/stockflow/services/masters.py` |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_masters.py`, `tests/test_books.py` |
+
+#### 10. Module Dependencies
+
+- **Feeds:** Make Payment, Receive Payment, Daily Expenses, Pay Worker, Advances and Loans, Cash and Bank Book, Dashboard.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | Choose another name |
+| `must be 0 or more` | Correct the opening balance |
+
+#### 12. Edge Cases
+
+- Transfers between accounts are made in Cash and Bank Book > Account Transfer.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Save an account with 20,000 and receive 5,000 | Current Balance is 25,000 |
+
+#### 14. Known Issues
+
+- StockFlow does not connect to a bank. Compare the book with the bank statement yourself.
+
+#### 15. Change-Impact Analysis
+
+A changed opening balance changes every later balance of the account.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Cash and Bank Accounts ](screenshots/masters_accounts_0.png)
 
@@ -21973,10 +28108,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name of the cash or bank account |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -21988,10 +28123,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Cash or bank |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Cash, Bank, Mobile wallet |
 | Formula | — |
 | Used in | — |
@@ -22003,10 +28138,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Bank name |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22018,10 +28153,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Bank account number |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22033,10 +28168,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | International bank account number (IBAN) |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22048,10 +28183,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Money in the account at the start |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | zero |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22063,10 +28198,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Date the opening balance is as of |
 | Input type | date |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22089,7 +28224,153 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 10.7 Lists
 
-**Navigation path:** Masters → Lists · **Status:** Technical Verification Pending
+**Navigation path:** Masters → Lists · **Status:** In Progress
+
+#### 1. Business Purpose
+
+Lists holds the choices of small dropdowns: Shift, Stop Reason, Grade, Yarn Type, Unit, Waste Type and Job.
+
+##### When to use it
+
+- To add a stop reason, a job or another choice.
+- To set the hours of each shift.
+
+##### Before you start
+
+- Nothing else is needed.
+
+##### Example (DEMO DATA)
+
+Add the stop reason "Power failure": List = Stop Reason, Name = Power failure. Shift Day has 12 hours.
+
+#### 2. UI Overview
+
+The boxes change with the chosen list. Hours is shown for Shift, Sale Rate % of A for Grade, and Default Disposal Action for Waste Type.
+
+On every form a red star (*) marks a required box, **Auto** marks a box StockFlow fills, and a box with no mark is optional. The ⓘ button beside a label opens its help.
+
+| Part of the form | Boxes | Open or closed at first |
+|---|---|---|
+| **List item** | List, Code, Name, Hours, Sale Rate % of A, Default Disposal Action | Open |
+
+List columns (lists):
+
+| Column | What it shows |
+|---|---|
+| **List** | Name of the list |
+| **Name** | The item |
+| **Hours** | Hours of a shift |
+| **Sale Rate % of A** | Price share of a grade |
+| **Disposal Action** | Usual action for a waste type |
+| **Active** | Yes, or No after Deactivate |
+| **Sync** | Not yet synced, Synced, Refused or Conflict |
+
+Tools above the list: search box, filters Active, Columns, Excel, PDF and Print.
+
+#### 3. Field-by-Field Explanation
+
+##### The boxes of the form
+
+| Box | Must fill? | Type | Meaning | Example (DEMO DATA) | If empty, and checks | Used later |
+|---|---|---|---|---|---|---|
+| **List** | Yes | Choose from the list: Shift, Stop Reason, Grade, Yarn Type, Unit, Waste Type, Job | Which list the item belongs to | Stop Reason | Required. Cannot change after Save | The dropdown on other screens |
+| **Code** | No | Text | Fixed key that entries store | Power failure | Hidden. Equal to the first name and never changes | Saved entries |
+| **Name** | Yes | Text | Text that people see | Power failure | Required. Unique in its list. May be renamed | All screens |
+| **Hours** | Yes | Number | Length of the shift | 12 | Required for a Shift. Above 0, at most 24 | Efficiency, expected meters |
+| **Sale Rate % of A** | No | Number | Price of this grade compared with grade A | 80 | Only for a Grade. May stay empty | Stored only. See section 14 |
+| **Default Disposal Action** | No | Choose from the list: Sell, Reuse, Give away, Write off, Return to client | Usual way to get rid of this waste | Sell | Only for a Waste Type. May stay empty | Stored only. See section 14 |
+
+#### 4. Buttons and Actions
+
+| Button | What it does |
+|---|---|
+| **Save** | Checks the form, shows warnings ("Save anyway?"), then saves in one step. If something is wrong, nothing is saved and the message says why |
+| **New** | Clears the form for the next record. Typing that is not saved is lost |
+| **Deactivate** | Shown on a saved record. Hides it from new entries. The button then reads Reactivate |
+
+#### 5. Step-by-Step Workflow
+
+1. Open **Masters > Lists** and press **New**.
+2. Choose the **List** and type the **Name**.
+3. Type the hours for a shift.
+4. Press **Save**.
+
+##### Change, cancel or delete
+
+- **Change:** click the row, press **Edit** in the Detail View, change the boxes and press **Save**.
+- **Stop using:** open the record and press **Deactivate**. Old entries keep the name. **Reactivate** brings it back.
+- **Delete:** not possible. Nothing in StockFlow is deleted.
+
+##### Common mistakes
+
+- Renaming an item to mean something else. Old entries would show the new name. Add a new item instead.
+
+#### 6. Business Logic
+
+- Entries store the code, so a new name appears on old entries too.
+- The last active item of a list cannot be deactivated.
+
+#### 7. Calculations and Validations
+
+- The hours of all active shifts together give the hours of a day in the loom speed.
+
+#### 8. Data Flow
+
+| Book or record | Effect |
+|---|---|
+| List item | One record |
+| Other screens | The item appears in the dropdown |
+
+#### 9. Technical Mapping
+
+| Item | Where in the source |
+|---|---|
+| Menu key | `masters.lists` |
+| Record type | `list_item` |
+| Rules | `src/stockflow/services/masters.py` (`_finish_list_item`, `_before_list_item`) |
+| Screen | `src/stockflow/ui/pages/master_page.py` |
+| Tests that use it | `tests/test_lists.py`, `tests/test_lists_page.py` |
+
+#### 10. Module Dependencies
+
+- **Feeds:** Daily Production, Doffing, Loom Status Board, Employees, Contract Rate Card, Bora Entry, Waste Stock and Waste Disposal.
+
+#### 11. Error Handling
+
+| Message | What to do |
+|---|---|
+| `… already exists` | The item is there. It may be inactive: reactivate it |
+| `must be above 0 and at most 24` | Correct the hours |
+| `is the last active item of its list` | Add another item first |
+| `cannot be changed` | The list and the code of a saved item are fixed |
+
+#### 12. Edge Cases
+
+- Two shifts of 12 hours give a full day of 24 hours.
+
+#### 13. Testing Scenarios
+
+Practise these only on a training copy, never on real data.
+
+| Action | Expected result |
+|---|---|
+| Add a stop reason | It appears in Daily Production |
+| Deactivate the last grade | Refused |
+
+#### 14. Known Issues
+
+- Sale Rate % of A and Default Disposal Action are stored, but no entry form uses them today. Type the rate and the action on the entry.
+- On some grids and on the than label the code is shown instead of a changed name.
+
+#### 15. Change-Impact Analysis
+
+Shift hours change efficiency figures. Jobs change which rates of the Contract Rate Card apply.
+
+#### 16. Verification Status
+
+- **Verified on screen:** the boxes, marks, groups, buttons, tabs and list columns were read from the real widgets on an empty throw-away database (program version 0.2.0, 29 December 2026, Owner role).
+- **Verified in source:** rules, calculations, checks and messages were read in the files of section 9.
+- **Not verified:** printing on paper, and saving through a real server.
 
 ![Lists ](screenshots/masters_lists_0.png)
 
@@ -22123,10 +28404,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Which list this item belongs to |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Shift, Stop Reason, Grade, Yarn Type, Unit, Waste Type, Job |
 | Formula | — |
 | Used in | — |
@@ -22138,10 +28419,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Short code |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22153,10 +28434,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Name |
 | Input type | text |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22168,10 +28449,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Length of the shift in hours |
 | Input type | number |
-| Source | Needs Verification |
-| Required | No |
+| Source | Typed by the user |
+| Required | Yes |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22183,10 +28464,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Grade's sale price as a percentage of grade A |
 | Input type | number |
-| Source | Needs Verification |
+| Source | Typed by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | — |
 | Formula | — |
 | Used in | — |
@@ -22198,10 +28479,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |---|---|
 | Purpose | Usual way to dispose of this waste |
 | Input type | choice |
-| Source | Needs Verification |
+| Source | Chosen by the user |
 | Required | No |
 | Default | — |
-| Editable | Needs Verification |
+| Editable | Yes |
 | Options | Sell, Reuse, Give away, Write off, Return to client |
 | Formula | — |
 | Used in | — |
@@ -22227,7 +28508,36 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 ### 11.1 Production
 
-**Navigation path:** Reports → Production · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Production · **Status:** In Progress
+
+**Purpose:** shows how much the looms and weavers made and why looms stopped. **When to use it:** daily, or at the end of a week or month. **Before you start:** Daily Production, Doffing and Loom Status entries must exist.
+
+| Report | What it answers |
+|---|---|
+| Daily Production | Every production entry with loom, shift, weaver, meters, highest possible meters and efficiency |
+| Loom Efficiency | How well each loom and loom type ran against its target |
+| Weaver Performance | Meters, efficiency and grade B share of each weaver |
+| Stop Analysis | Minutes lost for each loom and reason |
+| Beam Report | Expected and real cloth of each beam |
+
+**Example (DEMO DATA):** a loom made 30 m in a shift in which 37.65 m were possible. The efficiency is 79.68 %.
+
+**Columns of Daily Production:** Date, Entry, Loom, Shift, Weaver, Meters, Max m, Efficiency. Filters: Loom, Shift, Weaver.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Production, wastage and processing reports](../guides/reports-dashboards/3-production-wastage-processing-reports.md).
 
 ![Production ](screenshots/reports_production_0.png)
 
@@ -22247,11 +28557,44 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.2 Stock
 
-**Navigation path:** Reports → Stock · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Stock · **Status:** In Progress
+
+**Purpose:** shows what you hold, where it is and what has left through the gate. **When to use it:** for a stock count, for buying yarn, and at the end of the month. **Before you start:** opening stock and the daily entries must be complete.
+
+| Report | What it answers |
+|---|---|
+| Yarn Stock and Ageing | Balance, age and value of each yarn lot |
+| Beam Stock | Beams that are ready or still have meters |
+| Cloth Stock by Stage | Grey, printed, packed and fent stock by quality, grade and owner |
+| Where-Is | Which stage or processor holds the cloth |
+| Stock Value (Own) | Value of your own yarn and cloth. Needs the right "See costs and profit" |
+| Stock Movements | Every line in and out of stock |
+| Gate: Daily Dispatch Register | Gatepasses of the period |
+| Gate: Pending Exits | Gatepasses whose vehicle has not left |
+| Gate: Awaiting Dispatch | Sold goods that are on no gatepass yet |
+
+**Example (DEMO DATA):** lot L-0001 has 435.5 Pounds and is 40 days old, so it is in the ageing group 31-60.
+
+**Columns of Yarn Stock and Ageing:** Lot, Owner, Yarn, Count, Use, Balance Pounds, Age (days), Ageing, Value Rs. Filters: Owner, Count, Use, Ageing.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation and limits: [Stock and gate reports](../guides/reports-dashboards/4-stock-reports.md).
 
 ![Stock ](screenshots/reports_stock_0.png)
 
@@ -22271,11 +28614,40 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.3 Wastage
 
-**Navigation path:** Reports → Wastage · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Wastage · **Status:** In Progress
+
+**Purpose:** shows where yarn is lost: at sizing, in the weft, at the beam end and in job work. **When to use it:** each month, and when a loss looks too high. **Before you start:** the Sizing Inputs must be closed and the beams finished. Open ones are not counted.
+
+| Report | What it answers |
+|---|---|
+| Sizing Wastage | Yarn sent, received in beams, returned and lost for each closed Sizing Input |
+| Bana Wastage per Beam | Weft yarn issued against the need of the woven cloth |
+| Beam-end Yarn | Yarn left on finished beams |
+| Waste Disposal by Action | Waste that was sold, reused, given away, written off or returned |
+| Job Work Reconciliation | Yarn received from a client against cloth, returns and stock |
+
+**Example (DEMO DATA):** 500 Pounds were sent, 448.81 are in beams and 38 came back. The loss is 13.19 Pounds, which is 2.64 %.
+
+**Columns of Sizing Wastage:** Closed on, Sizing party, Sizing Input, Sent Pounds, In beams Pounds, Returned Pounds, Wasted Pounds, Wastage. Filter: Sizing party.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Production, wastage and processing reports](../guides/reports-dashboards/3-production-wastage-processing-reports.md).
 
 ![Wastage ](screenshots/reports_wastage_0.png)
 
@@ -22295,11 +28667,40 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.4 Processing
 
-**Navigation path:** Reports → Processing · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Processing · **Status:** In Progress
+
+**Purpose:** follows cloth that is at a printer or packer. **When to use it:** weekly, and before you pay a processor. **Before you start:** the feature Processing is on and the cloth was sent with Send for Processing.
+
+| Report | What it answers |
+|---|---|
+| Cloth at Processors (aged) | What is still out and for how many days |
+| Issue vs Receipt | Sent cloth against good, rejected, returned, fents and loss |
+| Loss % by Processor and Design | Which processor or design loses most |
+| Processor Statement | The open issues of one processor, to agree with them |
+| Processing Cost per Meter | Charge divided by good meters |
+
+**Example (DEMO DATA):** 500 m were sent, 480 m came back good and 20 m were lost.
+
+**Columns of Cloth at Processors (aged):** Processor, Issue, Sent on, Sent m, Good m, Rejected m, Returned m, Fents m, Loss m, Still out m, Days out, Status, Alert. Filters: Processor, Status, Alert.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Production, wastage and processing reports](../guides/reports-dashboards/3-production-wastage-processing-reports.md).
 
 ![Processing ](screenshots/reports_processing_0.png)
 
@@ -22319,11 +28720,42 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.5 Finance
 
-**Navigation path:** Reports → Finance · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Finance · **Status:** In Progress
+
+**Purpose:** shows who owes what, how old it is, and where the money is. **When to use it:** weekly, and at the end of the month. **Before you start:** bills, sales and payments must be entered. By default only the Owner and the Accountant see this menu.
+
+| Report | What it answers |
+|---|---|
+| Party Balances | Receivable or payable balance of each party on a date |
+| Receivable Aging | Unpaid invoices by age |
+| Payable Aging | Unpaid bills by age |
+| Cheques | Cheques of the period with their status |
+| Cash and Bank | Opening, in, out and closing of each account |
+| Expenses by Head | Costs under each expense head |
+| Debit Notes | Claims on suppliers, sizing units and processors |
+
+**Example (DEMO DATA):** Demo Buyer A owes Rs 15,500 with a limit of Rs 100,000, so "% of limit" is 15.5.
+
+**Columns of Party Balances:** Party, Receivable, Payable, Balance, Credit limit, % of limit.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Finance and payroll reports](../guides/reports-dashboards/5-finance-payroll-reports.md).
 
 ![Finance ](screenshots/reports_finance_0.png)
 
@@ -22343,11 +28775,41 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.6 Payroll
 
-**Navigation path:** Reports → Payroll · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Payroll · **Status:** In Progress
+
+**Purpose:** shows pay, advances and balances of the workers. **When to use it:** on pay day and at the end of the month. **Before you start:** the pay sheets must be posted. By default only the Owner and the Accountant see this menu, and the right "See salaries and pay rates" is needed.
+
+| Report | What it answers |
+|---|---|
+| Worker Balances | What is payable to or receivable from each worker |
+| Contract Earnings by Worker, Quality, Grade | Earnings of the period in groups |
+| Salary Register | Lines of the posted salary sheets |
+| Advances Outstanding and Ageing | Open advances and their age |
+| Pay Register | Payments to workers |
+| Minimum Wage Check | Workers who earned less than the minimum wage in Settings |
+
+**Example (DEMO DATA):** Demo Weaver 1 has Payable 500, so the factory still owes Rs 500.
+
+**Columns of Worker Balances:** Worker, Job, Pay type, Payable, Receivable, Balance. Filters: Job, Pay type.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Finance and payroll reports](../guides/reports-dashboards/5-finance-payroll-reports.md).
 
 ![Payroll ](screenshots/reports_payroll_0.png)
 
@@ -22367,11 +28829,41 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 11.7 Cost and Profit
 
-**Navigation path:** Reports → Cost and Profit · **Status:** Technical Verification Pending
+**Navigation path:** Reports → Cost and Profit · **Status:** In Progress
+
+**Purpose:** shows what a meter costs and what you earn. **When to use it:** after the month is complete and, better, after it is locked. **Before you start:** the right "See costs and profit" is needed. All bills, expenses and pay sheets of the month must be entered.
+
+| Report | What it answers |
+|---|---|
+| Monthly Cost Sheet | All cost lines of one month, for each meter and in percent |
+| Cost per Meter by Quality | Cost of each cloth |
+| Printed / Packed Cost | Cost after printing or packing |
+| Sales by Type, Buyer, Quality | Sales after returns in groups |
+| Profit by Month | Sales, cost and profit estimate for each month |
+| Profit by Sale Type | The same for grey, printed and packed sales |
+
+**Example (DEMO DATA):** a total of Rs 2,400,000 for 10,000 m is Rs 240 per meter.
+
+**Columns of Monthly Cost Sheet:** Cost line, Rs, Per meter, Share.
+
+**Steps**
+
+1. Choose the report and set **From** and **To**. Some reports use only the date **To**, or a month.
+2. Choose a filter if you want fewer rows, and press **Show**.
+3. Double-click a row to open what is behind it, if the report offers that.
+4. Use **Columns**, **Excel**, **PDF** or **Print** above the list.
+
+**Edit, cancel or delete:** nothing is entered in a report. Correct the entry behind the figure, then press **Show** again.
+
+**Common mistakes:** a wrong period, a filter that is still set, or the total of a list that shows only some of the rows.
+
+**Related modules:** the entries of the other modules feed the report. The rights of your role decide which columns you see.
+
+Every report with its calculation: [Cost and profit reports](../guides/reports-dashboards/6-cost-profit-reports.md).
 
 ![Cost and Profit ](screenshots/reports_cost_profit_0.png)
 
@@ -22391,14 +28883,35 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 
 ## 12. Admin
 
 ### 12.1 Users
 
-**Navigation path:** Admin → Users · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Users · **Status:** In Progress
+
+**Purpose:** adds the people who may sign in, gives each one a role and stops people who left. **When to use it:** a person starts, changes duty, forgets the password or leaves. **Before you start:** you are the Owner, the PC is online and you signed in with internet.
+
+**Example (DEMO DATA):** Demo Accountant gets the user name `demo.accountant`, the role Accountant and a temporary password.
+
+| Part of the screen | Meaning |
+|---|---|
+| List | User Name, Full Name, Email, Role, Active, Last Login, Linked Employee, Language |
+| Linked Employee, Labels, Help | The worker record of the user, the language of labels and the order of help texts. Save with **Save employee and language** |
+| Email, Full Name, User Name, Phone, Role, Temporary password | Boxes for a new user. All but Phone are required |
+| The sign-in already exists (made in the Supabase dashboard) | Tick only when the email was already created on the server |
+| Reason | Required for every change. It goes to the Audit Log |
+| Add user, Change role, Reset password, Deactivate, Refresh | The actions of the screen |
+
+**Steps:** fill the boxes for the new user, type a reason and press **Add user**. For a change, select the user first.
+
+**Edit, cancel or delete:** a user is never deleted. **Deactivate** stops the sign-in. Email, names and phone cannot be changed later on this screen.
+
+**Common mistakes:** giving two people one user, and leaving a person active after they left. **Related modules:** Roles and Permissions, Field Visibility, Employees, Audit Log.
+
+All steps in detail: [Users](../guides/administration/users.md).
 
 ![Users ](screenshots/admin_users_0.png)
 
@@ -22420,21 +28933,41 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Add user | Needs Verification | Needs Verification |
-| Change role | Needs Verification | Needs Verification |
+| Add user | Creates the user with the filled boxes. | Yes |
+| Change role | Gives the chosen user another role. | Yes |
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Deactivate | Marks the selected master record inactive (or active again). Nothing is deleted. | Changes |
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Refresh | Needs Verification | Needs Verification |
-| Reset password | Needs Verification | Needs Verification |
-| Save employee and language | Needs Verification | Needs Verification |
-| The sign-in already exists (made in the Supabase dashboard) | Needs Verification | Needs Verification |
+| Refresh | Reads the users from the server again. | No |
+| Reset password | Sets a new temporary password for the chosen user. | Yes |
+| Save employee and language | Saves the linked employee, label language and help order of the chosen user. | Yes |
+| The sign-in already exists (made in the Supabase dashboard) | Tick box: the email was already created on the server, so only the profile is added. | Only with Add user |
 
 ### 12.2 Roles and Permissions
 
-**Navigation path:** Admin → Roles and Permissions · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Roles and Permissions · **Status:** In Progress
+
+**Purpose:** decides which menus and actions each role may use. **When to use it:** a role needs more or fewer rights, or you want a role of your own. **Before you start:** you are the Owner and the PC is online.
+
+**Example (DEMO DATA):** copy the role Viewer to "Demo Store Keeper", then tick View and Add on Bora Entry.
+
+| Part of the screen | Meaning |
+|---|---|
+| Role | The role that is shown |
+| Table: Module / sub-menu, View, Add, Edit, Cancel | One line for each menu. A cell without a box means the action does not exist there |
+| Override credit limit | May allow a sale above a Block limit, with a reason |
+| See costs and profit, See salaries and pay rates | Open cost figures and pay figures |
+| Approve large expenses, Approve large advances | May approve such entries |
+| Lock a month | Right to lock a month. In this version the program accepts only the Owner |
+| Manage Feature Control, Manage Field Visibility, Edit Field Help | Rights for these Admin screens. In this version the program accepts only the Owner |
+| Name of the new role, Copy this role | Makes your own role from the shown one |
+| Reason, Save permissions | Type a reason, then save |
+
+**Edit, cancel or delete:** change the ticks and save again. The Owner role cannot be changed. **Common mistakes:** ticking Add without View, and expecting the change before the person signs in again. **Related modules:** Users, Field Visibility, Audit Log.
+
+All rights by menu: [Roles and permissions](../guides/roles-permissions/index.md) and [Roles screen](../guides/administration/roles-screen.md).
 
 ![Roles and Permissions ](screenshots/admin_roles_0.png)
 
@@ -22456,21 +28989,41 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Approve large advances | Needs Verification | Needs Verification |
-| Approve large expenses | Needs Verification | Needs Verification |
-| Copy this role | Needs Verification | Needs Verification |
-| Edit Field Help | Needs Verification | Needs Verification |
-| Lock a month | Needs Verification | Needs Verification |
-| Manage Feature Control | Needs Verification | Needs Verification |
-| Manage Field Visibility | Needs Verification | Needs Verification |
-| Override credit limit | Needs Verification | Needs Verification |
-| Save permissions | Needs Verification | Needs Verification |
-| See costs and profit | Needs Verification | Needs Verification |
-| See salaries and pay rates | Needs Verification | Needs Verification |
+| Approve large advances | Tick box: the role may approve advances above the limit in Settings. | Only with Save permissions |
+| Approve large expenses | Tick box: the role may approve expenses above the limit in Settings. | Only with Save permissions |
+| Copy this role | Makes a new role with the rights of the shown role. | Yes |
+| Edit Field Help | Tick box for the right to change help texts. The program accepts only the Owner. | Only with Save permissions |
+| Lock a month | Tick box for the right to lock a month. The program accepts only the Owner. | Only with Save permissions |
+| Manage Feature Control | Tick box for the right to switch features. The program accepts only the Owner. | Only with Save permissions |
+| Manage Field Visibility | Tick box for the right to change field rules. The program accepts only the Owner. | Only with Save permissions |
+| Override credit limit | Tick box: the role may sell above a Block credit limit with a reason. | Only with Save permissions |
+| Save permissions | Saves the ticks of the role. A reason is needed. | Yes |
+| See costs and profit | Tick box: the role may see cost and profit figures. | Only with Save permissions |
+| See salaries and pay rates | Tick box: the role may see salaries and pay rates. | Only with Save permissions |
 
 ### 12.3 Field Visibility
 
-**Navigation path:** Admin → Field Visibility · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Field Visibility · **Status:** In Progress
+
+**Purpose:** decides for one box or column whether a role or one person may edit it, only see it, or not see it. **When to use it:** a role may open a screen but should not see one part of it, for example a rate. **Before you start:** you are the Owner.
+
+**Example (DEMO DATA):** the role Manager gets the box Discount of the Sales Invoice as View only.
+
+| Part of the screen | Meaning |
+|---|---|
+| Screen, Role, User exception | Which screen and for whom |
+| Field | The box or column |
+| Editable, View only, Hidden | The rule |
+| Default if hidden | Value that is saved when the user cannot see a required box |
+| Set by | Whether the rule comes from the program, the role or the person |
+| Copy from role | Takes the rules of another role |
+| Reset | Removes the rules of the selected rows, or of the whole screen, when you press Save |
+| Preview | Lists what the person would see |
+| Save | Stores the rules |
+
+**Common mistakes:** trying to hide money from the Manager or the Accountant. In this version the program refuses it. If you hide money from another role, its lists and balances are incomplete, and the screen warns you. **Edit, cancel or delete:** press Reset and then Save to bring the shipped rule back. **Related modules:** Roles and Permissions, Users.
+
+The rules in detail: [Field Visibility](../guides/roles-permissions/field-visibility.md).
 
 ![Field Visibility ](screenshots/admin_field_visibility_0.png)
 
@@ -22485,14 +29038,32 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Copy from role | Needs Verification | Needs Verification |
-| Preview | Needs Verification | Needs Verification |
-| Reset | Needs Verification | Needs Verification |
+| Copy from role | Takes the field rules of another role into the table. | Only on Save |
+| Preview | Lists what the chosen role or person would see. | No |
+| Reset | Removes the field rules of the chosen rows, or of the whole screen when no row is chosen. | Only on Save |
 | Save | Checks the form, then saves the entry. A warning may ask 'Save anyway?'. On failure the message under the form says why and nothing is saved. | Creates or changes |
 
 ### 12.4 Feature Control
 
-**Navigation path:** Admin → Feature Control · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Feature Control · **Status:** In Progress
+
+**Purpose:** switches whole parts of StockFlow on or off, such as Processing, Cheques or Payment Authorization. **When to use it:** your factory does not use a part, or starts to use it. **Before you start:** you are the Owner. Switching off needs internet.
+
+**Example (DEMO DATA):** the factory pays only in cash and by transfer, so the Owner checks for open cheques and switches Cheques off.
+
+| Part of the screen | Meaning |
+|---|---|
+| Feature, Description, تفصیل | Name and explanation in English and Urdu |
+| Status | On or off |
+| Depends on | Another feature that must be on first |
+| When off | What StockFlow does while the feature is off |
+| Check | Lists open records that stop a switch-off |
+| Turn on, Turn off | Changes the switch |
+| Old (version 2) behaviour, normally off | Retired ways of working. Leave them off |
+
+**Common mistakes:** expecting the menu to change at once. It changes at the next sign-in. **Edit, cancel or delete:** switching off deletes nothing. Old entries stay readable. **Related modules:** all modules. Payment Invoices and Payment Approval appear only with Payment Authorization on.
+
+Every switch with its default: [Switches and shipped defaults](../guides/administration/switches-and-settings.md). Steps: [Feature Control](../guides/administration/feature-control.md).
 
 ![Feature Control ](screenshots/admin_feature_control_0.png)
 
@@ -22541,13 +29112,32 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Check | Needs Verification | Needs Verification |
-| Turn off | Needs Verification | Needs Verification |
-| Turn on | Needs Verification | Needs Verification |
+| Check | Lists the open records that stop a switch-off. | No |
+| Turn off | Switches the chosen feature off, if no open record stops it. Data is kept. | Yes |
+| Turn on | Switches the chosen feature on. | Yes |
 
 ### 12.5 Field Help
 
-**Navigation path:** Admin → Field Help · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Field Help · **Status:** In Progress
+
+**Purpose:** changes the help text that opens with the ⓘ button beside a box, in English and Urdu. **When to use it:** your people use other words, or a text must be translated. **Before you start:** you are the Owner. It works offline.
+
+**Example (DEMO DATA):** add to the help of Invoice No: "Copy the number from the supplier's paper".
+
+| Part of the screen | Meaning |
+|---|---|
+| Module, Screen, Field key | Where the box is and its fixed name |
+| Label (English), Label (Urdu) | Name on the screen |
+| Help (English), Help (Urdu) | The help text |
+| Example, Used in | Extra lines of the help |
+| Status | Default, Edited or missing |
+| Text stamp | Mark that protects newer texts when a sheet is imported |
+| Missing help | Shows only boxes without a text |
+| Edit, History, Reset to default, Import | Change a text, see older versions, go back to the shipped text, read back an Excel sheet |
+
+**Common mistakes:** importing an old sheet over newer texts. **Edit, cancel or delete:** Reset to default brings the shipped text back. **Related modules:** all forms.
+
+All steps: [Field Help](../guides/administration/field-help.md).
 
 ![Field Help ](screenshots/admin_field_help_0.png)
 
@@ -22570,16 +29160,32 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Edit | Changes the selected invoice before it is printed or decided. | Changes |
 | Excel | Exports the list to an .xlsx file. | No |
-| History | Needs Verification | Needs Verification |
-| Import | Needs Verification | Needs Verification |
-| Missing help | Needs Verification | Needs Verification |
+| History | Shows the older versions of the chosen help text. | No |
+| Import | Reads help texts back from an Excel sheet. | Yes |
+| Missing help | Tick box: shows only boxes without a help text. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Reset to default | Needs Verification | Needs Verification |
+| Reset to default | Brings the shipped help text of the chosen box back. | Yes |
 
 ### 12.6 Audit Log
 
-**Navigation path:** Admin → Audit Log · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Audit Log · **Status:** In Progress
+
+**Purpose:** shows who did what and when, with the old and the new value. **When to use it:** a figure changed and you want to know why, or you check the work of a user. **Before you start:** by default the Owner and the Accountant may read it.
+
+**Example (DEMO DATA):** search SI-0001 to see who changed the discount from 0 to 500 and the reason they typed.
+
+| Part of the screen | Meaning |
+|---|---|
+| From, To, Action, Show | Choose the period and the kind of action, then press Show |
+| Date and Time, User, Action | When, who and what |
+| Module, Entry | Where, and the number of the entry |
+| Old, New | Value before and after |
+| Reason | Text typed by the user |
+
+**Common mistakes:** looking for the work of another PC while offline. Offline the screen lists only what was done on this PC, and it says so. **Edit, cancel or delete:** not possible for anyone. **Related modules:** all modules write here.
+
+All steps: [Audit Log](../guides/administration/audit-log.md).
 
 ![Audit Log ](screenshots/admin_audit_log_0.png)
 
@@ -22599,11 +29205,27 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Excel | Exports the list to an .xlsx file. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
-| Show | Needs Verification | Needs Verification |
+| Show | Reads the figures again for the chosen dates and filters. | No |
 
 ### 12.7 Integrity Check
 
-**Navigation path:** Admin → Integrity Check · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Integrity Check · **Status:** In Progress
+
+**Purpose:** tests whether the books agree with each other, for example that no stock is below zero. It only reads and repairs nothing. **When to use it:** every week, before you lock a month and after a restore. **Before you start:** by default the Owner and the Accountant may use it.
+
+**Example (DEMO DATA):** press **Check this PC**. The result shows Pass for each check.
+
+| Part of the screen | Meaning |
+|---|---|
+| Check this PC | Tests the copy on this PC, also offline |
+| Check on the server | Tests the server. Needs internet |
+| Latest server result | Shows the newest server result that this PC has |
+| Check, Result, Rule | What was tested, Pass or Fail, and the rule |
+| What is wrong, Record | The problem and the record it belongs to. Click a line to open the record |
+
+**Common mistakes:** correcting a failed check with a Stock Adjustment before you know the cause. **Edit, cancel or delete:** nothing is changed here. **Related modules:** all books, Dashboard (Integrity Alerts).
+
+What each check means: [Integrity Check](../guides/administration/integrity-check.md).
 
 ![Integrity Check ](screenshots/admin_integrity_check_0.png)
 
@@ -22621,17 +29243,36 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Check on the server | Needs Verification | Needs Verification |
-| Check this PC | Needs Verification | Needs Verification |
+| Check on the server | Runs the checks on the server. Needs internet. | No business data |
+| Check this PC | Runs the checks on the copy of this PC, also offline. | No |
 | Columns | Chooses which list columns are shown. The choice is not remembered after restart. | No |
 | Excel | Exports the list to an .xlsx file. | No |
-| Latest server result | Needs Verification | Needs Verification |
+| Latest server result | Shows the newest server check that this PC has. | No |
 | PDF | Exports the list to a PDF file. | No |
 | Print | Prints the list. | No |
 
 ### 12.8 Settings
 
-**Navigation path:** Admin → Settings · **Status:** Technical Verification Pending
+**Navigation path:** Admin → Settings · **Status:** In Progress
+
+**Purpose:** holds the numbers and choices that differ from factory to factory, such as tolerances, tax, alerts and backup. **When to use it:** at the start, and when a rule of the factory changes. **Before you start:** only the Owner can save.
+
+**Example (DEMO DATA):** set Sales tax % to 0 if you do not charge tax. The tax row then disappears from the invoice.
+
+| Tab | What is in it |
+|---|---|
+| Factory | Factory name, Address, NTN and Logo for prints. **Choose image** and **Remove** change the logo |
+| Yarn and weaving | Bag weight, tolerances, crimp and wastage defaults, efficiency targets, RPM defaults, alerts |
+| Workers | How contract earnings are shared, minimum wage, advance limits, working days, value of each attendance mark |
+| Sales, processing and money | Processor alerts, credit rules, sales tax, large expense limit, cost sheet options, dashboard options |
+| Display, access and PCs | Decimal places, languages, editing by the Manager on the same day, offline sign-in days, than label size, PC duties |
+| Number series | The letters in front of each entry number |
+| Backup | Backup folder and days to keep. **Save backup settings** and **Back up now**. It belongs to this PC only |
+| This PC | The PC code for offline numbers. **Save PC code** |
+
+**Steps:** open the tab, change the value and press **Save changes**. **Common mistakes:** giving no PC code when two PCs work offline, because both can then use the same number. **Edit, cancel or delete:** type the old value and save again. Saved entries keep their own figures. **Related modules:** all modules.
+
+Every setting with its default: [Every setting explained](../guides/administration/settings.md).
 
 #### Tab: Factory
 
@@ -22646,8 +29287,8 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Choose image | Needs Verification | Needs Verification |
-| Remove | Needs Verification | Needs Verification |
+| Choose image | Chooses the logo file for prints. | Only on Save changes |
+| Remove | Takes the factory logo away. | Only on Save changes |
 
 #### Tab: Yarn and weaving
 
@@ -22682,8 +29323,8 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Back up now | Needs Verification | Needs Verification |
-| Save backup settings | Needs Verification | Needs Verification |
+| Back up now | Makes a backup file in the backup folder now. | No business data |
+| Save backup settings | Saves the backup folder and the days to keep. | Yes, on this PC |
 
 #### Tab: This PC
 
@@ -22697,7 +29338,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 
 | Action | What it does | Changes data |
 |---|---|---|
-| Save PC code | Needs Verification | Needs Verification |
+| Save PC code | Saves the letters that this PC puts in its offline numbers. | Yes, on this PC |
 
 
 ## A. Fields: other screens, views and reports
@@ -22709,7 +29350,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -22739,7 +29380,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -22754,7 +29395,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -22831,7 +29472,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -22846,7 +29487,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -22861,7 +29502,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -22876,7 +29517,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -22953,7 +29594,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -22983,7 +29624,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -22998,7 +29639,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23090,12 +29731,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23105,12 +29746,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Payment, receipt, expense and so on |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23120,12 +29761,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of the entry |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23135,12 +29776,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Party, head or worker |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23150,12 +29791,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money received |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23165,12 +29806,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money paid |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23180,12 +29821,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Balance after the line |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23197,7 +29838,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23227,7 +29868,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23242,7 +29883,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23349,12 +29990,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Total receivable |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23364,12 +30005,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Total payable to parties |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23379,12 +30020,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Bills to pay in 7 days |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23394,12 +30035,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Invoices past their due date |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23409,12 +30050,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money in cash accounts |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23424,12 +30065,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Money in banks and wallets |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23439,12 +30080,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Received cheques not cleared |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23454,12 +30095,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Buyers above their credit limit |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23469,12 +30110,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Sales less returns this month |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23484,12 +30125,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Expenses, salaries and contract earnings |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23499,12 +30140,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Meters doffed this month |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23514,12 +30155,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Rough cost of one meter so far |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23529,12 +30170,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cloth at each stage |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23544,12 +30185,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cloth at processors beyond the alert days |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23559,12 +30200,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Net payable to workers |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23574,12 +30215,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Total receivable from workers |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23589,12 +30230,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Yarn lots with stock |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23604,12 +30245,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Sizing orders not fully back |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23619,12 +30260,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Looms by status |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23634,12 +30275,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cloth older than the set days |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23649,12 +30290,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Sold and not yet left |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23664,12 +30305,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Gatepasses not yet left |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23679,12 +30320,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Balances that do not add up |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23694,12 +30335,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Requests waiting for approval |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -23711,7 +30352,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -23726,7 +30367,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -23741,7 +30382,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -23756,7 +30397,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -23833,7 +30474,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23863,7 +30504,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -23878,7 +30519,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -24240,7 +30881,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -24255,7 +30896,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date of the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -24270,7 +30911,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -24285,7 +30926,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | Needs Verification |
 | Default | — |
@@ -24362,7 +31003,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Number of this entry, given by the app |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -24392,7 +31033,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Whether the entry is active or cancelled |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -24407,7 +31048,7 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | User who made the entry |
-| Input type | Needs Verification |
+| Input type | Not typed, shown only |
 | Source | System-generated |
 | Required | No |
 | Default | — |
@@ -24589,12 +31230,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Type of waste |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24604,12 +31245,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Pounds that came into waste |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24619,12 +31260,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Pounds sold |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24634,12 +31275,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Waste disposed of |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24649,12 +31290,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Quantity changed by stock adjustments |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24666,10 +31307,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Purpose | Pounds of waste now held |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Sum of stock movements |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24681,12 +31322,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Date the money was earned |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24696,12 +31337,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Worker who earned it |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24711,12 +31352,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Entry the earning came from |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24726,12 +31367,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Cloth quality of the work |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24741,12 +31382,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Grade of the than |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24756,12 +31397,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Meters, beams or days paid for |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24771,12 +31412,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Rate used when it was earned |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24788,10 +31429,10 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 | Purpose | Rupees earned or adjusted |
 | Input type | Calc |
 | Source | Calculated |
-| Required | Needs Verification |
+| Required | No |
 | Default | — |
 | Editable | No |
-| Options | Needs Verification |
+| Options | — |
 | Formula | Than meters × share × rate |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -24801,12 +31442,12 @@ The list opens on the entries **Waiting for a decision**. Decisions need interne
 |  |  |
 |---|---|
 | Purpose | Payment that covered this earning, oldest earnings first |
-| Input type | Needs Verification |
-| Source | Needs Verification |
-| Required | Needs Verification |
+| Input type | Not typed, shown only |
+| Source | Read or calculated from the saved entries |
+| Required | No |
 | Default | — |
-| Editable | Needs Verification |
-| Options | Needs Verification |
+| Editable | No |
+| Options | — |
 | Formula | — |
 | Used in | — |
 | Database mapping | Needs Verification |
@@ -25978,9 +32619,8 @@ Than = one doffed cloth roll. Doffing = removing woven cloth from the loom. RPC 
 
 ## L. Pending verification items
 
-- Behaviour of buttons marked Needs Verification.
-- Modules other than Operations, Processing and Inventory: business objective, dependencies, workflows, validation rules, exception cases,
-  change impact, server mapping, and screenshots with data.
+- Rows still marked Needs Verification in the field tables, mostly the database mapping.
+- Modules other than Operations, Processing and Inventory: server mapping and screenshots with data.
 - Operations, Processing and Inventory: the items in section 16 (Verification Status) of each chapter, and the unresolved rows of `Technical_Mapping.md`.
 - Hinglish translation of the field purpose, formula, feature switch and button names where still English.
 
@@ -25993,3 +32633,93 @@ Than = one doffed cloth roll. Doffing = removing woven cloth from the loom. RPC 
 | 0.3 draft | 27-12-2026 | Processing chapters added (5 submodules); screenshots retaken with readable text |
 | 0.4 draft | 27-12-2026 | Inventory chapters added (10 submodules) with step-by-step workflows |
 | 0.5 draft | 27-12-2026 | Operations, Processing and Inventory chapters brought to the same 16 sections; Inventory defect register F1 to F7 added |
+| 0.6 draft | 29-12-2026 | Sales, Finance, Payroll and Masters chapters written; short Dashboard, Reports and Admin chapters; box tables read from the running forms; fixed defects marked |
+
+## N. Entry form layout (updated 29-12-2026)
+
+### How every entry form works
+
+Every entry form is laid out the same way. The list of saved entries is on the left, the form on the right.
+
+| On the form | Meaning |
+|---|---|
+| Red `*` | Required. Save refuses the entry until it is filled, and lists every one that is missing above the Save button |
+| **Auto** | Filled in by StockFlow if you leave it blank. You can still type your own value where the rules allow it |
+| Short note, for example *for cheques* | Needed only in that case |
+| No mark | Optional |
+| Closed group (a heading with ▸) | Rarely used fields. Click the heading to open it. The heading shows how many fields are filled. It opens by itself if one of its fields has an error |
+| **Calculated (automatic)** | Figures StockFlow works out. Nothing to type |
+
+The **Save** button and messages stay at the bottom of the form while the fields scroll. **New** clears the form.
+To correct a saved entry, click it in the list, press **Edit** in its Detail View, change it, type the
+**Reason for change** and save. To undo it, press **Cancel entry** with a reason. Nothing is ever deleted.
+A field your role may not see is not shown at all. Screenshots elsewhere in this manual show the older layout.
+
+Common messages: `required` beside a field means fill it in. `Nothing downloaded yet` inside a list means this PC has
+no records for it: add them in Masters, or connect and sync.
+
+Masters forms use the same ideas; they mark optional fields **Optional** and keep calculated values in a closed group.
+
+### What each entry form asks for
+
+| Screen | Required `*` | Filled in if blank | Needed in some cases | Closed group | Each line needs |
+|---|---|---|---|---|---|
+| Bora Entry (Operations → Bora Entry) | Supplier | Date | Paid From (if paid now) | Driver phone and credit days: Driver Phone, Credit Days | Add at least one yarn line: Yarn Type, Count, Use, Bags, Pounds/Bag and a rate. |
+| Yarn Purchase Return (Operations → Yarn Purchase Return) | Against Bora Entry, Lot, Reason | Date, Pounds Returned | - | - | - |
+| Sizing Input (Operations → Sizing Input) | Sizing Party, Quality, Beam Length (m), No. of Beams | Date, Total Ends, Sizing Rate, Rate Basis | - | - | Add the Tana yarn lots sent, with the bags of each. |
+| Sizing Output (Operations → Sizing Output) | Sizing Input | Date, Close Sizing Input?, Sizing Bill, Due Date, Claim Amount | - | - | One line per beam received: Beam No, Length and Weight. |
+| Direct Beam Receipt (Operations → Direct Beam Receipt) | From Party, Quality | Date, Owner, Amount | - | - | One line per beam: Beam No and Length. |
+| Client Beams (Operations → Sizing Output) | Job Work Client, Quality | Date | - | - | One line per beam: Beam No and Length. |
+| Beam Loading (Operations → Beam Loading) | Loom, Beam | Date, Weavers by shift | - | - | - |
+| Beam Transfer (Operations → Beam Loading) | From Loom, To Loom, Reason for moving | Date | - | - | - |
+| Bana Issue to Loom (Operations → Beam Loading) | Loom, Bana Lot, Bana Issued (Pounds) | Date | - | - | - |
+| Daily Production (Operations → Daily Production) | Shift, Loom | Date, Weaver, Meters | Bana Lot (with Bana), Pick Counter (or Meters) | - | - |
+| Doffing (Operations → Doffing) | Loom, Meters | Date, Grade, Split Method | Reason for a 0 share (for a 0 share) | Than that crosses a beam change: Previous beam (than crosses a beam change), Meters from previous beam | - |
+| Earning Adjustment (Workers and Payroll → Contract Earnings) | Worker, Amount (+ / −), Reason | Date | - | - | - |
+| Attendance (Workers and Payroll → Attendance) | - | Date | - | - | One line per worker: Status, times and overtime. |
+| Salary Sheet (Workers and Payroll → Salary Sheet) | Month | - | - | - | - |
+| Contract Pay Sheet (Workers and Payroll → Contract Pay Sheet) | From, To | Date, From, To | - | - | - |
+| Advance / Loan (Workers and Payroll → Advances and Loans) | Worker, Amount, Paid From | Date, Recovery Plan (blank = by type) | Instalment (for instalments) | - | - |
+| Advance Write-off (Workers and Payroll → Advances and Loans) | Advance, Reason | Date | - | - | - |
+| Final Settlement (Workers and Payroll → Pay Worker) | Leaving Date, Worker | Days Present (blank = by dates) | Deduction Reason (if deducted), Account (paid from / received into) (if money moves), Write-off Reason (if written off) | Write off a balance: Write off what is still receivable, Write-off Reason | - |
+| Pay Worker (Workers and Payroll → Pay Worker) | Worker, From Account | Date, Pay Amount (blank = net payable) | Deduction Reason (if deducted) | - | - |
+| Loom Status (Operations → Loom Status Board) | Time, Loom, Status | Date, Time | Reason (not for Running) (if not Running) | - | - |
+| Job Work Order (Operations → Job Work Orders) | Client, Quality, Meters Ordered, Conversion Rate | Date, Basis, Allowed Wastage % | - | - | - |
+| Send for Processing (Processing → Send for Processing) | Process, Processor | Date, Rate, Charge Basis | - | - | Choose the thans or lots sent. Empty meters sends all of it. |
+| Receive from Processing (Processing → Receive from Processing) | Against Issue | Date, Quality, Processor Bill (blank = from rate), Due Date, Claim Amount | - | - | - |
+| In-house Packing (Processing → In-house Packing) | Piece Length (m), Pieces Packed | Date, Piece Length (m), Pieces per Pack, Count the Lot in | - | - | Choose the thans or lots to pack. Empty meters takes all of it. |
+| Unpack / Re-process (Processing → Unpack / Re-process) | Packed Lot, Pieces / Packs to Open, Reason | Date | New Piece Length (m) (if repacking), New Pieces Packed (if repacking) | - | - |
+| Waste Disposal (Inventory → Waste Stock and Waste Disposal) | Waste Type, Quantity (Pounds), Action | Date | Receiver or Buyer (sell, give or return), Rate per Pound (Sell) (for Sell), Reuse into Lot (for Reuse), Reason (give away, write off) | - | - |
+| Opening Yarn (Inventory → Opening Stock) | - | Date | Client (for client yarn) | - | One line per lot: Lot No, Count and Pounds. |
+| Opening Beams (Inventory → Opening Stock) | Quality | Date | Client (for client beams) | - | One line per beam on hand. |
+| Opening Grey Cloth (Inventory → Opening Stock) | Quality | Date | Client (for client cloth) | - | One line per than: Than No, Meters and Grade. |
+| Opening Printed, Packed and Fents (Inventory → Opening Stock) | Quality, Kind | Date | Client (for client goods), Piece Length (m), packed (packed only) | - | One line per lot: Lot No, Quantity and Grade. |
+| Opening Waste (Inventory → Opening Stock) | Waste Source, Quantity (Pounds) | Date | Client (for client waste) | - | - |
+| Sales Invoice (Sales → Sales Invoice) | Party | Date | Into Account (if received) | Credit limit override: Credit Override Reason | Add at least one line. Choose the Item. An empty quantity takes all of it. |
+| Other Sales (Sales → Other Sales) | Party | Date | Into Account (if received) | Credit limit override: Credit Override Reason | Add at least one line. Choose the Item. An empty quantity takes all of it. |
+| Dispatch Gatepass (Sales → Dispatch Gatepass) | Vehicle No | Date | - | Transporter and loading details: Driver CNIC, Transporter, Bilty / LR No, Packages, Loaded By, Checked By | Choose the items leaving. An empty quantity takes all of it. |
+| Left Gate (Sales → Dispatch Gatepass) | Gatepass, Left at (HH:MM) | Date | - | - | - |
+| Sales Return (Sales → Sales Return) | Reason | Date | Refund From (for a refund) | - | Choose the invoice items coming back. An empty quantity takes all of it. |
+| Job Work Delivery (Sales → Job Work Delivery and Conversion Bill) | Job Work Order | Date, Processing Charges, Credit Days | - | - | Choose the thans or lots delivered. |
+| Than Tools (Inventory → Than Tools) | Tool, Than, Reason | Date | - | - | - |
+| Yarn Use Change (Inventory → Yarn Use Change) | Lot, Move to, Quantity (Pounds), Reason | Date | - | - | - |
+| Client Yarn Return (Operations → Job Work Orders) | Job Work Order, Lot, Pounds Returned | Date | - | - | - |
+| Waste Sale (Inventory → Waste Stock and Waste Disposal) | Buyer, Weight (Pounds), Rate per Pound | Date, Credit Days | Received Into (if received) | - | - |
+| Stock Adjustment (Inventory → Stock Adjustment) | Stock Place, Counted Quantity, Reason | Date | - | - | - |
+| Make Payment (Finance → Make Payment) | Party, Amount Paying, From Account | Date, Mode | Cheque No (for cheques), Cheque Date (for cheques) | - | - |
+| Receive Payment (Finance → Receive Payment) | Party, Amount Received, Into Account | Date, Mode | Cheque No (for cheques), Cheque Date (for cheques) | - | - |
+| Purchase Bill (Finance → Payables) | Supplier, Expense Head, Amount | Date | - | Cost month and credit days: For Month (YYYY-MM), Credit Days | - |
+| Cheque Status (Finance → Cheque Register) | Cheque, New Status | Status Date | Deposited To (if deposited), Bounce Charge (if bounced) | - | - |
+| Manual Ledger Entry | Party, Debit or Credit, Amount, Reason | Date | - | - | - |
+| Account Transfer (Finance → Cash and Bank Book) | From Account, To Account, Amount | Date | - | - | - |
+| Daily Cash Closing (Finance → Cash and Bank Book) | Account, Counted Cash | Date | - | - | - |
+| Expense (Finance → Daily Expenses) | Head, Amount | Date | Party (on credit) (if on credit) | Cost month and loom: For Month (YYYY-MM), Loom | - |
+
+## O. Money figures for Manager and Accountant (temporary, 29-12-2026)
+
+For now, Field Visibility cannot hide money from a Manager or an Accountant: amounts, rates, costs, pay, balances,
+discounts, charges and credit terms. This keeps their balances, credit limit checks and bill payments correct.
+
+- Choosing **Hidden** for such a field on those roles is not allowed. The screen says why.
+- Other fields can still be hidden. The Viewer role is not affected.
+- What a role may see by its permissions has not changed.

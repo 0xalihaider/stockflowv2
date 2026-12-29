@@ -5,8 +5,16 @@ from PySide6.QtCore import QMetaObject, Qt, QThread
 
 from stockflow.domain.session import Session
 from stockflow.services.party_service import PartyInput, PartyService
-from stockflow.sync.engine import AuthRequired, TransientError
-from stockflow.sync.worker import SyncWorker
+from stockflow.sync.engine import (
+    SERVER_FAULT_TRIES,
+    AuthRequired,
+    PasswordChangeRequired,
+    PullRefused,
+    ServerFault,
+    SyncEngine,
+    TransientError,
+)
+from stockflow.sync.worker import APPLIERS, SyncWorker
 
 
 def _raise(error):
@@ -162,3 +170,57 @@ def test_the_owner_sets_this_pcs_number_code_in_settings(qtbot, conn):
     tab.code.setText("a")
     tab.keep_btn.click()
     assert device_code(conn) == "A"
+
+
+def test_sync07_one_failing_download_does_not_stop_the_others(qtbot, conn, db_path):
+    class Refusing(Gateway):
+        asked: list[str] = []
+
+        def pull(self, rpc, params):
+            self.asked.append(rpc)
+            if rpc == "sf_pull_parties":
+                raise PullRefused("broken")
+            return []
+
+    gateway = Refusing()
+    worker = SyncWorker(db_path, gateway, interval_s=3600)
+    with qtbot.waitSignal(worker.status) as emitted:
+        worker.start()
+    worker.stop()
+    after = gateway.asked[gateway.asked.index("sf_pull_parties") + 1 :]
+    assert after and "Could not download parties" in emitted.args[0]["message"]
+    assert not conn.execute("SELECT value FROM app_setting WHERE key='last_synced_at'").fetchone()
+
+
+def test_sync04_a_server_fault_is_retried_then_parked_and_the_queue_goes_on(conn):
+    parties = PartyService(conn, Session.builtin("owner", "u1"))
+    broken = parties.create(PartyInput("Broken Mills", "Company", ("Buyer",)))
+    parties.create(PartyInput("Fine Mills", "Company", ("Buyer",)))
+
+    class Faulty(Gateway):
+        def call_rpc(self, rpc, params, *, as_user=None):
+            if params["payload"]["party_name"] == "Broken Mills":
+                raise ServerFault("XX000: internal error")
+            return {"status": "applied", "version": 1, "party_code": "P-0002"}
+
+    engine = SyncEngine(conn, Faulty(), APPLIERS)
+    report = engine.run_once()
+    assert (report.sent, report.retry, report.stopped_reason) == (1, 1, None)
+    for _ in range(SERVER_FAULT_TRIES - 1):
+        conn.execute("UPDATE outbox SET next_attempt_at=NULL WHERE status='retry'")
+        engine.run_once()
+    status, reason = conn.execute("SELECT status, last_error FROM outbox WHERE entity_id=?", (broken,)).fetchone()
+    assert status == "rejected" and "failed 5 times" in reason
+
+
+def test_sec01_nothing_is_sent_while_a_password_change_is_waiting(qtbot, conn, db_path):
+    """The server refuses a temporary password; sending then would park every queued entry as refused."""
+    PartyService(conn, Session.builtin("owner", "u1")).create(PartyInput("Example Textiles", "Company", ("Buyer",)))
+    gateway = Gateway()
+    worker = SyncWorker(db_path, gateway, interval_s=3600, check_user=_raise(PasswordChangeRequired()))
+    with qtbot.waitSignal(worker.status) as emitted:
+        worker.start()
+    worker.stop()
+    status = emitted.args[0]
+    assert gateway.threads == [] and status["pending"] == 1 and status["rejected"] == 0
+    assert status["message"] == "Change your password: sign out and sign in"

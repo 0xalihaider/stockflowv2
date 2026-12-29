@@ -19,7 +19,7 @@ from stockflow.ui.pages.conflicts import record_label
 
 OWNER = Session.builtin("owner", "u1")
 MIGRATIONS = Path(__file__).parents[1] / "supabase/migrations"
-SEED = re.compile(r"insert into public\.feature_switch \(key, parent, legacy, enabled\) values\n(.*?);\n", re.DOTALL)
+SEED = re.compile(r"insert into public\.feature_switch \(key, parent, legacy, enabled\) values\s+(.*?);\n", re.DOTALL)
 ROW = re.compile(r"\('(\w+)', (null|'\w+'), (true|false), (true|false)\)")
 
 PRD_SWITCHES = {
@@ -41,7 +41,7 @@ PRD_SWITCHES = {
     "multi_unit_packed",
 }
 # beyond the PRD: asks before saving when weaving entries disagree
-ADDED = {"weaving_checks"}
+ADDED = {"weaving_checks", "payment_authorization"}
 LEGACY = {
     "legacy_gatepasses",
     "legacy_waste_sale",
@@ -110,7 +110,8 @@ def count(conn, table):
 def test_the_registry_has_the_16_prd_switches_and_the_legacy_ones():
     assert {k for k, s in SWITCHES.items() if not s.legacy} == PRD_SWITCHES | ADDED
     assert {k for k, s in SWITCHES.items() if s.legacy} == LEGACY
-    assert all(s.default is not s.legacy for s in SWITCHES.values())  # v3 behaviour: PRD on, legacy off
+    assert {k for k, s in SWITCHES.items() if s.starts_off} == {"payment_authorization"}  # PD-100
+    assert all(s.default is not (s.legacy or s.starts_off) for s in SWITCHES.values())  # PRD on, legacy off
     assert {k: s.parent for k, s in SWITCHES.items() if s.parent} == {"in_house_packing": "processing"}
 
 

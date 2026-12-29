@@ -8,6 +8,7 @@ from ops_support import World
 
 from stockflow.infrastructure.supabase_gateway import _TRANSIENT_PG_CODES
 from stockflow.services import book_sync
+from stockflow.sync.engine import PullRefused, TransientError
 
 ME = "u1"
 
@@ -18,7 +19,6 @@ def test_a_database_the_server_cannot_reach_is_retried_not_refused(code):
 
     from stockflow.config import AppConfig
     from stockflow.infrastructure.supabase_gateway import SupabaseGateway
-    from stockflow.sync.engine import TransientError
 
     class Down:
         def rpc(self, *_):
@@ -84,3 +84,49 @@ def test_a_line_the_server_never_made_stops_counting_for_the_owner_only(conn, up
     assert counted(conn) == []
     download(conn)  # it arrives after all: counted again
     assert counted(conn)
+
+
+class Server:
+    """Answers sf_lines_held for the lines it made."""
+
+    def __init__(self, ids=(), refuse=False):
+        self.ids, self.refuse, self.asked = set(ids), refuse, []
+
+    def pull(self, rpc, params):
+        assert rpc == "sf_lines_held"
+        if self.refuse:
+            raise PullRefused("PGRST202: no such function")
+        self.asked += params["ids"]
+        return [{"id": i} for i in params["ids"] if i in self.ids]
+
+
+def test_sync03_a_manager_pc_stops_counting_only_what_the_server_says_it_lacks(conn, uploaded):
+    conn.execute("UPDATE session_profile SET role='manager' WHERE user_id=?", (ME,))
+    lines = [r[0] for r in conn.execute("SELECT id FROM stock_movement ORDER BY id")]
+    lost = lines[0]
+    every = [r[0] for t in book_sync._BOOKS for r in conn.execute(f"SELECT id FROM {t}")]  # noqa: S608
+    server = Server(set(every) - {lost})
+    assert book_sync.differences(conn, ME, server) == 1
+    live = {r[0] for r in conn.execute("SELECT id FROM stock_movement_live")}
+    assert live == set(lines) - {lost}
+    server.asked = []
+    assert book_sync.differences(conn, ME, server) == 0 and server.asked == []  # settled: not asked again
+
+
+def test_sync03_an_older_server_changes_nothing(conn, uploaded):
+    conn.execute("UPDATE session_profile SET role='manager' WHERE user_id=?", (ME,))
+    before = counted(conn)
+    assert book_sync.differences(conn, ME, Server(refuse=True)) == 0
+    assert counted(conn) == before
+
+
+def test_sync03_a_server_without_the_function_is_not_taken_for_a_dead_network(conn, uploaded):
+    """The real gateway reports a missing function (PGRST202) as TransientError, not PullRefused."""
+
+    class Old:
+        def pull(self, rpc, params):
+            raise TransientError("PGRST202")
+
+    conn.execute("UPDATE session_profile SET role='manager' WHERE user_id=?", (ME,))
+    before = counted(conn)
+    assert book_sync.differences(conn, ME, Old()) == 0 and counted(conn) == before

@@ -2,6 +2,16 @@
 A lot is bought as warp (Tana) or weft (Bana). Sometimes a factory must use some of it for the other purpose. This
 entry moves the weight between the two stores and keeps the lot's identity and owner.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Tana yarn will be used as bana, or the other way round.
+- **Before you start:** The lot has enough yarn in the store.
+- **Example (DEMO DATA):** 50 Pounds of lot T-031 become bana.
+
+Common mistakes:
+
+- Using this to correct a wrong lot number or weight. Edit the Bora Entry, or make a Stock Adjustment.
+
 #### 2. UI Overview
 ![Yarn Use Change](screenshots/inv_yarn_use_change.png)
 ![Saved entry](screenshots/inv_yarn_use_change_entry.png)
@@ -16,6 +26,22 @@ entry moves the weight between the two stores and keeps the lot's identity and o
 | Move to | Dropdown | Default Tana store |
 | Quantity (Pounds) | Manual | Above 0, not above the "from" store |
 | Reason | Manual | Required |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Change of use | Filled by the app, can be changed | Date | Date of the entry |
+| **Lot** | Change of use | Yes | Choose from the list | Yarn lot |
+| **Move to** | Change of use | Yes | Choose from the list: Tana store, Bana store | Store it goes to |
+| **Quantity (Pounds)** | Change of use | Yes | Number | Weight moved |
+| **Reason** | Change of use | Yes | Text | Why |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, list tools [U].

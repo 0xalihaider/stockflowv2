@@ -29,6 +29,7 @@ from PySide6.QtWidgets import (
 )
 
 from stockflow.domain.money import display, places_of, unit_label
+from stockflow.ui import freshness
 from stockflow.ui.field_help import HelpHeader
 from stockflow.ui.forms import OptionalDateField
 from stockflow.ui.list_export import paint_pages, write_excel
@@ -201,7 +202,9 @@ class ListView(QWidget):
             if key in self.totals and one_unit:
                 self._sums[key] = sum((number_of(r.get(key)) or Decimal(0) for r in rows), Decimal(0))
                 parts.append(f"{title}: {display(self._sums[key], places_of(key))}")
-        self.totals_label.setText("    ".join(parts))
+        if not rows:  # nothing here, or nothing found: it may only not be downloaded (SYNC-09)
+            parts.append(freshness.note())
+        self.totals_label.setText("    ".join(filter(None, parts)))
 
     def _fill_filters(self) -> None:
         for key, box in self.filter_boxes.items():

@@ -22,6 +22,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 MANUAL = HERE.parent / "docs" / "manual"
 # generated files live under the ignored build/ folder, which the project's own checks skip
+GUIDES = MANUAL / "guides"
 BUILD = HERE.parent / "build" / "docs-site"
 OUT = BUILD / "content"
 
@@ -103,7 +104,7 @@ def split_manual(lang: str, english_slugs: dict[str, str]) -> list[Page]:
                 if lang == "en":
                     english_slugs[slug_key] = slugify(label)
                 add(f"{folder}/{english_slugs[slug_key]}.md", label, chapter, number)
-        elif re.fullmatch(r"[A-M]", key):
+        elif re.fullmatch(r"[A-O]", key):
             name = title.split(". ", 1)[1]
             slug_key = f"appendix.{key}"
             if lang == "en":
@@ -178,6 +179,32 @@ def related(page: Page, chapters: list[Page]) -> list[str]:
     return page.lines[:end] + box + page.lines[end:]
 
 
+def guide_pages() -> list[Page]:
+    """docs/manual/guides/<NN-slug>/*.md: hand-written and generated guides, English only."""
+    pages = []
+    for source in sorted(GUIDES.glob("*/*.md"), key=lambda f: (f.parent.name, f.name != "index.md", f.name)):
+        lines = source.read_text(encoding="utf-8").split("\n")
+        title = next((t for _, level, t in headings(lines) if level == 1), None)
+        if not title:
+            sys.exit(f"sync: {source}: needs a level-1 heading")
+        pages.append(Page(f"en/guides/{source.parent.name[3:]}/{source.name}", title, lines, source.parent.name[:2]))
+    return pages
+
+
+def guide_nav(guides: list[Page], indent: str) -> tuple[list[str], list[str]]:
+    """Menu groups of the guides, split into those before and after the module documentation (section 04)."""
+    before: list[str] = []
+    after: list[str] = []
+    folders: dict[str, list[Page]] = {}
+    for page in guides:
+        folders.setdefault(posixpath.dirname(page.path), []).append(page)
+    for pages in folders.values():
+        items = [indent + "  " + quote(p.path) if p.path.endswith("/index.md")
+                 else entry(p.title, quote(p.path), indent + "  ") for p in pages]
+        (before if pages[0].number < "04" else after).append(group(pages[0].title, items, indent))
+    return before, after
+
+
 def quote(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
@@ -190,10 +217,12 @@ def group(title: str, items: list[str], indent: str) -> str:
     return entry(title, "[\n" + ",\n".join(items) + f",\n{indent}]", indent)
 
 
-def nav(pages: list[Page], registers: list[tuple[str, str]], lang: str) -> str:
+def nav(pages: list[Page], registers: list[tuple[str, str]], lang: str, guides: list[Page]) -> str:
     mine = {p.path: p for p in pages if p.path.startswith(lang + "/")}
     deep = "      "
     items = [deep + quote(f"{lang}/index.md"), entry("Software Overview", quote(f"{lang}/overview.md"), deep)]
+    before, after = guide_nav(guides, deep) if lang == "en" else ([], [])
+    items += before
     for folder in MODULES.values():
         index = mine.get(f"{lang}/{folder}/index.md")
         if not index:
@@ -204,6 +233,7 @@ def nav(pages: list[Page], registers: list[tuple[str, str]], lang: str) -> str:
             continue
         subs = [deep + "  " + quote(index.path)] + [entry(p.title, quote(p.path), deep + "  ") for p in children]
         items.append(group(index.title, subs, deep))
+    items += after
     items.append(group("Decisions, defects, checks",
                        [entry(t, quote(f"{lang}/registers/{s}.md"), deep + "  ") for s, t in registers], deep))
     appendices = [entry(p.title, quote(p.path), deep + "  ") for p in mine.values()
@@ -288,6 +318,15 @@ def main() -> None:
             print(f"sync: WARNING: {extra.name} is not on the website; add it to REGISTERS in sync.py")
 
     files.update(home_pages(pages))
+    guides = guide_pages()
+    for page in guides:
+        files[page.path] = "\n".join(relink(spaced(page.lines), page.path))
+    if guides:
+        links = [f"- [{p.title}]({p.path.removeprefix('en/')})" for p in guides if p.path.endswith("/index.md")]
+        files["en/index.md"] += "\n".join(["", "## Learn, operate, deploy", ""] + links + [""])
+        files["index.md"] += "\n".join(
+            ["", "New here? Start with [Getting Started](en/guides/getting-started/index.md). "
+             "These guides are in English only.", ""])
 
     for path, text in files.items():
         write_if_changed(OUT / path, text)
@@ -311,7 +350,7 @@ def main() -> None:
         if old.is_file() and old.relative_to(OUT).as_posix() not in wanted:
             old.unlink()
 
-    tree = ",\n".join(["  " + entry("Home", quote("index.md"), "")] + [nav(pages, registers, lang) for lang in LANGS])
+    tree = ",\n".join(["  " + entry("Home", quote("index.md"), "")] + [nav(pages, registers, lang, guides) for lang in LANGS])
     template = (HERE / "zensical.template.toml").read_text(encoding="utf-8")
     write_if_changed(BUILD / "zensical.toml", template.replace("#NAV#", "nav = [\n" + tree + ",\n]"))
     print(f"sync: {len(files)} pages, {sum(1 for p in pages if p.number)} screen chapters")

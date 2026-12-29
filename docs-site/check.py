@@ -111,7 +111,7 @@ def main() -> int:
         lines = (MANUAL / name).read_text(encoding="utf-8").split("\n")
         want = source_counts(lines)
         mine = [p for u, p in pages.items()
-                if u.startswith(f"/{lang}/") and "/registers/" not in u and u != f"/{lang}/"]
+                if u.startswith(f"/{lang}/") and "/registers/" not in u and "/guides/" not in u and u != f"/{lang}/"]
         got = Counter(
             headings=sum(p.count[f"h{n}"] for p in mine for n in range(1, 7)),
             rows=sum(p.count["tr"] for p in mine),

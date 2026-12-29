@@ -43,6 +43,8 @@ The start and build commands run it for you.
 | --- | --- |
 | `docs/manual/` (the content), `sync.py`, `check.py`, `zensical.template.toml`, `assets/` | everything in `build/docs-site/` |
 
+Guides are in `docs/manual/guides/<NN-section>/`; the number sets the menu order and they are English only. Pages marked "Generated page" come from `uv run python tools/docs_reference.py` (run it from the repository root).
+
 A new register file in `docs/manual/` must be added to `REGISTERS` in `sync.py`; until then `sync.py` warns about it.
 
 `vendor/` holds Mermaid (diagrams) and GLightbox (image zoom) with their licences, so that the theme does not load

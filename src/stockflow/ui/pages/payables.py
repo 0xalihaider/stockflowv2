@@ -13,7 +13,7 @@ from PySide6.QtWidgets import QLabel, QPushButton, QTableView, QVBoxLayout, QWid
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
 from stockflow.services.detail_service import DOCUMENT, Ref
-from stockflow.services.field_service import hidden
+from stockflow.services.field_service import books_warning, hidden
 from stockflow.services.ops import queries
 from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.forms import DropdownField, OptionalDateField
@@ -96,6 +96,8 @@ class PayablesPage(QWidget):
                 if totals  # withheld when the balance is hidden (PERM-15)
                 else ""
             )
+            if warning := books_warning(self.conn, self.session):
+                self.totals.setText(f"{warning}\n{self.totals.text()}".strip())
             for row in rows:
                 for key in ("bill_date", "due_date"):
                     if key in row:
@@ -129,8 +131,12 @@ class PayablesPage(QWidget):
 
     def reload(self) -> None:
         chosen = self.party.value()
-        self.party.set_options([("", "All parties"), *queries.choices(self.conn, "parties")])
-        self.party.set_value(chosen or "")
+        self.party.blockSignals(True)  # refilling the list must not read the bills once per step
+        try:
+            self.party.set_options([("", "All parties"), *queries.choices(self.conn, "parties")])
+            self.party.set_value(chosen or "")
+        finally:
+            self.party.blockSignals(False)
         self.model.reload()
 
     def showEvent(self, event: QShowEvent) -> None:  # noqa: N802

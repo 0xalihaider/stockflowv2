@@ -26,7 +26,7 @@ from stockflow.domain.money import display
 from stockflow.domain.session import Session
 from stockflow.services.detail_service import DOCUMENT, Ref
 from stockflow.services.feature_service import is_on
-from stockflow.services.field_service import hidden
+from stockflow.services.field_service import books_warning, hidden
 from stockflow.services.ops import DocumentService, finance_queries, queries
 from stockflow.services.ops.finance import CHEQUE_STATUSES
 from stockflow.services.ops.purchase import MODES
@@ -235,7 +235,8 @@ class ReportList(QWidget):
                 self._rows, said = self._source()
             except DomainError as exc:
                 self._rows, said = [], str(exc)
-            self.label.setText(said)
+            warning = books_warning(self.conn, self.session)
+            self.label.setText(f"{warning}\n{said}".strip())
         return self._rows[offset : offset + limit]
 
     def _open(self, index: QModelIndex) -> None:
@@ -298,9 +299,9 @@ class ReceivablesList(ReportList):
         row = self.model.row(index.row())
         bill = self.conn.execute("SELECT source_id FROM bill WHERE id=?", (row["id"],)).fetchone()
         if bill:
-            show_detail(
-                self, self.conn, self.session, lambda n: Ref(DOCUMENT, bill["source_id"]), 0, changed=self.reload
-            )
+            ref = Ref(DOCUMENT, bill["source_id"])
+            # None past the one entry, or Previous/Next searches for another one for ever
+            show_detail(self, self.conn, self.session, lambda n: ref if n == 0 else None, 0, changed=self.reload)
 
     def receive(self) -> None:
         index = self.table.currentIndex()

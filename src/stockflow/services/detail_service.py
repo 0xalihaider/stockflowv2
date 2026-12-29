@@ -32,6 +32,7 @@ from stockflow.services.settings_service import read
 DOCUMENT = "document"
 BLANK = "—"
 LAST_SYNCED = "last_synced_at"  # app_setting key, written by the sync worker
+NOT_HERE = "not on this PC; it may not have been downloaded yet"  # SYNC-09
 
 _MONEY = {
     "amount",
@@ -154,6 +155,7 @@ class Attachment:
     path: str
     size_kb: int
     status: str
+    remote: str = ""  # its path on the server, once uploaded
 
 
 @dataclass
@@ -205,7 +207,23 @@ def _name(conn: sqlite3.Connection, value: str) -> str:
         row = conn.execute(f"SELECT {name} FROM {table} WHERE {key}=?", (value,)).fetchone()  # noqa: S608
         if row and row[0]:
             return str(row[0])
+    # a cancelled entry's lots and beams leave the live views; their number is still in the entry (BUG-05)
+    for lines, number in (("lines", "lot_no"), ("beams_in", "beam_no"), ("lots", "lot_no"), ("pieces", "than_no")):
+        row = conn.execute(
+            f"SELECT json_extract(l.value, '$.{number}') FROM document d, json_each(d.data, '$.{lines}') l "  # noqa: S608
+            "WHERE json_extract(l.value, '$.id')=?",
+            (value,),
+        ).fetchone()
+        if row and row[0]:
+            return str(row[0])
     return value
+
+
+def _picked(conn: sqlite3.Connection, value: str) -> str:
+    """A picker's stored key, such as grey|<id> or <sale>|packed_lot_id|<lot>, in words (BUG-04)."""
+    words = {"grey": "Grey", "printed": "Printed", "packed": "Packed", "fent": "Fent"}
+    skip = ("*", "than_id", "processed_lot_id", "packed_lot_id", "lot_id")
+    return " · ".join(words.get(p) or _name(conn, p) for p in value.split("|") if p and p not in skip)
 
 
 def _text(conn: sqlite3.Connection, key: str, value: Any, layout: Layout) -> str:
@@ -225,6 +243,8 @@ def _text(conn: sqlite3.Connection, key: str, value: Any, layout: Layout) -> str
             return str(row[0])
     if layout.choices.get(key):
         return layout.choices[key].get(text, text)
+    if "|" in text and any(len(part) == 36 and part.count("-") == 4 for part in text.split("|")):
+        return _picked(conn, text)
     if len(text) == 36 and text.count("-") == 4:
         return _name(conn, text)
     if len(text) == 10 and text[4] == "-" and text[7] == "-":
@@ -250,6 +270,7 @@ def _attachments(conn: sqlite3.Connection, record_id: str) -> list[Attachment]:
             r["local_path"],
             max(r["byte_size"] // 1024, 1),
             {"pending": "Not yet uploaded", "uploaded": "Uploaded", "failed": "Upload failed"}[r["status"]],
+            r["remote_path"] or "",
         )
         for r in rows
     ]
@@ -384,7 +405,7 @@ def _item(conn: sqlite3.Connection, session: Session, ref: Ref, layout: Layout) 
     found_rows = item.load(conn, session, StockFilter(**{item.column: cast(Any, ref.id)}))  # checks the permission
     record = conn.execute(f"SELECT * FROM {ref.kind} WHERE id=?", (ref.id,)).fetchone()  # noqa: S608
     if record is None or not found_rows:
-        raise ValidationError(item.title, "not found")
+        raise ValidationError(item.title, NOT_HERE)
     row = found_rows[0]
     gone = hidden(conn, session, item.screen)
     labels = layout.fields or tuple((k, _label(k)) for k in row if not k.endswith("_id") and k != "negative")
@@ -422,7 +443,7 @@ def _document(conn: sqlite3.Connection, session: Session, ref: Ref, layout: Layo
     service = DocumentService(conn, session)
     row = conn.execute("SELECT * FROM document WHERE id=?", (ref.id,)).fetchone()
     if row is None:
-        raise ValidationError("entry", "not found")
+        raise ValidationError("entry", NOT_HERE)
     doc_type = row["doc_type"]
     kind = TYPES[doc_type]
     session.permissions.require(kind.menu, "view")

@@ -172,3 +172,20 @@ def test_an_entry_that_is_only_waiting_to_upload_cannot_be_resolved(conn):
     seq = conn.execute("SELECT seq FROM outbox").fetchone()[0]
     with pytest.raises(ValidationError):
         ConflictService(conn, OWNER).cancel(seq, "no")
+
+
+def test_sync08_entries_waiting_on_a_refused_one_are_listed_under_it(conn):
+    sale = _document(conn, "sale")
+    back = _document(conn, "return", [sale])
+    _document(conn, "refund", [back])  # a chain
+    _document(conn, "unrelated")
+    _refuse(conn, sale)
+    service = ConflictService(conn, OWNER)
+
+    assert [i.entity for i in service.list_open()] == ["sale"]  # the count stays what the Owner can act on
+    assert [(child.entity, root.entity) for child, root in service.held()] == [("return", "sale"), ("refund", "sale")]
+    with pytest.raises(ValidationError):
+        service.cancel(service.held()[0][0].seq, "resolve the sale first")
+
+    service.resend(service.list_open()[0].seq, "fixed")
+    assert service.held() == []  # released: they now wait only for the new upload

@@ -43,6 +43,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 [U] seen on screen; [NV] Needs Verification.
 
 #### Findings of this module, in one place
+
+F2 to F7 are fixed in version 0.2.0. For F1 the program now shows a warning (PD-99 is still open). The table shows what
+the audit of 27-12-2026 found.
+
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |
@@ -59,7 +63,8 @@ No application behaviour was changed while documenting.
 
 #### Defect register (audit of 27-12-2026)
 
-F1 to F7, P1 and P2 are open. No application code was changed.
+Status on 29-12-2026: only F1 is still partly open. The program now warns, and the business decision (PD-99) is missing. F2 to F7,
+P1 and P2 are fixed in version 0.2.0. The tables below describe the program before the fix and are kept as history.
 
 ##### F1 (PD-99): editing an old Stock Adjustment changes stock
 
@@ -187,32 +192,8 @@ F1 to F7, P1 and P2 are open. No application code was changed.
 | Verification status | Seen on screen [U] and in source [S] |
 | Business decision required | No. |
 
-**Defect P1: internal ID shown instead of a processed lot number**
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Printed / Packed / Fent Lot* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot number, for example PL-0001. |
-| Steps to reproduce | 1. Stock Adjustment: Stock Place Printed, choose a lot, enter a counted quantity and reason, save. 2. Click the entry. |
-| Affected views | Stock Adjustment Detail View of a printed, packed or fent lot: Summary. |
-| User impact | The user cannot read which lot was adjusted. No readable lot number row was found. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
-
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Opening Stock: save opening yarn or beams. 2. Cancel the entry. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Opening Yarn and Opening Beams Detail Views: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.

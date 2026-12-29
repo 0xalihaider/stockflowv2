@@ -6,6 +6,17 @@ together.
 Much weaving is done for others: the client sends yarn, the factory weaves for a fee. The order is the agreement and
 the folder that keeps the client's material separate from ours until it is delivered or returned.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A client sends yarn and pays you to weave it.
+- **Before you start:** The client and the quality exist.
+- **Example (DEMO DATA):** Demo Client B orders 2,000 m of Q-01 at Rs 30 per meter.
+
+Common mistakes:
+
+- Receiving the yarn without choosing the order. The order then does not show it.
+- Closing the order before the spare yarn is returned.
+
 #### 2. UI Overview
 List and form; a saved order adds **Return yarn to client**.
 
@@ -38,6 +49,27 @@ Order list with status; order form; on a saved order, **Return yarn to client**.
 - **Allowed Wastage %** is what the client accepts as lost.
 - **Processing by us allowed?** must be ticked before the client's cloth can be sent for printing or packing.
 - **Closed** can be ticked only when nothing of the client's is left.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Order | Filled by the app, can be changed | Date | Date of the entry |
+| **Client** | Order | Yes | Choose from the list | Client who wants the cloth woven |
+| **Quality** | Order | Yes | Choose from the list | Cloth quality (recipe) |
+| **Meters Ordered** | Order | Yes | Number | Cloth ordered, in meters |
+| **Conversion Rate** | Terms | Yes | Number | Weaving fee agreed with the client |
+| **Basis** | Terms | Filled by the app, can be changed | Choose from the list: Per pick per meter, Per pick per yard, Per meter | Whether the fee is per pick or per meter |
+| **Allowed Wastage %** | Terms | Filled by the app, can be changed | Number | Yarn wastage the client allows |
+| **Processing by us allowed?** | Terms | No | Tick box | Whether we may print or pack this client's cloth |
+| **Closed** | Terms | No | Tick box | Tick when the order is finished |
+| **Notes** | Terms | No | Text | Any remark you want to keep |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -140,7 +172,7 @@ Gets Parties, Quality. Used by Bora Entry, Sizing, Direct Beam Receipt, delivery
 Create, receive yarn, try to close (refused), return yarn, close, try another Bora Entry on it (refused).
 
 #### 14. Known Issues
-No defect was found. Delivery billing per basis is documented with the Sales module, not yet written.
+No defect was found. Delivery billing per basis is documented in **Sales > Job Work Delivery**.
 
 #### 15. Change-Impact Analysis
 The rate basis drives job-work delivery billing. `processing_allowed` blocks processing. Reconciliation queries read

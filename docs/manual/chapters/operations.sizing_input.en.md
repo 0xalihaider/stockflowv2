@@ -6,6 +6,17 @@ Warp yarn cannot go on a loom as it is. A sizing unit coats it and winds it on b
 order to that unit and its proof of how much yarn left the store. The yarn is still ours while it is away, so it is
 held in a place called **At sizing** and checked off when beams come back.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Warp yarn leaves for the sizing unit.
+- **Before you start:** A Tana lot with stock, the quality and the sizing party exist.
+- **Example (DEMO DATA):** 500 Pounds of lot T-031 go to Demo Sizing for 2 beams of 1,000 m each.
+
+Common mistakes:
+
+- Sending yarn of two counts in one entry. It is refused.
+- Ignoring the warning that the yarn is short of what is needed. The beams will then be shorter than ordered.
+
 #### 2. UI Overview
 List on the left; form with yarn-lot grid on the right. A saved entry adds **Print challan** (Sizing Challan).
 
@@ -48,6 +59,36 @@ Calculated: Count, Yarn Type, Owner, Total Bags and other summary rows.
 - **Sizing Rate** and **Rate Basis** decide the bill that Sizing Output will expect. A blank rate takes the party's
   default rate.
 - **Weight** in a lot line may be left blank to send whole bags.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Order | Filled by the app, can be changed | Date | Date of the entry |
+| **Sizing Party** | Order | Yes | Choose from the list | Sizing factory that receives the yarn |
+| **Quality** | Order | Yes | Choose from the list | Cloth quality (recipe) |
+| **Total Ends** | Beams and rate | Filled by the app, can be changed | Number | Tana threads; per inch |
+| **Beam Length (m)** | Beams and rate | Yes | Number | Tana length wanted on each beam, in meters |
+| **No. of Beams** | Beams and rate | Yes | Number | Number of beams to be made |
+| **Sizing Rate** | Beams and rate | Filled by the app, can be changed | Number | Sizing charge per beam or per Pound |
+| **Rate Basis** | Beams and rate | Filled by the app, can be changed | Choose from the list: Per beam, Per Pound | Whether the rate is per beam or per Pound |
+| **Job Work Order** | Order | No | Choose from the list | Job Work Order this entry belongs to |
+| **Vehicle No** | Transport | No | Text | Number of the vehicle that carried the goods |
+| **Driver** | Transport | No | Text | Name of the vehicle driver |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Yarn Lot** | Choose from the list | One batch of yarn from one bill |
+| **Bags Sent** | Number | Yarn bag, usually 100 Pounds |
+| **Weight (Pounds, part bags)** | Number | Yarn sent, in Pounds |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Each line is one tana lot, stored in `document.data.lines[]`. All lines must share count, yarn type and owner. Later
@@ -109,7 +150,7 @@ expected cloth 1000 m, expected bill 40,000.
 | Stock enough | `weight: more than the lot balance (<n> lbs)` |
 | Whole beams | `beams: a whole number` |
 | Order belongs to the yarn's client | `order_id: is not this client's order` |
-| Warning: not enough yarn | `the yarn sent is <n> lbs short of what is needed` |
+| Warning: not enough yarn | `the yarn sent is <n> Pounds short of what is needed` |
 
 #### 8. Data Flow
 Screen form → `DocumentService.save` (permission, switch, locks) → the type's `build` (validation and calculation) → one SQLite transaction: `document` + postings + `outbox` + audit → sync worker → RPC `sf_save_document` → `private.doc_<type>` checks everything again on the server.

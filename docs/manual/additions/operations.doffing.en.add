@@ -55,8 +55,7 @@ be taken at doffing, weaver earnings.
 | Production switched off | Doffing alone posts the warp used | [S] |
 | Meters already paid through production | Only the unpaid meters are paid | [S] |
 === 14
-Three tests in `test_doffing_v3.py` failed on 27-12-2026 because of the new weaving warnings in uncommitted work; not
-fixed by this documentation task. Than cost stays empty until the Cost Sheet (PD-04).
+No defect was found; the tests in `test_doffing_v3.py` pass (29-12-2026). Than cost stays empty until the Cost Sheet (PD-04).
 === 16
 | Area | State |
 |---|---|

@@ -4,7 +4,7 @@ import json
 from datetime import date, datetime
 
 import pytest
-from ops_support import World
+from ops_support import World, master
 from test_operation_pages import page_of, put, window
 
 from stockflow.domain.errors import PermissionDenied, ValidationError
@@ -163,3 +163,20 @@ def test_cc21_form_records_a_stop_and_running_closes_it(qtbot, w):
     assert "Running" in tabs.board.tile_text(0)
     form.load(form.model.row(1)["id"])
     assert form.form.field("time").value() == "08:00"
+
+
+def test_bug16_a_loom_is_offered_by_its_state_on_the_entry_date(qtbot, w):
+    spare = master(w.conn, "loom", {  # L-07 already holds a beam
+        "loom_no": "L-08", "loom_type": "Normal Power Loom", "width_in": "72", "rpm": "140"})  # fmt: skip
+    mark(w, "Repair", "09:00", day=date(2026, 12, 10), reason="Mechanical", loom_id=spare)
+
+    def offered(day):
+        return spare in [i for i, _ in queries.choices(w.conn, "free_looms", on=day)]
+
+    assert offered(date(2026, 12, 9)) and not offered(date(2026, 12, 10))
+    w_ = window(qtbot, w.conn)
+    page = page_of(w_, "operations.beam_loading")
+    for day, expected in ((date(2026, 12, 9), True), (date(2026, 12, 11), False)):
+        page.form.field("date").set_value(day)  # changing the date refills the list
+        combo = page.form.field("loom_id").editor
+        assert (combo.findData(spare) >= 0) is expected

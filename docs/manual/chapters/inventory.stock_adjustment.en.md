@@ -1,6 +1,17 @@
 #### 1. Business Purpose
 When a physical count differs from the book, the Owner corrects the book and records why.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A real count differs from the program.
+- **Before you start:** You are the Owner, or have the right. Count first, and write the count on paper.
+- **Example (DEMO DATA):** The program shows 275 Pounds and you count 273. Type 273. The difference is −2.
+
+Common mistakes:
+
+- Typing the difference instead of the counted quantity.
+- Editing an old adjustment. Make a new one.
+
 #### 2. UI Overview
 ![Stock Adjustment](screenshots/inv_stock_adjustment.png)
 ![Saved entry](screenshots/inv_stock_adjustment_entry.png)
@@ -16,6 +27,27 @@ When a physical count differs from the book, the Owner corrects the book and rec
 | Counted Quantity | Manual | Must differ from system |
 | Reason | Manual | Required |
 | System Quantity, Difference | Calculated | |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Count | Filled by the app, can be changed | Date | Date of the entry |
+| **Stock Place** | Count | Yes | Choose from the list: Tana store, Bana store, Grey cloth, Waste, Printed, Packed, Fents, At processor | Store or stage where the stock was counted |
+| **Lot** | Count | No | Choose from the list | One batch of yarn from one bill |
+| **Than** | Count | No | Choose from the list | Roll of grey cloth |
+| **Waste Source** | Count | No | Choose from the list: Sizing, Bana, Beam ends | Kind of waste counted |
+| **Printed / Packed / Fent Lot** | Count | No | Choose from the list | Printed, packed or fent lot |
+| **Processing Issue** | Count | No | Choose from the list | Issue the cloth is out on |
+| **Than / Lot Sent** | Count | No | Choose from the list | Than or lot on that issue |
+| **Counted Quantity** | Count | Yes | Number | Quantity found by counting |
+| **Reason** | Count | Yes | Text | Why the count differs |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, list tools [U].
@@ -112,31 +144,21 @@ See section 5.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Editing an old entry | Difference is recalculated against today (F1, PD-99) | [R] |
+| At processor, cloth was received on the issue later | Edit and cancel are refused: `cannot change: already used by ...; cancel that receipt first` | [R] |
+| At processor, the issue is closed | A new adjustment is refused: `... is closed; cancel the receipt that closed it first` | [R] |
 | Not the Owner | Refused | [R] |
 | Counted equals system | Refused | [R] |
 
 #### 13. Testing Scenarios
-`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. No test covers an edit after
-later movements.
+`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. `tests/test_bug13_processor_adjustment.py` and
+`tests/test_closed_issue_adjustment.py` cover At processor adjustments and passed on 29-12-2026 [R].
 
 #### 14. Known Issues
-**F1 [R]**, recorded as open question PD-99. Whether an edit should keep the original difference is a business
-decision. [NV]
+**F1 [R]**, recorded as open question PD-99. The program now warns before it saves such an edit, but it still calculates the
+difference against today's stock. Whether an edit should keep the original difference is a business decision. [NV]
 
-**Defect P1: internal ID shown instead of a processed lot number**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | Summary row *Printed / Packed / Fent Lot* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot number, for example PL-0001. |
-| Steps to reproduce | 1. Stock Adjustment: Stock Place Printed, choose a lot, enter a counted quantity and reason, save. 2. Click the entry. |
-| Affected views | Stock Adjustment Detail View of a printed, packed or fent lot: Summary. |
-| User impact | The user cannot read which lot was adjusted. No readable lot number row was found. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

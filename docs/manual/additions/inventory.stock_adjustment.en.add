@@ -9,6 +9,8 @@
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Editing an old entry | Difference is recalculated against today (F1, PD-99) | [R] |
+| At processor, cloth was received on the issue later | Edit and cancel are refused: `cannot change: already used by ...; cancel that receipt first` | [R] |
+| At processor, the issue is closed | A new adjustment is refused: `... is closed; cancel the receipt that closed it first` | [R] |
 | Not the Owner | Refused | [R] |
 | Counted equals system | Refused | [R] |
 === 15

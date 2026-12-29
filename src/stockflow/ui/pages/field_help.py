@@ -33,7 +33,7 @@ from stockflow.domain.errors import DomainError
 from stockflow.domain.fields import FIELDS
 from stockflow.domain.session import Session
 from stockflow.domain.urdu_labels import URDU_LABELS
-from stockflow.services.field_help_service import EDITABLE, FieldHelpService, entries, entry, status
+from stockflow.services.field_help_service import EDITABLE, FieldHelpService, entries, entry, stamp, status
 from stockflow.ui.field_help import urdu_font
 from stockflow.ui.list_export import read_excel
 from stockflow.ui.list_view import ListView
@@ -44,7 +44,7 @@ from stockflow.ui.workers import Task, run_in_background
 _COLUMNS = [
     ("module", "Module"), ("screen", "Screen"), ("key", "Field key"), ("label", "Label (English)"),
     ("label_ur", "Label (Urdu)"), ("english", "Help (English)"), ("urdu", "Help (Urdu)"), ("example", "Example"),
-    ("used_in", "Used in"), ("status", "Status"),
+    ("used_in", "Used in"), ("status", "Status"), ("stamp", "Text stamp"),
 ]  # fmt: skip
 _TEXTS = {"english": "Help (English)", "urdu": "Help (Urdu)", "example": "Example", "used_in": "Used in"}
 _MODULES = {  # screen -> module; a screen not named here is an Operations entry
@@ -124,6 +124,7 @@ class FieldHelpPage(QWidget):
                     "example": item.example,
                     "used_in": item.used_in,
                     "status": status(item),
+                    "stamp": stamp(item),
                 }
             )
         return rows
@@ -249,20 +250,22 @@ class FieldHelpPage(QWidget):
     @Slot(object)
     def _imported(self, sheet: list[dict[str, str]]) -> None:
         self.import_btn.setEnabled(True)
-        titles = {"key": "Field key", **_TEXTS}
+        titles = {"key": "Field key", "stamp": "Text stamp", **_TEXTS}
         needed = ("Field key", "Help (English)", "Help (Urdu)")
         if not sheet or any(title not in sheet[0] for title in needed):
             self.message.setText(f"Not imported: the sheet needs the columns {', '.join(needed)}.")
             return
         rows = [{name: line.get(title, "") for name, title in titles.items()} for line in sheet]
         try:
-            changed, unknown = self.service.import_texts(rows)
+            changed, unknown, stale = self.service.import_texts(rows)
         except DomainError as error:
             self.message.setText("")
             self._refused(error)
         else:
             left = f" Unknown field keys left out: {', '.join(unknown[:10])}." if unknown else ""
             known = sum(1 for row in rows if row["key"].strip() in FIELDS)
+            if stale:
+                left += f" Edited since this sheet was made, so kept: {', '.join(stale[:10])}."
             self.message.setText(f"Imported: {changed} of {known} fields changed.{left}")
         self.reload()
 

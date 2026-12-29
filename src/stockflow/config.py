@@ -98,6 +98,14 @@ def assert_client_safe_key(key: str) -> None:
         )
 
 
+def _seconds(value: object) -> int:
+    try:
+        seconds = int(str(value))
+    except ValueError as exc:
+        raise ConfigError(f"sync_interval_seconds must be a whole number, not {value!r}") from exc
+    return max(seconds, 1)  # 0 would make the sync timer run without a pause
+
+
 @dataclass(frozen=True)
 class AppConfig:
     environment: str = "dev"
@@ -112,12 +120,14 @@ class AppConfig:
     @classmethod
     def load(cls, paths: AppPaths) -> AppConfig:
         values: dict[str, object] = {}
-        if RELEASE_FILE.exists():  # shipped by a release build (tools/release_config.py); the user's file wins
-            with RELEASE_FILE.open("rb") as fh:
-                values.update(tomllib.load(fh))
-        if paths.config_file.exists():
-            with paths.config_file.open("rb") as fh:
-                values.update(tomllib.load(fh))
+        # the first is shipped by a release build (tools/release_config.py); the user's file wins
+        for source in (RELEASE_FILE, paths.config_file):
+            if source.exists():
+                try:
+                    with source.open("rb") as fh:
+                        values.update(tomllib.load(fh))
+                except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as exc:
+                    raise ConfigError(f"The settings file cannot be read: {source}\n{exc}") from exc
         for field in ("environment", "supabase_url", "supabase_publishable_key", "sync_interval_seconds"):
             env = os.environ.get(f"STOCKFLOW_{field.upper()}")
             if env is not None:
@@ -126,7 +136,7 @@ class AppConfig:
             environment=str(values.get("environment", "dev")),
             supabase_url=str(values.get("supabase_url", "")).rstrip("/"),
             supabase_publishable_key=str(values.get("supabase_publishable_key", "")),
-            sync_interval_seconds=int(str(values.get("sync_interval_seconds", 30))),
+            sync_interval_seconds=_seconds(values.get("sync_interval_seconds", 30)),
         )
         if cfg.supabase_publishable_key:
             assert_client_safe_key(cfg.supabase_publishable_key)

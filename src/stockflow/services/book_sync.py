@@ -2,12 +2,16 @@
 
 from __future__ import annotations
 
+import logging
 import sqlite3
 from decimal import Decimal
 from typing import Any
 
 from stockflow.infrastructure.db.connection import transaction
-from stockflow.sync.pull import Stream
+from stockflow.sync.engine import PullRefused, TransientError
+from stockflow.sync.pull import PullGateway, Stream
+
+log = logging.getLogger(__name__)
 
 
 def _columns(conn: sqlite3.Connection, table: str, row: dict[str, Any]) -> dict[str, Any]:
@@ -36,27 +40,45 @@ def _supersede(conn: sqlite3.Connection, line_id: str) -> bool:
     return conn.execute("INSERT OR IGNORE INTO superseded_line (id) VALUES (?)", (line_id,)).rowcount == 1
 
 
-def differences(conn: sqlite3.Connection, user_id: str) -> int:
+_BOOKS = ("stock_movement", "ledger_line", "cash_line", "worker_line", "bill", "bill_allocation")
+_HELD_RPC, _BATCH = "sf_lines_held", 500  # the server answers at most this many ids at once
+
+
+def differences(conn: sqlite3.Connection, user_id: str, gateway: PullGateway | None = None) -> int:
     """Stop counting lines the server never made; return how many. Call only after every download finished.
 
     Such a line belongs to an entry the server accepted and was never downloaded: the server worked the entry out
-    differently (another PC got there first). Only the Owner is sent every line (PD-91), so only for the Owner is
-    a missing one meaningful. Nothing is deleted; a line that arrives later counts again.
+    differently (another PC got there first). Only the Owner is sent every line (PD-91), so for anyone else a missing
+    one means nothing until the server is asked whether it holds that id. Nothing is deleted; a line that arrives
+    later counts again.
     """
     role = conn.execute("SELECT role FROM session_profile WHERE user_id=?", (user_id,)).fetchone()
-    if not role or role[0] != "owner":
+    if not role:
         return 0
-    found = 0
+    unsent = [
+        (table, r[0])
+        for table in _BOOKS
+        for r in conn.execute(
+            f"SELECT id FROM {table} WHERE id NOT IN (SELECT id FROM confirmed_line) "  # noqa: S608
+            "AND id NOT IN (SELECT id FROM superseded_line) AND client_doc_id IN "
+            "(SELECT client_doc_id FROM outbox WHERE entity='document' AND status='done')"
+        )
+    ]
+    held: set[str] = set()
+    if role[0] != "owner":
+        if gateway is None:
+            return 0
+        try:
+            for start in range(0, len(unsent), _BATCH):
+                ids = [line_id for _, line_id in unsent[start : start + _BATCH]]
+                held |= {str(r["id"]) for r in gateway.pull(_HELD_RPC, {"ids": ids})}
+        except PullRefused, TransientError:  # no answer, or a server without 20270200 (PGRST202): change nothing
+            log.warning("the server cannot say which lines it holds", exc_info=True)
+            return 0
     with transaction(conn):
-        for stream in STREAMS:
-            if stream.entity in ("month_lock", "gatepass", "gatepass_event", "bill_void"):
-                continue
-            rows = conn.execute(
-                f"SELECT id FROM {stream.entity} WHERE id NOT IN (SELECT id FROM confirmed_line) AND client_doc_id IN "  # noqa: S608
-                "(SELECT client_doc_id FROM outbox WHERE entity='document' AND status='done')"
-            ).fetchall()
-            found += sum(_supersede(conn, r[0]) for r in rows)
-    return found
+        for line_id in held:
+            conn.execute("INSERT OR IGNORE INTO confirmed_line (id) VALUES (?)", (line_id,))
+        return sum(_supersede(conn, line_id) for _, line_id in unsent if line_id not in held)
 
 
 def _append(table: str):  # type: ignore[no-untyped-def]

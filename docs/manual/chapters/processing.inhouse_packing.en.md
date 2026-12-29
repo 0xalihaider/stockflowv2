@@ -5,6 +5,17 @@ Packs grey or printed cloth in the factory into pieces, and pays the packers per
 The factory's own packing hands cut cloth into pieces of a fixed length. The entry changes rolls measured in meters
 into stock counted in pieces, and records each packer's output for wages.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Your own workers cut and pack cloth into pieces.
+- **Before you start:** A packing spec and own or client cloth in stock. For piece workers, a rate in the rate card.
+- **Example (DEMO DATA):** 100 m of printed cloth become 48 pieces of 2 m, with 3 m of fents and 1 m of loss.
+
+Common mistakes:
+
+- Mixing two qualities in one entry. It is refused.
+- Giving the packers more pieces than were made (refused) or fewer (warning).
+
 #### 2. UI Overview
 List; form with a cloth grid; packer lines.
 
@@ -39,6 +50,43 @@ Calculated: Meters Taken, Meters Used, Loss, Cloth Cost, Lot Cost per Meter and 
 - **Pieces Packed** is the total count of pieces, even when the lot is counted in cartons.
 - **Fents** are the usable short ends; anything else missing becomes loss.
 - **Packer lines** decide wages only; they do not change stock.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Packing | Filled by the app, can be changed | Date | Date of the entry |
+| **Packing Spec** | Packing | No | Choose from the list | Piece length and pieces per pack |
+| **Piece Length (m)** | Packing | Yes | Number | Length of one piece in meters |
+| **Pieces per Pack** | Packing | Filled by the app, can be changed | Number | Pieces in one pack |
+| **Pieces Packed** | Packing | Yes | Number | Pieces packed |
+| **Count the Lot in** | Packing | Filled by the app, can be changed | Choose from the list: Pieces, Packs, Cartons, Bales | Unit the lot is counted in |
+| **Fents (m)** | Offcuts, material and notes | No | Number | Short leftover lengths, in meters |
+| **Packing Material Cost** | Offcuts, material and notes | No | Number | Poly bags, cartons and labels |
+| **Carton / Bale Nos** | Offcuts, material and notes | No | Text | Carton or bale numbers |
+| **Notes** | Offcuts, material and notes | No | Text | Any remark you want to keep |
+
+Columns of line table 1:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than / Lot** | Choose from the list | Printed lot or grey than to pack |
+| **Meters (blank = all)** | Number | Meters taken from it |
+| **Stage** | Linked, read only | Grey or printed cloth |
+| **Grade** | Linked, read only | Quality grade of the cloth |
+
+Columns of line table 2:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Packer** | Choose from the list | Worker who packed, and how many pieces |
+| **Pieces** | Number | Pieces packed |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Cloth lines are `document.data.lines[]`; all must share quality, owner, design, colour way and order. Packer lines are
@@ -146,22 +194,10 @@ Gets cloth lots, Packing Specs, Employees, Rate Card. Gives packed lots to Sales
 Pack with fents; exceed meters; two qualities (refused); piece worker with no rate (refused); cancel and check stock.
 
 #### 14. Known Issues
-Defect P1 below was found later. Not verified: multi-unit packing and earning amounts at runtime.
+Defect P1 is fixed, see below. Not verified: multi-unit packing and earning amounts at runtime.
 
-**Defect P1: internal ID shown instead of a processed lot number**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | Lines tab column *Sources* shows `printed_lot_id: <ID> · meters: 200`. |
-| Expected outcome (wanted result, not a confirmed business rule) | The printed lot number, for example PL-0001, with a readable label. |
-| Steps to reproduce | 1. In-house Packing: pack a printed lot and save. 2. Click the entry. 3. Open the Lines tab. |
-| Affected views | In-house Packing Detail View: Lines. |
-| User impact | The source lot of a packed lot cannot be read from that column. Print / PDF: not checked. |
-| Technical cause | `services/detail_service.py`: the name list `_NAMED` has no `processed_lot`, so `_name` returns the ID unchanged. In the line tabs a nested value is also printed with its stored key (`packed_lot_id`, `printed_lot_id`). |
-| Source evidence | `_NAMED`, `_name`, `_text`, `_document` in `services/detail_service.py`; view `processed_lot` in `migrations/0055_opening_stock.sql`. |
-| Database relationship | The stored ID (`lot_id`, `processed_lot_id`, or `packed_lot_id` / `printed_lot_id` inside `sources`) points to `processed_lot.id`; the number is `processed_lot.lot_no`. |
-| Code change required | Yes, in the display only. As a test, `processed_lot` was added to the list in memory: the Unpack, In-house Packing and Stock Adjustment findings disappeared. Hidden-field rules with that change were not tested. No file was changed. The line-tab key names would remain. |
-| Verification status | [R] built the Detail View on throwaway databases, working tree; Unpack also on the last commit. [S] |
+**Fixed in version 0.2.0 (P1)** [R]: older versions showed an internal ID in the Detail View where the number of a printed,
+packed or fent lot belongs. The number is now shown.
 
 #### 15. Change-Impact Analysis
 Lot unit or cost rules affect Sales quantities, Unpack and stock value. Rate card changes affect wages.

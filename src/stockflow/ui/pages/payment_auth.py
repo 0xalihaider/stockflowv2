@@ -40,7 +40,7 @@ from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.images import prepare
 from stockflow.services import payment_auth as auth
 from stockflow.services.settings_service import read
-from stockflow.ui import challan
+from stockflow.ui import challan, freshness
 from stockflow.ui.rows_model import RowsModel
 from stockflow.ui.workers import Task, run_in_background
 
@@ -77,10 +77,10 @@ class InvoiceForm(QDialog):
         for label, widget in (
             ("Invoice date", self.invoice_date),
             ("Recipient type", self.recipient_type),
-            ("Recipient", self.recipient),
+            ("Recipient *", self.recipient),
             ("Category", self.category),
-            ("Amount", self.amount),
-            ("Purpose", self.purpose),
+            ("Amount *", self.amount),
+            ("Purpose *", self.purpose),
             ("Payment method", self.method),
             ("Reference", self.reference),
             ("Remarks", self.remarks),
@@ -117,6 +117,7 @@ class InvoiceForm(QDialog):
         for row in found.fetchall():
             self.recipient.addItem(row[1], row[0])
         self.recipient.setCurrentIndex(-1)
+        freshness.mark(self.recipient)
 
     def data(self) -> dict[str, Any]:
         name = self.recipient.currentText().strip()

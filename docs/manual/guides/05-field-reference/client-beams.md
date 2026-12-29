@@ -1,0 +1,26 @@
+# Fields: Client beams
+
+!!! note "Generated page"
+
+    Written by `tools/docs_reference.py` from `domain/fields.py and domain/field_help.py`. Do not edit it by hand.
+
+
+Field keys start with `client_beams.`. A dash means the code records nothing for that column.
+
+| Field | Meaning | Type | Example (demo) | Formula | Used in | Rules |
+| --- | --- | --- | --- | --- | --- | --- |
+| `doc_no` | Number of this entry, given by the app | — | — | — | — | set by the app |
+| `date` | Date of the entry | — | — | — | — | set by the app |
+| `status` | Whether the entry is active or cancelled | — | — | — | — | set by the app |
+| `created_by` | User who made the entry | — | — | — | — | set by the app |
+| `party_id` | Client who sent the beams | — | — | — | — | required |
+| `quality_id` | Cloth quality (recipe) | — | — | — | — | required |
+| `order_id` | Job Work Order this entry belongs to | — | — | — | — | — |
+| `vehicle_no` | Number of the vehicle that carried the goods | — | — | — | — | — |
+| `gatepass_no` | Gatepass number from the old gatepass system; blank when it is switched off | — | — | — | — | — |
+| `beam_no` | Roller holding sized tana | — | — | — | — | required |
+| `ends` | Tana threads; per inch | — | — | — | — | required |
+| `length` | Tana length on the beam, in meters | — | — | — | — | required |
+| `weight` | Weight of sized yarn on the beam, in Pounds | — | — | — | — | — |
+| `yarn_lbs` | Raw yarn in the beam, without size | Calc | — | Ends × Beam Length × 1.0936 ÷ (840 × Count) | — | — |
+| `pickup_pct` | Weight added by size | Calc | — | (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 | — | — |

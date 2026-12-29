@@ -79,7 +79,7 @@ def test_yarn_stock_page_shades_negative_rows_and_filters(qtbot, w):
     page = win.page("inventory.yarn_stock")
     page.reload()
     by_lot = {r[0]: r for r in grid(page)}
-    assert set(by_lot) == {"T-031", "B-032"} and by_lot["T-031"][12] == "38.00"
+    assert set(by_lot) == {"T-031", "B-032"} and by_lot["T-031"][13] == "38.00"
     negative = [n for n, r in enumerate(grid(page)) if r[0] == "B-032"][0]
     assert page.model.index(negative, 0).data(Qt.ItemDataRole.BackgroundRole) is not None
     page.bar.lot.set_value(w.lot("T-031"))

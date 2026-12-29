@@ -2,6 +2,7 @@ from PySide6.QtCore import Qt
 
 from stockflow.domain.menu import MENU
 from stockflow.domain.session import Session
+from stockflow.services.feature_service import apply_server_row
 from stockflow.services.party_service import PartyService
 from stockflow.ui.main_window import MainWindow
 from stockflow.ui.pages.parties import PartiesPage
@@ -50,10 +51,11 @@ def test_large_list_loads_incrementally(qtbot, conn):
 
 
 def test_every_prd_sub_menu_has_its_own_page(qtbot, conn):
+    apply_server_row(conn, {"key": "payment_authorization", "enabled": True, "version": 2})  # starts off
     w = MainWindow(conn, Session.builtin("owner"))
     qtbot.addWidget(w)
     keys = [sub.key for module in MENU for sub in module.subs]
-    assert len(keys) == len(set(keys)) == 71
+    assert len(keys) == len(set(keys)) == 73
     opened = []
     for key in keys:
         w.open_page(key)

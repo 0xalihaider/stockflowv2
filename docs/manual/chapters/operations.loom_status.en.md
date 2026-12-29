@@ -5,6 +5,16 @@ Shows every loom at a glance and records when a loom stops, goes to repair or ru
 A supervisor needs to see at once which looms are running, which stand idle and why. Recording each stop with a time
 and reason makes downtime measurable.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A loom stops, goes to repair or runs again.
+- **Before you start:** The loom exists in **Masters > Looms**.
+- **Example (DEMO DATA):** Loom 7 stops at 10:00 because there is no yarn. At 13:00 you press Running. The downtime is 3 hours.
+
+Common mistakes:
+
+- Not pressing Running later. The stop then keeps counting.
+
 #### 2. UI Overview
 A board of loom tiles with buttons **Stopped**, **Repair**, **Running**, **Beam Transfer**, **Bana Issue to Loom**, and
 a status form with its history.
@@ -28,6 +38,23 @@ the board.
 ##### Fields that need care
 **Time** is the time the change really happened, typed as HH:MM. Downtime is measured from it. **Stop Reason** is
 needed for Stopped and Repair and is ignored for Running.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loom status | Filled by the app, can be changed | Date | Date of the entry |
+| **Time** | Loom status | Yes | Text | Time the status changed |
+| **Loom** | Loom status | Yes | Choose from the list | Loom number |
+| **Status** | Loom status | Yes | Choose from the list: Stopped, Repair, Running | What the loom is doing now |
+| **Reason (not for Running)** | Loom status | Only if not Running | Choose from the list: Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other | Why the loom stopped |
+| **Notes** | Loom status | No | Text | Any remark you want to keep |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]

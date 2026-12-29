@@ -9,7 +9,7 @@
 === 12
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening waste with Owner = Client | Booked as Own (F6) | [R] |
+| Opening waste with Owner = Client | Refused: `opening waste can only be our own` | [S] |
 | Beam already on a loom | Enter here, then Beam Loading | [S] |
 | Wrong entry already used | Cancel expected to be refused | [NV] |
 === 15

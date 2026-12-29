@@ -71,7 +71,7 @@ def _red_when_negative(row: dict[str, Any]) -> str | None:
 YARN = View(
     "inventory.yarn_stock",
     (("lot_no", "Lot No"), ("owner", "Owner"), ("yarn_type", "Yarn Type"), ("count", "Count"), ("use", "Use"),
-     ("received", "Received Pounds"), ("sent", "Sent to Sizing"), ("returned", "Returned"),
+     ("opening", "Opening"), ("received", "Received Pounds"), ("sent", "Sent to Sizing"), ("returned", "Returned"),
      ("issued", "Issued to Looms"), ("purchase_return", "Purchase Return"), ("use_change", "Use Change"),
      ("adjusted", "Adjusted"),
      ("balance", "Balance Pounds"),
@@ -81,7 +81,7 @@ YARN = View(
     opens="yarn_lot",
     shade=_red_when_negative,
     title="Yarn Stock",
-    totals=("received", "sent", "returned", "issued", "adjusted", "balance", "value"),
+    totals=("opening", "received", "sent", "returned", "issued", "adjusted", "balance", "value"),
 )  # fmt: skip
 BEAMS = View(
     "inventory.beam_stock",
@@ -224,6 +224,17 @@ class FilterBar(FlowLayout):
             self.fields[key].changed.connect(changed)
 
     def refresh_options(self) -> None:
+        """Refill the lists. No change is signalled, or each step would read the stock again: callers reload once."""
+        lists = [self.owner, self.lot, self.quality, self.count_of]
+        for field in lists:
+            field.blockSignals(True)
+        try:
+            self._fill_lists()
+        finally:
+            for field in lists:
+                field.blockSignals(False)
+
+    def _fill_lists(self) -> None:
         keep = {key: self.fields[key].value() for key in self.wanted if key in ("owner", "lot", "quality", "count")}
         conn = self.conn
         self.owner.set_options([("", "All owners"), ("own", "Own"), *queries.choices(conn, "clients")])

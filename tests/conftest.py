@@ -55,3 +55,9 @@ def vault(monkeypatch: pytest.MonkeyPatch) -> dict[tuple[str, str], str]:
     monkeypatch.setattr(keyring, "set_password", lambda s, k, v: store.__setitem__((s, k), v))
     monkeypatch.setattr(keyring, "delete_password", lambda s, k: store.pop((s, k), None))
     return store
+
+
+@pytest.fixture
+def money_rules_apply(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Switch off the temporary PD-91 policy, to test the hiding mechanism that returns when the policy ends."""
+    monkeypatch.setattr("stockflow.domain.fields.MONEY_VISIBLE_ROLES", ())

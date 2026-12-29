@@ -13,8 +13,8 @@
 === 12
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Processed, split or fent than | Shows Adjusted out (F4) | [R] |
-| Sold waste | Row with blank quality in Where-Is (F5) | [R] |
+| Processed, split or fent than | Shows Sent for processing, Split or Marked fent | [R] |
+| Sold waste | Not shown in Where-Is, because it is not cloth | [R] |
 | Processing off | Only grey views | [S] |
 === 15
 | If you change | Also check |

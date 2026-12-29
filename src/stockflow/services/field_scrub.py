@@ -30,6 +30,10 @@ def refresh(conn: sqlite3.Connection, gateway: PullGateway) -> bool:
     """Ask the server, clean if the answer changed. Returns whether it did."""
     keys = sorted({str(row["key"]) for row in gateway.pull(RPC, {}) if "key" in row})
     saved = conn.execute("SELECT value FROM app_setting WHERE key=?", (KEY,)).fetchone()
+    if saved is None and not keys:  # keep the answer: `books_warning` must know nothing is held back
+        with transaction(conn):
+            conn.execute("INSERT INTO app_setting (key, value) VALUES (?, '[]')", (KEY,))
+        return False
     if keys == (json.loads(saved[0]) if saved else []):
         return False
     with transaction(conn):

@@ -1,6 +1,16 @@
 #### 1. Business Purpose
 Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You look for a lot, or plan a purchase or a sizing order.
+- **Before you start:** Lots exist from Bora Entry or Opening Stock.
+- **Example (DEMO DATA):** Lot T-031: received 500, sent 500, returned 38, balance 38 Pounds.
+
+Common mistakes:
+
+- Looking here for yarn that is at the sizing unit. It is outside this balance.
+
 #### 2. UI Overview
 ![Yarn Stock](screenshots/inv_yarn_stock.png)
 
@@ -26,7 +36,7 @@ Shows, lot by lot, how much yarn came in, where it went and how much is left.
 
 1. Open **Inventory > Yarn Stock**. Each row is one lot.
 2. Narrow the list with **Owner**, **Lot**, **Count** (yarn count, for example 30) and **Up to**.
-3. Read the row from left to right: *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
+3. Read the row from left to right: *Yarn Type*, *Opening* (from Opening Stock), *Received Pounds*, *Sent to Sizing*, *Returned* (came back from sizing),
    *Issued to Looms*, *Purchase Return* (given back to the supplier or client), *Use Change* (moved between Tana
    and Bana), *Adjusted* (count corrections), *Balance Pounds*.
 4. Users with cost rights also see *Rate per Pound* and *Value* = balance × rate.
@@ -78,7 +88,7 @@ Read only, so no validation errors.
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening lot | Balance without a matching column (F3) | [R] |
+| Opening lot | Shown in the column **Opening** | [R] |
 | Waste reused into the lot | Counted under Received | [R] |
 | Negative balance | Row shaded red | [S] |
 
@@ -86,9 +96,10 @@ Read only, so no validation errors.
 `tests/test_inventory.py` passed [R]. The findings below have no test.
 
 #### 14. Known Issues
-**F3 [R][S]:** yarn entered through Opening Stock is in *Balance* but in no column. Lot OP-T1 showed Received 0.00
-and Balance 200. The same code has no column for yarn sold (source type `sale`) [S]; a yarn sale was not run here
-[NV].
+Opening yarn now has its own column **Opening** (F3, fixed in version 0.2.0) [R].
+
+**Still open [S]:** no column shows yarn that was sold. The sale lowers *Balance*, so for a lot with a sale the columns do not
+add up to the balance. A yarn sale was not run here [NV].
 
 **Also [S]:** waste reused into a lot is counted under *Received Pounds*. Lot B-032 showed 505 after 5 Pounds of waste
 were reused into it [R].

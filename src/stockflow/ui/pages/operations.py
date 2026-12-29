@@ -34,7 +34,7 @@ from stockflow.domain.pay import ADVANCE_TYPES, ATTENDANCE_STATUSES, RECOVERY_PL
 from stockflow.domain.session import Session
 from stockflow.services import masters
 from stockflow.services.feature_service import is_on
-from stockflow.services.field_service import Locks, hidden
+from stockflow.services.field_service import Locks, books_warning, hidden
 from stockflow.services.inventory import stock
 from stockflow.services.masters import CHARGE_BASES, WEAVES, YARN_TYPES  # noqa: F401
 from stockflow.services.ops import TYPES, NeedsConfirmation, earnings, queries, sales
@@ -1212,8 +1212,8 @@ class OpeningStockPage(QTabWidget):
         for name, title in (
             ("opening_yarn", "1. Yarn"),
             ("opening_beams", "2. Beams"),
-            ("opening_than", "3. Grey Cloth"),
-            ("opening_lot", "3. Printed, Packed, Fents"),
+            ("opening_than", "3a. Grey Cloth"),
+            ("opening_lot", "3b. Printed, Packed, Fents"),
             ("opening_waste", "4. Waste"),
         ):
             self.addTab(DocumentPage(conn, session, SPECS[name], **kw), title)
@@ -2073,7 +2073,8 @@ class PaymentPage(DocumentPage):
                 )  # fmt: skip
         secret = "balance" in hidden(self.conn, self.session, self.book)
         owed = self.sign * queries.books.party_balance(self.conn, party) if party and not secret else None
-        self.extra_info.setText("" if owed is None else f"{self.owed_text}: {display(owed)}")
+        said = "" if owed is None else f"{self.owed_text}: {display(owed)}"
+        self.extra_info.setText(f"{books_warning(self.conn, self.session)}\n{said}".strip())
         self._busy = False
 
     def data(self) -> dict[str, Any]:

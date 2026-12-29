@@ -432,7 +432,7 @@ _ALL: list[FieldDef] = [
     ),
     *_screen(
         "yarn_stock",
-        "lot_no", "owner", "yarn_type", "count", "use", "received", "sent", "returned", "issued",
+        "lot_no", "owner", "yarn_type", "count", "use", "opening", "received", "sent", "returned", "issued",
         "purchase_return", "use_change", "adjusted", "balance", _F("rate_per_lb", reveals=("value",)), "value", "days",
     ),
     *_screen(
@@ -661,7 +661,170 @@ def is_protected(key: str, cost_fields: Collection[str]) -> bool:
     return f.system or f.required or bool(f.flag) or key.split(".", 1)[1] in cost_fields
 
 
-def refusal(key: str, level: str | None, *, for_owner: bool, cost_fields: Collection[str]) -> str:
+# -- temporary policy (owner, 29 December 2026; PD-91) ------------------------------------------------------------
+# A hidden amount kept that entry's bill, ledger and cash lines off the user's PC, so balances, credit checks and
+# bill allocation used partial data. Until the Owner decides otherwise, no rule hides money from these roles.
+# Server twin: private.money_visible_role and private.money_key (migration 20270203).
+MONEY_VISIBLE_ROLES: tuple[str, ...] = ("manager", "accountant")
+MONEY_NAMES = frozenset(
+    [
+        "advance",
+        "advance_deduction",
+        "advance_outstanding",
+        "advance_recovered",
+        "advances_out",
+        "amount",
+        "balance",
+        "balance_after",
+        "balance_before",
+        "bank_balance",
+        "beam_cost",
+        "bill",
+        "bill_total",
+        "bonus",
+        "bounce_charge",
+        "carry",
+        "cash_in_hand",
+        "charge",
+        "claim_amount",
+        "claim_expected",
+        "cloth_cost",
+        "contract_rate",
+        "conversion_rate",
+        "cost",
+        "cost_of_goods",
+        "cost_per_lb",
+        "cost_per_m",
+        "cost_per_meter",
+        "cost_per_unit",
+        "cost_sent",
+        "credit",
+        "credit_days",
+        "credit_limit",
+        "current_balance",
+        "debit",
+        "default_rate",
+        "discount",
+        "due_date",
+        "due_this_week",
+        "earned",
+        "earned_salary",
+        "earnings",
+        "expected_bill",
+        "expected_low",
+        "expenses_month",
+        "freight",
+        "gross",
+        "gross_profit",
+        "instalment",
+        "issue_cost_per_meter",
+        "issue_cost_per_unit",
+        "latest_cost",
+        "limit_used",
+        "material_cost",
+        "material_cost_per_piece",
+        "money_in",
+        "money_out",
+        "monthly_salary",
+        "net",
+        "net_payable",
+        "new_advance",
+        "opening_balance",
+        "ot_amount",
+        "other_charges",
+        "other_deduction",
+        "outstanding",
+        "over_limit",
+        "over_limit_action",
+        "overdue_block_days",
+        "overdue_buyers",
+        "owed_workers",
+        "paid",
+        "paid_now",
+        "pay_history",
+        "pay_now",
+        "per_meter",
+        "processing_charges",
+        "rate",
+        "rate_conversion_pick",
+        "rate_grey_m",
+        "rate_override",
+        "rate_packed",
+        "rate_packed_m",
+        "rate_packing_pc",
+        "rate_per_10",
+        "rate_per_bag",
+        "rate_per_lb",
+        "rate_printed",
+        "rate_printed_m",
+        "rate_printing_m",
+        "received",
+        "received_now",
+        "recovered",
+        "refund",
+        "sale_rate",
+        "sale_rate_pct",
+        "sales_month",
+        "share",
+        "shares",
+        "standard_rate",
+        "subtotal",
+        "tax",
+        "they_owe",
+        "total",
+        "total_earnings",
+        "total_gross",
+        "total_net",
+        "total_pay_now",
+        "unpaid",
+        "value",
+        "we_owe",
+        "write_off",
+        "written_off_amount",
+    ]
+)
+_QUANTITIES = frozenset({"waste_stock.balance", "yarn_stock.balance", "yarn_stock.received"})
+
+
+def is_money(key: str) -> bool:
+    return key.split(".", 1)[1] in MONEY_NAMES and key not in _QUANTITIES
+
+
+# The amounts and rates a Manager or Accountant types or checks on an entry (owner, 29 December 2026). The shipped
+# cost default does not hide them from those roles; cost, profit, stock value and pay figures still follow their flag.
+# Server twin: private.transaction_key (migration 20270205).
+TRANSACTION_MONEY = frozenset(
+    f"{screen}.{name}"
+    for screen, names in {
+        "bora_entry": "rate_per_10 rate_per_bag rate_per_lb amount bill_total paid_now claim_amount",
+        "yarn_return": "rate_per_lb amount",
+        "direct_beam": "rate amount",
+        "sizing_input": "rate expected_bill",
+        "sizing_output": "claim_amount claim_expected bill expected_bill",
+        "process_issue": "rate expected_low expected_bill",
+        "process_receipt": "claim_amount bill expected_bill charge",
+        "job_order": "rate",
+        "job_work_delivery": "rate amount",
+        "sales_invoice": "rate amount received_now",
+        "other_sale": "rate amount received_now",
+        "sales_return": "amount",
+        "debit_note": "amount",
+        "waste_disposal": "rate",
+        "waste_sale": "rate amount received_now",
+        "expense": "amount",
+    }.items()
+    for name in names.split()
+)
+
+
+def usable(rules: Mapping[str, str], role: str) -> dict[str, str]:
+    """`rules` without those the temporary policy switches off for this role. The stored rules stay."""
+    if role not in MONEY_VISIBLE_ROLES:
+        return dict(rules)
+    return {k: level for k, level in rules.items() if level != "hidden" or not is_money(k)}
+
+
+def refusal(key: str, level: str | None, *, for_owner: bool, cost_fields: Collection[str], role: str = "") -> str:
     """Why this rule may not be saved, or "" when it may (§4.2 rules 2 and 3, CC-68)."""
     if level != "hidden":
         return ""
@@ -672,6 +835,8 @@ def refusal(key: str, level: str | None, *, for_owner: bool, cost_fields: Collec
         return "a required field with no safe default cannot be hidden"
     if for_owner and is_protected(key, cost_fields):
         return "this field cannot be hidden from the Owner"
+    if role in MONEY_VISIBLE_ROLES and is_money(key):
+        return "for now money is not hidden from Manager or Accountant"
     return ""
 
 
@@ -682,6 +847,7 @@ def resolve(
     role_rules: Mapping[str, str],
     flags: Collection[str],
     cost_fields: Collection[str],
+    role: str = "",
 ) -> State:
     """The user's exception, else the role's rule, else hidden with what it reveals, else the shipped default:
     pay and cost fields follow their permission flag (PD-39, PD-53: a rule may widen it)."""
@@ -702,18 +868,18 @@ def resolve(
             level = user_rules.get(source) or role_rules.get(source)
             if level == "hidden":
                 return State("hidden", "reveal", ruled=True)
-            if level is None and _hidden_by_default(source, flags, cost_fields):
+            if level is None and _hidden_by_default(source, flags, cost_fields, role):
                 revealed = True
             if level is None:  # not set itself: it may be hidden because something else reveals it
                 todo.extend(_REVEALED_BY[source])
     if revealed:
         return State("hidden", "reveal")
-    return State("hidden" if _hidden_by_default(key, flags, cost_fields) else "editable")
+    return State("hidden" if _hidden_by_default(key, flags, cost_fields, role) else "editable")
 
 
-def _hidden_by_default(key: str, flags: Collection[str], cost_fields: Collection[str]) -> bool:
+def _hidden_by_default(key: str, flags: Collection[str], cost_fields: Collection[str], role: str) -> bool:
     f = FIELDS[key]
-    if f.system:
+    if f.system or (role in MONEY_VISIBLE_ROLES and key in TRANSACTION_MONEY):
         return False
     if f.flag:  # salary and pay fields follow their own flag, not the cost list (PD-53)
         return f.flag not in flags

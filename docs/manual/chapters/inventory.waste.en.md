@@ -2,6 +2,16 @@
 Waste yarn and cloth has weight and value. This screen shows how much waste is held, and records what happens to
 it: sold, used again, given away, returned to the client, or written off.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You check waste, sell it, reuse it, give it away or write it off.
+- **Before you start:** Waste exists from sizing, looms, processing or Opening Stock.
+- **Example (DEMO DATA):** 10 Pounds of sizing waste are sold at Rs 40 per Pound, which is Rs 400.
+
+Common mistakes:
+
+- Selling waste of a client. It can only be returned or written off.
+
 #### 2. UI Overview
 ![Waste Stock](screenshots/inv_waste.png)
 ![Disposal](screenshots/inv_waste_disposal.png)
@@ -19,6 +29,27 @@ it: sold, used again, given away, returned to the client, or written off.
 | Reuse into Lot | Dropdown | Required for Reuse; own Bana lot |
 | Reason | Manual | Required for Give away and Write off |
 | Notes | Manual | Optional |
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Waste | Filled by the app, can be changed | Date | Date of the entry |
+| **Waste Type** | Waste | Yes | Choose from the list: Sizing, Bana, Beam ends, Loom sweep, Processing loss, Cloth cut / rag | Kind of waste |
+| **Owner** | Waste | No | Choose from the list: Own | Our waste or a client's |
+| **Quantity (Pounds)** | Waste | Yes | Number | Weight disposed of |
+| **Action** | Waste | Yes | Choose from the list: Write off, Sell, Reuse, Give away, Return to client | What is done with it |
+| **Receiver or Buyer** | Details | Only sell, give or return | Choose from the list | Who receives it |
+| **Rate per Pound (Sell)** | Details | Only for Sell | Number | Price per Pound when the waste is sold |
+| **Reuse into Lot** | Details | Only for Reuse | Choose from the list | Bana lot it goes into |
+| **Reason** | Details | Only give away, write off | Text | Why |
+| **Notes** | Details | No | Text | Any note about this entry |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Save, New, Cancel entry, Columns, Excel, PDF, Print, Search, From, To, Party, Status [U].
@@ -130,16 +161,14 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
+| Sold through Sell | Counted in Sold Pounds | [S] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 
 #### 13. Testing Scenarios
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F2 [R][S]:** waste sold through Sell is not counted in *Sold Pounds*, which counts only the old Waste Sale entry.
-After selling 1 Pound, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
-balance is right; the first two columns are not.
+None open. Older versions left waste sold through Sell out of *Sold Pounds* (F2). Version 0.2.0 counts it [S].
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

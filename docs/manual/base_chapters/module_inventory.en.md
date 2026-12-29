@@ -43,6 +43,10 @@ refusals for Stock Adjustment and Opening Stock were confirmed at runtime [R].
 [U] seen on screen; [NV] Needs Verification.
 
 #### Findings of this module, in one place
+
+F2 to F7 are fixed in version 0.2.0. For F1 the program now shows a warning (PD-99 is still open). The table shows what
+the audit of 27-12-2026 found.
+
 | # | Finding | Effect | Evidence |
 |---|---|---|---|
 | F1 | Editing a saved Stock Adjustment re-calculates the difference against today's stock (PD-99) | An edit of only the wording can change stock | [R] |

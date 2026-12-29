@@ -71,53 +71,17 @@ Open defects. No application code was changed.
 
 ##### bora_entry
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Bora Entry: save a lot. 2. Cancel the entry with a reason. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Bora Entry Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
-
-![P2](screenshots/bora_entry_cancelled_effects.png)
+![Effects tab before the fix of P2](screenshots/bora_entry_cancelled_effects.png)
 
 ##### sizing_output
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Sizing Output: receive beams and save. 2. Cancel the entry before a beam is used. 3. Effects tab. |
-| Affected views | Cancelled Sizing Output Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 ##### direct_beam_receipt
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Direct Beam Receipt: save a beam. 2. Cancel the entry before the beam is used. 3. Effects tab. |
-| Affected views | Cancelled Direct Beam Receipt Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.

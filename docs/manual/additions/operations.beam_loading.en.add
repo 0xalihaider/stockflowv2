@@ -71,8 +71,7 @@ loom and On loom bana cleared, beam end to Waste or a new Tana lot, weft excess 
 | Reusable beam end of 0 Pounds | No new lot | [S] |
 | Contract pay on but user may not see pay | Earning is left to the server | [S] |
 === 14
-No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82). The server
-copy of the weaving checks is in a migration that is not committed (`20270193000000`).
+No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82).
 === 16
 | Area | State |
 |---|---|

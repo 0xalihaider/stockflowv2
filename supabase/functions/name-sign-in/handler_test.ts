@@ -9,7 +9,8 @@ function fake(over: Partial<Deps> = {}) {
   const calls: string[] = [];
   const deps: Deps = {
     emailOf: (name) => Promise.resolve(name === "ali" ? "ali@x.pk" : null),
-    tooManyFailures: () => Promise.resolve(false),
+    claim: () => Promise.resolve(7),
+    release: (ticket) => (calls.push(`released ${ticket}`), Promise.resolve()),
     signIn: (email, password) => {
       calls.push(`signIn ${email}`);
       return Promise.resolve(
@@ -47,7 +48,7 @@ Deno.test("unknown name and wrong password look exactly the same and do the same
 });
 
 Deno.test("too many failures for one name stops further guesses", async () => {
-  const { deps, calls } = fake({ tooManyFailures: () => Promise.resolve(true) });
+  const { deps, calls } = fake({ claim: () => Promise.resolve(null) });
   const [status] = await send(deps, { user_name: "ali", password: "pw" });
   assertEquals([status, calls], [429, []]);
 });
@@ -55,7 +56,24 @@ Deno.test("too many failures for one name stops further guesses", async () => {
 Deno.test("an outage is not reported as a wrong password", async () => {
   const { deps, calls } = fake({ signIn: () => Promise.resolve("down") });
   const [status] = await send(deps, { user_name: "ali", password: "pw" });
-  assertEquals([status, calls], [503, []]);
+  assertEquals([status, calls], [503, ["released 7"]]);
+});
+
+Deno.test("only a wrong password keeps its try", async () => {
+  const right = fake();
+  await send(right.deps, { user_name: "ali", password: "pw" });
+  assertEquals(right.calls, ["signIn ali@x.pk", "released 7"]);
+  const wrong = fake();
+  await send(wrong.deps, { user_name: "ali", password: "no" });
+  assertEquals(wrong.calls, ["signIn ali@x.pk", "failed ali"]);
+});
+
+Deno.test("parallel tries are limited by the claim, not by what was recorded", async () => {
+  let taken = 0;
+  const { deps, calls } = fake({ claim: () => Promise.resolve(++taken > 5 ? null : taken) });
+  const all = await Promise.all(Array.from({ length: 20 }, () => send(deps, { user_name: "ali", password: "no" })));
+  assertEquals(all.filter(([status]) => status === 401).length, 5);
+  assertEquals(calls.filter((c) => c.startsWith("signIn")).length, 5);
 });
 
 Deno.test("bad requests", async () => {

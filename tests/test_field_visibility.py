@@ -20,6 +20,8 @@ from stockflow.services.party_service import PARTY
 from stockflow.ui.pages import stock_page
 from stockflow.ui.pages.operations import SPECS
 
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
+
 OWNER = Session.builtin("owner", "u1")
 MANAGER = Session.builtin("manager", "u2")
 MANAGER2 = Session.builtin("manager", "u9")

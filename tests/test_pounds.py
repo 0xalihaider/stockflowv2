@@ -22,7 +22,7 @@ def test_no_text_in_the_app_says_lbs():
     found = []
     for path in (Path(__file__).parents[1] / "src" / "stockflow").rglob("*.py"):
         previous = tokenize.NEWLINE
-        for token in tokenize.generate_tokens(io.StringIO(path.read_text()).readline):
+        for token in tokenize.generate_tokens(io.StringIO(path.read_text(encoding="utf-8")).readline):
             if token.type in (tokenize.STRING, tokenize.FSTRING_MIDDLE) and SHOWN.search(token.string):
                 docstring = previous in (tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT)
                 code = re.fullmatch(r"""[a-z]*(["'])[a-z_.]*\1""", token.string)

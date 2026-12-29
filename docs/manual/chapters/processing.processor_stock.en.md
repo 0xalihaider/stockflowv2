@@ -5,6 +5,16 @@ Shows, per issue, what was sent, what came back and what is still with each proc
 Before paying a processor, or when cloth is late, the owner asks: what did we send, what came back, what is still
 there, and since when? This view answers it and prints a statement to show the processor.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Before you pay a processor, or when cloth is late.
+- **Before you start:** At least one issue in Send for Processing.
+- **Example (DEMO DATA):** Demo Printer still holds 100 m of one issue for 12 days.
+
+Common mistakes:
+
+- Reading an empty list as "nothing was ever sent". **Only cloth still out** hides finished issues.
+
 #### 2. UI Overview
 Processor dropdown (All processors), checkbox **Only cloth still out** (on by default), **Print statement**, search,
 Columns, Excel, PDF, Print. Double-click a row to open the issue. A message counts issues out longer than the alert days.
@@ -16,8 +26,8 @@ Filter bar (processor, **Only cloth still out**, search), the table, export and 
 It has no form: nothing is entered here.
 
 #### 3. Field-by-Field Explanation
-Processor, issue number, date, Sent, Good, Rejected, Returned, Fents, Loss, Still at Processor, Days out, Expected
-back, Status. All calculated from issues, receipts and stock movements.
+Columns: **Processor**, **Issue**, **Sent On**, **Sent (m)**, **Good**, **Rejected**, **Returned**, **Fents**, **Loss**,
+**Still at Processor**, **Days Out**, **Expected Back**, **Status**. All calculated from issues, receipts and stock movements.
 
 ##### How to read a row
 Each row is one issue. The quantities from Good to Still at Processor must add up to Sent. **Days out** counts from

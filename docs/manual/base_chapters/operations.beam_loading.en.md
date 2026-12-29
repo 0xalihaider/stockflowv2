@@ -63,7 +63,7 @@ Production and Doffing.
 
 #### 10. Change impact
 The load record drives Production, Doffing, Loom Status Board, contract earnings, waste stock and yarn reuse. Finishing
-locks the thans of the beam. The weaving checks are also in an uncommitted server migration (`20270193000000`).
+locks the thans of the beam. The weaving checks are also in the server migration `20270193000000`.
 
 #### 11. Test cases
 Load ready beam; load second beam on single loom (refused); finish with undoffed cloth (refused); finish with reuse

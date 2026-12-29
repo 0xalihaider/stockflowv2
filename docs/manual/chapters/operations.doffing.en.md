@@ -6,6 +6,17 @@ Doffing is the moment cloth becomes a countable thing. Before it, the factory ha
 numbered roll with a grade, an owner and the workers who made it. Sales, processing and wages all start from this
 record.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A roll of cloth is cut off the loom.
+- **Before you start:** The beam is loaded. With contract pay on, the rate card has a rate for the job.
+- **Example (DEMO DATA):** 40 m, grade A, come off Loom 5 as TH-0001. The weaver earns the meters at the rate of the rate card.
+
+Common mistakes:
+
+- Doffing more meters than Daily Production has. StockFlow warns before it saves.
+- Choosing grade A for faulty cloth. The grade decides the stock group.
+
 #### 2. UI Overview
 List and form; a saved than adds **Print label**.
 
@@ -37,6 +48,38 @@ List of thans; form with loom, meters, grade, weight and split; share grid (Manu
 - **Previous beam / Meters from previous beam**: only when the roll started on the beam that ran out.
 - **Split Method**: *By shift meters* (each weaver's share of logged meters since the last doff), *Equal*, or
   *Manual %*. A weaver given 0% needs a reason.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Than | Filled by the app, can be changed | Date | Date of the entry |
+| **Loom** | Than | Yes | Choose from the list | Loom number |
+| **Beam (two-beam loom)** | Than | No | Choose from the list | Roller holding sized tana |
+| **Previous beam (than crosses a beam change)** | Than that crosses a beam change (closed at first) | No | Choose from the list | Earlier beam, if this than began on it |
+| **Meters from previous beam** | Than that crosses a beam change (closed at first) | No | Number | Meters of this than woven from the earlier beam |
+| **Meters** | Than | Yes | Number | Measured length of the than, in meters |
+| **Grade** | Than | Filled by the app, can be changed | Choose from the list: A, B, Rag, Fent | Quality grade of the cloth |
+| **Fault Notes** | Than | No | Text | Faults seen in the cloth |
+| **Weight (kg)** | Than | No | Number | Weight of the than in kg |
+| **Split Method** | Weaver shares | Filled by the app, can be changed | Choose from the list: By shift meters, Equal, Manual % | How the than is shared between weavers. Formula: By shift meters since the last doff, equal, or typed % |
+| **Reason for a 0 share** | Weaver shares | Only for a 0 share | Text | Why a worker's share is 0 |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Worker** | Choose from the list | Worker who shares in this than |
+| **Share %** | Number | Share of the than, in percent |
+
+The group **Than that crosses a beam change** is closed at first. Open it only when a than began on the old beam and ended on the
+new one.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 The share grid appears only for Manual %. Each line is a worker and a percentage, stored with the than.
@@ -143,8 +186,7 @@ Payroll.
 Doff 25 m: stock +25. Above production: popup. Manual % split totalling 100. Than across two beams.
 
 #### 14. Known Issues
-Three tests in `test_doffing_v3.py` failed on 27-12-2026 because of the new weaving warnings in uncommitted work; not
-fixed by this documentation task. Than cost stays empty until the Cost Sheet (PD-04).
+No defect was found; the tests in `test_doffing_v3.py` pass (29-12-2026). Than cost stays empty until the Cost Sheet (PD-04).
 
 #### 15. Change-Impact Analysis
 Than keys feed cloth stock, sales, processing, gatepass, label and contract pay. Changing the split changes wages.

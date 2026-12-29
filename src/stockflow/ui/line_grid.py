@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display, to_decimal
+from stockflow.ui import freshness
 from stockflow.ui.field_help import HelpHeader, ScreenHelp
 
 _Index = QModelIndex | QPersistentModelIndex
@@ -151,6 +152,7 @@ class _Choices(QStyledItemDelegate):
         narrow = self.column.row_options
         for key, label in narrow(self.model.rows[index.row()]) if narrow else self.options:
             box.addItem(label, key)
+        freshness.mark(box)
         return box
 
     def setEditorData(self, editor: QWidget, index: _Index) -> None:

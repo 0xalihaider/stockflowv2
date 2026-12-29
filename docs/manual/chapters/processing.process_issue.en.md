@@ -6,6 +6,17 @@ should be.
 Grey cloth goes out to a printer or a packer. It stays the factory's (or the client's) property while it is there.
 Without a record, nobody can prove how much a processor holds or what their bill should be.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Cloth leaves for an outside printer or packer.
+- **Before you start:** Feature Processing is on. The process type, the processor and the cloth in stock exist. Add the design in **Masters > Process Types** if you print to a design.
+- **Example (DEMO DATA):** Thans of 500 m go to Demo Printer for design D-01.
+
+Common mistakes:
+
+- Trying to send part of a than. Split it first in **Inventory > Than Tools**.
+- Not checking the suggested rate. It is the last rate of this processor, and the price may have changed.
+
 #### 2. UI Overview
 List on the left; form with a cloth grid on the right. Buttons **Pick cloth...** (tick-list popup "Pick cloth to
 send", OK/Cancel), Add line, Remove line, Save, New, Cancel entry, and **Print challan** on a saved entry. A line
@@ -47,6 +58,38 @@ Calculated: Thans, Printed Lots, Meters Sent, Cost Sent (Rs), Expected charge fr
 - **Rate** is filled from the last rate of this processor and process. Check it: the receipt bills from it.
 - **Charge Basis** decides what the rate multiplies: meters sent, meters received, pieces, or a single lump sum.
 - **Meters** on a line may be left blank to send all. A grey than always goes whole.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Issue | Filled by the app, can be changed | Date | Date of the entry |
+| **Process** | Issue | Yes | Choose from the list: Packing, Printing | Process the cloth is sent for, such as printing |
+| **Processor** | Issue | Yes | Choose from the list | Printer or packer the cloth goes to |
+| **Design** | What to make | No | Choose from the list | Design or print number to print |
+| **Colour Way** | What to make | No | Text | Colour way of the design |
+| **Output Spec (packing)** | What to make | No | Choose from the list | Piece length and packing asked for |
+| **Rate** | Charge and transport | Filled by the app, can be changed | Number | Processing rate agreed |
+| **Charge Basis** | Charge and transport | Filled by the app, can be changed | Choose from the list: Per meter received, Per meter sent, Per piece, Lump sum | What the rate is charged per |
+| **Expected Back** | Issue | No | Date, may be empty | Date the cloth should come back |
+| **Vehicle No** | Charge and transport | No | Text | Vehicle that carries the cloth |
+| **Driver** | Charge and transport | No | Text | Driver of the vehicle |
+| **Notes** | Charge and transport | No | Text | Any note about this entry |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than / Lot** | Choose from the list | Than or printed lot sent |
+| **Meters (blank = all)** | Number | Meters sent; blank sends all that is in stock |
+| **Stage** | Linked, read only | Grey or printed cloth |
+| **Grade** | Linked, read only | Grade of the cloth |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 One line per than or printed lot, stored in `document.data.lines[]`. All lines must have one owner.

@@ -1,6 +1,9 @@
 -- PF-06 / CC-68 (PRD Part 4 §4.2 rule 6, PERM-02, PERM-E3, SYNC-29): the database strips hidden fields from what it
 -- sends, refuses direct reads and writes to locked fields, and recalculates hidden values. Rolled back.
 begin;
+-- the hiding mechanism, with the temporary PD-91 policy off (rolled back below); policy: zz_money_visible_test
+create or replace function private.money_visible_role(p_role text) returns boolean
+language sql immutable set search_path = '' as $$ select false $$;
 insert into auth.users values ('e6000000-0000-0000-0000-0000000000a1'), ('e6000000-0000-0000-0000-0000000000b1'),
                               ('e6000000-0000-0000-0000-0000000000b2'), ('e6000000-0000-0000-0000-0000000000c1');
 update public.app_user set active = false where role = 'owner';

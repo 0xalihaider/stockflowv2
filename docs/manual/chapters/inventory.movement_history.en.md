@@ -1,6 +1,16 @@
 #### 1. Business Purpose
 The proof behind every stock figure: each plus and minus, when, where, by which entry and by whom.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You want to know why a stock figure changed.
+- **Before you start:** Nothing is entered here.
+- **Example (DEMO DATA):** Filter lot T-031 to see +500 from the Bora Entry and −500 to sizing.
+
+Common mistakes:
+
+- Forgetting a filter that is still set and then missing lines.
+
 #### 2. UI Overview
 ![Movement History](screenshots/inv_movement_history.png)
 

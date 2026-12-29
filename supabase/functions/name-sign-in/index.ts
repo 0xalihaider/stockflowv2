@@ -18,16 +18,20 @@ Deno.serve((req) => {
     emailOf: async (name) => {
       // user names hold no '@'; escape the two LIKE wildcards so the name is matched literally
       const literal = name.replace(/[\\%_]/g, "\\$&");
-      const { data } = await admin.from("app_user").select("user_id").ilike("user_name", literal).maybeSingle();
+      const { data, error } = await admin.from("app_user").select("user_id").ilike("user_name", literal).maybeSingle();
+      // a failed read must not look like a wrong password
+      if (error) throw new Error("the user names cannot be read");
       if (!data) return null;
       const found = await admin.auth.admin.getUserById(data.user_id);
       return found.data.user?.email ?? null;
     },
-    tooManyFailures: async (name) => {
-      const since = new Date(Date.now() - 15 * 60 * 1000).toISOString();
-      const { count } = await admin.from("audit_log").select("id", { count: "exact", head: true })
-        .eq("action", "Failed login").eq("entity_id", name).gt("at", since);
-      return (count ?? 0) >= 5;
+    claim: async (name) => {
+      const { data, error } = await admin.rpc("sf_claim_name_login", { identifier: name });
+      if (error) throw new Error("the sign-in limiter is not available"); // never sign in unlimited
+      return data as number | null;
+    },
+    release: async (ticket) => {
+      await admin.rpc("sf_release_name_login", { ticket });
     },
     signIn: async (email, password) => {
       const { data, error } = await visitor.auth.signInWithPassword({ email, password });
@@ -38,7 +42,7 @@ Deno.serve((req) => {
       return error?.status && error.status < 500 ? "wrong" : "down";
     },
     recordFailure: async (name) => {
-      await visitor.rpc("sf_record_failed_login", { identifier: name });
+      await admin.rpc("sf_record_failed_name_login", { identifier: name });
     },
   });
 });

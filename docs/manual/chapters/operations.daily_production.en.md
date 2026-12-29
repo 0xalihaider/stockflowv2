@@ -5,6 +5,17 @@ Records, per loom and shift, meters woven, weft yarn used and stoppages.
 At the end of every shift someone writes down what each loom wove, how much weft it used and how long it stood. That
 record drives loom efficiency, warp and weft consumption, wastage and weaver earnings.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** At the end of each shift.
+- **Before you start:** A beam is loaded on the loom. The bana (weft) lot has stock.
+- **Example (DEMO DATA):** Loom 5, day shift: 30 m, 6 Pounds of bana, 60 minutes stopped because of power.
+
+Common mistakes:
+
+- Typing more meters than the loom can make in the shift. The entry is refused.
+- Overlooking rows that stay in the grid after **Save shift**. They were not saved, and each shows its reason.
+
 #### 2. UI Overview
 Two tabs. **Shift grid**: Date, Shift, one row per loaded beam not yet entered, **Save shift**. **Entries**: list and
 single-entry form. An empty grid means no beam is loaded or all are entered for that date and shift. Users without add
@@ -41,6 +52,28 @@ permission see only Entries.
 - **Meters** is cloth woven in this shift only, not a running total.
 - **Bana Issued (Pounds)** is weft taken from the store to the loom now, with its **Bana Lot**.
 - **Stop Minutes** with a **Stop Reason** separates running efficiency from shift efficiency.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loom and shift | Filled by the app, can be changed | Date | Date of the entry |
+| **Shift** | Loom and shift | Yes | Choose from the list: Morning (12 h), Night (12 h) | Shift of this entry |
+| **Loom** | Loom and shift | Yes | Choose from the list | Loom number |
+| **Beam (two-beam loom)** | Loom and shift | No | Choose from the list | Roller holding sized tana |
+| **Weaver** | Loom and shift | Filled by the app, can be changed | Choose from the list | Weaver who ran the loom in this shift |
+| **Pick Counter** | Output | Only or Meters | Number | Reading of the loom's pick counter |
+| **Meters** | Output | Filled by the app, can be changed | Number | Cloth woven in this shift, in meters |
+| **Bana Lot** | Bana and stoppage | Only with Bana | Choose from the list | Bana yarn lot given to the loom |
+| **Bana Issued (Pounds)** | Bana and stoppage | No | Number | Bana yarn given to the loom, in Pounds |
+| **Stop Minutes** | Bana and stoppage | No | Number | Minutes the loom was stopped |
+| **Stop Reason** | Bana and stoppage | No | Choose from the list: Warp break, Weft break, Beam change, Power cut, No weaver, Mechanical, Air pressure, Other | Why the loom stopped |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 The grid has no Add line: rows come from loaded looms. [S]

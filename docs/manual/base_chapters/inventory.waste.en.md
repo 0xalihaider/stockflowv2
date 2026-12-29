@@ -100,9 +100,7 @@ entry asks you to make the sale in Other Sales [S]. Reuse changes Yarn Stock.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 11. Findings
-**F2 [R][S]:** waste sold through Sell is not counted in *Sold Pounds*, which counts only the old Waste Sale entry.
-After selling 1 Pound, sizing showed Received 12.19 (real 13.19), Sold 0.00, Disposed 11.00, Balance 1.19. The
-balance is right; the first two columns are not.
+None open. Older versions left waste sold through Sell out of *Sold Pounds* (F2). Version 0.2.0 counts it [S].
 
 #### 12. Needs Verification [NV]
 Client waste return at runtime; server upload of a Sell entry; credit-limit message; printing.

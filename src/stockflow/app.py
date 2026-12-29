@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ctypes
 import logging
 import os
 import sqlite3
@@ -10,7 +11,7 @@ import threading
 import zipfile
 from pathlib import Path
 
-from PySide6.QtCore import QThread, QTimer
+from PySide6.QtCore import QLockFile, QThread, QTimer
 from PySide6.QtWidgets import QApplication, QMessageBox
 
 from stockflow import APP_NAME, __version__, branding
@@ -21,7 +22,7 @@ from stockflow.domain.session import Session
 from stockflow.infrastructure.db.connection import connect
 from stockflow.infrastructure.db.migrations import migrate
 from stockflow.logging_setup import setup_logging
-from stockflow.services import backup
+from stockflow.services import backup, server_scope
 from stockflow.services.auth_service import AuthService
 from stockflow.services.offline_login import OfflineLogin
 from stockflow.services.reconciliation import run_checks
@@ -67,24 +68,66 @@ def check_books(db_path: Path) -> int:
     return 1 if count else 0
 
 
-def backup_command(paths: AppPaths, argv: list[str]) -> int:
+def report(text: str, *, failed: bool = False) -> None:
+    """The result of a command-line action. The packaged program has no console, so there it is a message box."""
+    if sys.stdout is not None:
+        print(text)
+    elif sys.platform == "win32":
+        ctypes.windll.user32.MessageBoxW(None, text, APP_NAME, 0x10 if failed else 0x40)
+
+
+def instance_lock(paths: AppPaths) -> QLockFile | None:
+    """One program per database: None when another one holds it. A lock left by a crash is taken over."""
+    lock = QLockFile(str(paths.data_dir / "stockflow.lock"))
+    lock.setStaleLockTime(0)  # never stale by age, only when its process is gone
+    return lock if lock.tryLock(100) else None
+
+
+def open_database(paths: AppPaths) -> sqlite3.Connection:
+    conn = connect(paths.db_path)
+    try:
+        migrate(conn, paths.backup_dir)
+    except BaseException:
+        conn.close()
+        raise
+    return conn
+
+
+def startup_failure(paths: AppPaths, exc: Exception) -> str:
+    """What to tell the person when the database cannot be opened."""
+    folder = paths.backup_dir
+    found = sorted(folder.glob(f"{backup.PREFIX}*.zip"), key=lambda p: p.name)
+    latest = f"The newest backup is:\n{found[-1]}" if found else f"No backup was found in {folder}."
+    return (
+        f"StockFlow cannot open its database and has changed nothing.\n\n{exc}\n\nDatabase: {paths.db_path}\n"
+        f"{latest}\n\nDo not delete the database. Contact support. To put a backup back, close StockFlow and run:\n"
+        'StockFlow.exe --restore "<backup file>" --force'
+    )
+
+
+def backup_command(paths: AppPaths, argv: list[str], server: str = "") -> int:
     """`--backup` writes a backup now; `--restore FILE [--force]` puts one back (the app must be closed)."""
     try:
         if "--restore" in argv:
+            lock = instance_lock(paths)
+            if lock is None:
+                report("Failed: StockFlow is open. Close it, then restore again.", failed=True)
+                return 1
             source = Path(argv[argv.index("--restore") + 1])
             safety = backup.restore(
                 source, paths.db_path, paths.attachments_dir, paths.backup_dir, force="--force" in argv
             )
-            print(f"Restored {source}" + (f"; the old database is in {safety}" if safety else ""))
+            report(f"Restored {source}" + (f"; the old database is in {safety}" if safety else ""))
             return 0
         conn = connect(paths.db_path)
         migrate(conn, paths.backup_dir)
+        server_scope.bind(conn, server)
         folder, _ = backup.settings(conn, paths.backup_dir)
-        print(backup.make(conn, folder, paths.attachments_dir))
+        report(f"Backup written: {backup.make(conn, folder, paths.attachments_dir)}")
         conn.close()
         return 0
-    except (IndexError, OSError, zipfile.BadZipFile, DomainError) as exc:
-        print(f"Failed: {exc}")
+    except (IndexError, OSError, RuntimeError, sqlite3.Error, zipfile.BadZipFile, DomainError) as exc:
+        report(f"Failed: {exc}", failed=True)
         return 1
 
 
@@ -116,8 +159,21 @@ def show_unexpected_error(kind: type[BaseException], error: BaseException, trace
         )
 
 
+def hold_running_mutex() -> None:
+    """The installer and uninstaller wait until StockFlow is closed (AppMutex in StockFlow.iss)."""
+    if sys.platform == "win32":
+        ctypes.windll.kernel32.CreateMutexW(None, False, "StockFlowRunning")  # released when the process ends
+
+
 def run(argv: list[str]) -> int:
-    paths = AppPaths.default()
+    base = AppPaths.default()
+    base.ensure()
+    config, config_error = AppConfig(), ""
+    try:
+        config = AppConfig.load(base)
+    except ConfigError as exc:
+        config_error = str(exc)
+    paths = server_scope.paths_for_server(base, config.supabase_url)  # each server has its own local data
     paths.ensure()
     if "--check-books" in argv:
         conn = connect(paths.db_path)
@@ -125,9 +181,13 @@ def run(argv: list[str]) -> int:
         conn.close()
         return check_books(paths.db_path)
     if "--backup" in argv or "--restore" in argv:
-        return backup_command(paths, argv)
+        if config_error:  # without the settings it is not known which server's database is meant
+            report(f"Failed: {config_error}", failed=True)
+            return 2
+        return backup_command(paths, argv, config.supabase_url)
     setup_logging(paths.log_dir, debug="--debug" in argv)
     log.info("%s %s starting; data=%s", APP_NAME, __version__, paths.data_dir)
+    hold_running_mutex()
 
     app = QApplication(argv)
     sys.excepthook = show_unexpected_error
@@ -138,14 +198,41 @@ def run(argv: list[str]) -> int:
     app.installEventFilter(fit_to_screen)
     app.setApplicationName(APP_NAME)
     app.setApplicationVersion(__version__)
-    try:
-        config = AppConfig.load(paths)
-    except ConfigError as exc:
-        QMessageBox.critical(None, APP_NAME, str(exc))
+    if config_error:
+        QMessageBox.critical(None, APP_NAME, config_error)
         return 2
 
-    conn = connect(paths.db_path)
-    migrate(conn, paths.backup_dir)
+    lock = instance_lock(paths)
+    if lock is None:
+        QMessageBox.information(None, APP_NAME, "StockFlow is already open on this PC.")
+        return 1
+    try:
+        conn = open_database(paths)
+    except (sqlite3.Error, RuntimeError) as exc:
+        log.exception("the database could not be opened")
+        QMessageBox.critical(None, APP_NAME, startup_failure(paths, exc))
+        return 2
+    try:
+        server_scope.bind(conn, config.supabase_url)
+    except DomainError as exc:
+        QMessageBox.critical(None, APP_NAME, str(exc))
+        return 2
+    log.info(
+        "server=%s settings_from=%s STOCKFLOW_HOME=%s database=%s (%s)",
+        config.supabase_url or "none",
+        "environment" if "STOCKFLOW_SUPABASE_URL" in os.environ else "file",
+        os.environ.get("STOCKFLOW_HOME", "not set"),
+        paths.db_path.resolve(),
+        "first database" if paths == base else "this server's own database",
+    )
+    if waiting := server_scope.unsent_elsewhere(base, paths):
+        log.warning("%s unsent entries of another server are kept in %s", waiting, base.db_path)
+        QMessageBox.warning(
+            None,
+            APP_NAME,
+            f"{waiting} entries saved on this PC for another server are not uploaded yet.\n\n"
+            f"They are kept in {base.db_path} and upload only when the app connects to that server.",
+        )
 
     gateway = None
     if config.online_configured:

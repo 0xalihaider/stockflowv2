@@ -18,7 +18,7 @@ from stockflow.domain.session import Session
 from stockflow.services.letterhead import letterhead
 from stockflow.services.ops import NeedsConfirmation, pay_worker, queries
 from stockflow.services.ops.earnings import paid_marks
-from stockflow.ui import challan
+from stockflow.ui import challan, freshness
 from stockflow.ui.pages.document_page import DocumentPage
 from stockflow.ui.pages.final_settlement import FinalSettlementPage
 from stockflow.ui.pages.operations import SPECS
@@ -137,6 +137,7 @@ class SheetPay(QWidget):
             for key, label in queries.choices(page.conn, "accounts"):
                 self.account.addItem(label, key)
             self.account.setCurrentIndex(max(0, self.account.findData(chosen)))
+            freshness.mark(self.account)
         self.setVisible(bool(shown))
 
     def _workers(self, selected: bool) -> list[str]:

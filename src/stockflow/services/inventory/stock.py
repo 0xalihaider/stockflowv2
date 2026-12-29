@@ -242,7 +242,7 @@ def _cloth_value(conn: sqlite3.Connection, own: StockFilter) -> tuple[Decimal, b
 def yarn_stock(
     conn: sqlite3.Connection, session: Session, f: StockFilter = NONE, *, today: date | None = None
 ) -> list[dict[str, Any]]:
-    """One row per lot: Balance = Received - Sent + Returned - Issued +/- Adjusted (§3.2)."""
+    """One row per lot: Balance = Opening + Received - Sent + Returned - Issued +/- Adjusted (§3.2)."""
     session.permissions.require("inventory.yarn_stock", "view")
     today = today or date.today()
     where, args = f.movement_sql()
@@ -268,6 +268,7 @@ def yarn_stock(
             "yarn_type": lot["yarn_type"],
             "count": lot["count"],
             "use": lot["use"],
+            "opening": m.get("opening", ZERO),
             "received": sum((m.get(k, ZERO) for k in ("bora", "beam_finished", "doffing", "waste_disposal")), ZERO),
             "sent": -m.get("sizing_in", ZERO),
             "returned": m.get("sizing_out", ZERO),
@@ -371,8 +372,19 @@ def grey_cloth_by_quality(conn: sqlite3.Connection, session: Session, f: StockFi
     return _shown(conn, session, "grey_cloth_stock", rows)
 
 
+# what took the than out of grey stock; a than marked as a fent leaves through "regrade"
+THAN_GONE = {
+    "sale": "Sold",
+    "delivery": "Delivered",
+    "process_issue": "Sent for processing",
+    "split": "Split",
+    "regrade": "Marked fent",
+    "inhouse_packing": "Packed",
+}
+
+
 def than_status(conn: sqlite3.Connection, than_id: str) -> tuple[str, Decimal]:
-    """(In stock / Returned / Sold / Delivered / Adjusted out, meters of it still in stock)."""
+    """(Status, meters of it still in stock). A than that left says where to: sold, delivered, processed and so on."""
     moves = conn.execute(
         "SELECT source_type, quantity FROM stock_movement_live WHERE place='grey_cloth' AND than_id=? "
         "ORDER BY created_at, id",
@@ -382,13 +394,13 @@ def than_status(conn: sqlite3.Connection, than_id: str) -> tuple[str, Decimal]:
     sources = [m["source_type"] for m in moves]
     if balance > 0:
         return ("Returned" if "return" in sources else "In stock"), balance
-    last = next((s for s in reversed(sources) if s in ("sale", "delivery", "adjustment")), "")
+    last = next((m["source_type"] for m in reversed(moves) if _dec(m["quantity"]) < 0), "")
     out = conn.execute(
         "SELECT dsum(quantity) FROM stock_movement_live WHERE place='at_processor' AND than_id=?", (than_id,)
     ).fetchone()[0]
     if out is not None and Decimal(out) > 0:
         return "At processor", balance
-    return {"sale": "Sold", "delivery": "Delivered"}.get(last, "Adjusted out"), balance
+    return THAN_GONE.get(last, "Adjusted out"), balance
 
 
 def grey_cloth_by_than(

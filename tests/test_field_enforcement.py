@@ -9,12 +9,14 @@ from ops_support import D, World, party
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.fields import FIELDS
 from stockflow.domain.session import Session
-from stockflow.services.field_service import FieldService
+from stockflow.services.field_service import INCOMPLETE, FieldService, books_warning
 from stockflow.services.inventory import stock
 from stockflow.services.masters import EMPLOYEE, MasterService
 from stockflow.services.ops import DocumentService, queries
 from stockflow.services.party_service import PartyService
 from stockflow.services.settings_service import SettingsService
+
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
 
 OWNER = Session.builtin("owner", "u1")
 MANAGER = Session.builtin("manager", "u2")
@@ -197,3 +199,17 @@ def test_hidden_place_of_a_stock_adjustment_takes_the_tana_store(conn, world):
     doc = world.save("stock_adjustment", {"lot_id": lot, "counted": "1", "adjust_reason": "count"})
     assert stored(conn, doc)["place"] == "tana_store"
     assert D(stored(conn, doc)["counted"]) == 1
+
+
+def test_pd91_a_hidden_amount_warns_that_book_totals_are_partial(conn):
+    manager = Session.builtin("manager", "u")
+    assert books_warning(conn, manager) == ""
+    rule(conn, "bora_entry.bill_total", "hidden")
+    assert books_warning(conn, manager) == INCOMPLETE
+    assert books_warning(conn, OWNER) == ""
+
+
+def test_pd91_a_hidden_opening_balance_also_warns(conn):
+    rule(conn, "party.opening_balance", "hidden")
+    assert books_warning(conn, Session.builtin("manager", "u")) == INCOMPLETE
+    assert books_warning(conn, OWNER) == ""

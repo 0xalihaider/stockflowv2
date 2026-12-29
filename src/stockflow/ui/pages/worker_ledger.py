@@ -17,7 +17,7 @@ from stockflow.services.detail_service import ref_of
 from stockflow.services.field_service import hidden
 from stockflow.services.letterhead import letterhead
 from stockflow.services.ops import worker_ledger
-from stockflow.ui import challan
+from stockflow.ui import challan, freshness
 from stockflow.ui.field_help import HelpHeader, ScreenHelp
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
@@ -79,6 +79,7 @@ class WorkerLedgerPage(QWidget):
             label = f"{row['name']} ({row['employee_code']})" if row["employee_code"] else row["name"]
             self.worker.addItem(label if row["active"] else f"{label} — inactive", row["id"])
         self.worker.setCurrentIndex(max(0, self.worker.findData(chosen)))
+        freshness.mark(self.worker)
         self.worker.blockSignals(False)
         self.reload()
 

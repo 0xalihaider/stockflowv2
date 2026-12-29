@@ -6,14 +6,14 @@ unless marked.
 | ID | Title | Severity | Status |
 |---|---|---|---|
 | SYNC-01 | Server database unavailable marks entries rejected | P2 | **Fixed** |
-| SYNC-02 | Second PC keeps its own stock figure when the server calculated another | P1 | **Open**, now flagged |
-| SYNC-03 | Second PC keeps book lines the server never made | P1 | **Open**, now flagged for the Owner |
-| SYNC-04 | A server internal error parks the entry as rejected | P2 | Open |
-| SYNC-05 | A server missing a function parks every entry as rejected | P2 | Open |
-| SYNC-06 | Duplicate-number refusal shows database wording | P3 | Open |
-| SYNC-07 | One failing download stops all later downloads | P2 | Open |
-| SYNC-08 | Entry waiting on a refused one stays "Not yet synced" and is not listed | P2 | Open |
-| SYNC-09 | Offline, "not downloaded yet" looks the same as "does not exist" | P3 | Open (source) |
+| SYNC-02 | Second PC keeps its own stock figure when the server calculated another | P1 | **Fixed** (see end of file) |
+| SYNC-03 | Second PC keeps book lines the server never made | P1 | **Fixed**, all roles (needs migration 20270200) |
+| SYNC-04 | A server internal error parks the entry as rejected | P2 | **Fixed** |
+| SYNC-05 | A server missing a function parks every entry as rejected | P2 | **Fixed** |
+| SYNC-06 | Duplicate-number refusal shows database wording | P3 | **Fixed** |
+| SYNC-07 | One failing download stops all later downloads | P2 | **Fixed** |
+| SYNC-08 | Entry waiting on a refused one stays "Not yet synced" and is not listed | P2 | **Fixed** |
+| SYNC-09 | Offline, "not downloaded yet" looks the same as "does not exist" | P3 | **Fixed** |
 | REL-01 | `build.ps1` cannot produce an installer | P2 | Open |
 
 ## SYNC-01 Database unavailable treated as a refusal (fixed)
@@ -95,3 +95,16 @@ Recommended: list waiting entries under their parent.
 Uploaded with the app's own services: Bora Entry, cancel, supplier create and edit, Bora with photo (downloaded back,
 same hash). A second empty PC downloaded matching counts. Offline sign-in worked; a wrong password was refused.
 Test records left there, all `ZZ-AUDIT`: one supplier and two cancelled Bora entries.
+
+## 2026-12-28, Phase 4
+
+- SYNC-04: a PostgreSQL internal error (class XX) keeps the entry queued, lets later unrelated entries go, and parks it
+  in Sync conflicts after 5 tries. Tested with a fake server only.
+- SYNC-07: each download stream runs on its own; a failing one is named and keeps its cursor, and "last synced" is not
+  updated. Tested with a fake server only.
+- SYNC-08: Sync conflicts lists entries waiting behind a listed one, under it, with no action on them; the count is
+  unchanged. Tested on the service and the screen offscreen; not checked by eye or against Supabase.
+- SYNC-09: empty lists, empty searches, record pickers and "not found" say the copy is only what is on this PC and when
+  it was last fully downloaded. Reproduced by 5 failing tests first. Not checked by eye.
+- Found in the SYNC-03 change: against a server without 20270200 a non-Owner PC reported "Server not reachable" and
+  skipped photo uploads. Fixed and tested with a fake gateway.

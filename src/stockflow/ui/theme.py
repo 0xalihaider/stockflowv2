@@ -65,6 +65,13 @@ QPushButton#card:hover {{ border-color: {ACCENT}; background: {SURFACE}; }}
 QLabel#cardTitle {{ color: {MUTED}; font-size: 9pt; }}
 QLabel#cardValue {{ color: {TEXT}; font-size: 15pt; font-weight: 700; }}
 QLabel#sectionTitle {{ color: {TEXT}; font-size: 11pt; font-weight: 600; padding-top: 8px; }}
+QToolButton#disclosure {{ border: 0; background: transparent; color: {TEXT}; font-weight: 600;
+    padding: 10px 0 2px 0; }}
+QToolButton#disclosure:hover, QToolButton#disclosure:focus {{ color: {ACCENT}; }}
+QLabel#marker_required {{ color: #B00020; font-weight: 700; }}
+QLabel#marker_muted {{ color: {MUTED}; font-size: 8pt; }}
+QLabel#legend {{ color: {MUTED}; font-size: 8pt; }}
+QLabel#missing {{ color: #B00020; }}
 
 QTabWidget::pane {{ border: 0; border-top: 1px solid {BORDER}; }}
 QTabBar::tab {{ color: {MUTED}; padding: 7px 14px; border: 0; border-bottom: 2px solid transparent; }}

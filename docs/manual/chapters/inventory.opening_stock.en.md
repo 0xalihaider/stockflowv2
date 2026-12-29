@@ -2,6 +2,17 @@
 A factory already has yarn, beams and cloth on the day it starts using the software. Opening Stock enters them, so
 that later entries can take from them. Only the Owner does this.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Once, before the first real entry.
+- **Before you start:** Qualities, looms and parties exist. The stock was counted on one day.
+- **Example (DEMO DATA):** 200 Pounds of Tana yarn at Rs 300 per Pound are entered as lot OP-T1.
+
+Common mistakes:
+
+- Entering the same goods again with a Bora Entry.
+- Leaving Opening Stock open after the start.
+
 #### 2. UI Overview
 ![Yarn](screenshots/inv_opening_stock.png)
 ![Beams](screenshots/inv_opening_stock_2__beams.png)
@@ -21,6 +32,101 @@ that later entries can take from them. Only the Owner does this.
 | Printed, Packed, Fents | Date, Owner, Client, Quality, Kind, Piece Length | Lot No, Quantity, Colour Way, Grade, Cost / Unit |
 | Waste | Date, Owner, Client, Waste Source, Quantity | none |
 
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+**Tab 1. Yarn**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening yarn | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening yarn | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening yarn | Only for client yarn | Choose from the list | The client, for their stock |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Lot No** | Text | Lot number |
+| **Yarn Type** | Text | Yarn type |
+| **Count** | Number | Yarn count |
+| **Tana / Bana** | Text | Tana or Bana |
+| **Pounds** | Number | Weight in stock |
+| **Cost / Pound** | Number | Cost of one Pound |
+
+**Tab 2. Beams**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening beams | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening beams | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening beams | Only for client beams | Choose from the list | The client, for their stock |
+| **Quality** | Opening beams | Yes | Choose from the list | Cloth quality |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Beam number |
+| **Ends** | Number | Ends on the beam |
+| **Meters Left** | Number | Meters left on the beam |
+| **Weight** | Number | Beam weight |
+| **Count** | Number | Yarn count |
+
+**Tab 3a. Grey Cloth**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening grey cloth | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening grey cloth | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening grey cloth | Only for client cloth | Choose from the list | The client, for their stock |
+| **Quality** | Opening grey cloth | Yes | Choose from the list | Cloth quality |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Than No** | Text | Than number |
+| **Meters** | Number | Meters on the than |
+| **Grade** | Text | Grade |
+| **Cost / m** | Number | Cost of one meter |
+
+**Tab 3b. Printed, Packed, Fents**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening processed goods | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening processed goods | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening processed goods | Only for client goods | Choose from the list | The client, for their stock |
+| **Quality** | Opening processed goods | Yes | Choose from the list | Cloth quality |
+| **Kind** | Opening processed goods | Yes | Choose from the list: Printed, Packed, Fents | Printed, packed or fent |
+| **Piece Length (m), packed** | Opening processed goods | Only packed only | Number | Meters in one piece, for packed goods that may be opened later |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Lot No** | Text | Lot number |
+| **Quantity** | Number | Quantity in stock |
+| **Colour Way** | Text | Colour way |
+| **Grade** | Text | Grade |
+| **Cost / Unit** | Number | Cost of one unit |
+
+**Tab 4. Waste**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Opening waste | Filled by the app, can be changed | Date | Date of the entry |
+| **Owner** | Opening waste | No | Choose from the list: Own, Client | Own stock or a client's |
+| **Client** | Opening waste | Only for client waste | Choose from the list | The client, for their stock |
+| **Waste Source** | Opening waste | Yes | Choose from the list: Sizing, Bana, Beam ends | Kind of waste |
+| **Quantity (Pounds)** | Opening waste | Yes | Number | Weight in stock |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
+
 #### 4. Buttons and Actions
 Add line, Remove line, Save, New, Cancel entry, list tools [U].
 
@@ -39,9 +145,9 @@ entry, numbered OPN-001 and so on.
 **2. Beams** — choose **Quality** once, then one line per beam: *Beam No*, *Ends*, *Meters Left*, *Weight*,
 *Count*. Save: each beam is Ready. A beam already on a loom is entered here and then loaded by Beam Loading.
 
-**3. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
+**3a. Grey Cloth** — choose **Quality**, then one line per than: *Than No*, *Meters*, *Grade*, *Cost / m*.
 
-**3. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
+**3b. Printed, Packed, Fents** — choose **Quality** and **Kind**, then one line per lot: *Lot No*, *Quantity*
 (meters, or pieces for packed), *Colour Way*, *Grade* (fents are always "Fent"), *Cost / Unit*. For packed goods,
 **Piece Length (m)** lets the pieces be unpacked later.
 
@@ -151,7 +257,7 @@ See section 5.
 #### 12. Edge Cases
 | Edge case | What happens | Evidence |
 |---|---|---|
-| Opening waste with Owner = Client | Booked as Own (F6) | [R] |
+| Opening waste with Owner = Client | Refused: `opening waste can only be our own` | [S] |
 | Beam already on a loom | Enter here, then Beam Loading | [S] |
 | Wrong entry already used | Cancel expected to be refused | [NV] |
 
@@ -159,24 +265,11 @@ See section 5.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-- **F6 [R][S]:** on the Waste tab, Owner = Client is accepted but the waste is booked as **Own**.
-- **F3 [R]:** opening yarn has no column in Yarn Stock.
-- **F7 [U]:** two tabs are numbered "3.".
+None open. Fixed in version 0.2.0: opening waste of a client is refused (F6), opening yarn has its own column
+**Opening** in Yarn Stock (F3), and the two tabs with number 3 are now 3a and 3b (F7).
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Opening Stock: save opening yarn or beams. 2. Cancel the entry. 3. Open it again, Effects tab. |
-| Affected views | Cancelled Opening Yarn and Opening Beams Detail Views: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

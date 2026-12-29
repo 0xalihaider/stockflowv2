@@ -5,6 +5,7 @@ from __future__ import annotations
 import logging
 import sqlite3
 from collections.abc import Callable
+from contextlib import suppress
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QTimer, Signal, Slot
@@ -25,10 +26,18 @@ from stockflow.services import (
 )
 from stockflow.services.detail_service import LAST_SYNCED
 from stockflow.services.ops import service as documents
-from stockflow.sync.engine import Applier, AuthRequired, Gateway, PullRefused, SyncEngine, TransientError
+from stockflow.sync.engine import (
+    Applier,
+    AuthRequired,
+    Gateway,
+    PasswordChangeRequired,
+    PullRefused,
+    SyncEngine,
+    TransientError,
+)
 from stockflow.sync.outbox import counts, utc_now
 from stockflow.sync.pull import pull_stream
-from stockflow.sync.uploads import upload_pending
+from stockflow.sync.uploads import requeue_failed, upload_pending
 
 log = logging.getLogger(__name__)
 APPLIERS: dict[str, Applier] = {  # register every synced entity here
@@ -88,6 +97,7 @@ class SyncWorker(QObject):
     @Slot()
     def start(self) -> None:  # runs in the worker thread
         conn = self._conn = connect(self.db_path)
+        requeue_failed(conn)
         if self.gateway is not None:
             self._engine = SyncEngine(conn, self.gateway, APPLIERS)
         self._timer = QTimer(self)
@@ -106,6 +116,20 @@ class SyncWorker(QObject):
         if newest > self._newest:
             self.run_now()
 
+    def _download(self) -> tuple[int, list[str]]:
+        """Each stream on its own: a failing one keeps its cursor and does not stop the others (SYNC-07)."""
+        assert self._conn is not None and self.gateway is not None
+        pulled, failed = 0, []
+        for stream in STREAMS:
+            try:
+                pulled += pull_stream(self._conn, self.gateway, stream)
+            except TransientError, AuthRequired:  # the network or the sign-in: no stream would work
+                raise
+            except Exception:
+                log.warning("download of %s failed", stream.name, exc_info=True)
+                failed.append(stream.name.replace("_", " "))
+        return pulled, failed
+
     @Slot()
     def run_now(self) -> None:
         assert self._conn is not None
@@ -118,6 +142,9 @@ class SyncWorker(QObject):
             try:
                 if not self._reachable and self._server_reachable():  # it is back: send now, not after the backoff
                     self._conn.execute("UPDATE outbox SET next_attempt_at=NULL WHERE status='retry'")
+                if self.check_user is not None:
+                    with suppress(TransientError):  # no answer: the upload below finds that out itself
+                        self.check_user()  # first: a temporary password must not send, or entries are refused
                 report = self._engine.run_once()
                 stopped = report.stopped_reason
                 if stopped is None and self.check_user is not None:
@@ -134,9 +161,16 @@ class SyncWorker(QObject):
                     assert self.gateway is not None
                     try:
                         field_scrub.refresh(self._conn, self.gateway)  # before the downloads: it restarts them
-                        pulled = sum(pull_stream(self._conn, self.gateway, stream) for stream in STREAMS)
-                        mark_synced(self._conn)
-                        if off := book_sync.differences(self._conn, getattr(self.gateway, "user_id", "") or ""):
+                        pulled, failed_streams = self._download()
+                        if failed_streams:  # "last synced" and the line comparison need every stream (SYNC-07)
+                            message = f"Could not download {', '.join(failed_streams)} (see log)"
+                        else:
+                            mark_synced(self._conn)
+                        if not failed_streams and (
+                            off := book_sync.differences(
+                                self._conn, getattr(self.gateway, "user_id", "") or "", self.gateway
+                            )
+                        ):
                             message = f"Synced. {off} line(s) on this PC were corrected from the server."
                     except PullRefused:
                         log.warning("download refused", exc_info=True)
@@ -145,6 +179,8 @@ class SyncWorker(QObject):
                     failed = self._conn.execute("SELECT count(*) FROM attachment WHERE status='failed'").fetchone()[0]
                     if failed:
                         message = f"{failed} photo(s) could not be uploaded"
+            except PasswordChangeRequired:
+                online, message = True, "Change your password: sign out and sign in"
             except TransientError:
                 online, message = False, "Server not reachable, will retry"
             except AuthRequired:

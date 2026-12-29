@@ -9,7 +9,7 @@
 | Edge case | What happens | Evidence |
 |---|---|---|
 | Client's waste | Only return or write off | [S] |
-| Sold through Sell | Not counted in Sold Pounds (F2) | [R] |
+| Sold through Sell | Counted in Sold Pounds | [S] |
 | Waste tracking off | New waste written off by its own entry | [S] |
 === 15
 | If you change | Also check |

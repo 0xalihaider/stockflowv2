@@ -17,6 +17,8 @@ from stockflow.services.ops import DocumentService, queries
 from stockflow.services.settings_service import SettingsService
 from stockflow.sync.pull import pull_stream
 
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
+
 OWNER = Session.builtin("owner", "u1")
 MANAGER = Session.builtin("manager", "u2")
 MIGRATION = Path(__file__).parents[1] / "supabase/migrations/20270137000000_field_enforcement.sql"

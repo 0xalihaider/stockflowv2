@@ -56,6 +56,7 @@ from stockflow.ui.forms import Field as Widget
 from stockflow.ui.line_grid import Column, LineGrid
 from stockflow.ui.list_view import ListView
 from stockflow.ui.pages.detail_view import DetailView, rows_of, show_detail
+from stockflow.ui.pages.document_layout import LAYOUTS
 from stockflow.ui.quality_info import QualityInfo
 from stockflow.ui.responsive import StackingSplitter
 from stockflow.ui.rows_model import RowsModel
@@ -165,6 +166,8 @@ class DocumentPage(QWidget):
         for f in spec.fields:
             self.form.add(f.name, f.label, self._widget(f))
         self.form.add("reason", "Reason for change", TextField())
+        self.layout_of = LAYOUTS.get(spec.doc_type)
+        self._arrange()
         self.grid: LineGrid | None = None
         if spec.lines_key:
             self.grid = LineGrid(list(spec.columns))
@@ -204,20 +207,46 @@ class DocumentPage(QWidget):
 
         box = QGroupBox()
         inner = QVBoxLayout(box)
+        legend = QLabel(
+            '<span style="color:#B00020">*</span> required &nbsp; Auto = filled in for you if left blank '
+            "&nbsp; A note says when a field is needed; the rest are optional."
+        )
+        legend.setObjectName("legend")
+        legend.setWordWrap(True)
+        inner.addWidget(legend)
         inner.addWidget(self.form)
         if self.grid:
+            note = self.layout_of.lines_note if self.layout_of else ""
+            if note:
+                lines = QLabel(note)
+                lines.setObjectName("legend")
+                lines.setWordWrap(True)
+                inner.addWidget(lines)
             inner.addWidget(self.grid)
+        self.summary_title = QLabel("Calculated (automatic)")
+        self.summary_title.setObjectName("sectionTitle")
+        inner.addWidget(self.summary_title)
         inner.addLayout(summary)
+        self.summary_title.setVisible(bool(spec.summary))
         if self.photo:
             inner.addWidget(self.photo)
         inner.addWidget(self.extra_info)
-        inner.addWidget(self.message)
-        inner.addLayout(self.buttons)
         inner.addStretch(1)
         self.box = box
-        self.form_box = QScrollArea()
-        self.form_box.setWidget(box)
-        self.form_box.setWidgetResizable(True)
+        scroll = QScrollArea()
+        scroll.setWidget(box)
+        scroll.setWidgetResizable(True)
+        self.missing = QLabel()
+        self.missing.setObjectName("missing")
+        self.missing.setWordWrap(True)
+        self.missing.hide()
+        self.form_box = QWidget()  # the fields scroll; the messages and Save stay in view on a small screen
+        side = QVBoxLayout(self.form_box)
+        side.setContentsMargins(0, 0, 0, 0)
+        side.addWidget(scroll, 1)
+        side.addWidget(self.missing)
+        side.addWidget(self.message)
+        side.addLayout(self.buttons)
         self.form_box.setMinimumWidth(380)
         split = StackingSplitter()
         split.addWidget(self.list_view)
@@ -232,15 +261,51 @@ class DocumentPage(QWidget):
 
         self.form.changed.connect(self._preview)
         self.form.changed.connect(self._quality_panel)
+        if any(f.source == "free_looms" for f in spec.fields):  # Repair is judged on the entry's date (BUG-16)
+            self.form.field("date").changed.connect(self._date_changed)
         if self.grid:
             self.grid.model.totals_changed.connect(self._preview)
         self.new()
         self.model.reload()
 
+    def _date_changed(self) -> None:
+        if not self._busy:
+            self.refresh_options()
+
     def _quality_panel(self) -> None:
         self.quality_info.show_quality(masters.quality_of(self.conn, self.form.values()))
 
     # -- building -------------------------------------------------------------------------------------------------
+    def _arrange(self) -> None:
+        """Headings, the red * and the closed group of `document_layout`. Presentation only."""
+        layout = self.layout_of
+        if not layout:
+            return
+        collapsed = [(layout.advanced_title, "field", layout.advanced)] if layout.advanced else []
+        sections = [*layout.sections[:-1], (layout.sections[-1][0], (*layout.sections[-1][1], "reason"))]
+        self.form.arrange(sections, collapsed)
+        for name in (f.name for f in self.spec.fields):
+            if name in layout.required:
+                self.form.mark(name, "*", "required")
+            elif name in layout.auto:
+                self.form.mark(name, "Auto", "muted")
+            elif name in layout.when:
+                self.form.mark(name, layout.when[name], "muted")
+        if "reason" in self.form:
+            self.form.mark("reason", "*", "required")
+
+    def _mark_missing(self) -> None:
+        """After a refused save: every blank required field, not only the first one the service named."""
+        names = []
+        for f in self.spec.fields:
+            if self.layout_of and f.name in self.layout_of.required and f.name not in self.levels:
+                field_ = self.form.field(f.name)
+                if self.form.isRowVisible(f.name) and field_.value() in (None, "", {}):
+                    field_.error.setText("required")
+                    names.append(self.help.label(f.name, f.label))
+        self.missing.setText(f"Fill in: {', '.join(names)}" if names else "")
+        self.missing.setVisible(bool(names))
+
     def _widget(self, f: F) -> Widget:
         if f.kind == "number":
             return NumberField()
@@ -280,6 +345,8 @@ class DocumentPage(QWidget):
         if self.photo:
             self.photo.clear()
         self.form.clear_errors()
+        self.missing.hide()
+        self.form.expand(False)
         self.refresh_options()
         self._busy = False
         self._set_mode()
@@ -368,8 +435,11 @@ class DocumentPage(QWidget):
             for line in self.lines_of(data):
                 self.grid.add_line(line)
         self.form.clear_errors()
+        self.missing.hide()
+        self.form.expand(False)
         self._busy = False
         self._set_mode()
+        self.form.refresh_headings()
         self.message.setText(approvals.state_text(row))
         self._preview()
 
@@ -448,6 +518,9 @@ class DocumentPage(QWidget):
         self._wanted[key] = shown
         visible = shown and key not in self._gone and self.levels.get(key) != "hidden"
         self._summary_form.setRowVisible(self._summary[key], visible)
+        if hasattr(self, "summary_title"):  # no heading over nothing
+            rows = self._summary.values()
+            self.summary_title.setVisible(any(self._summary_form.isRowVisible(label) for label in rows))
 
     def summary_shown(self, key: str) -> bool:
         return self._summary_form.isRowVisible(self._summary[key])
@@ -464,6 +537,7 @@ class DocumentPage(QWidget):
         if self._invalid() or (self.photo and self.photo.busy):
             return
         self.form.clear_errors()
+        self.missing.hide()
         data, reason = self.data(), self.form.field("reason").value()
         photo = self.photo.file if self.photo else None
 
@@ -510,6 +584,8 @@ class DocumentPage(QWidget):
         except ValidationError as exc:
             self.form.show_error(exc)
             self.message.setText(self.explain(exc))
+            if exc.message == "required":
+                self._mark_missing()
             return
         except DomainError as exc:
             self.message.setText(str(exc))
@@ -528,6 +604,9 @@ class DocumentPage(QWidget):
     # -- refresh --------------------------------------------------------------------------------------------------
     def refresh_options(self, data: dict[str, Any] | None = None) -> None:
         was, self._busy = self._busy, True
+        on = None
+        if any(f.source == "free_looms" for f in self.spec.fields):
+            on = date.fromisoformat(str(data["date"])) if data and data.get("date") else self.form.field("date").value()
         for f in self.spec.fields:
             if f.source in PAGE_SOURCES:
                 continue  # its page fills it
@@ -535,7 +614,7 @@ class DocumentPage(QWidget):
                 widget = self.form.field(f.name)
                 assert isinstance(widget, DropdownField)
                 chosen = data.get(f.name) if data else widget.value()
-                widget.set_options(queries.choices(self.conn, f.source, keep=data.get(f.name) if data else None))
+                widget.set_options(queries.choices(self.conn, f.source, keep=data.get(f.name) if data else None, on=on))
                 widget.set_value(chosen)
         self._busy = was
 

@@ -23,6 +23,7 @@ from stockflow.domain.settings import DEFAULTS
 log = logging.getLogger(__name__)
 SERVICE = "StockFlow"
 DEFAULT_DAYS: int = DEFAULTS["offline_login_days"]  # the Owner can change it in Settings
+TRIES, LOCKED_FOR = 5, timedelta(minutes=15)  # SEC-05: the server's limit, applied on the PC too
 NEVER_HERE = "No internet. The first sign-in on this PC needs internet."
 
 
@@ -50,6 +51,12 @@ class OfflineLogin:
         except KeyringError as exc:
             log.warning("keyring unavailable, offline sign-in will not work: %s", type(exc).__name__)
 
+    def _store(self, user_id: str, record: dict[str, object]) -> None:
+        try:
+            keyring.set_password(SERVICE, self._user_key(user_id), json.dumps(record))
+        except KeyringError as exc:
+            log.warning("keyring unavailable, the attempt was not counted: %s", type(exc).__name__)
+
     def forget(self, user_id: str) -> None:
         try:
             keyring.delete_password(SERVICE, self._user_key(user_id))
@@ -66,8 +73,16 @@ class OfflineLogin:
         if not user_id or not stored:
             raise SignInError(NEVER_HERE)
         record = json.loads(stored)
+        until = record.get("locked_until")
+        if until and self._now() < datetime.fromisoformat(until):
+            raise SignInError("Too many attempts. Wait a few minutes and try again.")
         if not hmac.compare_digest(_hash(password, bytes.fromhex(record["salt"])), record["hash"]):
+            fails = record.get("fails", 0) + 1
+            locked = (self._now() + LOCKED_FOR).isoformat() if fails >= TRIES else None
+            self._store(user_id, record | {"fails": 0 if locked else fails, "locked_until": locked})
             raise WrongPassword
+        if record.get("fails") or until:
+            self._store(user_id, record | {"fails": 0, "locked_until": None})
         age = self._now() - datetime.fromisoformat(record["at"])
         if age < timedelta(0):
             raise SignInError("No internet, and this PC's date is earlier than the last sign-in. Correct the date.")

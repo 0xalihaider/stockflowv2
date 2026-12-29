@@ -22,4 +22,6 @@ cat supabase/tests/local_stub_auth.sql supabase/migrations/*.sql supabase/tests/
 supabase/tests/pull_cursor_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
 supabase/tests/allocation_lock_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
 supabase/tests/stock_upgrade_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
+supabase/tests/name_sign_in_race_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
+supabase/tests/posting_concurrency_check.sh "$bin/psql" -h "$work" -U postgres -d postgres
 echo "Server SQL checks finished"

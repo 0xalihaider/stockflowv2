@@ -2,7 +2,7 @@
 
 import pytest
 from PySide6.QtWidgets import QMessageBox
-from test_conflicts import OWNER, Refusing, party, refused, statuses
+from test_conflicts import OWNER, Refusing, _document, _refuse, party, refused, statuses
 from test_convergence import Server, sync
 
 from stockflow.domain.session import Session
@@ -97,3 +97,15 @@ def test_status_bar_link_is_for_the_owner_when_something_needs_attention(qtbot, 
     PartyService(conn, OWNER).create(party("Bad"))
     other.on_sync_status(sync(qtbot, db_path, server))
     assert other.conflicts_btn.isHidden() and ConflictService(conn, OWNER).list_open()
+
+
+def test_sync08_the_screen_lists_a_held_entry_and_offers_no_action_on_it(qtbot, conn):
+    sale = _document(conn, "sale")
+    _document(conn, "return", [sale])
+    _refuse(conn, sale)
+    dialog = ConflictsDialog(conn, OWNER)
+    qtbot.addWidget(dialog)
+
+    assert [row["status"] for row in dialog._rows] == ["Refused", "Waiting for Sale: sale"]
+    dialog.table.selectRow(1)
+    assert not dialog.resend_btn.isEnabled() and not dialog.cancel_btn.isEnabled()

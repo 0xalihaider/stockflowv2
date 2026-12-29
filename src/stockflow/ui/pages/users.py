@@ -102,9 +102,9 @@ class UsersPage(QWidget):
         self.add_btn.clicked.connect(self._add_user)
         form = QFormLayout()
         rows: tuple[tuple[str, QWidget], ...] = (
-            ("Email", self.new_email),
-            ("Full Name", self.new_full_name),
-            ("User Name", self.new_user_name),
+            ("Email *", self.new_email),
+            ("Full Name *", self.new_full_name),
+            ("User Name *", self.new_user_name),
             ("Phone", self.new_phone),
             ("Role", self.new_role),
             ("Temporary password", self.new_password),

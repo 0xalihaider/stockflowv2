@@ -1,7 +1,8 @@
 """Upload queue for photos and PDFs (SYNC-14, SYNC-15). Pure Python, like the rest of the sync loop.
 
 A document never waits for its file; the file waits for its document. The upload and the link to the record are
-both safe to repeat, and the local file is removed only after both are confirmed.
+both safe to repeat. The local file is kept after upload, so this PC still shows it without internet (SYNC-15
+allows removing it only after both are confirmed; it does not require that).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ from typing import Any, Protocol
 
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.infrastructure.images import Prepared
-from stockflow.sync.engine import OtherUser, UploadRefused
+from stockflow.sync.engine import OtherUser, ServerFault, UploadRefused
 from stockflow.sync.outbox import utc_now
 
 
@@ -56,6 +57,12 @@ def _mark(conn: sqlite3.Connection, attachment_id: str, status: str, path: str |
         )
 
 
+def requeue_failed(conn: sqlite3.Connection) -> None:
+    """Try refused photos once more (a server setting or permission may have been put right). Called at start."""
+    with transaction(conn):
+        conn.execute("UPDATE attachment SET status='pending' WHERE status='failed'")
+
+
 def upload_pending(conn: sqlite3.Connection, gateway: UploadGateway) -> int:
     """Upload what is ready. Returns how many were confirmed. Network and sign-in errors are left to the caller."""
     done = 0
@@ -77,6 +84,9 @@ def upload_pending(conn: sqlite3.Connection, gateway: UploadGateway) -> int:
             answer = gateway.call_rpc("sf_attach", {"payload": payload}, as_user=author)
         except OtherUser:
             continue
+        except ServerFault as exc:  # the server broke on this file: the others still go (SYNC-04)
+            _mark(conn, row["id"], "pending", None, str(exc)[:500])
+            continue
         except UploadRefused as exc:
             _mark(conn, row["id"], "failed", None, str(exc)[:500])
             continue
@@ -86,8 +96,4 @@ def upload_pending(conn: sqlite3.Connection, gateway: UploadGateway) -> int:
             continue
         _mark(conn, row["id"], "uploaded", remote, None)
         done += 1
-        # the same content may be attached to another record that has not uploaded yet
-        if conn.execute("SELECT 1 FROM attachment WHERE local_path=? AND status!='uploaded'", (str(local),)).fetchone():
-            continue
-        local.unlink(missing_ok=True)
     return done

@@ -1,6 +1,6 @@
 [project]
 name = "stockflow"
-version = "0.1.0"
+version = "0.2.0"
 description = "StockFlow: offline-first desktop ERP for a power-loom weaving factory (PySide6 + SQLite + Supabase)"
 readme = "README.md"
 requires-python = ">=3.14,<3.15"
@@ -10,7 +10,6 @@ dependencies = [
     "httpx>=0.28",                 # connectivity probe and timeouts
     "keyring>=25.7",               # session tokens in Windows Credential Manager / Secret Service
     "platformdirs>=4.15",          # per-user data, config, log folders
-    "pillow>=12",                  # images -> WebP before storage and upload
     "openpyxl>=3.1.5",
 ]
 

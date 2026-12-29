@@ -1,6 +1,16 @@
 #### 1. Business Purpose
 Lists every beam, where it is, and how much warp it still holds. It is used to plan which beam goes on which loom.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** You choose the next beam for a loom.
+- **Before you start:** Beams exist from sizing, a direct receipt or Opening Stock.
+- **Example (DEMO DATA):** Beam BM-0101 is ready with 900 m.
+
+Common mistakes:
+
+- Reading the expected cloth as real cloth. It is a calculation.
+
 #### 2. UI Overview
 ![Beam Stock](screenshots/inv_beam_stock.png)
 

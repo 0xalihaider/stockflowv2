@@ -6,6 +6,17 @@ The sizing unit sends beams back, often in more than one lorry, with some yarn l
 needs to know which beams arrived, how much yarn disappeared (wastage), and what it owes. This entry settles the
 order raised in Sizing Input.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** Sized beams or left-over yarn come back from the sizing unit. Use the tab **Client beams** when a client sends beams that are already sized.
+- **Before you start:** An open Sizing Input. For client beams, the client and the quality.
+- **Example (DEMO DATA):** 2 beams come back with 38 Pounds of yarn and a bill. After Close, the missing weight is shown as wastage.
+
+Common mistakes:
+
+- Ticking **Close Sizing Input?** while another lorry is still to come.
+- Typing the weight of the beam with its pipe. Pick-up % then looks too high.
+
 #### 2. UI Overview
 List and form with a beam grid; old open orders are shown as alerts under the form.
 
@@ -43,6 +54,62 @@ Calculated: Wastage (Pounds), Wastage %, Expected Bill and other summary rows.
   refused.
 - **Claim unreturned yarn** only works on a closing receipt that has wastage.
 - Beam **weight** and **length** drive the yarn-in-beam figure, so read them from the beam ticket.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+**Tab From sizing**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Sizing Input** | Receipt | Yes | Choose from the list | Sizing Input these beams came from |
+| **Returned Yarn (Pounds)** | Receipt | No | Number | Yarn the sizing factory sent back, in Pounds |
+| **Close Sizing Input?** | Receipt | Filled by the app, can be changed | Tick box | Tick when nothing more will come back |
+| **Claim unreturned yarn** | Shortage and transport | No | Tick box | Claim the missing yarn from the sizing factory |
+| **Claim Amount** | Shortage and transport | Filled by the app, can be changed | Number | Amount claimed for missing yarn |
+| **Sizing Bill** | Bill | Filled by the app, can be changed | Number | Sizing factory's bill amount |
+| **Due Date** | Bill | Filled by the app, can be changed | Date, may be empty | Last date to pay. Formula: Bill date plus credit days |
+| **Vehicle No** | Shortage and transport | No | Text | Number of the vehicle that carried the goods |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+**Tab Client beams**
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Receipt | Filled by the app, can be changed | Date | Date of the entry |
+| **Job Work Client** | Receipt | Yes | Choose from the list | Client who sent the beams |
+| **Quality** | Receipt | Yes | Choose from the list | Cloth quality (recipe) |
+| **Job Work Order** | Receipt | No | Choose from the list | Job Work Order this entry belongs to |
+| **Vehicle No** | Receipt | No | Text | Number of the vehicle that carried the goods |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Beam No** | Text | Roller holding sized tana |
+| **Ends** | Number | Tana threads; per inch |
+| **Length (m)** | Number | Tana length on the beam, in meters |
+| **Weight (Pounds)** | Number | Weight of sized yarn on the beam, in Pounds |
+| **Yarn in Beam** | Calculated or linked, read only | Raw yarn in the beam, without size. Formula: Ends × Beam Length × 1.0936 ÷ (840 × Count) |
+| **Pick-up %** | Calculated or linked, read only | Weight added by size. Formula: (Beam weight − Yarn in beam) ÷ Yarn in beam × 100 |
+
+The screen has two tabs: **From sizing** for your own orders and **Client beams** for beams that a job work client sent ready.
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Each line is a physical beam, stored in `document.data.beams_in[]`; view `beam` is built from it. A duplicate number is
@@ -168,22 +235,10 @@ Receive all beams: order Closed. Receive one of two: stays open, no wastage. Cha
 number: refused. Cancel a receipt whose beam is loaded: refused.
 
 #### 14. Known Issues
-Defect P2 below was found later. Not verified: claim at runtime, alert list, server upload.
+Defect P2 is fixed, see below. Not verified: claim at runtime, alert list, server upload.
 
-**Defect P2: a cancelled entry's Effects tab shows internal IDs**
-
-| Item | Detail |
-|---|---|
-| Actual behaviour | After the entry is cancelled, the Effects tab, table *Stock movements*, column *Item* shows an internal ID. |
-| Expected outcome (wanted result, not a confirmed business rule) | The lot or beam number, as before the cancel. |
-| Steps to reproduce | 1. Sizing Output: receive beams and save. 2. Cancel the entry before a beam is used. 3. Effects tab. |
-| Affected views | Cancelled Sizing Output Detail View: Effects. |
-| User impact | The history of a cancelled entry cannot be read by lot or beam number. Stock figures are not affected. |
-| Technical cause | The number is looked up in a view that no longer returns the lots or beams of a cancelled entry, so `_name` returns the ID. |
-| Source evidence | `_name` and `_NAMED` in `services/detail_service.py`; views `yarn_lot` and `beam`. |
-| Database relationship | `stock_movement.lot_id` / `beam_id` point to rows that `yarn_lot` / `beam` do not return after the cancel. |
-| Code change required | Yes, in the display. No fix was tried. |
-| Verification status | [R] Bora Entry, Sizing Output, Direct Beam Receipt, Opening Yarn and Opening Beams on throwaway databases, working tree. A cancelled Sizing Input, Unpack, In-house Packing and Receive from Processing showed no ID. Other entry types: not tested. [S] |
+**Fixed in version 0.2.0 (P2)** [R]: after a cancel, older versions showed internal IDs instead of lot and beam numbers in the
+Effects tab. The numbers are now shown.
 
 #### 15. Change-Impact Analysis
 Beam keys feed view `beam`, Beam Loading, Production, Doffing, Beam Finished (beam-end weight uses `yarn_lbs`). A

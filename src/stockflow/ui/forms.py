@@ -6,7 +6,7 @@ text, Decimal or None, date, or a dropdown's id.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import Any
@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import ValidationError
 from stockflow.domain.money import display, to_decimal
+from stockflow.ui import freshness
 from stockflow.ui.field_help import ScreenHelp
 
 
@@ -48,6 +49,13 @@ class Field(QWidget):
 
     def value(self) -> Any:
         raise NotImplementedError
+
+    def narrow(self, width: int) -> None:
+        """A short value (a number, a date) does not stretch across the form."""
+        self.editor.setMaximumWidth(width)
+        row = self.layout()
+        assert isinstance(row, QHBoxLayout)
+        row.addStretch(1)
 
     def set_value(self, value: Any) -> None:
         raise NotImplementedError
@@ -241,6 +249,7 @@ class DropdownField(Field):
         for key, label in options:
             self.editor.addItem(label, key)
         self.editor.setCurrentIndex(-1)
+        freshness.mark(self.editor)
 
     def value(self) -> str | None:
         return self.editor.currentData()
@@ -310,6 +319,8 @@ class Form(QWidget):
         self._levels: dict[str, str] = {}
         self._layout = QFormLayout(self)
         self._layout.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        self._groups: list[tuple[QWidget, tuple[str, ...]]] = []  # heading of each group of `arrange`
+        self._collapsed: dict[str, QToolButton] = {}  # field -> the button that shows its group
 
     def add(self, name: str, label: str, field: Field) -> Field:
         self._fields[name] = field
@@ -325,10 +336,96 @@ class Form(QWidget):
         self.recalculate()
         return field
 
+    def arrange(
+        self,
+        sections: Sequence[tuple[str, Sequence[str]]],
+        collapsed: Sequence[tuple[str, str, Sequence[str]]] = (),
+    ) -> None:
+        """Put the rows under headings. `collapsed` = (title, what its fields are, names): closed until clicked.
+        A field not named goes to the end of the last open section. Call once, after every field is added."""
+        labels: dict[str, QWidget] = {}
+        for name, field in self._fields.items():
+            label = self._layout.takeRow(field).labelItem.widget()
+            assert label is not None
+            labels[name] = label
+        named = {name for _, names in sections for name in names} | {n for _, _, names in collapsed for n in names}
+        rest = [name for name in self._fields if name not in named]
+        for index, (title, names) in enumerate(sections):
+            group = [*names, *(rest if index == len(sections) - 1 else ())]
+            group = [n for n in group if n in self._fields]
+            heading = QLabel(title)
+            heading.setObjectName("sectionTitle")
+            self._layout.addRow(heading)
+            self._groups.append((heading, tuple(group)))
+            for name in group:
+                self._layout.addRow(labels[name], self._fields[name])
+        for title, kind, names in collapsed:
+            group = [n for n in names if n in self._fields]
+            if not group:
+                continue
+            toggle = QToolButton()
+            toggle.setObjectName("disclosure")
+            toggle.setCheckable(True)
+            toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+            toggle.setArrowType(Qt.ArrowType.RightArrow)
+            toggle.setProperty("title", title)
+            toggle.setProperty("kind", kind)
+            toggle.toggled.connect(lambda _: self._refresh_rows())
+            self._layout.addRow(toggle)
+            self._groups.append((toggle, tuple(group)))
+            for name in group:
+                self._collapsed[name] = toggle
+                self._layout.addRow(labels[name], self._fields[name])
+        self._refresh_rows()
+
+    def mark(self, name: str, text: str, tone: str) -> None:
+        """A small marker after the label: tone "required" (red) or "muted"."""
+        label = self._layout.labelForField(self._fields[name])
+        row = label.layout() if isinstance(label, QWidget) else None
+        if not isinstance(row, QHBoxLayout):  # a form without field help has plain labels
+            return
+        marker = QLabel(text)
+        marker.setObjectName(f"marker_{tone}")
+        row.insertWidget(1, marker)
+
+    def expand(self, expanded: bool = True) -> None:
+        for toggle in dict.fromkeys(self._collapsed.values()):
+            toggle.setChecked(expanded)
+
+    def _applicable(self, name: str) -> bool:
+        return self._wanted.get(name, True) and self._levels.get(name) != "hidden"
+
+    def _refresh_rows(self) -> None:
+        for name, field in self._fields.items():
+            toggle = self._collapsed.get(name)
+            self._layout.setRowVisible(field, self._applicable(name) and (toggle is None or toggle.isChecked()))
+        for heading, names in self._groups:
+            count = sum(self._applicable(name) for name in names)
+            self._layout.setRowVisible(heading, count > 0)
+            if isinstance(heading, QToolButton):
+                kind = heading.property("kind")
+                filled = sum(self._applicable(n) and self._filled(n) for n in names) if kind.endswith("field") else 0
+                heading.setText(
+                    f"{heading.property('title')}  ({count} {kind}{'' if count == 1 else 's'}"
+                    f"{f', {filled} filled' if filled else ''})"
+                )
+                heading.setArrowType(Qt.ArrowType.DownArrow if heading.isChecked() else Qt.ArrowType.RightArrow)
+
+    def _filled(self, name: str) -> bool:
+        """Something is typed or chosen, so a closed group does not hide it without saying so."""
+        value = self._fields[name].value()
+        return not (value is None or value is False or (not isinstance(value, int | Decimal) and not value))
+
+    def refresh_headings(self) -> None:
+        self._refresh_rows()
+
     def help_button(self, name: str) -> QToolButton | None:
         return self._icons.get(name)
 
     def isRowVisible(self, name: str) -> bool:  # noqa: N802
+        """The field belongs on this form now, even if its group is closed."""
+        if name in self._collapsed:
+            return self._applicable(name)
         return self._layout.isRowVisible(self._fields[name])
 
     def __contains__(self, name: str) -> bool:
@@ -338,7 +435,7 @@ class Form(QWidget):
         """A field the role never had on this screen is simply not there."""
         if name in self._fields:
             self._wanted[name] = visible
-            self._layout.setRowVisible(self._fields[name], visible and self._levels.get(name) != "hidden")
+            self._refresh_rows()
 
     def lock(self, levels: Mapping[str, str]) -> None:
         """Field rules (Part 4 §4.2): "hidden" takes the row, label and all, off the form; "view" shows it locked."""
@@ -364,6 +461,8 @@ class Form(QWidget):
                     field.set_value(field.calc(self.values()))
                 except KeyError, ValidationError:  # an input it needs is not added yet, or is not usable
                     field.set_value(None)
+        if self._collapsed:
+            self._refresh_rows()  # the "filled" count on a closed group
         self.changed.emit()
 
     def show_error(self, error: ValidationError) -> bool:
@@ -371,6 +470,8 @@ class Form(QWidget):
         field = self._fields.get(error.field)
         if field:
             field.error.setText(error.message)
+            if error.field in self._collapsed:  # never leave an error inside a closed group
+                self._collapsed[error.field].setChecked(True)
         return field is not None
 
     def clear_errors(self) -> None:

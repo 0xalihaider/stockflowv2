@@ -478,3 +478,24 @@ Every `clicked.connect` in `src/stockflow/ui`. A label that looks like a variabl
 - Buttons connected by other means than `clicked.connect` (menu actions, shortcuts) are not listed.
 - No mapping here was proved by running it against the server.
 - Only the line fields of section 2a were checked at runtime. All other rows are source-only.
+
+## 5. Entry form layout (29-12-2026)
+
+Presentation only. It changes no business rule, validation, permission, payload key or table.
+
+| Piece | File | Role |
+|---|---|---|
+| Document forms | `ui/pages/document_layout.py` | Per document type: sections, `required` (red `*`), `auto`, `when`, `advanced`, `lines_note` |
+| Master forms | `ui/pages/master_layout.py` | The same idea for masters; required comes from the master definition |
+| Arranging | `Form.arrange`, `Form.mark`, `Form.refresh_headings` in `ui/forms.py` | Headings, closed groups with field and filled counts; hidden fields are not counted; an error opens its group |
+| Page | `DocumentPage._arrange`, `_mark_missing` in `ui/pages/document_page.py` | Markers; after a `required` refusal marks every blank required field; Save and messages sit outside the scroll area |
+
+A new field must be named in the layout; `tests/test_ui_document_layout.py` fails otherwise. `required` in
+`document_layout.py` only draws the mark: the service stays the validator, so keep the two in step by hand when a
+`build()` rule changes. Layout tables are not used by sync, RPCs or migrations.
+
+## 6. Temporary money visibility policy (PD-91)
+
+`fields.usable` drops `hidden` rules on money keys for `MONEY_VISIBLE_ROLES` before `field_service` resolves them;
+`fields.refusal` refuses new ones. `books_warning` reads the saved rules and, once `field_scrub` has stored the
+server's `sf_hidden_fields` answer, believes that answer. Server: `private.field_state` (20270203) skips the same rules.

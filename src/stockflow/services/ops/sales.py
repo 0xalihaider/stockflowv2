@@ -478,26 +478,56 @@ _NAMES = {"grey": "Grey", "printed": "Printed", "packed": "Packed", "fent": "Fen
           "bana": "Bana yarn", "waste": "Waste"}  # fmt: skip
 
 
-def _label(conn: sqlite3.Connection, kind: str, item: str) -> str:
-    have, unit, _ = stock_of(conn, kind, item)
-    return f"{_NAMES[kind]} {item_info(conn, kind, item)['no']} ({display(have)} {unit})"
+_NUMBERS = {"grey": ("than", "than_no"), "printed": ("processed_lot", "lot_no"),
+            "packed": ("processed_lot", "lot_no"), "fent": ("processed_lot", "lot_no")}  # fmt: skip
+
+
+def _numbers(conn: sqlite3.Connection, kind: str) -> dict[str, str]:
+    """id -> number of every item of one kind, in one query. Reading `yarn_lot` or `processed_lot` once per item
+    scans every saved document each time, which froze the sale screens with a few thousand lots."""
+    table, column = _NUMBERS.get(kind, ("yarn_lot", "lot_no"))
+    return {r[0]: r[1] for r in conn.execute(f"SELECT id, {column} FROM {table}")}  # noqa: S608
+
+
+def _number(conn: sqlite3.Connection, kind: str, item: str, known: dict[str, dict[str, str]]) -> str:
+    if kind == "waste":
+        return f"{item.replace('_', ' ')} waste"
+    if kind not in known:
+        known[kind] = _numbers(conn, kind)
+    return known[kind].get(item) or item_info(conn, kind, item)["no"]  # item_info says why it is not there
 
 
 def _in_stock(conn: sqlite3.Connection, kinds: tuple[str, ...]) -> list[tuple[str, str]]:
-    out = []
+    out: list[tuple[str, str]] = []
+    known: dict[str, dict[str, str]] = {}
     for kind in kinds:
-        place, column, _ = SOURCES[kind]
+        place, column, unit = SOURCES[kind]
         rows = conn.execute(
-            f"SELECT {column} FROM stock_movement_live WHERE place=? AND owner='own' AND {column} IS NOT NULL "  # noqa: S608
-            f"GROUP BY {column} HAVING CAST(dsum(quantity) AS REAL) > 0 ORDER BY {column}",
+            f"SELECT {column} AS item, unit, dsum(quantity) AS total FROM stock_movement_live "  # noqa: S608
+            f"WHERE place=? AND owner='own' AND {column} IS NOT NULL "
+            f"GROUP BY {column}, quality_id, grade, unit",
             (place,),
         ).fetchall()
-        out += [(f"{kind}|{r[0]}", _label(conn, kind, r[0])) for r in rows]
+        net: dict[str, Decimal] = {}
+        held: dict[str, Decimal] = {}  # as stock_of: only the groups that hold something
+        units: dict[str, str] = {}
+        for row in rows:
+            item, total = row["item"], Decimal(row["total"])
+            net[item] = net.get(item, ZERO) + total
+            if total > 0:
+                held[item] = held.get(item, ZERO) + total
+                units.setdefault(item, unit or row["unit"])
+        out += [
+            (f"{kind}|{item}", f"{_NAMES[kind]} {_number(conn, kind, item, known)} ({display(have)} {units[item]})")
+            for item, have in sorted(held.items())
+            if net[item] > 0
+        ]
     return sorted(out, key=lambda x: x[1])
 
 
 def _waiting(conn: sqlite3.Connection) -> list[tuple[str, str]]:
     out: list[tuple[str, str]] = []
+    known: dict[str, dict[str, str]] = {}
     for row in awaiting(conn):
         sale_id, (column, value) = row["sale_id"], key_of(row)
         number_ = sale_no(conn, sale_id)
@@ -505,7 +535,7 @@ def _waiting(conn: sqlite3.Connection) -> list[tuple[str, str]]:
             out.append((f"{sale_id}|*", f"{number_}: everything waiting"))
         kind = next(k for k, v in SOURCES.items() if v[1] == column)
         name = (
-            value if column == "waste_source" else item_info(conn, "tana" if column == "lot_id" else kind, value)["no"]
+            value if column == "waste_source" else _number(conn, "tana" if column == "lot_id" else kind, value, known)
         )
         out.append(
             (

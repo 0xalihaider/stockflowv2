@@ -10,7 +10,7 @@ from test_gateway import FakeClient, gateway
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.infrastructure.images import prepare
 from stockflow.sync import uploads
-from stockflow.sync.engine import AuthRequired, OtherUser, TransientError, UploadRefused
+from stockflow.sync.engine import AuthRequired, OtherUser, ServerFault, TransientError, UploadRefused
 from stockflow.sync.outbox import enqueue
 
 RECORD = str(uuid.uuid4())
@@ -59,7 +59,7 @@ def test_uploads_once_attaches_and_then_removes_the_local_file(conn, photo):
     assert uploads.upload_pending(conn, server) == 1
     path = f"bora_entry/{RECORD}/{photo.sha256}.pdf"
     assert list(server.objects) == [path] == server.attached
-    assert state(conn) == ("uploaded", path, None) and not photo.path.exists()
+    assert state(conn) == ("uploaded", path, None) and photo.path.exists()  # kept for offline viewing
     assert uploads.upload_pending(conn, server) == 0
 
 
@@ -145,3 +145,29 @@ def test_gateway_upload_errors(error, expected):
         return
     with pytest.raises(expected):
         gateway(client).upload("p", b"x", "image/webp", as_user="u-1")
+
+
+def test_a_refused_photo_is_tried_again_at_the_next_start(conn, photo):
+    server = Server()
+    server.refuse = True
+    uploads.upload_pending(conn, server)
+    server.refuse = False
+    uploads.requeue_failed(conn)
+    assert uploads.upload_pending(conn, server) == 1 and state(conn)[0] == "uploaded"
+
+
+def test_a_server_fault_on_one_photo_does_not_block_the_next(conn, photo, tmp_path):
+    source = tmp_path / "second.pdf"
+    source.write_bytes(b"%PDF-1.7 second")
+    second = prepare(source, tmp_path / "store")
+    with transaction(conn):
+        uploads.queue(conn, second, entity="bora_entry", entity_id=RECORD, author_id="u1")
+
+    class Faulty(Server):
+        def upload(self, path, data, content_type, *, as_user):
+            if photo.sha256 in path:
+                raise ServerFault("XX000")
+            super().upload(path, data, content_type, as_user=as_user)
+
+    assert uploads.upload_pending(conn, Faulty()) == 1
+    assert photo.path.exists() and second.path.exists()

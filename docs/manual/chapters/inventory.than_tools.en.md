@@ -2,6 +2,16 @@
 After doffing, a than may need a new grade, may have to be cut into pieces, or may be so damaged that it becomes a
 fent (rag). Than Tools records this so that stock, grade and history stay true.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A than must be split, graded again or marked as fent.
+- **Before you start:** The whole than is in grey stock.
+- **Example (DEMO DATA):** A than of 100 m is split into 60 m and 40 m.
+
+Common mistakes:
+
+- Splitting without counting the cut loss. The parts and the loss must add up to the than.
+
 #### 2. UI Overview
 ![Than Tools](screenshots/inv_than_tools.png)
 ![Saved split](screenshots/inv_than_tools_entry.png)
@@ -20,6 +30,29 @@ fent (rag). Than Tools records this so that stock, grade and history stay true.
 | Piece Meters (split) | Grid | Two or more, each above 0 |
 
 Shown, not typed: Meters, Grade Before.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Than | Filled by the app, can be changed | Date | Date of the entry |
+| **Tool** | Than | Yes | Choose from the list: Regrade, Split, Mark as Fent / Rag | Regrade, split or mark as fent |
+| **Than** | Than | Yes | Choose from the list | Than in stock |
+| **New Grade (regrade)** | Than | No | Choose from the list: A, B, Rag, Fent | Grade after re-inspection |
+| **Cut Loss (split)** | Than | No | Number | Meters lost in cutting |
+| **Reason** | Than | Yes | Text | Why |
+
+Columns of the lines:
+
+| Column | Type | What it is |
+|---|---|---|
+| **Piece Meters (split)** | Number | Meters on the than |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 Add line, Remove line, Save, New, Cancel entry, list tools [U].
@@ -124,7 +157,7 @@ See section 5.
 `tests/test_ops_inventory.py`, `tests/test_accept_iv.py` passed [R].
 
 #### 14. Known Issues
-**F4 [R]:** the old than of a split or fent shows status "Adjusted out" in Cloth Stock.
+None open. The old than of a split now shows status **Split**, and a fent shows **Marked fent** [R].
 
 #### 15. Change-Impact Analysis
 | If you change | Also check |

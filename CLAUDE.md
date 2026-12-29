@@ -1,4 +1,4 @@
-# CLAUDE.md: StockFlow ERP
+cla# CLAUDE.md: StockFlow ERP
 
 StockFlow is a desktop ERP for a Pakistani power-loom weaving factory. It follows PRD v3 (21 Dec 2026), which has ten modules:
 
@@ -16,6 +16,7 @@ StockFlow is a desktop ERP for a Pakistani power-loom weaving factory. It follow
 Every list opens a Detail View, and every optional feature has a switch with a defined "off" behaviour. The app is built for real client deployment and must work **fully offline and fully online**: Windows first (installer), Linux supported.
 
 ## Where we are (read first)
+
 @docs/plan/STATUS.md
 Full plan: docs/plan/ROADMAP.md. History: docs/plan/SESSION_LOG.md.
 Rules: at session start, read STATUS.md and continue the IN PROGRESS step, or else NEXT STEP; work on
@@ -38,15 +39,15 @@ If two of these disagree, follow the higher one and add a PD item to `OPEN_QUEST
 
 ## Stack (ADR-0001)
 
-| Area | Choice |
-| --- | --- |
-| Python | 3.14 (`.python-version`), managed by **uv** (`pyproject.toml`, committed `uv.lock`) |
-| UI | PySide6 6.12, Qt Widgets, model/view; all I/O off the UI thread (`ui/workers.py`, `sync/worker.py`) |
-| Local DB | SQLite per user (platformdirs), WAL, `synchronous=FULL`, FKs on, numbered SQL migrations + `user_version` |
-| Cloud | Supabase: Auth, PostgreSQL with RLS, RPC functions for every write, Storage for WebP images |
-| Sync | Transactional outbox, idempotent `client_doc_id`, backoff with jitter, versioned masters, conflict/rejected lists |
-| Packaging | PyInstaller onedir + Inno Setup per-user installer (`packaging/`); Linux tarball |
-| Tests | pytest, pytest-qt (offscreen), ruff, mypy; server SQL tests on PostgreSQL; CI on Windows + Linux |
+| Area      | Choice                                                                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------- |
+| Python    | 3.14 (`.python-version`), managed by **uv** (`pyproject.toml`, committed `uv.lock`)                               |
+| UI        | PySide6 6.12, Qt Widgets, model/view; all I/O off the UI thread (`ui/workers.py`, `sync/worker.py`)               |
+| Local DB  | SQLite per user (platformdirs), WAL, `synchronous=FULL`, FKs on, numbered SQL migrations + `user_version`         |
+| Cloud     | Supabase: Auth, PostgreSQL with RLS, RPC functions for every write, Storage for WebP images                       |
+| Sync      | Transactional outbox, idempotent `client_doc_id`, backoff with jitter, versioned masters, conflict/rejected lists |
+| Packaging | PyInstaller onedir + Inno Setup per-user installer (`packaging/`); Linux tarball                                  |
+| Tests     | pytest, pytest-qt (offscreen), ruff, mypy; server SQL tests on PostgreSQL; CI on Windows + Linux                  |
 
 ## Commands
 
@@ -108,17 +109,17 @@ Owner decision (17 Dec 2026): for anything incomplete, build the flexible option
 
 ## Which skill to use
 
-| Task | Skill |
-| --- | --- |
-| Adding or changing any screen, master or document, including its Detail View, ⓘ Field Help, Field Visibility keys and feature switch | `stockflow-feature-builder` (then the ones below) |
-| Any weaving term, formula (F-01 to F-50), quantity, wastage, processing loss, contract earnings, pay sheets, cost per meter | `stockflow-domain-expert` (background: `loom-management-expert`) |
+| Task                                                                                                                                    | Skill                                                                                     |
+| --------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Adding or changing any screen, master or document, including its Detail View, ⓘ Field Help, Field Visibility keys and feature switch    | `stockflow-feature-builder` (then the ones below)                                         |
+| Any weaving term, formula (F-01 to F-50), quantity, wastage, processing loss, contract earnings, pay sheets, cost per meter             | `stockflow-domain-expert` (background: `loom-management-expert`)                          |
 | Any save/edit/cancel/payment/allocation/stock check/posting function, the four books (including the Worker Ledger), earning adjustments | `stockflow-transaction-integrity` (background: `manufacturing-erp-business-logic-expert`) |
-| Local SQLite, outbox, sync, conflicts, offline photos | `stockflow-offline-sync` (background: `desktop-erp-architecture-expert`) |
-| Login, roles, RLS, Field Visibility (per role and per user), Feature Control rights, secrets, audit log | `stockflow-security-engineer` |
-| Folder structure, screens, workers, Windows/Linux UI, porting old Tkinter code | `stockflow-desktop-architect` |
-| Tests, Integrity Check (Part 18), corner cases CC-01 to CC-74, golden scenario, sign-off | `stockflow-qa-engineer` |
-| Build, installer, migrations, backup, upgrade, rollback | `stockflow-release-engineer` |
-| Slowness, freezes, queries, memory, benchmarks | `stockflow-performance-engineer` |
+| Local SQLite, outbox, sync, conflicts, offline photos                                                                                   | `stockflow-offline-sync` (background: `desktop-erp-architecture-expert`)                  |
+| Login, roles, RLS, Field Visibility (per role and per user), Feature Control rights, secrets, audit log                                 | `stockflow-security-engineer`                                                             |
+| Folder structure, screens, workers, Windows/Linux UI, porting old Tkinter code                                                          | `stockflow-desktop-architect`                                                             |
+| Tests, Integrity Check (Part 18), corner cases CC-01 to CC-74, golden scenario, sign-off                                                | `stockflow-qa-engineer`                                                                   |
+| Build, installer, migrations, backup, upgrade, rollback                                                                                 | `stockflow-release-engineer`                                                              |
+| Slowness, freezes, queries, memory, benchmarks                                                                                          | `stockflow-performance-engineer`                                                          |
 
 ## Working conventions
 
@@ -129,6 +130,7 @@ Owner decision (17 Dec 2026): for anything incomplete, build the flexible option
 - Starter limits to remember: pull sync, image upload, Sync Conflicts screen and per-author upload (P2-14) are still to build. From source, `STOCKFLOW_DEV_ROLE=owner` opens the screens without a server.
 
 <!-- rtk-instructions v2 -->
+
 # Command output
 
 Command output here is condensed to save tokens, keeping every signal and
@@ -137,4 +139,5 @@ normally, and batch related commands into one call to avoid extra turns.
 Truncated results state their recovery path in their own output. Re-run a
 command as `rtk bypass <cmd>` only when its result is unusable: empty when
 output was clearly expected, contradicting its exit code, or garbled.
+
 <!-- /rtk-instructions -->

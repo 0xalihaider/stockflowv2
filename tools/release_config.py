@@ -22,6 +22,6 @@ if url:
     TARGET.write_text(
         f'environment = "production"\nsupabase_url = {json.dumps(url)}\nsupabase_publishable_key = {json.dumps(key)}\n'
     )
-    print(f"wrote {TARGET}")
+    print(f"wrote {TARGET} for {url}")
 else:
     print("no connection settings: this build works offline only")

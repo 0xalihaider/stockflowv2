@@ -7,6 +7,17 @@ A sized beam is useless until it is knotted onto a loom. From that moment the lo
 doffing and wages all hang on the load record. This screen covers the life of a beam on a loom: **load**, **move**,
 **feed with weft**, and **finish**.
 
+##### When to use it, before you start and common mistakes
+
+- **When to use it:** A beam goes on a loom, moves to another loom or is finished.
+- **Before you start:** The beam is ready in Beam Stock and the loom is free.
+- **Example (DEMO DATA):** Beam BM-0101 goes on Loom 5. The board then shows the beam on that loom.
+
+Common mistakes:
+
+- Pressing Beam Finished before the last than is doffed. The thans of a finished beam are locked.
+- Forgetting to finish an empty beam. The loom then stays occupied.
+
 #### 2. UI Overview
 List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Bana Issue to Loom shows only when the
 `daily_production` switch is off.
@@ -43,6 +54,22 @@ List and form. A saved load adds the buttons Beam Finished and Beam Transfer; Ba
 - **Weavers** come from the loom master. Change them here if this beam is woven by others: they decide who earns.
 - **Yarn left on the beam**: *Waste* sends the end to waste stock; *Reusable beam-end yarn* makes a new Tana lot.
 - **The last than runs onto the next beam**: tick when cloth is still on the loom and will be cut with the next beam.
+
+##### Every box at a glance
+
+Read from the running form on 29-12-2026. A red star (*) on the form means the box must be filled. **Auto** means StockFlow fills it.
+A box that the table calls closed at first is under a heading that you click to open.
+
+| Box | Part of the form | Must fill? | Type | What it is |
+|---|---|---|---|---|
+| **Date** | Loading | Filled by the app, can be changed | Date | Date of the entry |
+| **Loom** | Loading | Yes | Choose from the list | Loom number |
+| **Beam** | Loading | Yes | Choose from the list | Roller holding sized tana |
+| **Fitter (Knotter)** | Loading | No | Choose from the list | Fitter who knotted the beam on the loom |
+| **Weavers by shift** | Weavers | Filled by the app, can be changed | One worker list for each shift | Weaver of each shift for this beam |
+
+**List columns:** **No** (number of the entry), **Date**, **Party** (blank when the entry has none), **Status**, **Sync**
+(Not yet synced, Synced, Refused or Conflict).
 
 #### 4. Buttons and Actions
 No line grid. [S]
@@ -170,12 +197,11 @@ Load ready beam; load second beam on single loom (refused); finish with undoffed
 (new Tana lot); transfer then cancel while first loom is taken (refused).
 
 #### 14. Known Issues
-No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82). The server
-copy of the weaving checks is in a migration that is not committed (`20270193000000`).
+No defect was found. Open question: whether a double-beam loom weaves one cloth from two warps (PD-82).
 
 #### 15. Change-Impact Analysis
 The load record drives Production, Doffing, Loom Status Board, contract earnings, waste stock and yarn reuse. Finishing
-locks the thans of the beam. The weaving checks are also in an uncommitted server migration (`20270193000000`).
+locks the thans of the beam. The weaving checks are also in the server migration `20270193000000`.
 
 #### 16. Verification Status
 **Needs Verification [NV]. Not yet checked:** Reuse option and Bana Issue on screen with Daily Production off; fitter earning; server upload.

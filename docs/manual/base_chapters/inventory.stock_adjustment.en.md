@@ -79,12 +79,12 @@ See section 3.
 `private.doc_stock_adjustment`. Permission `inventory.stock_adjustment`.
 
 #### 10. Testing
-`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. No test covers an edit after
-later movements.
+`tests/test_ops_inventory.py`, `tests/test_inventory_reconciliation.py` passed [R]. `tests/test_bug13_processor_adjustment.py` and
+`tests/test_closed_issue_adjustment.py` cover At processor adjustments and passed on 29-12-2026 [R].
 
 #### 11. Findings
-**F1 [R]**, recorded as open question PD-99. Whether an edit should keep the original difference is a business
-decision. [NV]
+**F1 [R]**, recorded as open question PD-99. The program now warns before it saves such an edit, but it still calculates the
+difference against today's stock. Whether an edit should keep the original difference is a business decision. [NV]
 
 #### 12. Needs Verification [NV]
 At processor, printed, packed, fents and waste adjustments on screen; server behaviour on the same edit; server

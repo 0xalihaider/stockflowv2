@@ -20,6 +20,8 @@ from stockflow.services.field_service import FieldService
 from stockflow.ui.list_view import ListView
 from stockflow.ui.rows_model import RowsModel
 
+pytestmark = pytest.mark.usefixtures("money_rules_apply")  # mechanism tests; policy: test_money_visible.py
+
 ROWS = [
     {"no": "A-1", "date": "03-01-2026", "party": "Akram", "amount": Decimal("10.10"), "rate": Decimal("2.5")},
     {"no": "A-2", "date": "01-02-2026", "party": "=Bashir", "amount": Decimal("0.20"), "rate": Decimal("7")},
