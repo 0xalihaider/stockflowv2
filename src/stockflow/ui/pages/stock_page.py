@@ -16,7 +16,7 @@ from typing import Any
 
 from PySide6.QtCore import QAbstractListModel, QModelIndex, QPersistentModelIndex, QSize, Qt, Signal
 from PySide6.QtGui import QBrush, QColor, QKeySequence, QShortcut, QShowEvent
-from PySide6.QtWidgets import QLabel, QListView, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QLabel, QListView, QPushButton, QTableView, QTabWidget, QToolButton, QVBoxLayout, QWidget
 
 from stockflow.domain.money import display, unit_label
 from stockflow.domain.session import Session
@@ -317,6 +317,15 @@ class StockPage(QWidget):
         layout.addWidget(self.note)
         layout.addWidget(self.list_view, 1)  # spare height goes to the list, not the filters
         self.model.reload()
+
+    def add_action(self, text: str, run: Callable[[], None]) -> QPushButton:
+        """A button above the list, for a screen that belongs to this one."""
+        button = QPushButton(text)
+        button.clicked.connect(lambda _=False: run())
+        layout = self.layout()
+        assert isinstance(layout, QVBoxLayout)
+        layout.insertWidget(1, button, 0, Qt.AlignmentFlag.AlignLeft)
+        return button
 
     def current_filter(self) -> StockFilter:
         from dataclasses import replace

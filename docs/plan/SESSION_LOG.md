@@ -312,3 +312,25 @@ Update: migration 20270208 applied to development and verified through the API. 
 Guides added in `docs/manual/guides/` (site: 426 pages, 0 link problems); screen chapters corrected; client name masked
 in 228 screenshots. Report and suspected defects: `docs/manual/guides/21-verification/index.md`. Fix first: Sizing Input
 crashes on an Opening Stock yarn lot. Do not run `tools/gen_docs.py`: it overwrites the corrected manual.
+
+## 2026-12-30: client feedback (Yarn Types, Lot Number rule, WhatsApp share)
+
+Cause of missing types: `YARN_TYPES` tuple in the Bora grid, Bora service, Quality Master and server. Now all read the
+Lists master. Added per-type Lot Number rule (app, service, server) and share links (hashed token, expiry, revoke,
+`share-entry` function). Server SQL checks run on Windows on a portable PostgreSQL 16; Deno 18 passed. Nothing
+deployed or committed.
+
+## Weight units and development deployment, 2026-12-30 (not committed)
+
+Each Bora Entry line has its own Weight Unit (PD-103); typed values are kept and converted once to Pounds
+(`domain/units.py`, migration 20270211). pytest 2077 passed, 103 skipped; server SQL, ruff, format, mypy passed.
+Migrations 20270209 to 20270211 applied to `stockflowdev` after a dump (`~/stockflow-backups`, outside the repo) and
+`share-entry` deployed; schema, grants and a rolled-back behaviour test checked there. This supersedes "not applied or
+deployed" above. **Open:** signed-in sync, a committed entry, the link page on a phone, a WhatsApp send, a second PC.
+Production untouched. The repo's Supabase CLI link points at **Production**: do not run `db push` from the repo.
+
+## Minimum bag stock alerts, 2026-12-30 (not committed, not deployed)
+
+Built: Owner-only limits per Yarn Type (setting `min_bag_stock`), alerts from the stock book (`services/min_stock.py`,
+none stored), Yarn Stock > Minimum Bags, a dashboard card and a status bar warning, switch `min_bag_alerts` (PD-104).
+Server migration 20270212 **not applied**; no local migration. Deploy it before shipping this build.

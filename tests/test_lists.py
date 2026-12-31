@@ -35,7 +35,7 @@ def test_seeds_equal_the_old_constants_and_settings(conn):
         "Warp break", "Weft break", "Beam change", "Power cut", "No weaver", "Mechanical", "Air pressure", "Other",
     ]  # fmt: skip
     assert codes(conn, "grade") == ["A", "B", "Rag", "Fent"]
-    assert codes(conn, "yarn_type") == list(masters.YARN_TYPES)
+    assert codes(conn, "yarn_type") == ["Cotton", "PC", "Polyester", "Other"]
     assert codes(conn, "job") == list(masters.JOBS)
     assert codes(conn, "waste_type") == ["sizing", "bana", "beam_ends", "loom_sweep", "processing_loss", "cloth_cut"]
     assert codes(conn, "unit") == ["lbs", "kg", "bags", "m", "pcs", "pack", "carton", "bale"]

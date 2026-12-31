@@ -30,4 +30,5 @@ def test_no_text_in_the_app_says_lbs():
                     found.append(f"{path.name}:{token.start[0]} {token.string}")
             if token.type not in (tokenize.NL, tokenize.COMMENT):
                 previous = token.type
-    assert not found
+    # the client asked for this one unit choice by this name (30 Dec 2026)
+    assert [f for f in found if not (f.startswith("units.py:") and f.endswith('"Pounds (lbs)"'))] == []

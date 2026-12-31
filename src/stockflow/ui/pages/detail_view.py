@@ -29,11 +29,13 @@ from PySide6.QtWidgets import (
 
 from stockflow.domain.errors import DomainError
 from stockflow.domain.session import Session
-from stockflow.services import detail_service, receipts, view_log
+from stockflow.domain.units import WEIGHT_UNITS
+from stockflow.services import detail_service, receipts, share_service, view_log
 from stockflow.services.detail_service import DOCUMENT, Detail, Layout, Link, Ref, Table
 from stockflow.services.ops import TYPES, DocumentService
 from stockflow.sync.engine import AuthRequired, OtherUser, TransientError
 from stockflow.ui.field_help import HelpHeader, ScreenHelp, row_help
+from stockflow.ui.share_dialog import ShareDialog
 from stockflow.ui.workers import run_in_background
 
 _BAND = "background: #b71c1c; color: white; font-weight: bold; padding: 6px; border: 2px solid red;"
@@ -50,10 +52,16 @@ def layout_of(doc_type: str) -> Layout:
     numbers = {f.name for f in spec.fields if f.kind == "number"} | {k for k, _ in spec.summary}
     numbers |= {c.name for c in spec.columns if c.kind in ("number", "linked")}
     choices = {f.name: dict(f.options) for f in spec.fields if f.options}
+    columns = tuple((c.name, c.label) for c in spec.columns)
+    if doc_type == "bora_entry":  # here the two weight cells hold Pounds, and the typed figures are beside them
+        choices["weight_unit"] = dict(WEIGHT_UNITS)
+        pounds = {"lbs_per_bag": "Pounds/Bag", "weighed_lbs": "Weighed Pounds"}
+        columns = tuple((n, pounds.get(n, label)) for n, label in columns)
+        columns += (("unit_per_bag", "Typed Weight/Bag"), ("unit_weighed", "Typed Weighed"))
     return Layout(
         TYPES[doc_type].title,
         tuple(fields.items()),
-        tuple((c.name, c.label) for c in spec.columns),
+        columns,
         frozenset(
             numbers
             - {"due_date", "debit_note_no", "gatepass_no", "count", "yarn_type", "owner", "bill_no", "bill_date"}
@@ -171,11 +179,12 @@ class DetailView(QDialog):
         self.cancel_btn = self._button("Cancel entry", self.cancel_entry)
         self.pay_btn = self._button("Pay", self.pay_bill)
         self.than_btn = self._button("Than Tools", self.than_tools)  # IV-13: regrade, split or fent this than
+        self.share_btn = self._button("Send via WhatsApp", self.send_whatsapp)
         bar = QHBoxLayout()
         bar.addWidget(self.prev_btn)
         bar.addWidget(self.next_btn)
         bar.addStretch(1)
-        for button in (self.print_btn, self.than_btn, self.pay_btn, self.edit_btn, self.cancel_btn):
+        for button in (self.print_btn, self.share_btn, self.than_btn, self.pay_btn, self.edit_btn, self.cancel_btn):
             bar.addWidget(button)
         self.tabs = QTabWidget()
         layout = QVBoxLayout(self)
@@ -310,6 +319,7 @@ class DetailView(QDialog):
         else:
             editable = self.session.permissions.can(detail_service.MASTERS[d.ref.kind].perm, "edit")
         self.edit_btn.setVisible(editable)
+        self.share_btn.setVisible(is_document and share_service.offered(self.conn, self.session, d.ref.id))
         self.cancel_btn.setVisible(is_document and service.offers(d.ref.id, "cancel"))
         self.pay_btn.setVisible(
             self._pay is not None and d.bill is not None and self.session.permissions.can("finance.make_payment", "add")
@@ -318,6 +328,9 @@ class DetailView(QDialog):
         self.next_btn.setEnabled(self._next(1) is not None)
 
     # -- actions ----------------------------------------------------------------------------------------------
+    def send_whatsapp(self) -> None:
+        ShareDialog(self.conn, self.session, self._held("gateway"), self.data.ref.id, self).exec()
+
     def open_ref(self, ref: Ref) -> None:
         self.child = DetailView(self.conn, self.session, lambda n: ref if n == 0 else None, parent=self)
         self.child.show()

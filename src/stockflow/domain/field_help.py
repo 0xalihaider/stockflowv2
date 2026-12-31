@@ -263,7 +263,11 @@ _WRITTEN_KEYS = {
     "bora_entry.claim_amount": _t(
         "Value of the short weight claimed", "کم وزن کے کلیم کی رقم", "Short Pounds ÷ 10 × Rate per 10 Pounds"
     ),
-    "bora_entry.lbs_per_bag": _t("Weight of one bag in Pounds", "ایک بوری کا وزن، پاؤنڈ میں"),
+    "bora_entry.weight_unit": _t(
+        "The unit this line's weights are typed in; stock and price stay in Pounds",
+        "اس سطر کا وزن کس اکائی میں لکھا گیا ہے؛ اسٹاک اور ریٹ پاؤنڈ میں رہتے ہیں",
+    ),
+    "bora_entry.lbs_per_bag": _t("Weight of one bag in the line's Weight Unit", "ایک بوری کا وزن، سطر کی اکائی میں"),
     "bora_entry.bill_lbs": _t(
         "Weight the supplier charges for", "وہ وزن جس کا سپلائر پیسہ لیتا ہے", "Bags × Pounds per bag"
     ),
@@ -1006,6 +1010,10 @@ _WRITTEN_KEYS = {
     "list_item.sale_rate_pct": _t(
         "Grade's sale price as a percentage of grade A", "گریڈ اے کے مقابلے میں فروخت ریٹ، فیصد"
     ),
+    "list_item.lot_no_required": _t(
+        "Yarn types only: a Bora Entry line of this type cannot be saved without a Lot Number",
+        "اس قسم کے دھاگے کی بورا انٹری میں لاٹ نمبر لازمی ہے",
+    ),
     "list_item.disposal_action": _t("Usual way to dispose of this waste", "اس ویسٹ کو نمٹانے کا معمول کا طریقہ"),
     "yarn_stock.opening": _t("Pounds brought in by Opening Stock", "ابتدائی اسٹاک سے آئے پاؤنڈ"),
     "yarn_stock.received": _t("Pounds received into this lot", "اس لاٹ میں آئے ہوئے پاؤنڈ"),
@@ -1607,6 +1615,10 @@ _DASHBOARD = {  # Phase 10
     "dashboard.approvals": _t(
         "Requests waiting for approval",
         "منظوری کی منتظر درخواستیں",
+    ),
+    "dashboard.low_bags": _t(
+        "Yarn types at or below their minimum bags",
+        "دھاگے کی وہ اقسام جن کی بوریاں کم از کم حد پر یا اس سے کم ہیں",
     ),
 }
 

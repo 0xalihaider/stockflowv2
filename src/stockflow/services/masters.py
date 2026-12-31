@@ -33,7 +33,6 @@ from stockflow.sync import uploads
 from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
 from stockflow.sync.pull import Stream
 
-YARN_TYPES = ("Cotton", "PC", "Polyester", "Other")  # PRD §2.1
 WEAVES = ("Plain", "Twill", "Satin", "Dobby", "Other")
 # PRD Part 12 §8.2 "Checks": outside these a quality is saved with a warning
 NORMAL_RANGES = (("epi", "EPI", 20, 200), ("ppi", "PPI", 20, 200), ("tana_count", "Tana Count", 6, 120),
@@ -532,6 +531,9 @@ def _guard_rates(service: MasterService, row: dict[str, Any], current: dict[str,
 def _before_quality(service: MasterService, row: dict[str, Any], current: dict[str, Any] | None) -> None:
     conn = service.conn
     _guard_rates(service, row, current)
+    for key in ("tana_yarn_type", "bana_yarn_type"):
+        if row.get(key) and row[key] not in dict(list_options(conn, "yarn_type", (current or {}).get(key))):
+            raise ValidationError(key, "choose from the list")
     record_id = current["id"] if current else ""
     if row.get("active", 1):
         wanted = row["quality_name"].strip().casefold()
@@ -579,9 +581,9 @@ QUALITY = Master(
     (
         Field("quality_name", "Quality Name", blank=""),
         Field("tana_count", "Tana Count", "number", required=True, positive=True),
-        Field("tana_yarn_type", "Tana Yarn Type", "choice", required=True, choices=YARN_TYPES),
+        Field("tana_yarn_type", "Tana Yarn Type", "list", required=True, ref="yarn_type"),
         Field("bana_count", "Bana Count", "number", required=True, positive=True),
-        Field("bana_yarn_type", "Bana Yarn Type", "choice", required=True, choices=YARN_TYPES),
+        Field("bana_yarn_type", "Bana Yarn Type", "list", required=True, ref="yarn_type"),
         Field("epi", "EPI", "number", required=True, positive=True),
         Field("ppi", "PPI", "number", required=True, positive=True),
         Field("width_in", "Width (in)", "number", required=True, positive=True),
@@ -1112,6 +1114,8 @@ def _finish_list_item(conn: sqlite3.Connection, row: dict[str, Any]) -> None:
     for key, owner in (("hours", "shift"), ("sale_rate_pct", "grade"), ("disposal_action", "waste_type")):
         if row.get(key) is not None and kind != owner:
             raise ValidationError(key, "not a field of this list")
+    if row.get("lot_no_required") and kind != "yarn_type":
+        raise ValidationError("lot_no_required", "not a field of this list")
     if kind == "shift" and (hours is None or not 0 < hours <= 24):
         raise ValidationError("hours", "must be above 0 and at most 24")
 
@@ -1147,6 +1151,7 @@ LIST_ITEM = Master(
         Field("hours", "Hours", "number"),
         Field("sale_rate_pct", "Sale Rate % of A", "number"),
         Field("disposal_action", "Default Disposal Action", "choice", choices=DISPOSAL_ACTIONS),
+        Field("lot_no_required", "Lot Number Required", "bool", default=False, blank=0),
         Field("active", "Active", "bool", default=True),
     ),
     "kind, sort_no, name",
@@ -1156,11 +1161,14 @@ LIST_ITEM = Master(
         ("hours", "Hours"),
         ("sale_rate_pct", "Sale Rate % of A"),
         ("disposal_action", "Disposal Action"),
+        ("lot_no_required_text", "Lot Number Required"),
     ),
     "name",
     finish=_finish_list_item,
     before=_before_list_item,
-    decorate=lambda conn, session, row: row.update(kind_text=dict(LIST_KINDS)[row["kind"]]),
+    decorate=lambda conn, session, row: row.update(
+        kind_text=dict(LIST_KINDS)[row["kind"]], lot_no_required_text="Yes" if row.get("lot_no_required") else ""
+    ),
 )
 
 
@@ -1171,6 +1179,14 @@ def list_options(conn: sqlite3.Connection, kind: str, keep: str | None = None) -
         "SELECT code, name FROM list_item WHERE kind=? AND (active=1 OR code=?) ORDER BY sort_no, name", (kind, keep)
     )
     return [(r[0], r[1]) for r in rows]
+
+
+def lot_no_required(conn: sqlite3.Connection, yarn_type: str | None) -> bool:
+    """Whether this Yarn Type (its code) makes the person type a Lot Number on a Bora Entry line."""
+    found = conn.execute(
+        "SELECT 1 FROM list_item WHERE kind='yarn_type' AND code=? AND lot_no_required=1", (yarn_type,)
+    ).fetchone()
+    return found is not None
 
 
 def shift_hours(conn: sqlite3.Connection, keep: str | None = None) -> dict[str, Decimal]:

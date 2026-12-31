@@ -72,6 +72,7 @@ _BEAMS = (
 )  # fmt: skip
 
 _ALL: list[FieldDef] = [
+    FieldDef("bora_entry.weight_unit", system=True),  # without it a weight cannot be read
     *_document(
         "bora_entry",
         _req("party_id"), _req("owner", "own"), "order_id", "invoice_no", "vehicle_no", "driver_name", "driver_phone",
@@ -428,7 +429,7 @@ _ALL: list[FieldDef] = [
     ),
     *_screen(
         "list_item",
-        _req("kind"), "code", _req("name"), "hours", "sale_rate_pct", "disposal_action", "active",
+        _req("kind"), "code", _req("name"), "hours", "sale_rate_pct", "disposal_action", "lot_no_required", "active",
     ),
     *_screen(
         "yarn_stock",
@@ -647,6 +648,7 @@ _ALL: list[FieldDef] = [
         "pending_exits",
         "integrity_alerts",
         "approvals",
+        "low_bags",
     ),
 ]  # fmt: skip
 

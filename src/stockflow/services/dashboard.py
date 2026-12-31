@@ -15,7 +15,7 @@ from typing import Any
 from stockflow.domain.errors import PermissionDenied
 from stockflow.domain.money import display, unit_label
 from stockflow.domain.session import Session
-from stockflow.services import books, reconciliation
+from stockflow.services import books, min_stock, reconciliation
 from stockflow.services.detail_service import DOCUMENT, Ref
 from stockflow.services.feature_service import is_on
 from stockflow.services.field_service import hidden
@@ -358,6 +358,20 @@ def _pending_exits(conn: sqlite3.Connection) -> Card:
     return Card("pending_exits", "Pending Exits", str(len(rows)), _DOC_COLUMNS, rows)
 
 
+def _low_bags(conn: sqlite3.Connection, session: Session) -> Card:
+    found = min_stock.report(conn, session)
+    rows = [
+        {"name": x.name, "bags": x.bags, "minimum": x.minimum, "shortage": x.shortage, "status": x.status}
+        for x in found.levels
+    ]
+    value = "Not synced yet" if found.problem else str(len(found.alerts))
+    columns = (
+        ("name", "Yarn Type"), ("bags", "Current Bags"), ("minimum", "Minimum"), ("shortage", "Shortage"),
+        ("status", "Status"),
+    )  # fmt: skip
+    return Card("low_bags", "Low Bag Stock", value, columns, rows)
+
+
 # -- the Owner ------------------------------------------------------------------------------------------------------
 def _integrity(conn: sqlite3.Connection, session: Session) -> Card:
     """Failed checks of the newest server run; running them here on every visit would be too slow."""
@@ -409,6 +423,11 @@ def cards(conn: sqlite3.Connection, session: Session, today: date | None = None)
         ("pending_boras", True, lambda: _boras(conn)),
         ("pending_sizings", True, lambda: _sizings(conn)),
         ("looms", True, lambda: _looms(conn, today)),
+        (
+            "low_bags",
+            min_stock.offered(conn, session) and bool(min_stock.minimums(conn)),
+            lambda: _low_bags(conn, session),
+        ),
         ("unsold", True, lambda: _unsold(conn, today)),
         ("awaiting_dispatch", is_on(conn, "dispatch_gatepass"), lambda: _awaiting(conn)),
         (

@@ -127,7 +127,7 @@ LAYOUTS: dict[str, Layout] = {
         "Bank details",
     ),
     "list_item": Layout(
-        (("List item", ("kind", "name", "code", "hours", "sale_rate_pct", "disposal_action")),),
+        (("List item", ("kind", "name", "code", "hours", "sale_rate_pct", "disposal_action", "lot_no_required")),),
     ),
     "rate_card": Layout(
         (

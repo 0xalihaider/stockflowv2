@@ -41,7 +41,7 @@ PRD_SWITCHES = {
     "multi_unit_packed",
 }
 # beyond the PRD: asks before saving when weaving entries disagree
-ADDED = {"weaving_checks", "payment_authorization"}
+ADDED = {"weaving_checks", "payment_authorization", "whatsapp_share", "min_bag_alerts"}  # asked for after PRD v3
 LEGACY = {
     "legacy_gatepasses",
     "legacy_waste_sale",

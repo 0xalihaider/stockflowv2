@@ -32,11 +32,12 @@ from stockflow.domain.errors import DomainError, ValidationError
 from stockflow.domain.money import display
 from stockflow.domain.pay import ADVANCE_TYPES, ATTENDANCE_STATUSES, RECOVERY_PLANS
 from stockflow.domain.session import Session
-from stockflow.services import masters
+from stockflow.domain.units import POUND, TYPED, WEIGHT_UNITS
+from stockflow.services import masters, share_service
 from stockflow.services.feature_service import is_on
 from stockflow.services.field_service import Locks, books_warning, hidden
 from stockflow.services.inventory import stock
-from stockflow.services.masters import CHARGE_BASES, WEAVES, YARN_TYPES  # noqa: F401
+from stockflow.services.masters import CHARGE_BASES, WEAVES, list_options, lot_no_required  # noqa: F401
 from stockflow.services.ops import TYPES, NeedsConfirmation, earnings, queries, sales
 from stockflow.services.ops.base import Context
 from stockflow.services.ops.purchase import MODES, USES
@@ -46,6 +47,7 @@ from stockflow.ui import challan, label
 from stockflow.ui.field_help import ScreenHelp
 from stockflow.ui.line_grid import Column, LineGrid
 from stockflow.ui.pages.document_page import DocumentPage, F, Spec
+from stockflow.ui.share_dialog import ShareDialog
 
 
 def _same(*values: str) -> tuple[tuple[str, str], ...]:
@@ -131,14 +133,15 @@ SPECS = {
                  ("claim_amount", "Claim"), ("debit_note_no", "Debit Note"), ("due_date", "Due Date")),
         lines_key="lines",
         columns=(
-            Column("yarn_type", "Yarn Type", "dropdown", list(_same(*YARN_TYPES))),
+            Column("yarn_type", "Yarn Type", "dropdown", []),  # filled by the page from the Lists master
             Column("count", "Count", "number"),
             Column("use", "Use", "dropdown", list(_same(*USES))),
             Column("lot_no", "Lot No"),
             Column("bags", "Bags", "number", total=True),
-            Column("lbs_per_bag", "Pounds/Bag", "number"),
+            Column("weight_unit", "Weight Unit", "dropdown", list(WEIGHT_UNITS), default=POUND),
+            Column("lbs_per_bag", "Weight/Bag", "number", exact=True),  # in the line's unit
             Column("bill_lbs", "Total Pounds", "linked", total=True),
-            Column("weighed_lbs", "Weighed Pounds", "number"),
+            Column("weighed_lbs", "Weighed", "number", exact=True),  # in the line's unit
             Column("short_excess_lbs", "Short / Excess", "linked"),
             Column("rate_per_10", "Rate per 10 Pounds", "number", source="rate_from"),
             Column("rate_per_bag", "Rate per Bag", "number", source="rate_from"),
@@ -877,18 +880,65 @@ def _day(value: Any) -> str:
 class BoraPage(DocumentPage):
     def __init__(self, conn: sqlite3.Connection, session: Session, **kw: Any) -> None:
         super().__init__(conn, session, SPECS["bora_entry"], **kw)
+        assert self.grid is not None
+        self.grid.model.needed["lot_no"] = lambda row: lot_no_required(self.conn, row.get("yarn_type"))
+        self.share_btn = QPushButton()
+        self.share_btn.clicked.connect(lambda: self.send_whatsapp())
+        self.buttons.addWidget(self.share_btn)
+        self._offer_share()
         if read(conn, "paid_now_needs_payment_permission") and not session.permissions.can(
             "finance.make_payment", "add"
         ):  # PD-07
             for name in ("paid_now", "paid_from"):
                 self.form.set_visible(name, False)
 
+    def _offer_share(self) -> None:
+        """The open entry, or else the one just saved, can be sent once it exists."""
+        if not hasattr(self, "share_btn"):  # the base class sets the mode while the page is still being built
+            return
+        target = self.doc_id or self.last_saved
+        shown = bool(target) and share_service.offered(self.conn, self.session, target)
+        self.share_btn.setVisible(shown)
+        if shown:
+            number = self.conn.execute("SELECT doc_no FROM document WHERE id=?", (target,)).fetchone()[0]
+            self.share_btn.setText(f"Send {number} via WhatsApp")
+
+    def send_whatsapp(self) -> None:
+        gateway = getattr(self.window(), "gateway", None)
+        ShareDialog(self.conn, self.session, gateway, self.doc_id or self.last_saved, self).exec()
+
     def _set_mode(self) -> None:
         super()._set_mode()
+        self._offer_share()
         # Rate per Bag is only another way to type the price: it follows the price's own field rules
         rule = self.levels.get("rate_per_10") or self.levels.get("amount")
         if rule and self.grid:
             self.grid.lock(self.levels | {"rate_per_bag": rule})
+
+    def refresh_options(self, data: dict[str, Any] | None = None) -> None:
+        """Yarn Types as the Lists master holds them now (added here or downloaded since the page was opened)."""
+        super().refresh_options(data)
+        assert self.grid is not None
+        options = list_options(self.conn, "yarn_type")
+        lines = (data or {}).get("lines") or []
+        for line in [*lines, *self.grid.model.rows]:  # one switched off since stays on the line that has it
+            code = line.get("yarn_type")
+            if code and code not in dict(options):
+                options += [(c, n) for c, n in list_options(self.conn, "yarn_type", code) if c == code]
+        column = next(c for c in self.grid.model.columns if c.name == "yarn_type")
+        column.options[:] = options
+
+    def data(self) -> dict[str, Any]:
+        """In another unit than Pounds the two weight cells are sent as the typed values, never as Pounds."""
+        values = super().data()
+        for line in values.get("lines") or []:
+            for typed in TYPED.values():
+                line.pop(typed, None)  # left on the row by the entry being edited
+            if line.get("weight_unit") not in (None, POUND):
+                for pounds, typed in TYPED.items():
+                    if (value := line.pop(pounds, None)) is not None:
+                        line[typed] = value
+        return values
 
     def show_values(self, data: dict[str, Any]) -> None:
         super().show_values(data)
@@ -902,6 +952,12 @@ class BoraPage(DocumentPage):
     def lines_of(self, data: dict[str, Any]) -> list[dict[str, Any]]:
         lines = super().lines_of(data)
         for line in lines:  # a weight that is just the billed one stays blank, so changing bags changes it
+            line["weight_unit"] = line.get("weight_unit") or POUND  # a line saved before units existed
+            if line["weight_unit"] != POUND:  # show what was typed, not the Pounds worked out from it
+                for pounds, typed in TYPED.items():
+                    value = line.get(typed)
+                    line[pounds] = None if value is None else Decimal(value)
+                continue
             total = line.get("total_lbs")  # a version 2 line has this weight only; a field rule may hide it
             total = None if total is None else Decimal(total)
             weighed = line.get("weighed_lbs") or total

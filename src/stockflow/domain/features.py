@@ -44,6 +44,8 @@ SWITCHES: dict[str, Switch] = {
     "multi_unit_packed": Switch("Multi-unit packed goods"),
     "weaving_checks": Switch("Weaving entry warnings"),
     "payment_authorization": Switch("Payment authorization", starts_off=True),
+    "whatsapp_share": Switch("Send via WhatsApp"),
+    "min_bag_alerts": Switch("Minimum bag stock alerts"),
     "legacy_gatepasses": Switch("Inward, sizing and hand-made gatepasses", legacy=True),
     "legacy_waste_sale": Switch("Waste Sale", legacy=True),
     "legacy_production_pay": Switch("Weaver pay from Daily Production", legacy=True),
@@ -54,6 +56,16 @@ SWITCHES: dict[str, Switch] = {
 
 # What the Feature Control page shows (§10.4). Kept here so the page holds no help text of its own.
 _TEXT: dict[str, tuple[str, str, str]] = {
+    "min_bag_alerts": (
+        "The Owner sets a minimum number of bags for each yarn type; the app warns when stock reaches it.",
+        "مالک ہر قسم کے دھاگے کے لیے بوریوں کی کم از کم تعداد مقرر کرتا ہے؛ اسٹاک وہاں پہنچے تو انتباہ ملتا ہے۔",
+        "No warning, dashboard card or Minimum Bags button. The limits are kept.",
+    ),
+    "whatsapp_share": (
+        "A saved Bora Entry can be sent on WhatsApp with a read-only link that expires. No money is shown.",
+        "محفوظ شدہ بورا انٹری واٹس ایپ پر ایک محدود مدت کے صرف پڑھنے والے لنک کے ساتھ بھیجی جا سکتی ہے۔",
+        "The button is not shown and no new link is made. Links already sent stop opening.",
+    ),
     "weaving_checks": (
         "Asks before saving when one weaving step does not agree with another: loom width, beam ends and weight, "
         "weft yarn type, meters against stops, repairs or Daily Production, and unwoven beams.",

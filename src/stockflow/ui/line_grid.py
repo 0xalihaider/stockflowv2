@@ -8,6 +8,7 @@ from decimal import Decimal
 from typing import Any
 
 from PySide6.QtCore import QAbstractItemModel, QAbstractTableModel, QModelIndex, QPersistentModelIndex, Qt, Signal
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QComboBox,
@@ -39,6 +40,8 @@ class Column:
     total: bool = False
     source: str = ""  # typing here records the column's name under this row key
     row_options: Callable[[dict[str, Any]], list[tuple[str, str]]] | None = None  # a dropdown that differs by row
+    default: str | None = None  # what a new line starts with
+    exact: bool = False  # never round what is shown (a weight typed in tonnes has more than 2 decimals)
 
 
 class LineModel(QAbstractTableModel):
@@ -49,9 +52,11 @@ class LineModel(QAbstractTableModel):
         self.columns = columns
         self.rows: list[dict[str, Any]] = []
         self.locked: frozenset[str] = frozenset()  # columns a field rule makes View only
+        # column name -> whether an empty cell of this row is required (shown in the cell; the service enforces it)
+        self.needed: dict[str, Callable[[dict[str, Any]], bool]] = {}
 
     def add_line(self, values: dict[str, Any] | None = None) -> None:
-        row = {c.name: None for c in self.columns} | (values or {})
+        row = {c.name: c.default for c in self.columns} | (values or {})
         self.beginInsertRows(QModelIndex(), len(self.rows), len(self.rows))
         self.rows.append(row)
         self._calculate(row)
@@ -102,8 +107,17 @@ class LineModel(QAbstractTableModel):
         value = self.rows[index.row()][column.name]
         if role == Qt.ItemDataRole.EditRole:
             return "" if value is None else str(value)
+        if value is None and (check := self.needed.get(column.name)) and check(self.rows[index.row()]):
+            if role == Qt.ItemDataRole.DisplayRole:
+                return "Required *"
+            if role == Qt.ItemDataRole.BackgroundRole:
+                return QColor(220, 60, 60, 45)
+            if role == Qt.ItemDataRole.ToolTipRole:
+                return f"{column.label} is required for this line"
         if role == Qt.ItemDataRole.DisplayRole:
             if isinstance(value, Decimal):
+                if column.exact and value != value.quantize(Decimal("0.01")):
+                    return f"{value:,f}"
                 return display(value)
             return dict(column.options).get(value, "" if value is None else str(value))
         return None
