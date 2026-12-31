@@ -79,7 +79,12 @@ _CALCS = {
 }
 
 
-_LIST_EXTRAS = {"hours": "shift", "sale_rate_pct": "grade", "disposal_action": "waste_type"}
+_LIST_EXTRAS = {
+    "hours": "shift",
+    "sale_rate_pct": "grade",
+    "disposal_action": "waste_type",
+    "lot_no_required": "yarn_type",
+}
 # employee fields of one pay type only; a v2 type shows its saved rate
 _PAY_EXTRAS = {
     "rate": ("Salary", *pay.OLD_PAY_TYPES),
@@ -378,6 +383,8 @@ class MasterPage(QWidget):
         for name, owner in _LIST_EXTRAS.items():
             if self.service.visible(next(f for f in self.master.fields if f.name == name)):
                 self.form.set_visible(name, kind == owner)
+        if kind != "yarn_type" and "lot_no_required" in self.form:
+            self.form.field("lot_no_required").set_value(False)
 
     def _pay_chosen(self) -> None:
         pay_type = self.form.field("pay_type").value()

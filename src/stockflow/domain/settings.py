@@ -168,6 +168,7 @@ DEFAULTS: dict[str, Any] = {
     "label_language": "en",  # OQ-18
     "help_order": "en_first",
     "log_sensitive_views": True,  # "viewed by" on salary sheets and the cost sheet (§4.1)
+    "min_bag_stock": {},  # client, 30 Dec 2026: {yarn type code: bags}; set on Yarn Stock > Minimum Bags
 }
 
 
@@ -231,6 +232,14 @@ def _targets(key: str, value: Any) -> dict[str, str]:
     if not isinstance(value, dict) or not all(str(name).strip() for name in value):
         raise ValidationError(key, "give a percentage for each loom type")
     return {str(name): _percent(key, target) for name, target in value.items()}
+
+
+def _min_bags(key: str, value: Any) -> dict[str, int]:
+    """{yarn type code: whole bags}; a type that is left out has no limit."""
+    if not isinstance(value, dict) or not all(str(code).strip() for code in value):
+        raise ValidationError(key, "give a number of bags for each yarn type")
+    whole = _whole(0, 1_000_000)
+    return {str(code): whole(key, bags) for code, bags in value.items()}
 
 
 def series_stem(prefixes: dict[str, str], doc_type: str, code: str) -> str:
@@ -355,6 +364,7 @@ _CHECKS: dict[str, Callable[[str, Any], Any]] = {
     "help_order": _one_of("en_first", "ur_first"),
     "log_sensitive_views": _yes_no,
     "opening_stock_closed": _yes_no,
+    "min_bag_stock": _min_bags,
 }
 _DECIMALS = {k for k, v in DEFAULTS.items() if isinstance(v, str) and _NUMBER.fullmatch(v)}
 

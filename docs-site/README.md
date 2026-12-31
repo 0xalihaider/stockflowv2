@@ -10,16 +10,17 @@ needs internet once. After that the site works offline.
 
 ## Start
 
-| Windows | Linux |
-| --- | --- |
+| Windows              | Linux               |
+| -------------------- | ------------------- |
 | `docs-site\docs.cmd` | `docs-site/docs.sh` |
 
+15674ytu8t
 The browser opens at <http://localhost:8000>. Stop with **Ctrl+C** in that terminal.
 
 ## Build and check
 
-| Windows | Linux |
-| --- | --- |
+| Windows                    | Linux                     |
+| -------------------------- | ------------------------- |
 | `docs-site\docs.cmd build` | `docs-site/docs.sh build` |
 
 Output goes to `build/docs-site/site/`. `check.py` fails on a broken link or anchor, a missing image, an external resource,
@@ -39,8 +40,8 @@ The start and build commands run it for you.
 
 ## What to edit
 
-| Edit | Do not edit (generated) |
-| --- | --- |
+| Edit                                                                                     | Do not edit (generated)          |
+| ---------------------------------------------------------------------------------------- | -------------------------------- |
 | `docs/manual/` (the content), `sync.py`, `check.py`, `zensical.template.toml`, `assets/` | everything in `build/docs-site/` |
 
 Guides are in `docs/manual/guides/<NN-section>/`; the number sets the menu order and they are English only. Pages marked "Generated page" come from `uv run python tools/docs_reference.py` (run it from the repository root).
@@ -67,10 +68,10 @@ them from a public CDN.
 
 ## Troubleshooting
 
-| Problem | Fix |
-| --- | --- |
-| Port 8000 is in use | `uv run zensical serve -a localhost:8001 -f ../build/docs-site/zensical.toml` (the language menu and checks expect 8000) |
-| `VIRTUAL_ENV ... does not match` warning | Harmless; the start scripts clear it |
-| A page is old | Run `uv run python sync.py`, then reload with Ctrl+F5 |
-| `split pages do not add up` | The manual's heading structure changed; adjust `split_manual()` in `sync.py` |
-| Environment broken | Delete `docs-site/.venv` and start again |
+| Problem                                  | Fix                                                                                                                      |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Port 8000 is in use                      | `uv run zensical serve -a localhost:8001 -f ../build/docs-site/zensical.toml` (the language menu and checks expect 8000) |
+| `VIRTUAL_ENV ... does not match` warning | Harmless; the start scripts clear it                                                                                     |
+| A page is old                            | Run `uv run python sync.py`, then reload with Ctrl+F5                                                                    |
+| `split pages do not add up`              | The manual's heading structure changed; adjust `split_manual()` in `sync.py`                                             |
+| Environment broken                       | Delete `docs-site/.venv` and start again                                                                                 |

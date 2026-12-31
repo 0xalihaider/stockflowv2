@@ -13,11 +13,12 @@ from stockflow.domain import formulas
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.money import display
 from stockflow.domain.session import Session
+from stockflow.domain.units import POUND, WEIGHT_UNITS, to_lbs
 from stockflow.services import books, duplicates
 from stockflow.services.feature_service import is_on
 from stockflow.services.field_service import hidden, states, without
 from stockflow.services.gatepass import Gatepass
-from stockflow.services.masters import YARN_TYPES
+from stockflow.services.masters import list_options, lot_no_required
 from stockflow.services.ops import advances
 from stockflow.services.ops.base import (
     ZERO,
@@ -185,20 +186,39 @@ class BoraEntry(DocType):
             state = states(ctx.conn, ctx.session, "bora_entry")["lbs_per_bag"]
             unset = state.ruled and not state.editable  # who cannot type it gets the Settings weight
             default = read(ctx.conn, "weight_per_bag_lbs") if unset else None
-            per_bag = number(line, "lbs_per_bag", default=default, positive=True)
+            unit = choice(line, "weight_unit", tuple(dict(WEIGHT_UNITS)), POUND)
+            typed_weights: dict[str, str | None] = {}
+            if unit != POUND and line.get("unit_per_bag") not in (None, ""):
+                entered = number(line, "unit_per_bag", positive=True)
+                per_bag, typed_weights["unit_per_bag"] = to_lbs(entered, unit), s(entered)
+            elif unit != POUND and line.get("lbs_per_bag") not in (None, ""):
+                raise ValidationError("lbs_per_bag", "required")  # a Pounds figure is never read as another unit
+            else:
+                per_bag = number(line, "lbs_per_bag", default=default, positive=True)
             bill_lbs = q6(formulas.bora_bill_lbs(bags, per_bag))
             old = before.get(line.get("id"))
             if old and Decimal(old["bags"]) == bags and Decimal(old["lbs_per_bag"]) == per_bag:
                 bill_lbs = Decimal(old.get("bill_lbs") or old["total_lbs"])  # a v2 line billed its typed weight
             given = "weighed_lbs" if "weighed_lbs" in line else "total_lbs"
-            weighed = number(line, given, default=bill_lbs, positive=True)
+            if unit == POUND:
+                weighed = number(line, given, default=bill_lbs, positive=True)
+            elif line.get("unit_weighed") in (None, ""):
+                weighed = bill_lbs
+            else:
+                entered = number(line, "unit_weighed", positive=True)
+                weighed, typed_weights["unit_weighed"] = to_lbs(entered, unit), s(entered)
             short = formulas.short_excess(weighed, bill_lbs)
             rate = _rate_per_10(line, bill_lbs, per_bag)
             if owner == "own" and rate == 0:
                 raise ValidationError("rate_per_10", "our own yarn needs a rate")
             if owner == "client" and rate != 0:
                 raise ValidationError("rate_per_10", "job work yarn has no rate")
-            lot_no = text(line, "lot_no") or next_lot_no(ctx.conn, use, taken)
+            saved_type = old.get("yarn_type") if old else None  # an edit keeps a type deactivated since
+            yarn_type = choice(line, "yarn_type", tuple(dict(list_options(ctx.conn, "yarn_type", saved_type))))
+            typed = text(line, "lot_no")
+            if not typed and lot_no_required(ctx.conn, yarn_type):
+                raise ValidationError("lot_no", "Lot Number is required for the selected Yarn Type.")
+            lot_no = typed or next_lot_no(ctx.conn, use, taken)
             used = ctx.conn.execute("SELECT 1 FROM yarn_lot WHERE lower(lot_no)=lower(?)", (lot_no,)).fetchone()
             if used or lot_no.casefold() in {t.casefold() for t in taken}:
                 raise ValidationError("lot_no", f"lot {lot_no} is already used")
@@ -214,11 +234,13 @@ class BoraEntry(DocType):
             out.append(
                 {
                     "id": line.get("id") or str(uuid.uuid4()),
-                    "yarn_type": choice(line, "yarn_type", YARN_TYPES),
+                    "yarn_type": yarn_type,
                     "count": s(count),
                     "use": use,
                     "lot_no": lot_no,
                     "bags": s(bags),
+                    "weight_unit": unit,
+                    **typed_weights,
                     "lbs_per_bag": s(per_bag),
                     "bill_lbs": s(bill_lbs),
                     "weighed_lbs": s(weighed),
@@ -228,6 +250,9 @@ class BoraEntry(DocType):
                     "rate_per_lb": s(rate / 10),
                     "cost_per_lb": s(q6(amount / weighed)),
                     "amount": s(amount),
+                    # whether the number was assigned. Always sent: where a type needs a typed number the server
+                    # refuses a line without it, which is what a version of the app before this rule sends
+                    "lot_no_auto": not typed,
                 }
             )
         return out

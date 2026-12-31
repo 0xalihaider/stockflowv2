@@ -18,6 +18,7 @@ from typing import Any
 from stockflow.domain.errors import PermissionDenied, ValidationError
 from stockflow.domain.fields import FIELDS, LEVELS, State, refusal, resolve, usable
 from stockflow.domain.session import Session
+from stockflow.domain.units import TYPED
 from stockflow.infrastructure.db.connection import transaction
 from stockflow.services.settings_service import read
 from stockflow.sync.outbox import audit, enqueue, rebase_pending, utc_now
@@ -73,7 +74,8 @@ def hidden(conn: sqlite3.Connection, session: Session, screen: str, *, ruled_onl
     """Names not to show. `ruled_only` for a saved entry on this PC: a default never strips what was typed here
     (the server already strips what it sends, PD-39)."""
     found = states(conn, session, screen).items()
-    return frozenset(n for n, s in found if not s.visible and (s.ruled or not ruled_only))
+    names = frozenset(n for n, s in found if not s.visible and (s.ruled or not ruled_only))
+    return names | {typed for name, typed in TYPED.items() if screen == "bora_entry" and name in names}
 
 
 # as private.money_blind on the server, plus opening balances: the server also holds back a party's opening line
@@ -136,6 +138,8 @@ class Locks:
             and not s.editable
             and (old is not None or not FIELDS[f"{screen}.{n}"].required or FIELDS[f"{screen}.{n}"].default)
         }
+        if screen == "bora_entry":
+            self.levels |= {typed: self.levels[name] for name, typed in TYPED.items() if name in self.levels}
 
     def clean(self, data: dict[str, Any]) -> dict[str, Any]:
         if not self.levels:

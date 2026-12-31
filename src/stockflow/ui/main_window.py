@@ -7,7 +7,7 @@ from collections.abc import Callable
 from functools import partial
 from pathlib import Path
 
-from PySide6.QtCore import Qt, Signal, Slot
+from PySide6.QtCore import Qt, QTimer, Signal, Slot
 from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
@@ -23,7 +23,7 @@ from stockflow import APP_NAME, __version__, branding
 from stockflow.domain import money
 from stockflow.domain.menu import MENU, SubMenu
 from stockflow.domain.session import Session
-from stockflow.services import masters
+from stockflow.services import masters, min_stock
 from stockflow.services.conflict_service import ConflictService
 from stockflow.services.detail_service import DOCUMENT, Ref
 from stockflow.services.feature_service import is_on, menu_on
@@ -60,6 +60,7 @@ from stockflow.ui.pages.gate_register import GateRegisterPage
 from stockflow.ui.pages.integrity_check import IntegrityCheckPage
 from stockflow.ui.pages.loom_status import LoomStatusTabs
 from stockflow.ui.pages.master_page import MasterPage
+from stockflow.ui.pages.min_stock import MinStockDialog
 from stockflow.ui.pages.operations import PAGES, DispatchPage, PaymentPage, WasteDisposalPage, WasteSalePage
 from stockflow.ui.pages.parties import PartiesPage
 from stockflow.ui.pages.pay_worker import PayWorkerPage
@@ -164,6 +165,16 @@ class MainWindow(QMainWindow):
         self.approvals_btn.clicked.connect(self.open_approvals)
         self.statusBar().addPermanentWidget(self.approvals_btn)
         self._update_approvals()
+        self.min_stock_dialog: MinStockDialog | None = None
+        self.low_stock_btn = QPushButton()
+        self.low_stock_btn.setProperty("state", "warn")
+        self.low_stock_btn.clicked.connect(self.open_min_stock)
+        self.statusBar().addPermanentWidget(self.low_stock_btn)
+        self._seen: tuple[int, int] | None = None
+        self.stock_watch = QTimer(self)  # entries saved on this PC or by the sync thread
+        self.stock_watch.timeout.connect(self._update_low_stock)
+        self.stock_watch.start(2000)
+        self._update_low_stock()
         self.conflicts_dialog: ConflictsDialog | None = None
         self.conflicts_btn = QPushButton("Sync conflicts")
         self.conflicts_btn.setProperty("state", "warn")
@@ -290,6 +301,8 @@ class MainWindow(QMainWindow):
             if view is None:
                 return None
             page = StockPage(conn, session, view)
+            if key == "inventory.yarn_stock" and min_stock.offered(conn, session):
+                page.add_action("Minimum Bags", self.open_min_stock)
         page.drill_requested.connect(self._show_movements)  # type: ignore[attr-defined]
         if hasattr(page, "source_requested"):
             page.source_requested.connect(self._open_source)
@@ -433,6 +446,22 @@ class MainWindow(QMainWindow):
         self.approvals_btn.setText(f"Approvals ({count})")
         self.approvals_btn.setVisible(count > 0)
 
+    def _update_low_stock(self) -> None:
+        """Worked out again only when the database has changed since the last look."""
+        changed = (self.conn.total_changes, self.conn.execute("PRAGMA data_version").fetchone()[0])
+        if changed == self._seen:
+            return
+        self._seen = changed
+        found = min_stock.report(self.conn, self.session)
+        self.low_stock_btn.setText(f"Low bag stock ({len(found.alerts)})")
+        self.low_stock_btn.setToolTip(min_stock.summary(found))
+        self.low_stock_btn.setVisible(bool(found.alerts))
+
+    def open_min_stock(self) -> None:
+        self.min_stock_dialog = MinStockDialog(self.conn, self.session, self)
+        self.min_stock_dialog.finished.connect(lambda _=0: self._update_low_stock())
+        self.min_stock_dialog.open()
+
     def open_approvals(self) -> None:
         self.approvals_dialog = ApprovalsDialog(self.conn, self.session, self)
         self.approvals_dialog.page.decided.connect(self._request_decided)
@@ -467,6 +496,7 @@ class MainWindow(QMainWindow):
             money.set_places(read(self.conn, "rounding"))
         self._update_conflicts()
         self._update_approvals()
+        self._update_low_stock()
         if s.get("pulled"):
             self._reload_masters()  # show what other PCs saved
         elif s.get("pending", 0) != self._pending:  # sent: show what the server issued, keep the form as typed
